@@ -4,16 +4,15 @@ import { featureToType, getName } from "#lib/data/parse/data.js";
 import { getParentSlug } from "#lib/helpers/slug.js";
 import {
   computeClimbStats,
-  emptySectorStats,
   getCoordinates,
   getGrade,
   getGradeReference,
-  mergeSectorStats,
   type SectorStats,
 } from "@bloknote/osm-climbing";
 import type { OsmFeature } from "osm-api";
 import { getColorFromGrade } from "#lib/data/network/grade.js";
 import { buildSectorContour, extractRouteStyle, FEATURE_COLORS, ROUTE_STYLE_COLORS } from "@bloknote/osm-climbing";
+import { aggregateSubtreeStats } from "./subtree-stats.js";
 import type {
   DbRequest,
   DbResponse,
@@ -28,7 +27,7 @@ import type {
 const SCHEMA = 7;
 
 let dbPromise: Promise<{ db: Database; persistent: boolean; opfsUsable: boolean }> | undefined;
-const subtreeStatsCache = new Map<string, SectorStats>();
+const subtreeStatsCache = new Map<string, { stats: SectorStats; children: Record<string, SectorStats> }>();
 
 function invalidateStats(slug: string) {
   let current: string | undefined = slug;
@@ -245,29 +244,12 @@ function getSubtreeRows(db: Database, slug: string) {
 }
 
 function computeSubtreeStats(db: Database, rootSlug: string) {
+  const cached = subtreeStatsCache.get(rootSlug);
+  if (cached) return cached;
   const rows = getSubtreeRows(db, rootSlug);
-  const rowsBySlug = new Map(rows.map((row) => [row.slug, row]));
-  const childSlugs = new Map<string, string[]>();
-  for (const row of rows) {
-    childSlugs.set(row.parentSlug, (childSlugs.get(row.parentSlug) ?? []).concat(row.slug));
-  }
-
-  const compute = (slug: string): SectorStats => {
-    const cached = subtreeStatsCache.get(slug);
-    if (cached) return cached;
-    const children = childSlugs.get(slug) ?? [];
-    const row = rowsBySlug.get(slug);
-    const feature = row ? (JSON.parse(row.data) as DataJSON) : undefined;
-    const own = feature && feature.type !== "geographic" ? computeClimbStats(feature as OsmFeature) : emptySectorStats();
-    const aggregate = mergeSectorStats([own, ...children.map(compute)]);
-    if (children.length > 0 || slug === rootSlug) subtreeStatsCache.set(slug, aggregate);
-    return aggregate;
-  };
-
-  return {
-    stats: compute(rootSlug),
-    children: Object.fromEntries((childSlugs.get(rootSlug) ?? []).map((slug) => [slug, compute(slug)])),
-  };
+  const result = aggregateSubtreeStats(rows, rootSlug);
+  subtreeStatsCache.set(rootSlug, result);
+  return result;
 }
 
 function toMatchQuery(query: string): string | undefined {

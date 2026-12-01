@@ -234,7 +234,7 @@ class LocalDb {
 
   #invalidateSubtreeStats(slug: string) {
     for (const cached of this.#subtreeStats.keys()) {
-      if (slug === cached || slug.startsWith(`${cached}/`)) this.#subtreeStats.delete(cached);
+      if (!cached || slug === cached || slug.startsWith(`${cached}/`)) this.#subtreeStats.delete(cached);
     }
   }
 
