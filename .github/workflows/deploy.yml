@@ -71,6 +71,10 @@ jobs:
           # persisted between runs and kept fresh with the OSM replication diffs (issue #416). A
           # corrupt cache falls back to a fresh download; bump the key suffix to force a refresh
           # (v3 added the climbing cache to the set).
+          # The key is unique per run (issue #527): an exact key hit makes actions/cache skip the
+          # save, so with a weekly key only the first run of the week persisted its downloads and
+          # every later run re-bootstrapped the same missing zones. The restore-keys prefix picks
+          # the most recent cache instead; the extra entries are evicted by the GitHub cache LRU.
           # `save-always` persists whatever was downloaded even when a later step of the build
           # fails (tests, merge, …): the expensive Overpass queries must not run twice.
           save-always: true
@@ -78,7 +82,7 @@ jobs:
             packages/climbing-data/src/climbing.json
             packages/climbing-data/src/cliffs.json
             packages/climbing-data/src/cliffs-*.json
-          key: ${{ runner.os }}-raw-osm-v3-${{ steps.raw_key.outputs.week }}
+          key: ${{ runner.os }}-raw-osm-v3-${{ steps.raw_key.outputs.week }}-${{ github.run_id }}
           restore-keys: ${{ runner.os }}-raw-osm-v3-
 
       - run: bun run build:reverse-geocoding-data
