@@ -162,7 +162,7 @@
     const handle = atproto.session?.handle;
     void atproto
       .disconnect()
-      .then(() => (handle ? atproto.signIn(handle) : Promise.reject(new Error("No ATProto handle"))))
+      .then(() => (handle ? atproto.signIn(handle) : Promise.reject(new Error("No Atmosphere handle"))))
       .catch(() => {
         if (handle) window.location.href = resolve("/settings/account");
       });
@@ -170,7 +170,7 @@
 
   $effect(() => {
     if (atproto.session && atproto.needsNewPermissions && !permissionsDismissed) {
-      showToast("Reconnect your ATProto account", {
+      showToast("Reconnect your Atmosphere account", {
         detail:
           "New features need permissions that your current connection is missing. Disconnect and reconnect your account to grant them.",
         timeout: 0,
@@ -183,7 +183,7 @@
   });
   $effect(() => {
     if (atproto.sessionExpired) {
-      showToast("Your ATProto session has expired", {
+      showToast("Your Atmosphere session has expired", {
         detail: "Your logs are still visible below, but syncing them needs you to reconnect your account.",
         timeout: 0,
         actions: [

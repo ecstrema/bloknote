@@ -95,7 +95,7 @@
       {atConnecting ? "Redirecting..." : "Continue"}
     </Button>
     <p class="text-xs text-muted-foreground">
-      You will be redirected to your ATProto provider to log in and authorize
+      You will be redirected to your Atmosphere provider to log in and authorize
       Bloknote.
     </p>
     {#if atError}

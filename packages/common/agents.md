@@ -27,9 +27,9 @@
 - Queries that run longer than the overpass.ch free plan allows (60 s) pass `overpassCh: false` to skip it — currently only the worldwide cliffs bootstrap used when the hierarchy index is missing. The per-zone cliffs queries are small enough for the 60 s cap (issue #416), and fall back to the official instance automatically.
 - Failures are reported by instance name only, so the API key never leaks into error messages.
 
-### AT Protocol Models & Helpers
+### Atmosphere (also called AT Protocol, or atproto) Models & Helpers
 
-- `src/atproto/types.ts`: TypeScript interfaces mirroring the AT Protocol Lexicons (`org.bloknote.*`) for ticks (`TickRecord`), comments (`CommentRecord`), ratings (`RatingRecord`), bookmarks (`StarRecord`), and user profiles (`ProfileRecord`), along with ATProto Spaces wrappers.
+- `src/atproto/types.ts`: TypeScript interfaces mirroring the Atmosphere lexicons (`org.bloknote.*`) for ticks (`TickRecord`), comments (`CommentRecord`), ratings (`RatingRecord`), bookmarks (`StarRecord`), and user profiles (`ProfileRecord`), along with ATProto Spaces wrappers.
 - `src/atproto/stats.ts`: `computeUserStats(ticks)` dynamically aggregates user statistics (sends, attempts, style breakdown, grade pyramid) client-side from ticks without requiring a separate stats record.
 
 ---

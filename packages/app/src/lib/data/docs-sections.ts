@@ -4,7 +4,7 @@ export const DOC_SECTIONS = [
   { id: "offline-data", title: "Offline data & static builds", audience: "technical" },
   { id: "osm", title: "OpenStreetMap integration", audience: "technical" },
   { id: "wikimedia", title: "Wikimedia Commons", audience: "technical" },
-  { id: "lexicons", title: "ATProto Lexicons", audience: "technical" },
+  { id: "lexicons", title: "Atmosphere lexicons", audience: "technical" },
 ] as const;
 
 export type DocSection = (typeof DOC_SECTIONS)[number];

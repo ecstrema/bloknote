@@ -454,7 +454,7 @@ class AtProtoClient {
   /** XRPC call against the user's PDS via the DPoP-bound OAuth session */
   async #xrpc(path: string, init?: RequestInit): Promise<Response> {
     const session = this.#oauthSession;
-    if (!session) throw new Error("ATProto is not configured");
+    if (!session) throw new Error("Atmosphere is not configured");
     // Never touch the session while offline: a failing token refresh would clear it and log the
     // user out, while the write could simply be kept locally and replayed once back online (#282)
     if (browser && !navigator.onLine) throw new Error("You are offline");
@@ -469,7 +469,7 @@ class AtProtoClient {
         this.#clearSession();
         // Keep the local ticks visible and tell the user the connection expired (issue #379)
         this.sessionExpired = true;
-        throw new Error("Your ATProto session has expired, please log in again");
+        throw new Error("Your Atmosphere session has expired, please log in again");
       }
       throw error;
     }
@@ -644,7 +644,7 @@ class AtProtoClient {
    */
   async copyAvatar(imageUrl: string): Promise<void> {
     const session = this.#oauthSession;
-    if (!session) throw new Error("ATProto is not configured");
+    if (!session) throw new Error("Atmosphere is not configured");
     const image = await fetch(imageUrl, { referrerPolicy: "no-referrer" });
     if (!image.ok) throw new Error(`Could not download the avatar (HTTP ${image.status})`);
     const upload = await this.#xrpc("/xrpc/com.atproto.repo.uploadBlob", {
@@ -709,7 +709,7 @@ class AtProtoClient {
 
   async #listRemote<T extends { uri?: string }>(collection: string): Promise<T[]> {
     const session = this.#oauthSession;
-    if (!session) throw new Error("ATProto is not configured");
+    if (!session) throw new Error("Atmosphere is not configured");
     const out: T[] = [];
     let cursor: string | undefined;
     do {
@@ -790,7 +790,7 @@ class AtProtoClient {
 
   async #createRemoteRecord(collection: string, record: object): Promise<string> {
     const session = this.#oauthSession;
-    if (!session) throw new Error("ATProto is not configured");
+    if (!session) throw new Error("Atmosphere is not configured");
     const res = await this.#xrpc("/xrpc/com.atproto.repo.createRecord", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -818,7 +818,7 @@ class AtProtoClient {
   /** Overwrites an existing record in the PDS (used to edit ticks, see updateTick) */
   async #putRemoteRecord(collection: string, uri: string, record: object): Promise<void> {
     const session = this.#oauthSession;
-    if (!session) throw new Error("ATProto is not configured");
+    if (!session) throw new Error("Atmosphere is not configured");
     const rkey = uri.split("/").at(-1);
     if (!rkey) throw new Error(`Invalid record URI: ${uri}`);
     const res = await this.#xrpc("/xrpc/com.atproto.repo.putRecord", {
@@ -843,7 +843,7 @@ class AtProtoClient {
 
   async #deleteRemoteRecord(collection: string, uri: string) {
     const session = this.#oauthSession;
-    if (!session) throw new Error("ATProto is not configured");
+    if (!session) throw new Error("Atmosphere is not configured");
     const rkey = uri.split("/").at(-1);
     if (!rkey) throw new Error(`Invalid record URI: ${uri}`);
     const res = await this.#xrpc("/xrpc/com.atproto.repo.deleteRecord", {
@@ -930,7 +930,7 @@ class AtProtoClient {
     comment?: string,
     climbedAt?: string,
   ): Promise<LocalTickEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const now = new Date().toISOString();
     // Imported ticks (issue #154) can carry the original ascent date
     const climbed = climbedAt ?? now;
@@ -952,7 +952,7 @@ class AtProtoClient {
   /** Quick tick (issue #253): a minimal tick with no data, unless an ascent is given — the
    * ticking UI defaults to a redpoint send (issue #450) */
   async addQuickTick(feature: OsmFeature, ascent?: TickAscent): Promise<LocalTickEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const record: LocalTickEntry = {
       subject: { type: feature.type, id: feature.id },
       label: feature.tags?.name,
@@ -991,7 +991,7 @@ class AtProtoClient {
     comment?: string,
     climbedAt?: string,
   ): Promise<LocalTickEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const now = new Date().toISOString();
     const record: LocalTickEntry = {
       ...(ascent ?? {}),
@@ -1025,7 +1025,7 @@ class AtProtoClient {
    * Uri-less entries (never uploaded) are pushed by #uploadPending on the next sync instead.
    */
   async pushTick(entry: LocalTickEntry): Promise<LocalTickEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (entry.uri) {
       try {
         await this.#putRemoteRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
@@ -1047,7 +1047,7 @@ class AtProtoClient {
     entry: LocalTickEntry,
     patch: { ascent?: TickAscent | null; climbedAt?: string | null; comment?: string },
   ): Promise<LocalTickEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (patch.ascent !== undefined) {
       delete entry.outcome;
       delete entry.sendStyle;
@@ -1081,7 +1081,7 @@ class AtProtoClient {
 
   /** Attaches a subject-less tick to an OSM element (e.g. once the route exists in OSM) */
   async linkTick(entry: LocalTickEntry, ref: OsmElementRef, label?: string): Promise<LocalTickEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     entry.subject = ref;
     if (label) entry.label = label;
     // Locally created elements carry a temporary id until their changeset is pushed: the PDS
@@ -1122,7 +1122,7 @@ class AtProtoClient {
   }
 
   async addBulkTicks(features: OsmFeature[], ascent: TickAscent, comment?: string): Promise<TickRecord[]> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const created: LocalTickEntry[] = [];
     for (const feature of features.filter((f) => f.id > 0)) {
       created.push(await this.addTick(feature, ascent, comment));
@@ -1135,7 +1135,7 @@ class AtProtoClient {
    * the remote record (if uploaded) is deleted, and a new one is created with the same ascent data.
    */
   async relinkTick(tick: LocalTickEntry, replacement: OsmElementRef): Promise<LocalTickEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (tick.uri) await this.#deleteRemoteRecord(TICK_COLLECTION, tick.uri);
     this.ticks = this.ticks.filter((t) => t !== tick);
     this.#persistTicks();
@@ -1160,7 +1160,7 @@ class AtProtoClient {
   /** Deletes a tick from the PDS (when synced) and from the local cache. Deletes that fail while
    * offline are kept pending and replayed by the next sync, so the tick does not reappear (#282). */
   async deleteTick(tick: LocalTickEntry): Promise<void> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (tick.uri) {
       try {
         await this.#deleteRemoteRecord(TICK_COLLECTION, tick.uri);
@@ -1177,7 +1177,7 @@ class AtProtoClient {
 
   /** Deletes a comment from the PDS (when synced) and from the local cache */
   async deleteComment(comment: LocalCommentEntry): Promise<void> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (comment.uri) await this.#deleteRemoteRecord(COMMENT_COLLECTION, comment.uri);
     this.comments = this.comments.filter((c) => c !== comment);
     this.#persistComments();
@@ -1185,7 +1185,7 @@ class AtProtoClient {
 
   /** Deletes a rating from the PDS (when synced) and from the local cache */
   async deleteRating(rating: LocalRatingEntry): Promise<void> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (rating.uri) await this.#deleteRemoteRecord(RATING_COLLECTION, rating.uri);
     this.ratings = this.ratings.filter((r) => r !== rating);
     this.#persistRatings();
@@ -1193,7 +1193,7 @@ class AtProtoClient {
 
   /** Records a suggested value for an OSM field, e.g. a grade opinion (issue #512) */
   async addOpinion(feature: Pick<OsmFeature, "type" | "id" | "tags">, field: string, value: string): Promise<LocalOpinionEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const entry: LocalOpinionEntry = {
       subject: { type: feature.type, id: feature.id },
       field,
@@ -1224,7 +1224,7 @@ class AtProtoClient {
 
   /** Deletes an opinion from the PDS (when synced) and from the local cache */
   async deleteOpinion(opinion: LocalOpinionEntry): Promise<void> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (opinion.uri) await this.#deleteRemoteRecord(OPINION_COLLECTION, opinion.uri);
     this.opinions = this.opinions.filter((o) => o !== opinion);
     this.#persistOpinions();
@@ -1266,7 +1266,7 @@ class AtProtoClient {
   }
 
   async toggleStar(feature: OsmFeature): Promise<boolean> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const ref: OsmElementRef = { type: feature.type, id: feature.id };
     const existing = this.stars.find((s) => sameElementRef(s.subject, ref));
     if (existing) {
@@ -1302,7 +1302,7 @@ class AtProtoClient {
 
   /** Bookmarks many features at once: already bookmarked ones are skipped (issue #403) */
   async addBulkStars(features: OsmFeature[]): Promise<number> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     let added = 0;
     for (const feature of features) {
       if (await this.toggleStar(feature)) added++;
@@ -1321,7 +1321,7 @@ class AtProtoClient {
   }
 
   async createList(name: string, description?: string): Promise<LocalListEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const trimmed = name.trim();
     if (!trimmed) throw new Error("Enter a list name");
     const record: LocalListEntry = {
@@ -1351,7 +1351,7 @@ class AtProtoClient {
     list: LocalListEntry,
     patch: { name?: string; description?: string | null },
   ): Promise<LocalListEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (patch.name !== undefined) {
       const trimmed = patch.name.trim();
       if (!trimmed) throw new Error("Enter a list name");
@@ -1373,7 +1373,7 @@ class AtProtoClient {
   }
 
   async deleteList(list: LocalListEntry): Promise<void> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (list.uri) await this.#deleteRemoteRecord(LIST_COLLECTION, list.uri);
     this.lists = this.lists.filter((l) => l !== list);
     this.#persistLists();
@@ -1381,7 +1381,7 @@ class AtProtoClient {
 
   /** Restores a deleted list: the record is written back at its previous uri (issue #489) */
   async restoreList(list: LocalListEntry): Promise<void> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (list.uri) {
       try {
         await this.#putRemoteRecord(LIST_COLLECTION, list.uri, remoteListRecord(list));
@@ -1397,7 +1397,7 @@ class AtProtoClient {
 
   /** Adds the element to the list, or removes it when already in. Returns whether it is now in the list */
   async toggleListItem(list: LocalListEntry, feature: OsmFeature): Promise<boolean> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const ref: OsmElementRef = { type: feature.type, id: feature.id };
     const inList = listContains(list, feature);
     list.items = inList ? list.items.filter((item) => !sameElementRef(item, ref)) : [...list.items, ref];
@@ -1413,7 +1413,7 @@ class AtProtoClient {
   }
 
   async addComment(feature: OsmFeature, text: string, reply?: { uri: string; cid: string }): Promise<LocalCommentEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const trimmed = text.trim();
     if (!trimmed) throw new Error("Enter a comment");
     const entry: LocalCommentEntry = {
@@ -1448,7 +1448,7 @@ class AtProtoClient {
   }
 
   async addRating(feature: OsmFeature, rating: number): Promise<LocalRatingEntry> {
-    if (!this.session) throw new Error("ATProto is not configured");
+    if (!this.session) throw new Error("Atmosphere is not configured");
     if (!Number.isInteger(rating) || rating < 0 || rating > MAX_RATING) throw new Error("Invalid rating");
     const entry: LocalRatingEntry = {
       subject: { type: feature.type, id: feature.id },

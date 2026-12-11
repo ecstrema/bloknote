@@ -119,7 +119,7 @@
       <Dialog.Title>About Bloknote</Dialog.Title>
       <Dialog.Description>
         A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from
-        the map, your edits are changesets on OpenStreetMap, and your logbook lives on the AT Protocol. Read the
+        the map, your edits are changesets on OpenStreetMap, and your logbook lives on Atmosphere. Read the
         <a class="text-primary hover:underline" href={resolve("/docs")}>documentation</a> for the details.
       </Dialog.Description>
     </Dialog.Header>

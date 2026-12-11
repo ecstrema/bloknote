@@ -1,6 +1,6 @@
-# Atmosphere (ATProto) lexicons
+# Atmosphere (also called AT Protocol, or atproto) lexicons
 
-Bloknote defines open AT Protocol Lexicon schemas under `org.bloknote.*` so personal climbing logs and
+Bloknote defines open Atmosphere lexicon schemas under `org.bloknote.*` so personal climbing logs and
 comments are portable across apps.
 
 ## Core schemas

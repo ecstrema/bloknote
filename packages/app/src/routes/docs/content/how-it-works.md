@@ -12,7 +12,7 @@ to ask questions, share feedback, or follow development.
   or route you add or improve also benefits every other app, website, and mapper.
 - **Photos live on Wikimedia Commons** — the free media library, published under a free license so
   anyone can reuse them.
-- **Your logbook, comments, and bookmarks live in your own Atmosphere (AT Protocol) account** — a personal
+- **Your logbook, comments, and bookmarks live in your own Atmosphere (also called AT Protocol, or atproto) account** — a personal
   data repository that belongs to you, not to Bloknote. You keep full control and can take your data with you to
   other apps.
 

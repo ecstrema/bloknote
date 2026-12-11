@@ -115,14 +115,14 @@
             <p class="text-xs text-muted-foreground">Checking your subscription...</p>
           {:else if subscribed}
             <p class="text-xs text-muted-foreground">
-              You are subscribed: recent climbs and edits of this region appear in your ATProto feed.
+              You are subscribed: recent climbs and edits of this region appear in your Atmosphere feed.
             </p>
             <Button size="xs" variant="outline" disabled={busy} onclick={toggleSubscription}>Unsubscribe</Button>
           {:else}
             <p class="text-xs text-muted-foreground">
-              Save the subscription to your ATProto repository, or get the feed directly.
+              Save the subscription to your Atmosphere repository, or get the feed directly.
             </p>
-            <Button size="xs" disabled={busy} onclick={toggleSubscription}>Subscribe on ATProto</Button>
+            <Button size="xs" disabled={busy} onclick={toggleSubscription}>Subscribe on Atmosphere</Button>
           {/if}
           <div class="flex items-center justify-between gap-2 border-t pt-2">
             <a href={feedUrl} target="_blank" rel="noopener noreferrer" class="text-xs text-primary hover:underline">

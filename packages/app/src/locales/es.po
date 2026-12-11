@@ -1707,8 +1707,8 @@ msgstr "Docs"
 #~ msgid "OpenStreetMap integration"
 #~ msgstr "Integración con OpenStreetMap"
 
-#~ msgid "ATProto Lexicons"
-#~ msgstr "Léxicos de ATProto"
+#~ msgid "Atmosphere Lexicons"
+#~ msgstr "Léxicos de Atmosphere"
 
 #~ msgid "Documentation | Bloknote"
 #~ msgstr "Documentación | Bloknote"
@@ -1764,8 +1764,8 @@ msgstr "Docs"
 #~ msgid "<0/> — User preferences such as preferred route and boulder grading scales."
 #~ msgstr "<0/> — Preferencias del usuario, como las escalas de graduación de vías y bloques preferidas."
 
-#~ msgid "Atmosphere (ATProto) Lexicons"
-#~ msgstr "Léxicos de Atmosphere (ATProto)"
+#~ msgid "Atmosphere (Atmosphere) Lexicons"
+#~ msgstr "Léxicos de Atmosphere (Atmosphere)"
 
 #~ msgid "Core schemas"
 #~ msgstr "Esquemas principales"
@@ -1889,8 +1889,8 @@ msgstr "Redirigiendo..."
 msgid "Continue"
 msgstr "Continuar"
 
-#~ msgid "You will be redirected to your ATProto provider to log in and authorize Bloknote. No app password needed."
-#~ msgstr "Se te redirigirá a tu proveedor de ATProto para iniciar sesión y autorizar a Bloknote. No se necesita contraseña de aplicación."
+#~ msgid "You will be redirected to your Atmosphere provider to log in and authorize Bloknote. No app password needed."
+#~ msgstr "Se te redirigirá a tu proveedor de Atmosphere para iniciar sesión y autorizar a Bloknote. No se necesita contraseña de aplicación."
 
 #: src/routes/settings/+page.svelte
 msgid "Report a translation issue"
@@ -1950,7 +1950,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/routes/settings/account/accounts-tab.svelte
-msgid "Connected as <0/> · records are stored in your ATProto repository (PDS) · <1>browse your data on pds.ls</1>"
+msgid "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
 msgstr ""
 
 #: src/lib/components/climbing-styles.svelte
@@ -2266,7 +2266,7 @@ msgstr ""
 msgid "Rate {0} star{1}"
 msgstr ""
 
-#~ msgid "Stores your personal climbing activity on the AT Protocol—logbook ticks and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
+#~ msgid "Stores your personal climbing activity on Atmosphere—logbook ticks and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
 #~ msgstr ""
 
 #~ msgid "{0} ticks ({1} sends, {2} attempts) · {3} routes · {4} sessions · {5} bookmarked · {6} comments · {7} ratings"
@@ -3045,9 +3045,8 @@ msgstr ""
 msgid "Only the pages you visited are stored"
 msgstr ""
 
-#: src/lib/components/about-dialog.svelte
-msgid "A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from the map, your edits are changesets on OpenStreetMap, and your logbook lives on the AT Protocol. Read the <0>documentation</0> for the details."
-msgstr ""
+#~ msgid "A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from the map, your edits are changesets on OpenStreetMap, and your logbook lives on Atmosphere. Read the <0>documentation</0> for the details."
+#~ msgstr ""
 
 #: src/lib/components/about-dialog.svelte
 msgid "Version"
@@ -3120,9 +3119,8 @@ msgstr ""
 #~ msgid "<0/> and {0} route{1} not found on OSM. You can add them still, and link them with OSM later from your ticks list."
 #~ msgstr ""
 
-#: src/routes/+layout.svelte
-msgid "Reconnect your ATProto account"
-msgstr ""
+#~ msgid "Reconnect your Atmosphere account"
+#~ msgstr ""
 
 #: src/routes/+layout.svelte
 msgid "New features need permissions that your current connection is missing. Disconnect and reconnect your account to grant them."
@@ -3234,7 +3232,7 @@ msgstr ""
 #~ msgid "Connect Atmosphere"
 #~ msgstr ""
 
-#~ msgid "Log in to keep your ticks, bookmarks, and comments in your own ATProto repository."
+#~ msgid "Log in to keep your ticks, bookmarks, and comments in your own Atmosphere repository."
 #~ msgstr ""
 
 #~ msgid "<0/> Add tick"
@@ -3455,9 +3453,8 @@ msgstr ""
 #~ msgid "Your ticks stay yours"
 #~ msgstr ""
 
-#: src/routes/+page.svelte
-msgid "Log your climbs on your ATProto identity: the data moves with you across apps."
-msgstr ""
+#~ msgid "Log your climbs on your Atmosphere identity: the data moves with you across apps."
+#~ msgstr ""
 
 #: src/lib/components/shell/app-shell.svelte
 #: src/routes/+page.svelte
@@ -3899,9 +3896,8 @@ msgstr ""
 msgid "Has warnings"
 msgstr ""
 
-#: src/lib/components/atproto-login.svelte
-msgid "You will be redirected to your ATProto provider to log in and authorize Bloknote."
-msgstr ""
+#~ msgid "You will be redirected to your Atmosphere provider to log in and authorize Bloknote."
+#~ msgstr ""
 
 #: src/lib/components/pending-sync-badge.svelte
 msgid "Saved on this device — not yet synced to your Atmosphere account"
@@ -4395,9 +4391,8 @@ msgstr ""
 msgid "You are now on the latest version of Bloknote."
 msgstr ""
 
-#: src/routes/+layout.svelte
-msgid "Your ATProto session has expired"
-msgstr ""
+#~ msgid "Your Atmosphere session has expired"
+#~ msgstr ""
 
 #~ msgid "Your ticks are still visible below, but syncing them needs you to reconnect your account."
 #~ msgstr ""
@@ -4518,13 +4513,13 @@ msgstr ""
 msgid "Hover or click a grade to see its equivalents across all displayed scales."
 msgstr ""
 
-#~ msgid "Subscribed: click to remove the feed from your ATProto repository"
+#~ msgid "Subscribed: click to remove the feed from your Atmosphere repository"
 #~ msgstr ""
 
-#~ msgid "Save the feed subscription to your ATProto repository"
+#~ msgid "Save the feed subscription to your Atmosphere repository"
 #~ msgstr ""
 
-#~ msgid "Remove the feed subscription from your ATProto repository"
+#~ msgid "Remove the feed subscription from your Atmosphere repository"
 #~ msgstr ""
 
 #: src/routes/grade-comparison/alpinism/+page.svelte
@@ -4572,21 +4567,18 @@ msgstr ""
 msgid "Checking your subscription..."
 msgstr ""
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "You are subscribed: recent climbs and edits of this region appear in your ATProto feed."
-msgstr ""
+#~ msgid "You are subscribed: recent climbs and edits of this region appear in your Atmosphere feed."
+#~ msgstr ""
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Unsubscribe"
 msgstr ""
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "Save the subscription to your ATProto repository, or get the feed directly."
-msgstr ""
+#~ msgid "Save the subscription to your Atmosphere repository, or get the feed directly."
+#~ msgstr ""
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "Subscribe on ATProto"
-msgstr ""
+#~ msgid "Subscribe on Atmosphere"
+#~ msgstr ""
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Copied"
@@ -4814,7 +4806,7 @@ msgstr ""
 
 #: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/logbook/+page.svelte
-msgid "Stores your personal climbing activity on the AT Protocol—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
+msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
 msgstr ""
 
 #. 0: day.key; 1: day.count
@@ -4964,7 +4956,7 @@ msgstr ""
 msgid "Log {0} selected items."
 msgstr ""
 
-#~ msgid "Log in to keep your logs, bookmarks, and comments in your own ATProto repository."
+#~ msgid "Log in to keep your logs, bookmarks, and comments in your own Atmosphere repository."
 #~ msgstr ""
 
 #: src/lib/components/geo-heatmap.svelte
@@ -5054,18 +5046,16 @@ msgstr ""
 msgid "Reply"
 msgstr ""
 
-#: src/lib/components/login-prompt-dialog.svelte
-msgid "Your climbs, ratings and bookmarks live on your own ATProto identity: the data moves with you across apps."
-msgstr ""
+#~ msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
+#~ msgstr ""
 
 #: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "Log in"
 msgstr ""
 
-#: src/lib/components/login-prompt-dialog.svelte
-msgid "No account yet? <0>Create one on Bluesky</0> or use any other ATProto provider."
-msgstr ""
+#~ msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
+#~ msgstr ""
 
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "You are already logged in with OpenStreetMap."
@@ -5621,9 +5611,8 @@ msgstr ""
 msgid "{0} logs · {1}%"
 msgstr ""
 
-#: src/routes/+layout.svelte
-msgid "No ATProto handle"
-msgstr ""
+#~ msgid "No Atmosphere handle"
+#~ msgstr ""
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Not part of a list yet."
@@ -5776,4 +5765,48 @@ msgstr ""
 #. 0: totalChildren - shownChildrenCount
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Show more ({0} remaining)"
+msgstr ""
+
+#: src/lib/components/about-dialog.svelte
+msgid "A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from the map, your edits are changesets on OpenStreetMap, and your logbook lives on Atmosphere. Read the <0>documentation</0> for the details."
+msgstr ""
+
+#: src/lib/components/login-prompt-dialog.svelte
+msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
+msgstr ""
+
+#: src/lib/components/login-prompt-dialog.svelte
+msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
+msgstr ""
+
+#: src/lib/components/atproto-login.svelte
+msgid "You will be redirected to your Atmosphere provider to log in and authorize Bloknote."
+msgstr ""
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "You are subscribed: recent climbs and edits of this region appear in your Atmosphere feed."
+msgstr ""
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "Save the subscription to your Atmosphere repository, or get the feed directly."
+msgstr ""
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "Subscribe on Atmosphere"
+msgstr ""
+
+#: src/routes/+page.svelte
+msgid "Log your climbs on your Atmosphere identity: the data moves with you across apps."
+msgstr ""
+
+#: src/routes/+layout.svelte
+msgid "No Atmosphere handle"
+msgstr ""
+
+#: src/routes/+layout.svelte
+msgid "Reconnect your Atmosphere account"
+msgstr ""
+
+#: src/routes/+layout.svelte
+msgid "Your Atmosphere session has expired"
 msgstr ""

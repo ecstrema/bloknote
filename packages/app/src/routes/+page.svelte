@@ -37,7 +37,7 @@
     {
       icon: "icon-[lucide--notebook-pen]",
       title: "Your logs stay yours",
-      text: "Log your climbs on your ATProto identity: the data moves with you across apps.",
+      text: "Log your climbs on your Atmosphere identity: the data moves with you across apps.",
     },
     {
       icon: "icon-[lucide--stethoscope]",
