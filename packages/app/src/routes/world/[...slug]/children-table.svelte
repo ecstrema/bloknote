@@ -18,6 +18,7 @@
   import RouteRating from "#components/route-rating.svelte";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import { goto } from "$app/navigation";
+  import { Button } from "#components/ui/button/index.js";
 
   const {
     item = $bindable(),
@@ -60,6 +61,23 @@
   const routeSlugs = $derived(allChildren?.route ?? []);
   const gymSlugs = $derived(allChildren?.gym ?? []);
   const otherSlugs = $derived(allChildren?.other ?? []);
+
+  // Hard cap on rendered rows (issue #520): a badly-tagged place can hold thousands of direct
+  // children and rendering all of them mounts just as many components. Browsing shows a capped
+  // window with a "show more" button; searching always shows every match.
+  const CHILDREN_PAGE = 100;
+  const CHILDREN_STEP = 200;
+  let shownChildren = $state(CHILDREN_PAGE);
+  const searching = $derived(searchState.active);
+  const capped = (slugs: string[]) => (searching ? slugs : slugs.slice(0, shownChildren));
+  const totalChildren = $derived(areaSlugs.length + routeSlugs.length + gymSlugs.length + otherSlugs.length);
+  const shownChildrenCount = $derived(
+    [areaSlugs, routeSlugs, gymSlugs, otherSlugs].reduce(
+      (count, slugs) => count + Math.min(slugs.length, shownChildren),
+      0,
+    ),
+  );
+
   const hasChildren = $derived(
     areaSlugs.length > 0 || routeSlugs.length > 0 || gymSlugs.length > 0 || otherSlugs.length > 0,
   );
@@ -93,7 +111,7 @@
   <h2 class="text-lg font-semibold">Areas</h2>
   <Table.Root>
     <Table.Body>
-      {#each areaSlugs as slug (slug)}
+      {#each capped(areaSlugs) as slug (slug)}
         {#if visible(slug)}
         {const child = $derived(itemChildren[slug]!)}
         <Table.Row
@@ -144,7 +162,7 @@
   <h2 class="text-lg font-semibold">Routes</h2>
   <Table.Root>
     <Table.Body>
-      {#each routeSlugs as slug (slug)}
+      {#each capped(routeSlugs) as slug (slug)}
         {#if visible(slug)}
         {const child = $derived(itemChildren[slug]!)}
         {const routeTags = $derived((child.feature as OsmFeature).tags || {})}
@@ -202,7 +220,7 @@
   <h2 class="text-lg font-semibold">Climbing gyms</h2>
   <Table.Root>
     <Table.Body>
-      {#each gymSlugs as slug (slug)}
+      {#each capped(gymSlugs) as slug (slug)}
         {#if visible(slug)}
         {const child = $derived(itemChildren[slug]!)}
         <Table.Row
@@ -232,7 +250,7 @@
   <h2 class="text-lg font-semibold">Other places</h2>
   <Table.Root>
     <Table.Body>
-      {#each otherSlugs as slug (slug)}
+      {#each capped(otherSlugs) as slug (slug)}
         {#if visible(slug)}
         {const child = $derived(itemChildren[slug]!)}
         <Table.Row
@@ -254,6 +272,12 @@
       {/each}
     </Table.Body>
   </Table.Root>
+{/if}
+
+{#if !searching && shownChildrenCount < totalChildren}
+  <Button variant="outline" size="sm" onclick={() => (shownChildren += CHILDREN_STEP)}>
+    Show more ({totalChildren - shownChildrenCount} remaining)
+  </Button>
 {/if}
 
 {#if !hasChildren}

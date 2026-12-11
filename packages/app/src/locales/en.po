@@ -5765,3 +5765,8 @@ msgstr "Remove opinion"
 #: src/routes/settings/logbook/logbook-chart-card.svelte
 msgid "Drag to resize the chart, double-click to reset"
 msgstr "Drag to resize the chart, double-click to reset"
+
+#. 0: totalChildren - shownChildrenCount
+#: src/routes/world/[...slug]/children-table.svelte
+msgid "Show more ({0} remaining)"
+msgstr "Show more ({0} remaining)"

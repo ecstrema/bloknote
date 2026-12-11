@@ -288,6 +288,25 @@ fn keeps_the_full_geometry_and_node_ids_of_cliff_ways() {
     assert_eq!(point.name.as_deref(), Some("Big Cliff"));
 }
 
+#[test]
+fn rounds_cliff_coordinates_to_six_decimals() {
+    // The regional cliffs.json files are the biggest per-visit download: coordinates beyond
+    // ~1 cm of precision only bloat them (issues #519, #521)
+    let way = json!({
+        "type": "way", "id": 71, "nodes": [11, 12],
+        "tags": { "natural": "cliff" },
+        "geometry": [
+            { "lon": 2.6000004, "lat": 48.400000123 },
+            { "lon": 2.61000008, "lat": 48.41000008 }
+        ]
+    });
+    let point = crate::cliffs::to_cliff_point(way.as_object().unwrap()).unwrap();
+    // The representative point is the middle of the geometry
+    assert_eq!(point.lon, 2.61);
+    assert_eq!(point.lat, 48.41);
+    assert_eq!(point.geometry.unwrap(), vec![[2.6, 48.4], [2.61, 48.41]]);
+}
+
 fn way(id: i64, nodes: &[i64], tags: &[(&str, &str)]) -> Obj {
     let mut el = json!({ "type": "way", "id": id, "nodes": nodes });
     let tags: serde_json::Map<String, serde_json::Value> =

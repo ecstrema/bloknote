@@ -1254,6 +1254,29 @@
     }
   }
 
+  /**
+   * Feeds the children of the visited place (already fetched by the page) into the map cache in
+   * one shot: the map then shows the crags and routes of the current place instantly, before the
+   * whole dataset is downloaded and at any dataset state (issue #521). Later viewport queries
+   * simply overwrite the same slugs.
+   */
+  function feedPageElements(map: MapLibreMap, children: Record<string, OsmFeature | GeographicFolderElement>) {
+    let added = false;
+    for (const [slug, feature] of Object.entries(children)) {
+      if (feature.type === "geographic" || loadedSlugs.has(slug)) continue;
+      const element = featureToMapElement(slug, feature as OsmFeature, getFallbackCoordinates(slug));
+      if (!element) continue;
+      element.properties.dimmed = dimMatches !== undefined && !dimMatches.has(slug);
+      featureCache.set(slug, element);
+      loadedSlugs.add(slug);
+      added = true;
+    }
+    if (added) {
+      setElementsSourceData(map);
+      applySearchDimming(map);
+    }
+  }
+
   function updateOrAddElement(
     map: MapLibreMap,
     slug: string,
@@ -1774,6 +1797,9 @@
   let {
     currentSlug = "",
     currentFeature,
+    /** Children of the visited place, from the page data that is already fetched: they feed the
+     * map cache right away, before the whole dataset is downloaded (issue #521) */
+    childrenFeatures = {},
     coordinates,
     fallbackCoordinates,
     bounds,
@@ -1800,6 +1826,7 @@
   }: {
     currentSlug?: string;
     currentFeature?: OsmFeature | GeographicFolderElement | undefined;
+    childrenFeatures?: Record<string, OsmFeature | GeographicFolderElement>;
     coordinates?: { lat: number; lon: number } | undefined;
     fallbackCoordinates?: { lat: number; lon: number } | undefined;
     bounds?: { x0: number; x1: number; y0: number; y1: number } | undefined;
@@ -2012,6 +2039,7 @@
       // below then queries the viewport it lands on, not the world view it starts from
       moveToTarget();
       syncLocalNodes(map);
+      feedPageElements(map, childrenFeatures);
       if (currentFeature && currentFeature.type !== "geographic") {
         updateOrAddElement(map, currentSlug, currentFeature as OsmFeature, fallbackCoordinates);
       }
@@ -2070,6 +2098,13 @@
   $effect(() => {
     if (currentSlug && currentFeature && currentFeature.type !== "geographic" && shared?.map) {
       updateOrAddElement(shared.map, currentSlug, currentFeature as OsmFeature, fallbackCoordinates);
+    }
+  });
+
+  // Each visited place feeds its children into the map as the page data arrives (issue #521)
+  $effect(() => {
+    if (attached && shared?.map && Object.keys(childrenFeatures).length > 0) {
+      feedPageElements(shared.map, childrenFeatures);
     }
   });
 

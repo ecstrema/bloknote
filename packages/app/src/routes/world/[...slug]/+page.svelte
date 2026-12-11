@@ -231,6 +231,12 @@
     };
   });
 
+  // Children of the visited place as raw features: the map feeds them into its cache right away,
+  // before the whole dataset is downloaded (issue #521)
+  const childrenFeatures = $derived.by(() =>
+    Object.fromEntries(Object.entries(item.children ?? {}).map(([slug, child]) => [slug, child.feature])),
+  );
+
   const companionSlugs = $derived.by(() => {
     const children = isNodeRoutePart
       ? parentChildren
@@ -557,6 +563,7 @@
           class="h-[calc(100dvh-13rem)] min-h-80 shrink-0"
           currentSlug={itemSlug}
           currentFeature={item.feature}
+          {childrenFeatures}
           {coordinates}
           {fallbackCoordinates}
           {bounds}

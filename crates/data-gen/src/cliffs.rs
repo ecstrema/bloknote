@@ -374,6 +374,13 @@ fn geometry_points(value: &serde_json::Value) -> Option<Vec<[f64; 2]>> {
         .collect::<Option<Vec<[f64; 2]>>>()
 }
 
+/// Rounds a coordinate to 6 decimals (~1 cm): the Overpass cache carries 7 decimals while the map
+/// cannot display sub-centimeter positions, and the shorter numbers shrink the biggest per-visit
+/// download, the regional cliffs.json (issues #519, #521).
+fn round6([lon, lat]: [f64; 2]) -> [f64; 2] {
+    [(lon * 1e6).round() / 1e6, (lat * 1e6).round() / 1e6]
+}
+
 /// Converts an Overpass element to a CliffPoint (cliffs.ts toCliffPoint): the representative point
 /// is the middle of the geometry, and cliff ways keep their full line geometry with the node ids
 /// so the app draws and edits them from the static files alone (issues #246, #473).
@@ -385,13 +392,14 @@ pub(crate) fn to_cliff_point(el: &Obj) -> Option<CliffPoint> {
             .and_then(|m| m.as_array())
             .and_then(|members| members.iter().find_map(|member| member.get("geometry").and_then(geometry_points))),
         _ => None,
-    };
+    }
+    .map(|points| points.iter().map(|p| round6(*p)).collect());
     let coordinates = if el_type(el) == "node" {
         [el.get("lon")?.as_f64()?, el.get("lat")?.as_f64()?]
     } else {
         geometry.as_ref().and_then(|g| g.get(g.len() / 2)).copied()?
     };
-    let [lon, lat] = coordinates;
+    let [lon, lat] = round6(coordinates);
     let tags = crate::types::el_tags(el).unwrap_or_default();
     // Cliff ways carry their full geometry and their node ids so the map can draw and edit them
     // without downloading anything from the OSM API (issues #246, #473); relations fall back to
