@@ -18,8 +18,9 @@
   import { browser } from "$app/env";
 
   // Another climber's logbook (issue #516): a ?did= param (DID or handle) shows their public
-  // logs read-only instead of the local logbook
-  const remoteDid = $derived(page.url.searchParams.get("did") || undefined);
+  // logs read-only instead of the local logbook. The param is client-only: the page is
+  // prerendered, where searchParams is unavailable.
+  const remoteDid = $derived(browser ? (page.url.searchParams.get("did") || undefined) : undefined);
 
   let filter = $state<LogbookFilter | undefined>(
     browser ? readLogbookFilterFromParams(page.url.searchParams) : undefined,
