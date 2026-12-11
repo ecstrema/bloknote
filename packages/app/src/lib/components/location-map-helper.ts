@@ -17,16 +17,20 @@ export const VECTOR_STYLE = "https://tiles.openfreemap.org/styles/liberty";
  */
 export const CLIFFS_MIN_ZOOM = 18;
 
-export function partitionMapElements(features: MapElementFeature[]): {
+/** Whether a feature is drawn as a clustered point marker (routes, empty areas/sectors, gyms) */
+export function isClusteredElement(feature: MapElementFeature): boolean {
+  const type = feature.properties.elementType;
+  return feature.geometry.type === "Point" && (type === "route" || type === "area" || type === "gym");
+}
+
+export function partitionMapElements(features: Iterable<MapElementFeature>): {
   clustered: MapElementFeature[];
   other: MapElementFeature[];
 } {
   const clustered: MapElementFeature[] = [];
   const other: MapElementFeature[] = [];
   for (const feature of features) {
-    const type = feature.properties.elementType;
-    const pointMarker = feature.geometry.type === "Point" && (type === "route" || type === "area" || type === "gym");
-    (pointMarker ? clustered : other).push(feature);
+    (isClusteredElement(feature) ? clustered : other).push(feature);
   }
   return { clustered, other };
 }

@@ -18,7 +18,7 @@
   import { resolve } from "$app/paths";
   import { dataClient } from "#lib/data/network/data-client.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
-  import type { MapElementFeature, MapElementFeatureCollection, TopLevelPoint } from "#lib/data/db/types.js";
+  import type { MapElementFeature, TopLevelPoint } from "#lib/data/db/types.js";
   import type { Feature, FeatureCollection } from "geojson";
   import { FEATURE_COLORS, computeSectorStats, type SectorStats } from "@bloknote/osm-climbing";
   import type { OsmFeature, OsmNode } from "osm-api";
@@ -38,6 +38,7 @@
     clusterPieImage,
     featureToMapElement,
     formatPopupHtml,
+    isClusteredElement,
     partitionMapElements,
     PIE_PIXEL_RATIO,
     VECTOR_STYLE,
@@ -97,12 +98,14 @@
    * collection once the camera spans the world — clustering needs every point — or the features
    * of the visited viewports, pruned as the camera moves, so the main thread holds one screen of
    * features instead of the ~100k of the whole dataset.
+   *
+   * This Map is the single source of truth: the map sources are pushed straight from it
+   * (setElementsSourceData). Do not keep a separate snapshot of its features in a reassigned
+   * module `let`: the i18n transform makes such a variable's object literal read reactive state,
+   * so the compiler turns it into a derived signal — and effects writing it while also reading it
+   * loop forever (effect_update_depth_exceeded).
    */
   const featureCache = new Map<string, MapElementFeature>();
-  let cachedCollection: MapElementFeatureCollection = { type: "FeatureCollection", features: [] };
-  function refreshCachedCollection() {
-    cachedCollection = { type: "FeatureCollection", features: [...featureCache.values()] };
-  }
   const loadedSlugs = new Set<string>();
   let sharedColorMode: "grade" | "type" | "both" = "both";
   /** Slugs currently selected through the sidebar (or a map lasso), highlighted on the map */
@@ -655,8 +658,8 @@
     }
   }
 
-  function setElementsSourceData(map: MapLibreMap, collection: MapElementFeatureCollection) {
-    const { clustered, other } = partitionMapElements(collection.features);
+  function setElementsSourceData(map: MapLibreMap) {
+    const { clustered, other } = partitionMapElements(featureCache.values());
     map.getSource<GeoJSONSource>("climbing-elements")?.setData({ type: "FeatureCollection", features: other });
     map.getSource<GeoJSONSource>("route-clusters")?.setData({ type: "FeatureCollection", features: clustered });
   }
@@ -770,18 +773,17 @@
    */
   function applySearchDimming(map: MapLibreMap) {
     const matches = dimMatches;
-    const clusteredBefore = new Set(partitionMapElements(cachedCollection.features).clustered);
     let clusteredChanged = false;
     let otherChanged = false;
-    for (const f of cachedCollection.features) {
+    for (const f of featureCache.values()) {
       const dimmed = matches !== undefined && !matches.has(f.properties.slug);
       if (Boolean(f.properties.dimmed) !== dimmed) {
         f.properties.dimmed = dimmed;
-        if (clusteredBefore.has(f)) clusteredChanged = true;
+        if (isClusteredElement(f)) clusteredChanged = true;
         else otherChanged = true;
       }
     }
-    const { clustered, other } = partitionMapElements(cachedCollection.features);
+    const { clustered, other } = partitionMapElements(featureCache.values());
     // Each source is only re-pushed when one of its features changed: pushing the clustered route
     // source recomputes the clustering of every route, which is far too slow to do for nothing
     // (issue #279)
@@ -811,7 +813,7 @@
     if (!map.getSource("climbing-elements")) {
       map.addSource("climbing-elements", {
         type: "geojson",
-        data: cachedCollection,
+        data: { type: "FeatureCollection", features: [] },
         tolerance: 0.5,
       });
     }
@@ -1159,8 +1161,7 @@
         },
       })),
     );
-    refreshCachedCollection();
-    setElementsSourceData(map, cachedCollection);
+    setElementsSourceData(map);
     applySearchDimming(map);
   }
 
@@ -1207,9 +1208,8 @@
       loadedBbox = queryBbox;
       fullCollectionLoaded = false;
     }
-    refreshCachedCollection();
+    setElementsSourceData(map);
     allElementsLoaded = true;
-    setElementsSourceData(map, cachedCollection);
     applySearchDimming(map);
   }
 
@@ -1250,8 +1250,7 @@
       }
     }
     if (pruned) {
-      refreshCachedCollection();
-      setElementsSourceData(map, cachedCollection);
+      setElementsSourceData(map);
     }
   }
 
@@ -1266,7 +1265,7 @@
       // Do not overwrite an existing sector contour with an area point!
       if (feature.tags?.name) {
         existingFeature.properties.name = feature.tags.name;
-        setElementsSourceData(map, cachedCollection);
+        setElementsSourceData(map);
       }
       return;
     }
@@ -1276,8 +1275,7 @@
     element.properties.dimmed = dimMatches !== undefined && !dimMatches.has(slug);
     featureCache.set(slug, element);
     loadedSlugs.add(slug);
-    refreshCachedCollection();
-    setElementsSourceData(map, cachedCollection);
+    setElementsSourceData(map);
   }
 
   function updateElementCoordinates(map: MapLibreMap, slug: string, coords: { lat: number; lon: number }) {
@@ -1286,7 +1284,7 @@
       const [curLon, curLat] = existing.geometry.coordinates;
       if (curLon !== coords.lon || curLat !== coords.lat) {
         existing.geometry.coordinates = [coords.lon, coords.lat];
-        setElementsSourceData(map, cachedCollection);
+        setElementsSourceData(map);
       }
     }
   }
@@ -1923,12 +1921,10 @@
 
   function getEffectiveCoordinates(): { lat: number; lon: number } | undefined {
     const cleanSlug = currentSlug.replace(/^world\//, "");
-    const feat = cachedCollection.features.find(
-      (f) =>
-        f.properties.slug === currentSlug ||
-        f.properties.slug === cleanSlug ||
-        f.properties.slug === `world/${cleanSlug}`,
-    );
+    const feat =
+      featureCache.get(currentSlug) ??
+      featureCache.get(cleanSlug) ??
+      featureCache.get(`world/${cleanSlug}`);
     const isSector = feat?.properties.elementType === "sector";
     if (isSector && (shared?.map?.getZoom() ?? 15) >= 13) {
       return undefined;
@@ -1955,13 +1951,11 @@
   function isCurrentCliff(): boolean {
     if (currentFeature && (currentFeature as OsmFeature).tags?.natural === "cliff") return true;
     const cleanSlug = currentSlug.replace(/^world\//, "");
-    return cachedCollection.features.some(
-      (f) =>
-        f.properties.elementType === "cliff" &&
-        (f.properties.slug === currentSlug ||
-          f.properties.slug === cleanSlug ||
-          f.properties.slug === `world/${cleanSlug}`),
-    );
+    const feat =
+      featureCache.get(currentSlug) ??
+      featureCache.get(cleanSlug) ??
+      featureCache.get(`world/${cleanSlug}`);
+    return feat?.properties.elementType === "cliff";
   }
 
   function updateDraggableMarker() {
@@ -2127,7 +2121,7 @@
     if (!attached || !map || !source) return;
     const cleanSlug = currentSlug.replace(/^world\//, "");
     const companion = companionLookup[cleanSlug] ?? companionLookup[currentSlug];
-    const other = companion ? cachedCollection.features.find((f) => f.properties.slug === companion) : undefined;
+    const other = companion ? featureCache.get(companion) : undefined;
     const otherCoords =
       other && other.geometry.type === "Point" ? (other.geometry.coordinates as [number, number]) : undefined;
     if (!coordinates || !otherCoords) {
