@@ -25,6 +25,7 @@
   import { i18n, locales, localeNames, setLocale } from "#lib/i18n.svelte.js";
   import * as Popover from "#components/ui/popover/index.js";
   import * as Table from "#components/ui/table/index.js";
+  import AccountsTab from "./accounts-tab.svelte";
 
   // Reference grades of each discipline, converted into every scale to build the examples (issue #223)
   const REFERENCE_GRADES: Record<
@@ -166,34 +167,13 @@
   </div>
 {/snippet}
 
-  <section
-    class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
-  >
-    <div>
-      <h2 class="font-medium">Appearance</h2>
-      <p class="mt-1 text-sm text-muted-foreground">Theme</p>
-    </div>
-    <Select
-      aria-label="Theme"
-      bind:value={
-        () => userPrefersMode.current,
-        (mode) => {
-          setMode(mode);
-          void atproto.saveSettings({ mode });
-        }
-      }
-    >
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-      <option value="system">System</option>
-    </Select>
-  </section>
+  <h2 class="pb-3 text-lg font-semibold">App</h2>
 
   <section
     class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
   >
     <div>
-      <h2 class="font-medium">Language</h2>
+      <h3 class="font-medium">Language</h3>
       <p class="mt-1 text-sm text-muted-foreground">
         Language of the interface and of the names of the regions
       </p>
@@ -239,7 +219,30 @@
     class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
   >
     <div>
-      <h2 class="font-medium">Units</h2>
+      <h3 class="font-medium">Appearance</h3>
+      <p class="mt-1 text-sm text-muted-foreground">Theme</p>
+    </div>
+    <Select
+      aria-label="Theme"
+      bind:value={
+        () => userPrefersMode.current,
+        (mode) => {
+          setMode(mode);
+          void atproto.saveSettings({ mode });
+        }
+      }
+    >
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+      <option value="system">System</option>
+    </Select>
+  </section>
+
+  <section
+    class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
+  >
+    <div>
+      <h3 class="font-medium">Units</h3>
       <p class="mt-1 text-sm text-muted-foreground">
         Units used to display temperatures and heights. The heights you enter in feet are still
         written in metres to OpenStreetMap.
@@ -255,10 +258,34 @@
   </section>
 
   <section
-    class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,24rem)] sm:items-start"
+    class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
   >
     <div>
-      <h2 class="font-medium">Grading scales</h2>
+      <h3 class="font-medium">Data usage</h3>
+      <p class="mt-1 text-sm text-muted-foreground">
+        When enabled, Bloknote does not automatically download the full climbing
+        dataset. Areas load as you visit them, so search may only include areas
+        you have already opened. You can still download all data from the
+        About page when you need complete search coverage.
+      </p>
+    </div>
+    <label class="flex min-h-10 items-center gap-3 text-sm">
+      <input
+        type="checkbox"
+        class="size-4 accent-primary"
+        bind:checked={settings.lowData}
+      />
+      Low data usage
+    </label>
+  </section>
+
+  <h2 class="border-t pt-6 pb-3 text-lg font-semibold">Climbing</h2>
+
+  <section
+    class="grid gap-4 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,24rem)] sm:items-start"
+  >
+    <div>
+      <h3 class="font-medium">Grading scales</h3>
       <p class="mt-1 text-sm text-muted-foreground">
         Tick the scales you understand: grades in them are shown as written.
         Grades in the others are translated to the preferred scale of their
@@ -304,25 +331,7 @@
     </div>
   </section>
 
-  <section
-    class="grid gap-4 border-y py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
-  >
-    <div>
-      <h2 class="font-medium">Data usage</h2>
-      <p class="mt-1 text-sm text-muted-foreground">
-        When enabled, Bloknote does not automatically download the full climbing
-        dataset. Areas load as you visit them, so search may only include areas
-        you have already opened. You can still download all data from the
-        sidebar when you need complete search coverage.
-      </p>
-    </div>
-    <label class="flex min-h-10 items-center gap-3 text-sm">
-      <input
-        type="checkbox"
-        class="size-4 accent-primary"
-        bind:checked={settings.lowData}
-      />
-      Low data usage
-    </label>
-  </section>
+  <h2 class="border-t pt-6 pb-3 text-lg font-semibold">Accounts</h2>
+
+  <AccountsTab />
 

@@ -38,9 +38,9 @@
   /** The name of the current section or docs page, shown in the header (issue #497) */
   const sectionName = $derived.by(() => {
     const id = page.route?.id ?? "";
-    if (id === "/settings/account") return "Account";
     if (id === "/settings/logbook") return "Logbook";
     if (id === "/settings") return "Settings";
+    if (id === "/about") return "About";
     if (id === "/docs/[section]") {
       const section = DOC_SECTIONS.find((s) => s.id === (page.params as { section?: string }).section);
       return section ? `Docs · ${section.title}` : "Docs";

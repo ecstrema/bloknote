@@ -178,7 +178,7 @@
       .disconnect()
       .then(() => (handle ? atproto.signIn(handle) : Promise.reject(new Error("No Atmosphere handle"))))
       .catch(() => {
-        if (handle) window.location.href = resolve("/settings/account");
+        if (handle) window.location.href = resolve("/settings");
       });
   }
 

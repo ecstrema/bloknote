@@ -286,8 +286,8 @@
     {#if !atproto.configured}
       <p class="text-xs text-muted-foreground">
         Connect your Atmosphere account in the
-        <a href={resolve("/settings/account")} class="text-primary underline underline-offset-2">Account</a>
-        tab to import logs.
+        <a href={resolve("/settings")} class="text-primary underline underline-offset-2">Accounts</a>
+        section of the settings to import logs.
       </p>
     {/if}
 

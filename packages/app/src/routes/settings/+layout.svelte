@@ -9,13 +9,11 @@
 
   const { children }: { children: Snippet } = $props();
 
-  // Legacy links and in-flight OAuth logins still point to /settings?tab=account
+  // Legacy links and in-flight OAuth logins still point to /settings?tab=account: the accounts
+  // moved into the settings page itself (issue #613)
   $effect(() => {
-    const pathname = page.url.pathname;
-    const isAccount = pathname === resolve("/settings/account");
-    const isLogbook = pathname === resolve("/settings/logbook");
-    if (!isAccount && !isLogbook && ["account", "accounts"].includes(page.url.searchParams.get("tab") ?? "")) {
-      void goto(resolve("/settings/account"), { replace: true });
+    if (["account", "accounts"].includes(page.url.searchParams.get("tab") ?? "")) {
+      void goto(resolve("/settings"), { replace: true });
     }
   });
 </script>

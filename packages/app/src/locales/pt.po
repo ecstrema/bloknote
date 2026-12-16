@@ -246,7 +246,6 @@ msgid "<0/> Back"
 msgstr "<0/> Voltar"
 
 #: src/lib/components/shell/app-shell.svelte
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "Settings"
 msgstr "Configurações"
 
@@ -341,6 +340,7 @@ msgstr "Esta tag já existe"
 #: src/lib/components/shell/sidebar/app-sidebar-node.svelte
 #: src/lib/components/shell/sidebar/within-place-input.svelte
 #: src/lib/components/topo/topo-overlay.svelte
+#: src/routes/about/+page.svelte
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/settings/downloads/+page.svelte
 #: src/routes/settings/logbook/logbook-bar-chart.svelte
@@ -856,6 +856,7 @@ msgstr "Sistemas de graduação"
 
 #: src/lib/components/commons-topo.svelte
 #: src/lib/components/commons-topo.svelte
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Images"
 msgstr "Imagens"
@@ -946,8 +947,6 @@ msgstr "Desenhando: {0}. Toque na imagem para adicionar pontos, arraste os ponto
 msgid "Drag a route onto the image to place its start, or tap a route to draw its path:"
 msgstr "Arraste uma via para a imagem para posicionar seu início, ou toque em uma via para desenhar seu traçado:"
 
-#: src/lib/components/shell/app-shell.svelte
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Account"
 msgstr "Conta"
@@ -1456,8 +1455,10 @@ msgstr[2] "# elementos modificados"
 
 #. 0: days
 #. 0: days
+#. 0: days
 #: src/lib/components/about-dialog.svelte
 #: src/routes/+layout.svelte
+#: src/routes/about/+page.svelte
 msgid "{0} days ago"
 msgstr "{0} dias atrás"
 
@@ -1745,7 +1746,6 @@ msgid "<0/> Log in with OpenStreetMap"
 msgstr "<0/> Entrar com OpenStreetMap"
 
 #: src/lib/components/shell/app-shell.svelte
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "Logbook"
 msgstr "Diário"
 
@@ -2037,6 +2037,7 @@ msgid "Commented"
 msgstr "Comentado"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Search"
 msgstr "Pesquisar"
@@ -2287,57 +2288,73 @@ msgid "<0/> Matching routes in their crags... {0}/{1} <1/>"
 msgstr "<0/> A corresponder vias nos seus crags... {0}/{1} <1/>"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "About Bloknote"
 msgstr "Sobre o Bloknote"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Full dataset downloaded"
 msgstr "Conjunto de dados completo descarregado"
 
 #. 0: Math.min(100, Math.round((localDb.loaded / localDb.total) * 100))
+#. 0: Math.min(100, Math.round((localDb.loaded / localDb.total) * 100))
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Downloading… {0}%"
 msgstr "A descarregar… {0} %"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Downloading…"
 msgstr "A descarregar…"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Local storage unavailable"
 msgstr "Armazenamento local indisponível"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Only the pages you visited are stored"
 msgstr "Só as páginas que visitou são guardadas"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Version"
 msgstr "Versão"
 
 #. 0: dataAgeLabel(); 1: localDb.dataVersion ?? "none"
+#. 0: dataAgeLabel(); 1: localDb.dataVersion ?? "none"
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "<0>Climbing data</0> from {0} (version {1})"
 msgstr "<0>Dados de escalada</0> de {0} (versão {1})"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Checking…"
 msgstr "A verificar…"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Check for updates"
 msgstr "Verificar atualizações"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Reload to update"
 msgstr "Recarregue para atualizar"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Download new climbing data"
 msgstr "Descarregar novos dados de escalada"
 
 #. 0: checkedLabel
+#. 0: checkedLabel
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Everything is up to date (checked at {0})."
 msgstr "Tudo está atualizado (verificado às {0})."
 
@@ -3313,22 +3330,27 @@ msgid "You are now on the latest version of Bloknote."
 msgstr "Está agora na versão mais recente do Bloknote."
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Delete all downloaded climbing data? It will be re-downloaded from scratch."
 msgstr "Eliminar todos os dados de escalada descarregados? Serão descarregados de novo do zero."
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Reset the app? Offline caching is disabled and the page reloads from the network."
 msgstr "Reiniciar a aplicação? A cache offline é desativada e a página recarrega da rede."
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Clear downloaded data"
 msgstr "Limpar os dados descarregados"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Reset the app"
 msgstr "Reiniciar a aplicação"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "Clearing the data forces a full redownload on the next load. Resetting the app additionally disables offline caching (the service worker) and drops the cached app files."
 msgstr "Limpar os dados força um novo descarregamento completo no próximo carregamento. Reiniciar a aplicação desativa adicionalmente a cache offline (o service worker) e descarta os ficheiros da aplicação em cache."
 
@@ -3371,14 +3393,17 @@ msgid "Try again"
 msgstr "Tentar novamente"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "<0/> Star on GitHub"
 msgstr "<0/> Dê uma estrela no GitHub"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "<0/> Report an issue"
 msgstr "<0/> Comunicar um problema"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "<0/> Join the chat"
 msgstr "<0/> Junte-se ao chat"
 
@@ -4739,80 +4764,100 @@ msgstr "Arraste para redimensionar o mapa, duplo clique para repor"
 msgid "Move to new sector..."
 msgstr "Mover para um novo setor..."
 
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-msgid "Downloads"
-msgstr "Descargas"
+#~ msgid "Downloads"
+#~ msgstr "Descargas"
 
 #: src/lib/components/topo/topo-viewer.svelte
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Make images available offline"
 msgstr "Tornar as imagens disponíveis offline"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Bloknote app"
 msgstr "Aplicação Bloknote"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Bloknote data"
 msgstr "Dados Bloknote"
 
+#: src/routes/about/+page.svelte
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Storage usage"
 msgstr "Utilização do armazenamento"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Storage usage is not available in this browser."
 msgstr "A utilização do armazenamento não está disponível neste navegador."
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Search a place…"
 msgstr "Pesquisar um lugar…"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Search a place"
 msgstr "Pesquisar um lugar"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "The climbing dataset is not downloaded yet: download it from the sidebar first to pick places here."
 msgstr "O conjunto de dados de escalada ainda não foi descarregado: descarregue-o primeiro na barra lateral para escolher lugares aqui."
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "No place matches."
 msgstr "Nenhum lugar corresponde."
 
 #. 0: availableCount; 1: images.length
+#. 0: availableCount; 1: images.length
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "{0} of {1} images already available"
 msgstr "{0} de {1} imagens já disponíveis"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "This place has no Commons images to download."
 msgstr "Este lugar não tem imagens da Commons para descarregar."
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "All images downloaded"
 msgstr "Todas as imagens descarregadas"
 
 #. 0: progress.done; 1: progress.total
+#. 0: progress.done; 1: progress.total
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Downloading {0}/{1}…"
 msgstr "A descarregar {0}/{1}…"
 
 #. 0: images.length - availableCount
+#. 0: images.length - availableCount
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Download {0} images"
 msgstr "Descarregar {0} imagens"
 
 #. 0: failures
+#. 0: failures
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "{0} failed"
 msgstr "{0} falharam"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Images available offline"
 msgstr "Imagens disponíveis offline"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "What Bloknote keeps on this device: the app itself with the cached map tiles, the downloaded climbing dataset, and the images made available offline. The free space is the browser's own estimate of what it will still let this site store."
 msgstr "O que o Bloknote mantém neste dispositivo: a própria aplicação com as peças de mapa em cache, o conjunto de dados de escalada descarregado, e as imagens tornadas disponíveis offline. O espaço livre é a estimativa do próprio navegador do que ainda deixará este site guardar."
@@ -5140,6 +5185,7 @@ msgctxt "The number of rope pitches of a multi-pitch route"
 msgid "Pitches"
 msgstr "Cordadas"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgctxt "Storage space still available on the device"
 msgid "Free space"
@@ -5183,14 +5229,17 @@ msgstr "Métrico (m, °C)"
 msgid "Imperial (ft, °F)"
 msgstr "Imperial (ft, °F)"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Map tiles"
 msgstr "Mosaicos do mapa"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "<0/> Computing the storage usage…"
 msgstr "<0/> A calcular a utilização do armazenamento…"
 
+#: src/routes/about/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
 msgstr "Escolha uma região para colocar em cache as imagens da Wikimedia Commons de todas as suas escaladas. As imagens descarregadas são guardadas no dispositivo e mostradas mesmo sem ligação."
@@ -5210,6 +5259,7 @@ msgid "Connected as <0/> · <1>Profile</1> · <2>Changesets</2>"
 msgstr "Ligado como <0/> · <1>Perfil</1> · <2>Changesets</2>"
 
 #: src/lib/components/about-dialog.svelte
+#: src/routes/about/+page.svelte
 msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
 msgstr "Um diretório de escalada livre e de código aberto construído sobre o OpenStreetMap. Os seus dados continuam seus, e as melhorias que faz aqui ficam visíveis em direto em várias outras aplicações. Leia a <0>documentação</0> para os detalhes."
 
@@ -5241,9 +5291,21 @@ msgstr "Avaliado"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Could not delete the rating."
-msgstr "Não foi possível remover a avaliação."
+msgstr ""
 
 #: src/routes/world/[...slug]/route-activity.svelte
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Remove your rating"
-msgstr "Remover a sua avaliação"
+msgstr ""
+
+#: src/lib/components/shell/app-shell.svelte
+msgid "About"
+msgstr ""
+
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
+msgid "<0/> Logbook"
+msgstr ""
+
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
+msgid "<0/> Settings"
+msgstr ""

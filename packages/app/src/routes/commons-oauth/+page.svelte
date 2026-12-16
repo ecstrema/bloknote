@@ -26,6 +26,6 @@
   <h1 class="text-xl font-semibold">Wikimedia sign-in</h1>
   <p class="mt-3 text-sm text-muted-foreground" role="status">{message}</p>
   {#if failed}
-    <Button class="mt-6" href={resolve("/settings/account")} variant="outline">Back to the account page</Button>
+    <Button class="mt-6" href={resolve("/settings")} variant="outline">Back to the settings</Button>
   {/if}
 </main>

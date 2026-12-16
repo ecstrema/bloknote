@@ -426,14 +426,14 @@
               </Button>
             {/if}
             {#if images.length > 0}
-              <!-- Make the images of this place available offline (issue #579): opens the downloads
-                   page with this place preselected -->
+              <!-- Make the images of this place available offline (issue #579): opens the
+                   downloads section of the About page with this place preselected -->
               <Button
                 size="icon-sm"
                 variant="outline"
                 title="Make images available offline"
                 aria-label="Make images available offline"
-                onclick={() => void goto(`${resolve("/settings/downloads")}?images=${encodeURIComponent(featureSlug)}`)}
+                onclick={() => void goto(`${resolve("/about")}?images=${encodeURIComponent(featureSlug)}`)}
               >
                 <span class="icon-[lucide--hard-drive-download] shrink-0 size-4"></span>
               </Button>
