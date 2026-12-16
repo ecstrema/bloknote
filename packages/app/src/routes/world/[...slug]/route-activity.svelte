@@ -45,8 +45,13 @@
   }
 
   function styleLabel(outcome: string | null | undefined, send?: string | null, attempt?: string | null): string {
-    if (outcome === "attempt") return attempt ?? "Attempt";
-    if (outcome === "send") return send ?? "Send";
+    if (outcome === "attempt")
+      // @wc-context: Ascent style: an attempt that may not have reached the top
+      return attempt ?? "Attempt";
+    if (outcome === "send")
+      // @wc-context: Ascent style: a successful climb (a send)
+      return send ?? "Send";
+    // @wc-context: Ascent style of a logged climb, when the outcome is unknown
     return "Ascent";
   }
 

@@ -57,6 +57,7 @@
   {/if}
 
   {#if fee !== undefined}
+    <!-- @wc-context: The entry to the gym is free of charge -->
     <span class="flex items-center" title={fee ? (charge ? `Fee: ${charge}` : "Fee") : "Free"}>
       <span
         class="icon-[lucide--circle-dollar-sign] shrink-0 size-4"

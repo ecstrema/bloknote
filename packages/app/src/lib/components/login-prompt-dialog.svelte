@@ -36,7 +36,7 @@
       <Dialog.Title>Log in</Dialog.Title>
       <Dialog.Description>
         {loginPrompt.provider === "atproto"
-          ? "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
+          ? "My climbs, ratings and bookmarks live on my own Atmosphere identity: the data moves with me across apps."
           : "Edits are saved to OpenStreetMap, a free shared database that works across tons of apps and websites. Improve the climbing data once and every climber benefits."}
       </Dialog.Description>
     </Dialog.Header>

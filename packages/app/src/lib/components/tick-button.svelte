@@ -158,12 +158,12 @@
         class={cn(className)}
         title={atproto.configured
           ? routeTicks.length > 0
-            ? "Edit your logs"
+            ? "Edit my logs"
             : "Log this climb"
           : "Connect Atmosphere to log climbs"}
         aria-label={atproto.configured
           ? routeTicks.length > 0
-            ? "Edit your logs"
+            ? "Edit my logs"
             : "Log this climb"
           : "Connect Atmosphere to log climbs"}
       >
@@ -182,7 +182,7 @@
       <div class="flex flex-col gap-2.5">
         <!-- No need for a (1) when there is just one tick (issue #253) -->
         <p class="text-sm font-semibold">
-          {routeTicks.length > 1 ? `Your logs (${routeTicks.length})` : "Your logs"}
+          {routeTicks.length > 1 ? `My logs (${routeTicks.length})` : "My logs"}
         </p>
 
         {#if error}
@@ -199,12 +199,14 @@
             >
               <!-- Empty value shows the "No style / not known" placeholder instead of an empty dropdown (issue #293, #482) -->
               <option value="">No style / not known</option>
+              <!-- @wc-context: Ascent style group: a successful climb (a send) -->
               <optgroup label="Send">
                 <option value="redpoint">Redpoint</option>
                 <option value="onsight">Onsight</option>
                 <option value="flash">Flash</option>
                 <option value="pinkpoint">Pinkpoint</option>
               </optgroup>
+              <!-- @wc-context: Ascent style group: an attempt that may not have reached the top -->
               <optgroup label="Attempt">
                 <option value="hangdog">Hangdog</option>
                 <option value="bailed">Bailed</option>

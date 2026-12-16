@@ -67,6 +67,7 @@
             {#each userSections as section (section.id)}
               <Sidebar.MenuItem>
                 <Sidebar.MenuButton size="lg" href={resolve("/docs/[section]", { section: section.id })} isActive={isActive(resolve("/docs/[section]", { section: section.id }), false)}>
+                  <!-- @wc-ignore -->
                   <span class="{docIcons[section.id]} shrink-0 size-4"></span>
                   {section.title}
                 </Sidebar.MenuButton>
@@ -76,6 +77,7 @@
             {#each technicalSections as section (section.id)}
               <Sidebar.MenuItem>
                 <Sidebar.MenuButton size="lg" href={resolve("/docs/[section]", { section: section.id })} isActive={isActive(resolve("/docs/[section]", { section: section.id }), false)}>
+                  <!-- @wc-ignore -->
                   <span class="{docIcons[section.id]} shrink-0 size-4"></span>
                   {section.title}
                 </Sidebar.MenuButton>
@@ -85,6 +87,7 @@
             {#each sections as section (section.href)}
               <Sidebar.MenuItem>
                 <Sidebar.MenuButton size="lg" href={section.href} isActive={isActive(section.href, section.exact)}>
+                  <!-- @wc-ignore -->
                   <span class="{section.icon} shrink-0 size-4"></span>
                   {section.label}
                 </Sidebar.MenuButton>

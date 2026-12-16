@@ -240,9 +240,8 @@ msgstr "Hielo"
 msgid "Aid"
 msgstr "Artificial"
 
-#: src/routes/grade-comparison/+layout.svelte
-msgid "Danger"
-msgstr "Peligro"
+#~ msgid "Danger"
+#~ msgstr "Peligro"
 
 #~ msgid "Grade Comparison"
 #~ msgstr "Comparación de grados"
@@ -257,9 +256,8 @@ msgstr "Redirigiendo a la <0>comparación de grados de vías</0> ..."
 #~ msgid "Reset drag edits"
 #~ msgstr "Restablecer ediciones de arrastre"
 
-#: src/routes/settings/+page.svelte
-msgid "Scale"
-msgstr "Escala"
+#~ msgid "Scale"
+#~ msgstr "Escala"
 
 #~ msgid "Reference"
 #~ msgstr "Referencia"
@@ -349,15 +347,12 @@ msgstr "Iniciar sesión con OpenStreetMap"
 msgid "Add Grade"
 msgstr "Añadir grado"
 
-#: src/lib/components/editable/editable-length.svelte
 #: src/routes/settings/logbook/tick-length.svelte
 msgid "Route length"
 msgstr "Longitud de la vía"
 
-#: src/lib/components/editable/editable-length.svelte
-#: src/lib/components/editable/editable-length.svelte
-msgid "Route length exceeds 30 meters"
-msgstr "La longitud de la vía supera los 30 metros"
+#~ msgid "Route length exceeds 30 meters"
+#~ msgstr "La longitud de la vía supera los 30 metros"
 
 #: src/lib/components/editable/editable-length.svelte
 msgid "Rewrite the OSM length in meters"
@@ -543,13 +538,11 @@ msgstr "Sin elementos hijos"
 msgid "Areas"
 msgstr "Zonas"
 
-#: src/routes/world/[...slug]/gym-page.svelte
-msgid "Fee"
-msgstr "Tarifa"
+#~ msgid "Fee"
+#~ msgstr "Tarifa"
 
-#: src/routes/world/[...slug]/gym-page.svelte
-msgid "Free"
-msgstr "Gratis"
+#~ msgid "Free"
+#~ msgstr "Gratis"
 
 #~ msgid "{0}Bloknote - Aid Grade Comparison"
 #~ msgstr "{0}Bloknote - Comparación de grados de artificial"
@@ -967,13 +960,11 @@ msgstr "Borrar {0}"
 msgid "This opening_hours syntax could not be parsed."
 msgstr "No se pudo analizar esta sintaxis de opening_hours."
 
-#: src/lib/components/editable/editable-length.svelte
-msgid "Boulder height"
-msgstr "Altura del bloque"
+#~ msgid "Boulder height"
+#~ msgstr "Altura del bloque"
 
-#: src/lib/components/editable/editable-length.svelte
-msgid "m"
-msgstr "m"
+#~ msgid "m"
+#~ msgstr "m"
 
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Grades"
@@ -1441,30 +1432,17 @@ msgstr "<0/> Reemplazar las etiquetas de tipo de escalada existentes"
 msgid "Ascent style"
 msgstr "Estilo de ascensión"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Onsight"
-msgstr "Onsight"
+#~ msgid "Onsight"
+#~ msgstr "Onsight"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Flash"
-msgstr "Flash"
+#~ msgid "Flash"
+#~ msgstr "Flash"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Redpoint"
-msgstr "Redpoint"
+#~ msgid "Redpoint"
+#~ msgstr "Redpoint"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-#: src/routes/world/[...slug]/route-activity.svelte
-msgid "Attempt"
-msgstr "Intento"
+#~ msgid "Attempt"
+#~ msgstr "Intento"
 
 #. 0: selection.size; 1: selection.size === 1 ? "" \\: "s"
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
@@ -1641,9 +1619,8 @@ msgstr "Eliminar {0}"
 msgid "Ice / dry-tooling route"
 msgstr "Vía de hielo / dry-tooling"
 
-#: src/lib/components/editable/editable-pitches.svelte
-msgid "Number of pitches"
-msgstr "Número de largos"
+#~ msgid "Number of pitches"
+#~ msgstr "Número de largos"
 
 #: src/routes/world/[...slug]/geographic-page.svelte
 msgid "Local grading schemes: <0/> (routes) · <1/> (boulders)"
@@ -1772,9 +1749,8 @@ msgstr "Docs"
 #~ msgid "Core schemas"
 #~ msgstr "Esquemas principales"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Your climbing stats"
-msgstr "Tus estadísticas de escalada"
+#~ msgid "Your climbing stats"
+#~ msgstr "Tus estadísticas de escalada"
 
 #: src/lib/components/atproto-login.svelte
 msgid "Handle (e.g. alice.bsky.social)"
@@ -1901,51 +1877,48 @@ msgstr "Informar de un problema de traducción"
 msgid "Request another language"
 msgstr "Solicitar otro idioma"
 
-#: src/lib/components/editable/editable-length.svelte
-msgid "Height"
-msgstr ""
+#~ msgid "Height"
+#~ msgstr ""
 
-#: src/lib/components/editable/editable-length.svelte
 #: src/routes/settings/logbook/tick-length.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Length"
-msgstr ""
+msgstr "Longitud"
 
 #: src/lib/components/editable/editable-description.svelte
 msgid "Description"
-msgstr ""
+msgstr "Descripción"
 
 #: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/editable/editable-name.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Name"
-msgstr ""
+msgstr "Nombre"
 
 #: src/lib/components/climbing-styles.svelte
-#: src/lib/components/editable/editable-pitches.svelte
 msgid "Pitches"
-msgstr ""
+msgstr "Largos"
 
 #: src/lib/components/location-map.svelte
 msgid "Loading climbing data..."
-msgstr ""
+msgstr "Cargando datos de escalada..."
 
 #: src/routes/+layout.svelte
 msgid "Parsing data"
-msgstr ""
+msgstr "Analizando datos"
 
 #: src/lib/components/location-map.svelte
 msgid "Parsing"
-msgstr ""
+msgstr "Análisis"
 
 #: src/lib/components/location-map.svelte
 msgid "Downloading"
-msgstr ""
+msgstr "Descargando"
 
 #. 0: localDb.phase === "parsing" ? "Parsing" \\: "Downloading"; 1: Math.min(100, Math.round((localDb.loaded / localDb.total) * 100))
 #: src/lib/components/location-map.svelte
 msgid "{0} climbing data {1}%"
-msgstr ""
+msgstr "{0} datos de escalada {1} %"
 
 #~ msgid "Dry"
 #~ msgstr ""
@@ -1953,13 +1926,11 @@ msgstr ""
 #~ msgid "Connected as <0/> · records are stored in your ATProto repository (PDS) · <1>browse your data on pds.ls</1>"
 #~ msgstr ""
 
-#: src/lib/components/climbing-styles.svelte
-msgid "Climbing style"
-msgstr ""
+#~ msgid "Climbing style"
+#~ msgstr ""
 
-#: src/lib/components/climbing-styles.svelte
-msgid "Style"
-msgstr ""
+#~ msgid "Style"
+#~ msgstr ""
 
 #~ msgid "Saved offline — will sync to your Atmosphere account when back online"
 #~ msgstr ""
@@ -1980,32 +1951,30 @@ msgstr[2] ""
 #~ msgid "<0/> — Via ferrata routes (fixed-cable alpine routes), shown as a dedicated route style."
 #~ msgstr ""
 
-#. 0: charge
-#: src/routes/world/[...slug]/gym-page.svelte
-msgid "Fee: {0}"
-msgstr ""
+#~ msgid "Fee: {0}"
+#~ msgstr ""
 
 #~ msgid "Click on the map to place the new route."
 #~ msgstr ""
 
 #: src/lib/components/climbing-provider-links.svelte
 msgid "Search on theCrag"
-msgstr ""
+msgstr "Buscar en theCrag"
 
 #: src/lib/components/climbing-provider-links.svelte
 #: src/lib/components/map-links.svelte
 msgid "Mountain Project"
-msgstr ""
+msgstr "Mountain Project"
 
 #: src/lib/components/climbing-provider-links.svelte
 msgid "Search on Mountain Project"
-msgstr ""
+msgstr "Buscar en Mountain Project"
 
 #: src/lib/components/climbing-provider-links.svelte
 #: src/lib/components/map-links.svelte
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "OpenClimbing"
-msgstr ""
+msgstr "OpenClimbing"
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "# route has no position yet"
@@ -2017,25 +1986,25 @@ msgstr[2] ""
 #. 0: unplaced.join(", ")
 #: src/lib/components/shell/osm-changes.svelte
 msgid "{0}. Drag their marker on the map or the topo image to a real location before submitting — "
-msgstr ""
+msgstr "{0}. Arrastra su marcador en el mapa o en la imagen del topo a una ubicación real antes de enviar — "
 
 #: src/lib/components/location-map.svelte
 msgid "MultiLineString"
-msgstr ""
+msgstr "MultiLineString"
 
 #: src/lib/components/bookmark-button.svelte
 #: src/lib/components/bookmark-button.svelte
 msgid "Could not update bookmark"
-msgstr ""
+msgstr "No se pudo actualizar el guardado"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Bookmarked"
-msgstr ""
+msgstr "Guardado"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "Bookmark"
-msgstr ""
+msgstr "Guardado"
 
 #~ msgid "Ticks, comments and bookmarks are currently private: only you can see them. Follow <0>issue #172</0> for shared, live comments across apps."
 #~ msgstr ""
@@ -2078,7 +2047,7 @@ msgstr ""
 
 #: src/routes/+page.svelte
 msgid "Works offline"
-msgstr ""
+msgstr "Funciona sin conexión"
 
 #~ msgid "Once loaded, Bloknote keeps a local copy of the climbing directory on your device, so browsing, filtering, and your logbook keep working without a connection."
 #~ msgstr ""
@@ -2109,29 +2078,29 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Bookmarked climbs"
-msgstr ""
+msgstr "Escaladas guardadas"
 
 #: src/lib/components/climbing-provider-links.svelte
 msgid "<0/> View in..."
-msgstr ""
+msgstr "<0/> Ver en..."
 
 #: src/lib/components/climbing-provider-links.svelte
 msgid "View in climbing apps"
-msgstr ""
+msgstr "Ver en aplicaciones de escalada"
 
 #: src/lib/components/climbing-provider-links.svelte
 msgid "Choose a climbing data provider."
-msgstr ""
+msgstr "Elige un proveedor de datos de escalada."
 
 #: src/routes/world/[...slug]/+page.svelte
 msgctxt "Tab label: overview of the climbing item (route, crag, area or gym)"
 msgid "Overview"
-msgstr ""
+msgstr "Resumen"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgctxt "Tab label: interactive map showing the location of the climbing item"
 msgid "Map"
-msgstr ""
+msgstr "Mapa"
 
 #~ msgctxt "Tab label: raw OpenStreetMap tags of the climbing item"
 #~ msgid "OSM Data"
@@ -2140,7 +2109,7 @@ msgstr ""
 #: src/routes/world/[...slug]/+page.svelte
 msgctxt "Tab label: problems found in the OpenStreetMap data of the climbing item"
 msgid "Diagnostics"
-msgstr ""
+msgstr "Diagnósticos"
 
 #~ msgctxt "Tab label: Pulse, the activity panel with stars, comments and ticks from the community"
 #~ msgid "Pulse"
@@ -2148,54 +2117,53 @@ msgstr ""
 
 #: src/lib/components/shell/edit-button.svelte
 msgid "Edit this page"
-msgstr ""
+msgstr "Editar esta página"
 
 #: src/lib/components/shell/edit-button.svelte
 msgid "<0/> Edit"
-msgstr ""
+msgstr "<0/> Editar"
 
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "Edits are saved to OpenStreetMap, a free shared database that works across tons of apps and websites. Improve the climbing data once and every climber benefits."
-msgstr ""
+msgstr "Las ediciones se guardan en OpenStreetMap, una base de datos libre y compartida usada por un montón de aplicaciones y sitios. Mejora los datos de escalada una vez y se beneficia todo el mundo."
 
 #~ msgid "<0/> Log in with OSM"
 #~ msgstr ""
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Review pending edits and save them to OpenStreetMap"
-msgstr ""
+msgstr "Revisar las ediciones pendientes y guardarlas en OpenStreetMap"
 
 #: src/lib/components/shell/osm-changes.svelte
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Save"
-msgstr ""
+msgstr "Guardar"
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Pending edits"
-msgstr ""
+msgstr "Ediciones pendientes"
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Saving..."
-msgstr ""
+msgstr "Guardando..."
 
 #~ msgid "Save to OpenStreetMap"
 #~ msgstr ""
 
 #: src/lib/components/climbing-styles.svelte
 msgid "Set as multipitch"
-msgstr ""
+msgstr "Marcar como multilargo"
 
 #: src/lib/components/climbing-styles.svelte
 msgid "Remove the multipitch flag and pitch count"
-msgstr ""
+msgstr "Quitar la marca de multilargo y el número de largos"
 
-#: src/lib/components/climbing-styles.svelte
-msgid "Number of pitches <0/>"
-msgstr ""
+#~ msgid "Number of pitches <0/>"
+#~ msgstr ""
 
 #: src/lib/components/climbing-styles.svelte
 msgid "Not a multipitch"
-msgstr ""
+msgstr "No es un multilargo"
 
 #~ msgid "Grade pyramid"
 #~ msgstr ""
@@ -2214,11 +2182,11 @@ msgstr ""
 
 #: src/lib/components/shell/edit-nudge.svelte
 msgid "Everything here is editable"
-msgstr ""
+msgstr "Todo aquí es editable"
 
 #: src/lib/components/shell/edit-nudge.svelte
 msgid "Bloknote is built on OpenStreetMap: fix a name, add a grade, or map a missing route — every climber benefits."
-msgstr ""
+msgstr "Bloknote se construye sobre OpenStreetMap: corrige un nombre, añade un grado o mapea una vía que falte — se beneficia todo el mundo."
 
 #: src/lib/components/login-prompt-dialog.svelte
 #: src/lib/components/shell/edit-nudge.svelte
@@ -2226,7 +2194,7 @@ msgstr ""
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "<0/> Log in with OpenStreetMap"
-msgstr ""
+msgstr "<0/> Iniciar sesión con OpenStreetMap"
 
 #~ msgid "<0/> Print"
 #~ msgstr ""
@@ -2237,7 +2205,7 @@ msgstr ""
 #: src/lib/components/shell/app-shell.svelte
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "Logbook"
-msgstr ""
+msgstr "Diario"
 
 #~ msgid "Connect your Atmosphere account in the <0>Account</0> tab to keep your ticks, bookmarks, and comments."
 #~ msgstr ""
@@ -2248,21 +2216,17 @@ msgstr ""
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/+layout.svelte
 msgid "Via ferrata"
-msgstr ""
+msgstr "Vía ferrata"
 
 #: src/lib/components/route-rating.svelte
 msgid "Could not save rating"
-msgstr ""
+msgstr "No se pudo guardar la valoración"
 
 #~ msgid "Star rating"
 #~ msgstr ""
 
-#. 0: star; 1: star === 1 ? "" \\: "s"
-#. 0: star; 1: star === 1 ? "" \\: "s"
-#: src/lib/components/route-rating.svelte
-#: src/lib/components/route-rating.svelte
-msgid "Rate {0} star{1}"
-msgstr ""
+#~ msgid "Rate {0} star{1}"
+#~ msgstr ""
 
 #~ msgid "Stores your personal climbing activity on the AT Protocol—logbook ticks and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
 #~ msgstr ""
@@ -2272,34 +2236,34 @@ msgstr ""
 
 #: src/lib/components/map-legend.svelte
 msgid "Areas / Crags"
-msgstr ""
+msgstr "Zonas / Crags"
 
 #: src/lib/components/map-legend.svelte
 msgid "Sectors"
-msgstr ""
+msgstr "Sectores"
 
 #: src/lib/components/map-legend.svelte
 msgid "Cliffs"
-msgstr ""
+msgstr "Paredes"
 
 #: src/lib/components/map-legend.svelte
 #: src/lib/components/map-links.svelte
 msgid "Show on map"
-msgstr ""
+msgstr "Mostrar en el mapa"
 
 #~ msgid "{0}Bloknote - Via Ferrata Grade Comparison"
 #~ msgstr ""
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Recent climbing changes"
-msgstr ""
+msgstr "Cambios de escalada recientes"
 
 #: src/lib/components/rss-feed-button.svelte
 #: src/lib/components/rss-feed-button.svelte
 #: src/lib/components/rss-feed-button.svelte
 #: src/lib/components/rss-feed-button.svelte
 msgid "Subscribe to the RSS feed of recently added or edited climbs"
-msgstr ""
+msgstr "Suscribirse al feed RSS de las escaladas añadidas o editadas recientemente"
 
 #~ msgid "<0/> Navigate..."
 #~ msgstr ""
@@ -2315,10 +2279,8 @@ msgstr "No se pudo eliminar el comentario"
 msgid "Could not delete rating"
 msgstr "No se pudo eliminar la valoración"
 
-#: src/lib/components/route-rating.svelte
-#: src/lib/components/route-rating.svelte
-msgid "Remove your rating"
-msgstr "Eliminar tu valoración"
+#~ msgid "Remove your rating"
+#~ msgstr "Eliminar tu valoración"
 
 #~ msgid "Delete tick"
 #~ msgstr "Eliminar registro de ascenso"
@@ -2330,43 +2292,43 @@ msgstr "Eliminar comentario"
 
 #: src/lib/components/shell/sidebar/app-sidebar-children.svelte
 msgid "<0/> Sector"
-msgstr ""
+msgstr "<0/> Sector"
 
 #: src/lib/components/shell/sidebar/app-sidebar-children.svelte
 msgid "<0/> Route"
-msgstr ""
+msgstr "<0/> Vía"
 
 #: src/routes/world/[...slug]/route-page.svelte
 msgid "This route is mapped with two points:"
-msgstr ""
+msgstr "Esta vía está mapeada con dos puntos:"
 
 #: src/routes/world/[...slug]/route-page.svelte
 msgid "Points of the route"
-msgstr ""
+msgstr "Puntos de la vía"
 
 #. 0: wayChildren.length
 #: src/routes/world/[...slug]/route-page.svelte
 msgid "Points ({0})"
-msgstr ""
+msgstr "Puntos ({0})"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "MountainProject"
-msgstr ""
+msgstr "MountainProject"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "TheCrag"
-msgstr ""
+msgstr "TheCrag"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Could not read the file."
-msgstr ""
+msgstr "No se pudo leer el archivo."
 
 #~ msgid "Unrecognized format: expected a MountainProject tick export or a TheCrag logbook CSV."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Import failed."
-msgstr ""
+msgstr "La importación falló."
 
 #~ msgid "Import ticks from other platforms"
 #~ msgstr ""
@@ -2380,7 +2342,7 @@ msgstr ""
 #. 0: MAX_ROWS
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "(truncated to {0})"
-msgstr ""
+msgstr "(truncado a {0})"
 
 #~ msgid "<0/> Import {0} tick{1}"
 #~ msgstr ""
@@ -2392,15 +2354,15 @@ msgstr ""
 #: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Matching OSM route for {0}"
-msgstr ""
+msgstr "Vía de OSM coincidente para {0}"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Pick a route..."
-msgstr ""
+msgstr "Elige una vía..."
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Already logged"
-msgstr ""
+msgstr "Ya registrada"
 
 #~ msgid "Imported {0} tick{1} ({2} already logged, {3} without an OSM route)."
 #~ msgstr ""
@@ -2413,37 +2375,37 @@ msgstr ""
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "OSM:"
-msgstr ""
+msgstr "OSM:"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Location:"
-msgstr ""
+msgstr "Ubicación:"
 
 #. 0: row.tick.grade
 #. 0: row.tick.routeType
 #: src/routes/settings/logbook/tick-import.svelte
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "(logbook: {0})"
-msgstr ""
+msgstr "(diario: {0})"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Grade:"
-msgstr ""
+msgstr "Grado:"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Style:"
-msgstr ""
+msgstr "Estilo:"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Some details differ from the logbook: check the preview before importing."
-msgstr ""
+msgstr "Algunos detalles difieren del diario: revisa la vista previa antes de importar."
 
 #~ msgid "<0/> and {0} route{1} not found on OSM. Don't worry, you can add them still."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Unnamed route"
-msgstr ""
+msgstr "Vía sin nombre"
 
 #~ msgid "Could not save the tick."
 #~ msgstr ""
@@ -2462,80 +2424,80 @@ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Pending sync"
-msgstr ""
+msgstr "Sincronización pendiente"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Found in the OSM data:"
-msgstr ""
+msgstr "Encontrado en los datos de OSM:"
 
 #~ msgid "Changing the route links the tick to it."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "<0/> Add to OSM"
-msgstr ""
+msgstr "<0/> Añadir a OSM"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Recent"
-msgstr ""
+msgstr "Recientes"
 
 #~ msgid "Sort ticks"
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Saving…"
-msgstr ""
+msgstr "Guardando…"
 
 #. 0: labelFor(tick)
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Ascent style of {0}"
-msgstr ""
+msgstr "Estilo de ascensión de {0}"
 
 #. 0: labelFor(tick)
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Ascent date of {0}"
-msgstr ""
+msgstr "Fecha de ascensión de {0}"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Comment"
-msgstr ""
+msgstr "Comentario"
 
 #. 0: labelFor(tick)
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Comment on {0}"
-msgstr ""
+msgstr "Comentario sobre {0}"
 
 #. 0: tick.locationHint?.length ? ` · ${tick.locationHint.join(" > ")}` \\: ""
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Not on OpenStreetMap{0}"
-msgstr ""
+msgstr "No está en OpenStreetMap{0}"
 
 #~ msgid "<0/> Import ticks"
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Places"
-msgstr ""
+msgstr "Lugares"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "The offline map data is not available: open the map once to download it, then try again."
-msgstr ""
+msgstr "Los datos del mapa sin conexión no están disponibles: abre el mapa una vez para descargarlos y vuelve a intentarlo."
 
 #~ msgid "Not in the map data"
 #~ msgstr ""
 
 #: src/lib/components/shell/pre-alpha-warning.svelte
 msgid "<0/> Pre-alpha software"
-msgstr ""
+msgstr "<0/> Software pre-alfa"
 
 #: src/lib/components/shell/pre-alpha-warning.svelte
 msgid "Bloknote is in very early development and might break at any time: data can be incomplete or wrong, and features can change or disappear without notice."
-msgstr ""
+msgstr "Bloknote está en una fase de desarrollo muy temprana y puede romperse en cualquier momento: los datos pueden estar incompletos o ser erróneos, y las funciones pueden cambiar o desaparecer sin aviso."
 
 #: src/lib/components/shell/pre-alpha-warning.svelte
 msgid "I understand"
-msgstr ""
+msgstr "Lo entiendo"
 
 #~ msgid "<0/> Matching routes in their crags... {0}/{1}"
 #~ msgstr ""
@@ -2543,46 +2505,46 @@ msgstr ""
 #. 0: tick.name
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "No location is known for \"{0}\". Open the place that should hold it and use \"Add route\" on the map instead."
-msgstr ""
+msgstr "No se conoce ninguna ubicación para \\"{0}\\". Abre el lugar que deba contenerla y usa \\"Añadir vía\\" en el mapa."
 
 #. 0: tick.name
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "<0/> Add \"{0}\" to OpenStreetMap"
-msgstr ""
+msgstr "<0/> Añadir \\"{0}\\" a OpenStreetMap"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "<0/> Matching the location in the map data..."
-msgstr ""
+msgstr "<0/> Buscando la ubicación en los datos del mapa..."
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "not in the map data"
-msgstr ""
+msgstr "no está en los datos del mapa"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "parent"
-msgstr ""
+msgstr "parent"
 
 #: src/lib/components/tick-osm-dialog.svelte
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Could not create the route."
-msgstr ""
+msgstr "No se pudo crear la vía."
 
 #. 0: baseName
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and push to OpenStreetMap."
-msgstr ""
+msgstr "Elige la ubicación de la vía en el mapa de {0} y guarda. La vía se crea como un cambio pendiente que puedes deshacer y enviar a OpenStreetMap."
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "1 · Parent"
-msgstr ""
+msgstr "1 · Parent"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "2 · Location"
-msgstr ""
+msgstr "2 · Ubicación"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Next: choose the location"
-msgstr ""
+msgstr "Siguiente: elegir la ubicación"
 
 #~ msgid "Log in with OpenStreetMap to add \"{0}\"."
 #~ msgstr ""
@@ -2593,34 +2555,34 @@ msgstr ""
 #. 0: createNames.join(" › "); 1: baseName
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "{0} will be created under {1}."
-msgstr ""
+msgstr "{0} se creará bajo {1}."
 
 #~ msgid "Click on the map to pick the location."
 #~ msgstr ""
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Creating..."
-msgstr ""
+msgstr "Creando..."
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Back"
-msgstr ""
+msgstr "Atrás"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "The location from the logbook is matched against the map data, level by level. Click an existing level to pick it as the parent, or click missing levels to create them — the lowest down selection becomes the parent of the route."
-msgstr ""
+msgstr "La ubicación del diario se compara con los datos del mapa, nivel por nivel. Haz clic en un nivel existente para elegirlo como parent, o haz clic en los niveles que falten para crearlos — la selección más baja se convierte en el parent de la vía."
 
 #~ msgid "Location: {0}, {1} — click again to adjust."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Open in OSM"
-msgstr ""
+msgstr "Abrir en OSM"
 
 #. 0: labelFor(tick)
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Open {0} in OSM"
-msgstr ""
+msgstr "Abrir {0} en OSM"
 
 #~ msgid "The grade {0} is imported from the tick."
 #~ msgstr ""
@@ -2628,79 +2590,75 @@ msgstr ""
 #. 0: parentName
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "<0/> <1/> The route will be added to {0}. <2/>"
-msgstr ""
+msgstr "<0/> <1/> La vía se añadirá a {0}. <2/>"
 
 #~ msgid "Ticked"
 #~ msgstr ""
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Rated"
-msgstr ""
+#~ msgid "Rated"
+#~ msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Commented"
-msgstr ""
+msgstr "Comentado"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Search"
-msgstr ""
+msgstr "Buscar"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Find climbs everywhere and filter the sidebar tree."
-msgstr ""
+msgstr "Encuentra escaladas en todas partes y filtra el árbol de la barra lateral."
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Name..."
-msgstr ""
+msgstr "Nombre..."
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Search by name"
-msgstr ""
+msgstr "Buscar por nombre"
 
-#. 0: premade.icon
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "{0} shrink-0 size-3.5"
-msgstr ""
+#~ msgid "{0} shrink-0 size-3.5"
+#~ msgstr ""
 
 #~ msgid "Connect Atmosphere in the settings to search among your ticks, bookmarks, ratings and comments."
 #~ msgstr ""
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "From your logbook"
-msgstr ""
+#~ msgid "From your logbook"
+#~ msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Minimum length in meters"
-msgstr ""
+msgstr "Longitud mínima en metros"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "<0/> Has image"
-msgstr ""
+msgstr "<0/> Con imagen"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Longer than <0/> m"
-msgstr ""
+msgstr "Más larga que <0/> m"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Attributes"
-msgstr ""
+msgstr "Atributos"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Search results overview"
-msgstr ""
+msgstr "Resumen de los resultados de búsqueda"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Type a name or pick a filter to search."
-msgstr ""
+msgstr "Escribe un nombre o elige un filtro para buscar."
 
 #: src/routes/explore/+page.svelte
 msgid "Searching everywhere needs all the data. Open an area first, or download everything in the sidebar."
-msgstr ""
+msgstr "Buscar en todas partes necesita todos los datos. Abre antes una zona, o descárgalo todo en la barra lateral."
 
 #: src/routes/explore/+page.svelte
 msgid "Searching..."
-msgstr ""
+msgstr "Buscando..."
 
 #~ msgid "Load more"
 #~ msgstr ""
@@ -2708,14 +2666,14 @@ msgstr ""
 #. 0: searchState.result.matches.size
 #: src/routes/explore/+page.svelte
 msgid "{0} matches"
-msgstr ""
+msgstr "{0} coincidencias"
 
 #~ msgid "Charts cover the first {0} matches."
 #~ msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Results"
-msgstr ""
+msgstr "Resultados"
 
 #~ msgid "Show results"
 #~ msgstr ""
@@ -2723,7 +2681,7 @@ msgstr ""
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Search options"
-msgstr ""
+msgstr "Opciones de búsqueda"
 
 #~ msgid "A search is filtering the sidebar. Click to clear it."
 #~ msgstr ""
@@ -2731,37 +2689,24 @@ msgstr ""
 #. 0: searchState.result?.matches.size ?? 0
 #: src/lib/components/shell/app-shell.svelte
 msgid "{0} results"
-msgstr ""
+msgstr "{0} resultados"
 
 #: src/lib/components/shell/app-shell.svelte
 #: src/lib/components/shell/app-shell.svelte
 msgid "Clear the active search"
-msgstr ""
+msgstr "Borrar la búsqueda activa"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-#: src/routes/world/[...slug]/route-activity.svelte
-msgid "Send"
-msgstr ""
+#~ msgid "Send"
+#~ msgstr ""
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Pinkpoint"
-msgstr ""
+#~ msgid "Pinkpoint"
+#~ msgstr ""
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Hangdog"
-msgstr ""
+#~ msgid "Hangdog"
+#~ msgstr ""
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Bailed"
-msgstr ""
+#~ msgid "Bailed"
+#~ msgstr ""
 
 #~ msgid "Number of hangs"
 #~ msgstr ""
@@ -2802,7 +2747,7 @@ msgstr ""
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Huesler"
-msgstr ""
+msgstr "Huesler"
 
 #~ msgid "Hueco"
 #~ msgstr ""
@@ -2813,7 +2758,7 @@ msgstr ""
 #: src/lib/components/editable/editable-grade-value.svelte
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "UKTech"
-msgstr ""
+msgstr "UKTech"
 
 #~ msgid "Polish"
 #~ msgstr ""
@@ -2826,28 +2771,28 @@ msgstr ""
 
 #: src/routes/settings/+page.svelte
 msgid "Preferred"
-msgstr ""
+msgstr "Preferida"
 
 #: src/routes/settings/+page.svelte
 msgid "Understood"
-msgstr ""
+msgstr "Comprendida"
 
 #. 0: scale.name
 #: src/routes/settings/+page.svelte
 msgid "Preferred {0} scale"
-msgstr ""
+msgstr "Escala {0} preferida"
 
 #. 0: scale.name
 #: src/routes/settings/+page.svelte
 msgid "Understand the {0} scale"
-msgstr ""
+msgstr "Comprender la escala {0}"
 
 #~ msgid "Compare grades"
 #~ msgstr ""
 
 #: src/routes/settings/+page.svelte
 msgid "Grading scales"
-msgstr ""
+msgstr "Escalas de graduación"
 
 #~ msgid "Tick the scales you understand: grades in them are shown as written. Grades in the others are translated to the preferred scale of their discipline, which is also used wherever a single scale is needed (charts, comparisons). Without any preference, the scale of your location is used, falling back to French and Fontainebleau."
 #~ msgstr ""
@@ -2861,85 +2806,85 @@ msgstr ""
 #: src/routes/explore/+page.svelte
 #: src/routes/explore/+page.svelte
 msgid "Explore search results"
-msgstr ""
+msgstr "Explorar los resultados de búsqueda"
 
 #~ msgid "No search is active. Set a search or filters from the sidebar first."
 #~ msgstr ""
 
 #: src/routes/explore/+page.svelte
 msgid "Paused — continue from the sidebar to load more."
-msgstr ""
+msgstr "En pausa — continúa desde la barra lateral para cargar más."
 
 #~ msgid "Difficulty distribution"
 #~ msgstr ""
 
 #: src/routes/explore/+page.svelte
 msgid "No climbing elements among the matches."
-msgstr ""
+msgstr "Ningún elemento de escalada entre las coincidencias."
 
 #: src/lib/components/location-map.svelte
 msgid "Toggle 3D terrain. With terrain on, drag with the right mouse button (or two fingers on a trackpad) to rotate the view."
-msgstr ""
+msgstr "Activar o desactivar el relieve 3D. Con el relieve activo, arrastra con el botón derecho del ratón (o dos dedos en el trackpad) para girar la vista."
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Edit info"
-msgstr ""
+msgstr "Editar la información"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Last edited <0/>"
-msgstr ""
+msgstr "Última edición <0/>"
 
 #: src/lib/components/pulse-panel.svelte
 #: src/lib/components/pulse-panel.svelte
 msgid "Version history"
-msgstr ""
+msgstr "Historial de versiones"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "<0/> Loading the history from OpenStreetMap…"
-msgstr ""
+msgstr "<0/> Cargando el historial desde OpenStreetMap…"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Could not load the edit history from OpenStreetMap."
-msgstr ""
+msgstr "No se pudo cargar el historial de ediciones desde OpenStreetMap."
 
 #. 0: entry.user
 #: src/lib/components/pulse-panel.svelte
 msgid "by {0}"
-msgstr ""
+msgstr "por {0}"
 
 #. 0: entry.version
 #: src/lib/components/pulse-panel.svelte
 msgid "v{0}"
-msgstr ""
+msgstr "v{0}"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Only one version so far: this item has not been edited since its creation."
-msgstr ""
+msgstr "Solo hay una versión por ahora: este elemento no se ha editado desde su creación."
 
 #~ msgid "Tries per grade"
 #~ msgstr ""
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Show fewer changes"
-msgstr ""
+msgstr "Mostrar menos cambios"
 
 #. 0: entry.tagChanges.length
 #: src/lib/components/pulse-panel.svelte
 msgid "Show all {0} changes"
-msgstr ""
+msgstr "Mostrar los {0} cambios"
 
 #. 0: entry.changeset
 #: src/lib/components/pulse-panel.svelte
 msgid "Changeset {0}"
-msgstr ""
+msgstr "Changeset {0}"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Item history"
-msgstr ""
+msgstr "Historial del elemento"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "History of this item"
-msgstr ""
+msgstr "Historial de este elemento"
 
 #. 0: scale.name
 #: src/routes/settings/+page.svelte
@@ -3004,12 +2949,12 @@ msgstr "Crear sectores"
 #. 0: localDb.phase === "download" ? "download" \\: "parsing"; 1: " "; 2: Math.min(100, Math.round((localDb.loaded / (localDb.total ?? 1)) * 100))
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "(downloading the offline dataset first, {0}{1} {2}%)"
-msgstr ""
+msgstr "(descargando antes el conjunto de datos sin conexión, {0}{1} {2} %)"
 
 #. 0: matchingProgress; 1: matchingTotal
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "<0/> Matching routes in their crags... {0}/{1} <1/>"
-msgstr ""
+msgstr "<0/> Buscando las vías en sus crags... {0}/{1} <1/>"
 
 #~ msgid "Drag this pin onto the map to add a cliff"
 #~ msgstr ""
@@ -3019,64 +2964,64 @@ msgstr ""
 
 #: src/lib/components/about-dialog.svelte
 msgid "About Bloknote"
-msgstr ""
+msgstr "Acerca de Bloknote"
 
 #~ msgid "What Bloknote is, the version you are running, and the state of your downloaded data"
 #~ msgstr ""
 
 #: src/lib/components/about-dialog.svelte
 msgid "Full dataset downloaded"
-msgstr ""
+msgstr "Conjunto de datos completo descargado"
 
 #. 0: Math.min(100, Math.round((localDb.loaded / localDb.total) * 100))
 #: src/lib/components/about-dialog.svelte
 msgid "Downloading… {0}%"
-msgstr ""
+msgstr "Descargando… {0} %"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Downloading…"
-msgstr ""
+msgstr "Descargando…"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Local storage unavailable"
-msgstr ""
+msgstr "Almacenamiento local no disponible"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Only the pages you visited are stored"
-msgstr ""
+msgstr "Solo se guardan las páginas que visitaste"
 
 #~ msgid "A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from the map, your edits are changesets on OpenStreetMap, and your logbook lives on the AT Protocol. Read the <0>documentation</0> for the details."
 #~ msgstr ""
 
 #: src/lib/components/about-dialog.svelte
 msgid "Version"
-msgstr ""
+msgstr "Versión"
 
 #. 0: dataAgeLabel(); 1: localDb.dataVersion ?? "none"
 #: src/lib/components/about-dialog.svelte
 msgid "<0>Climbing data</0> from {0} (version {1})"
-msgstr ""
+msgstr "<0>Datos de escalada</0> del {0} (versión {1})"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Checking…"
-msgstr ""
+msgstr "Comprobando…"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Check for updates"
-msgstr ""
+msgstr "Buscar actualizaciones"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Reload to update"
-msgstr ""
+msgstr "Recarga para actualizar"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Download new climbing data"
-msgstr ""
+msgstr "Descargar nuevos datos de escalada"
 
 #. 0: checkedLabel
 #: src/lib/components/about-dialog.svelte
 msgid "Everything is up to date (checked at {0})."
-msgstr ""
+msgstr "Todo está al día (comprobado a las {0})."
 
 #~ msgid "Star on GitHub"
 #~ msgstr ""
@@ -3087,31 +3032,31 @@ msgstr ""
 #: src/lib/components/about-dialog.svelte
 #: src/lib/components/error-dialog.svelte
 msgid "Close"
-msgstr ""
+msgstr "Cerrar"
 
 #: src/routes/grade-comparison/aid/+page.svelte
 msgid "Bloknote - Aid Grade Comparison"
-msgstr ""
+msgstr "Bloknote - Comparación de grados aid"
 
 #: src/routes/grade-comparison/boulder/+page.svelte
 msgid "Bloknote - Boulder Grade Comparison"
-msgstr ""
+msgstr "Bloknote - Comparación de grados bloque"
 
 #: src/routes/grade-comparison/ice/+page.svelte
 msgid "Bloknote - Ice Grade Comparison"
-msgstr ""
+msgstr "Bloknote - Comparación de grados hielo"
 
 #: src/routes/grade-comparison/route/+page.svelte
 msgid "Bloknote - Route Grade Comparison"
-msgstr ""
+msgstr "Bloknote - Comparación de grados vía"
 
 #: src/routes/grade-comparison/via-ferrata/+page.svelte
 msgid "Bloknote - Via Ferrata Grade Comparison"
-msgstr ""
+msgstr "Bloknote - Comparación de grados vía ferrata"
 
 #: src/routes/grade-comparison/danger/+page.svelte
 msgid "Bloknote - Danger Grade Comparison"
-msgstr ""
+msgstr "Bloknote - Comparación de grados de peligro"
 
 #~ msgid "<0/> and {0} route{1} not found on OSM. You can add them still."
 #~ msgstr ""
@@ -3124,12 +3069,12 @@ msgstr ""
 
 #: src/routes/+layout.svelte
 msgid "New features need permissions that your current connection is missing. Disconnect and reconnect your account to grant them."
-msgstr ""
+msgstr "Las nuevas funciones necesitan permisos que a tu conexión actual le faltan. Desconecta y vuelve a conectar tu cuenta para concederlos."
 
 #. 0: counts.fixable
 #: src/lib/components/diagnostics-panel.svelte
 msgid "With fixes ({0})"
-msgstr ""
+msgstr "Con correcciones ({0})"
 
 #~ msgid "{0}–{1} m"
 #~ msgstr ""
@@ -3146,7 +3091,7 @@ msgstr ""
 #. 0: routeRows.length
 #: src/routes/explore/+page.svelte
 msgid "{0} routes in the results"
-msgstr ""
+msgstr "{0} vías en los resultados"
 
 #~ msgid "Tag, e.g. climbing:length>40"
 #~ msgstr ""
@@ -3157,18 +3102,18 @@ msgstr ""
 #: src/lib/components/bookmark-button.svelte
 #: src/lib/components/bookmark-button.svelte
 msgid "Add this climb to your to-do list"
-msgstr ""
+msgstr "Añadir esta escalada a mi lista de pendientes"
 
 #~ msgid "Connect Atmosphere in the settings to add climbs to your to-do list"
 #~ msgstr ""
 
 #: src/lib/components/bookmark-button.svelte
 msgid "On to-do list"
-msgstr ""
+msgstr "En la lista de pendientes"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "To-do"
-msgstr ""
+msgstr "Pendientes"
 
 #~ msgid "Could not update tick"
 #~ msgstr ""
@@ -3184,24 +3129,24 @@ msgstr ""
 
 #: src/lib/components/tick-button.svelte
 msgid "Change the date"
-msgstr ""
+msgstr "Cambiar la fecha"
 
 #: src/lib/components/tick-button.svelte
 msgid "Set the date to today"
-msgstr ""
+msgstr "Poner la fecha de hoy"
 
 #: src/lib/components/tick-button.svelte
 msgid "Date"
-msgstr ""
+msgstr "Fecha"
 
 #: src/lib/components/tick-button.svelte
 #: src/lib/components/tick-button.svelte
 msgid "Remove the date"
-msgstr ""
+msgstr "Quitar la fecha"
 
 #: src/lib/components/tick-button.svelte
 msgid "Ascent note"
-msgstr ""
+msgstr "Nota de ascensión"
 
 #~ msgid "See all ticks"
 #~ msgstr ""
@@ -3209,19 +3154,19 @@ msgstr ""
 #. 0: routeTicks.length === 1 ? "log" \\: `all ${routeTicks.length} logs`
 #: src/lib/components/tick-button.svelte
 msgid "<0/> Delete {0}"
-msgstr ""
+msgstr "<0/> Eliminar {0}"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Sendage"
-msgstr ""
+msgstr "Sendage"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "UKClimbing"
-msgstr ""
+msgstr "UKClimbing"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Unrecognized format: expected a logbook CSV from MountainProject, TheCrag, 8a.nu, Sendage, UKClimbing, or OpenClimbing."
-msgstr ""
+msgstr "Formato no reconocido: se esperaba un CSV de diario de MountainProject, TheCrag, 8a.nu, Sendage, UKClimbing u OpenClimbing."
 
 #~ msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on OpenStreetMap yet are imported anyway and can be added to OSM later from your ticks list."
 #~ msgstr ""
@@ -3249,7 +3194,7 @@ msgstr ""
 #: src/lib/components/location-map.svelte
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Cliff"
-msgstr ""
+msgstr "Pared"
 
 #~ msgid "Sector"
 #~ msgstr ""
@@ -3271,78 +3216,78 @@ msgstr ""
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "50 m"
-msgstr ""
+msgstr "50 m"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "100 m"
-msgstr ""
+msgstr "100 m"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "200 m"
-msgstr ""
+msgstr "200 m"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "500 m"
-msgstr ""
+msgstr "500 m"
 
 #~ msgid "Select a license"
 #~ msgstr ""
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "CC BY-SA 4.0"
-msgstr ""
+msgstr "CC BY-SA 4.0"
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "CC BY 4.0"
-msgstr ""
+msgstr "CC BY 4.0"
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "CC0"
-msgstr ""
+msgstr "CC0"
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "License"
-msgstr ""
+msgstr "Licencia"
 
 #: src/lib/components/prod-link-button.svelte
 #: src/lib/components/prod-link-button.svelte
 msgid "Open this page in the production instance"
-msgstr ""
+msgstr "Abrir esta página en la instancia de producción"
 
 #~ msgid "Style..."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "No style"
-msgstr ""
+msgstr "Sin estilo"
 
 #~ msgid "Edit this tick"
 #~ msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Tag filters"
-msgstr ""
+msgstr "Filtros de etiquetas"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Tag, e.g. climbing:length"
-msgstr ""
+msgstr "Etiqueta, p. ej. climbing:length"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Tag name"
-msgstr ""
+msgstr "Nombre de la etiqueta"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Comparison"
-msgstr ""
+msgstr "Comparación"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Tag value"
-msgstr ""
+msgstr "Valor de la etiqueta"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Remove this filter"
-msgstr ""
+msgstr "Quitar este filtro"
 
 #~ msgid "Share this page on Bluesky"
 #~ msgstr ""
@@ -3352,7 +3297,7 @@ msgstr ""
 
 #: src/lib/components/osm-data.svelte
 msgid "Show the nodes of this way"
-msgstr ""
+msgstr "Mostrar los nodos de este way"
 
 #~ msgid "Loading nodes from OpenStreetMap..."
 #~ msgstr ""
@@ -3360,7 +3305,7 @@ msgstr ""
 #. 0: node.id
 #: src/lib/components/osm-data.svelte
 msgid "node/{0}"
-msgstr ""
+msgstr "node/{0}"
 
 #~ msgid "<0/> Way nodes"
 #~ msgstr ""
@@ -3370,84 +3315,84 @@ msgstr ""
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Your username"
-msgstr ""
+msgstr "Tu nombre de usuario"
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Anyone may reuse and adapt the image, including commercially, as long as they credit you. Derivatives may be licensed differently."
-msgstr ""
+msgstr "Cualquiera puede reutilizar y adaptar la imagen, incluso con fines comerciales, mientras te acredite. Las obras derivadas pueden tener otra licencia."
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "You waive all rights: the image enters the public domain. No attribution is required, and this cannot be revoked."
-msgstr ""
+msgstr "Renuncias a todos los derechos: la imagen pasa al dominio público. No se requiere atribución y esto no se puede revocar."
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Anyone may reuse and adapt the image, including commercially, as long as they credit you and share the result under the same license. This is the most common license on Wikimedia Commons."
-msgstr ""
+msgstr "Cualquiera puede reutilizar y adaptar la imagen, incluso con fines comerciales, mientras te acredite y comparta el resultado con la misma licencia. Es la licencia más común en Wikimedia Commons."
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Previous image"
-msgstr ""
+msgstr "Imagen anterior"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Next image"
-msgstr ""
+msgstr "Imagen siguiente"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Reset zoom"
-msgstr ""
+msgstr "Restablecer el zoom"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Thickness <0/>"
-msgstr ""
+msgstr "Grosor <0/>"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Opacity <0/>"
-msgstr ""
+msgstr "Opacidad <0/>"
 
 #. 0: routePath.label || "route"
 #: src/lib/components/topo/topo-overlay.svelte
 msgid "Open {0}"
-msgstr ""
+msgstr "Abrir {0}"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Image viewport, scroll to zoom, drag to pan"
-msgstr ""
+msgstr "Visor de imagen, desplázate para hacer zoom, arrastra para mover"
 
 #~ msgid "Tries per grade · {0}"
 #~ msgstr ""
 
 #: src/routes/+page.svelte
 msgid "Fast everywhere"
-msgstr ""
+msgstr "Rápido en todas partes"
 
 #: src/routes/+page.svelte
 msgid "The whole dataset is a static API: pages open instantly, wherever you are."
-msgstr ""
+msgstr "Todo el conjunto de datos es una API estática: las páginas se abren al instante, estés donde estés."
 
 #: src/routes/+page.svelte
 msgid "Download a region once, then browse it without any connection."
-msgstr ""
+msgstr "Descarga una región una vez y navega por ella sin conexión."
 
 #: src/routes/+page.svelte
 msgid "Improve it in place"
-msgstr ""
+msgstr "Mejórala en el sitio"
 
 #: src/routes/+page.svelte
 msgid "Everything comes from OpenStreetMap: fix errors, mistagging and missing routes directly on the page."
-msgstr ""
+msgstr "Todo viene de OpenStreetMap: corrige errores, etiquetas erróneas y vías que falten directamente en la página."
 
 #: src/routes/+page.svelte
 #: src/routes/+page.svelte
 msgid "Open data, shared"
-msgstr ""
+msgstr "Datos abiertos, compartidos"
 
 #: src/routes/+page.svelte
 msgid "The data is linked back to OSM and Wikimedia Commons, so other apps can reuse everything."
-msgstr ""
+msgstr "Los datos están enlazados de vuelta a OSM y Wikimedia Commons, así otras aplicaciones pueden reutilizarlo todo."
 
 #: src/routes/+page.svelte
 msgid "Graphs for insights"
-msgstr ""
+msgstr "Gráficos para entender"
 
 #~ msgid "Grade pyramids, sessions, tries and edit history rendered as interactive charts."
 #~ msgstr ""
@@ -3461,43 +3406,43 @@ msgstr ""
 #: src/lib/components/shell/app-shell.svelte
 #: src/routes/+page.svelte
 msgid "Diagnostics"
-msgstr ""
+msgstr "Diagnósticos"
 
 #: src/routes/+page.svelte
 msgid "Detect duplicated routes, wrong parents and other mapping issues, with one-click fixes."
-msgstr ""
+msgstr "Detecta vías duplicadas, parents erróneos y otros problemas de mapeo, con correcciones de un clic."
 
 #: src/routes/+page.svelte
 msgid "Images from Commons"
-msgstr ""
+msgstr "Imágenes de Commons"
 
 #: src/routes/+page.svelte
 msgid "Topos and photos live on Wikimedia Commons under free licenses, linked from the map and the pages."
-msgstr ""
+msgstr "Los topos y las fotos viven en Wikimedia Commons con licencias libres, enlazados desde el mapa y las páginas."
 
 #: src/routes/+page.svelte
 msgid "Comments and stars"
-msgstr ""
+msgstr "Comentarios y estrellas"
 
 #: src/routes/+page.svelte
 msgid "Rate routes and leave comments, stored on your own identity."
-msgstr ""
+msgstr "Valora vías y deja comentarios, guardados en tu propia identidad."
 
 #: src/routes/+page.svelte
 msgid "No tracking"
-msgstr ""
+msgstr "Sin rastreo"
 
 #: src/routes/+page.svelte
 msgid "There is no server: nothing to track you with, even if we wanted to."
-msgstr ""
+msgstr "No hay servidor: nada con lo que rastrearte, aunque quisiéramos."
 
 #: src/routes/+page.svelte
 msgid "Open source"
-msgstr ""
+msgstr "Código abierto"
 
 #: src/routes/+page.svelte
 msgid "The whole project is developed in the open on GitHub."
-msgstr ""
+msgstr "Todo el proyecto se desarrolla abiertamente en GitHub."
 
 #~ msgid "Fontainebleau · Cul de Chien"
 #~ msgstr ""
@@ -3513,157 +3458,157 @@ msgstr ""
 
 #: src/routes/+page.svelte
 msgid "Explore climbing routes and areas by region. Open data, offline, no tracking."
-msgstr ""
+msgstr "Explora vías y zonas de escalada por región. Datos abiertos, sin conexión, sin rastreo."
 
 #: src/routes/+page.svelte
 msgid "The open climbing directory"
-msgstr ""
+msgstr "El directorio de escalada abierto"
 
 #: src/routes/+page.svelte
 msgid "Every crag, sector and route in the world, mapped collaboratively on OpenStreetMap. Explore it, improve it, and keep your logbook on your own identity."
-msgstr ""
+msgstr "Cada crag, sector y vía del mundo, mapeados colaborativamente en OpenStreetMap. Explóralos, mejóralos, y guarda tu diario en tu propia identidad."
 
 #: src/routes/+page.svelte
 msgid "Start exploring <0/>"
-msgstr ""
+msgstr "Empezar a explorar <0/>"
 
 #: src/routes/+page.svelte
 msgid "Features"
-msgstr ""
+msgstr "Funciones"
 
 #. 0: feature.icon
 #: src/routes/+page.svelte
 msgid "{0} size-4 shrink-0 text-primary"
-msgstr ""
+msgstr "{0} size-4 shrink-0 text-primary"
 
 #: src/routes/+page.svelte
 msgid "What it does for you"
-msgstr ""
+msgstr "Lo que hace por ti"
 
 #: src/routes/+page.svelte
 msgid "See the <0>source on GitHub</0>."
-msgstr ""
+msgstr "Ve el <0>código fuente en GitHub</0>."
 
 #: src/lib/components/shell/app-shell.svelte
 #: src/routes/+page.svelte
 msgid "Explore"
-msgstr ""
+msgstr "Explorar"
 
 #: src/routes/+page.svelte
 msgid "<0/> Grade comparison"
-msgstr ""
+msgstr "<0/> Comparación de grados"
 
 #: src/routes/+page.svelte
 msgid "Convert and compare every grading system in the world."
-msgstr ""
+msgstr "Convierte y compara todos los sistemas de graduación del mundo."
 
 #: src/routes/+page.svelte
 msgid "<0/> Area separation explorer"
-msgstr ""
+msgstr "<0/> Explorador de separación de zonas"
 
 #: src/routes/+page.svelte
 msgid "How climbing areas are carved out of the world map."
-msgstr ""
+msgstr "Cómo se recortan las zonas de escalada del mapa del mundo."
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/routes/+page.svelte
 msgid "<0/> Docs"
-msgstr ""
+msgstr "<0/> Documentación"
 
 #: src/routes/+page.svelte
 msgid "How the app works and how to contribute."
-msgstr ""
+msgstr "Cómo funciona la aplicación y cómo contribuir."
 
 #: src/routes/+page.svelte
 msgid "Explore further"
-msgstr ""
+msgstr "Explorar más"
 
 #: src/routes/+page.svelte
 #: src/routes/+page.svelte
 msgid "Well mapped areas"
-msgstr ""
+msgstr "Zonas bien mapeadas"
 
 #. 0: tags["climbing:length"]
 #: src/routes/print/+page.svelte
 msgid "{0} m"
-msgstr ""
+msgstr "{0} m"
 
 #. 0: tags["climbing:bolts"]
 #: src/routes/print/+page.svelte
 msgid "{0} bolts"
-msgstr ""
+msgstr "{0} parabolts"
 
 #: src/routes/print/+page.svelte
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "Print"
-msgstr ""
+msgstr "Imprimir"
 
 #: src/routes/print/+page.svelte
 msgid "← Back"
-msgstr ""
+msgstr "← Atrás"
 
 #: src/routes/print/+page.svelte
 msgid "<0/> Print / save as PDF"
-msgstr ""
+msgstr "<0/> Imprimir / guardar como PDF"
 
 #: src/routes/print/+page.svelte
 msgid "Nothing to print. Open an area or a sector and click Print there."
-msgstr ""
+msgstr "Nada que imprimir. Abre una zona o un sector y pulsa Imprimir allí."
 
 #. 0: routes.length; 1: routes.length === 1 ? "" \\: "s"
 #: src/routes/print/+page.svelte
 msgid "· {0} route{1}"
-msgstr ""
+msgstr "· {0} vía{1}"
 
 #. 0: getAreaKindLabel(feature)
 #: src/routes/print/+page.svelte
 msgid "{0} <0/> · Printed from bloknote.org"
-msgstr ""
+msgstr "{0} <0/> · Impreso desde bloknote.org"
 
 #: src/routes/print/+page.svelte
 msgid "Difficulties"
-msgstr ""
+msgstr "Dificultades"
 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "Print this sector"
-msgstr ""
+msgstr "Imprimir este sector"
 
 #: src/lib/components/error-dialog.svelte
 msgid "Technical details"
-msgstr ""
+msgstr "Detalles técnicos"
 
 #: src/lib/components/error-dialog.svelte
 msgid "Retry"
-msgstr ""
+msgstr "Reintentar"
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Sign in (needs a connection)"
-msgstr ""
+msgstr "Iniciar sesión (necesita conexión)"
 
 #~ msgid "You are offline: the image will be uploaded once you are back online."
 #~ msgstr ""
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "You are offline: uploading to Wikimedia Commons needs a connection."
-msgstr ""
+msgstr "Estás sin conexión: subir a Wikimedia Commons necesita conexión."
 
 #. 0: missingLanguageNames.join(", ")
 #: src/routes/settings/account/accounts-tab.svelte
 msgid "Translation request: {0}"
-msgstr ""
+msgstr "Solicitud de traducción: {0}"
 
 #: src/routes/settings/account/accounts-tab.svelte
 msgid "Copying your avatar..."
-msgstr ""
+msgstr "Copiando tu avatar..."
 
 #: src/routes/settings/account/accounts-tab.svelte
 msgid "Copy your OSM avatar to Bluesky"
-msgstr ""
+msgstr "Copiar tu avatar de OSM a Bluesky"
 
 #. 0: missingLanguageNames.join(", ")
 #: src/routes/settings/account/accounts-tab.svelte
 msgid "Your Bluesky profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
-msgstr ""
+msgstr "Tu perfil de Bluesky prefiere {0}, que Bloknote aún no ofrece. <0>Solicita esta traducción</0>"
 
 #~ msgid "Clear tick filters"
 #~ msgstr ""
@@ -3702,47 +3647,45 @@ msgstr ""
 #: src/lib/components/route-logbook.svelte
 #: src/lib/components/route-logbook.svelte
 msgid "Comments"
-msgstr ""
+msgstr "Comentarios"
 
 #~ msgid "Your rating"
 #~ msgstr ""
 
-#: src/lib/components/route-rating.svelte
-#: src/lib/components/route-rating.svelte
-msgid "Connect Atmosphere to rate"
-msgstr ""
+#~ msgid "Connect Atmosphere to rate"
+#~ msgstr ""
 
 #: src/routes/+page.svelte
 msgid "El Chorro · Málaga"
-msgstr ""
+msgstr "El Chorro · Málaga"
 
 #: src/routes/+page.svelte
 msgid "Sokoliki · Rudawy Janowickie"
-msgstr ""
+msgstr "Sokoliki · Rudawy Janowickie"
 
 #: src/routes/+page.svelte
 msgid "Ulassai · Sardinia"
-msgstr ""
+msgstr "Ulassai · Cerdeña"
 
 #: src/routes/+page.svelte
 msgid "Geyikbayırı · Antalya"
-msgstr ""
+msgstr "Geyikbayırı · Antalya"
 
 #: src/routes/+page.svelte
 msgid "Rumney · New Hampshire"
-msgstr ""
+msgstr "Rumney · Nueva Hampshire"
 
 #: src/routes/+page.svelte
 msgid "Wadi Gnai · Egypt"
-msgstr ""
+msgstr "Wadi Gnai · Egipto"
 
 #: src/routes/+page.svelte
 msgid "The data is linked back to OSM and Wikimedia Commons, so <0>other</0> <1>apps</1> can reuse everything."
-msgstr ""
+msgstr "Los datos están enlazados de vuelta a OSM y Wikimedia Commons, así <0>otras</0> <1>aplicaciones</1> pueden reutilizarlo todo."
 
 #: src/routes/+page.svelte
 msgid "GitHub"
-msgstr ""
+msgstr "GitHub"
 
 #~ msgid "Ice, Mixed & Dry-tooling"
 #~ msgstr ""
@@ -3761,14 +3704,14 @@ msgstr ""
 
 #: src/routes/+page.svelte
 msgid "Grade distributions, sessions and edit history rendered as interactive charts."
-msgstr ""
+msgstr "Distribuciones de grados, sesiones e historial de ediciones representados como gráficos interactivos."
 
 #~ msgid "<0/> Charts are coming in a future release."
 #~ msgstr ""
 
 #: src/routes/explore/+page.svelte
 msgid "Overview of the current search results."
-msgstr ""
+msgstr "Resumen de los resultados de búsqueda actuales."
 
 #~ msgid "Failed to filter this chart"
 #~ msgstr ""
@@ -3776,20 +3719,20 @@ msgstr ""
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/lib/components/sector-stats.svelte
 msgid "Boulders"
-msgstr ""
+msgstr "Bloques"
 
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/lib/components/sector-stats.svelte
 msgid "Ice, mixed & dry tooling"
-msgstr ""
+msgstr "Hielo, mixto & dry tooling"
 
 #: src/lib/components/sector-stats.svelte
 msgid "Failed to compute climbing statistics"
-msgstr ""
+msgstr "No se pudieron calcular las estadísticas de escalada"
 
 #: src/lib/components/sector-stats.svelte
 msgid "<0/> Download the full database to compute charts for this place."
-msgstr ""
+msgstr "<0/> Descarga la base de datos completa para calcular los gráficos de este lugar."
 
 #~ msgid "Filtered by {0} {1}"
 #~ msgstr ""
@@ -3800,7 +3743,7 @@ msgstr ""
 #. 0: label
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "{0} grade distribution"
-msgstr ""
+msgstr "Distribución de grados {0}"
 
 #~ msgid "{0} climbs · {1}"
 #~ msgstr ""
@@ -3808,7 +3751,7 @@ msgstr ""
 #. 0: label; 1: scale
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "{0} climbs by {1} grade"
-msgstr ""
+msgstr "{0} escaladas por grado {1}"
 
 #~ msgid "{0} {1} climbs at {2}"
 #~ msgstr ""
@@ -3819,7 +3762,7 @@ msgstr ""
 #. 0: labelById.get( bin.id, ); 1: label.toLowerCase()
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "Filter all {0} {1}"
-msgstr ""
+msgstr "Filtrar todas las {0} {1}"
 
 #~ msgid "Show all {0} climbs in this place"
 #~ msgstr ""
@@ -3827,124 +3770,123 @@ msgstr ""
 #. 0: STAT_STYLE_LABELS[style.style]
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "Filter by {0}"
-msgstr ""
+msgstr "Filtrar por {0}"
 
 #. 0: slug.split("/").at(-1)?.replaceAll("-", " ") ?? "place"
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Within {0}"
-msgstr ""
+msgstr "Dentro de {0}"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Searching… "
-msgstr ""
+msgstr "Buscando… "
 
 #. 0: searchState.result.status === "searching" ? "Searching… " \\: ""; 1: searchState.result.matches.size
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "{0}{1} results"
-msgstr ""
+msgstr "{0}{1} resultados"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Place chart preview"
-msgstr ""
+msgstr "Vista previa de los gráficos del lugar"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Loading charts…"
-msgstr ""
+msgstr "Cargando gráficos…"
 
 #. 0: label
 #: src/lib/components/sector-stats.svelte
 msgid "No {0} climbs in this place."
-msgstr ""
+msgstr "No hay escaladas {0} en este lugar."
 
 #: src/lib/components/sector-stats.svelte
 msgid "Filter for gyms"
-msgstr ""
+msgstr "Filtro para rocódromos"
 
 #. 0: stats.gyms
 #: src/routes/explore/+page.svelte
 msgid "{0} gyms"
-msgstr ""
+msgstr "{0} rocódromos"
 
 #: src/lib/components/sector-stats.svelte
 msgid "Filter for ungraded climbs"
-msgstr ""
+msgstr "Filtro para escaladas sin grado"
 
 #~ msgid "<0/> Gyms here do not have outdoor route charts."
 #~ msgstr ""
 
 #: src/lib/components/sector-stats.svelte
 msgid "Not much climbing data here yet. Charts will appear when routes or gyms are added."
-msgstr ""
+msgstr "Pocos datos de escalada aquí por ahora. Los gráficos aparecerán cuando se añadan vías o rocódromos."
 
 #. 0: label.toLowerCase()
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "Filter all {0}"
-msgstr ""
+msgstr "Filtrar todas las {0}"
 
 #. 0: label.toLowerCase()
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "Filter ungraded {0}"
-msgstr ""
+msgstr "Filtrar las {0} sin grado"
 
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "ungraded"
-msgstr ""
+msgstr "sin grado"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Has errors"
-msgstr ""
+msgstr "Tiene errores"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Has warnings"
-msgstr ""
+msgstr "Tiene avisos"
 
 #~ msgid "You will be redirected to your ATProto provider to log in and authorize Bloknote."
 #~ msgstr ""
 
-#: src/lib/components/pending-sync-badge.svelte
-msgid "Saved on this device — not yet synced to your Atmosphere account"
-msgstr ""
+#~ msgid "Saved on this device — not yet synced to your Atmosphere account"
+#~ msgstr ""
 
 #: src/lib/components/pending-sync-badge.svelte
 msgid "<0/> Pending sync"
-msgstr ""
+msgstr "<0/> Sincronización pendiente"
 
 #. 0: featureName
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Open diagnostics for {0}"
-msgstr ""
+msgstr "Abrir los diagnósticos de {0}"
 
 #: src/lib/components/climbing-styles.svelte
 msgid "Mixed rock"
-msgstr ""
+msgstr "Mixto"
 
 #~ msgid "Mixed ice"
 #~ msgstr ""
 
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Feature name"
-msgstr ""
+msgstr "Nombre del elemento"
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "Parent hierarchy"
-msgstr ""
+msgstr "Jerarquía de parents"
 
 #: src/lib/components/map-add-dialog.svelte
 #: src/lib/components/map-add-dialog.svelte
 msgid "Select child"
-msgstr ""
+msgstr "Elegir un hijo"
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "New sector name"
-msgstr ""
+msgstr "Nombre del nuevo sector"
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "+ Add sector"
-msgstr ""
+msgstr "+ Añadir sector"
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "The closest crag or sector is selected automatically. Use the breadcrumbs or select a child to change it."
-msgstr ""
+msgstr "El crag o sector más cercano se elige automáticamente. Usa las migas de pan o elige un hijo para cambiarlo."
 
 #~ msgid "Submit an issue"
 #~ msgstr ""
@@ -3969,40 +3911,40 @@ msgstr[2] ""
 #. 0: plural(segment.count, ['# climb', '# climbs'], i18n.locale); 1: STAT_STYLE_LABELS[ segment.style ]; 2: segment.bin.label
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "{0} · {1} at {2}"
-msgstr ""
+msgstr "{0} · {1} a las {2}"
 
 #: src/lib/components/weather-widget.svelte
 msgid "Could not load the weather"
-msgstr ""
+msgstr "No se pudo cargar el tiempo"
 
 #. 0: new Date(fetchedAt).toLocaleString(undefined, { month\\: "short", day\\: "numeric", hour\\: "numeric", minute\\: "2-digit", })
 #: src/lib/components/weather-widget.svelte
 msgid "Fetched {0}"
-msgstr ""
+msgstr "Obtenido {0}"
 
 #: src/lib/components/weather-widget.svelte
 #: src/lib/components/weather-widget.svelte
 msgid "Weather forecast"
-msgstr ""
+msgstr "Previsión del tiempo"
 
 #. 0: error
 #: src/lib/components/weather-widget.svelte
 msgid "Weather unavailable: {0}"
-msgstr ""
+msgstr "Tiempo no disponible: {0}"
 
 #: src/lib/components/weather-widget.svelte
 #: src/lib/components/weather-widget.svelte
 msgid "Weather"
-msgstr ""
+msgstr "Tiempo"
 
 #: src/lib/components/weather-widget.svelte
 msgid "Past weather <0/>"
-msgstr ""
+msgstr "Tiempo pasado <0/>"
 
 #. 0: hour.probability ?? 0; 1: Math.round(hour.wind)
 #: src/lib/components/weather-widget.svelte
 msgid "{0}% · {1} km/h"
-msgstr ""
+msgstr "{0} % · {1} km/h"
 
 #~ msgid "Forecasts by Open-Meteo"
 #~ msgstr ""
@@ -4019,42 +3961,42 @@ msgstr[2] ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Distance climbed"
-msgstr ""
+msgstr "Distancia escalada"
 
 #. 0: (distance.meters / 1000).toFixed(distance.meters >= 10_000 ? 0 \\: 1)
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} km"
-msgstr ""
+msgstr "{0} km"
 
 #. 0: distance.missingRoutes
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} routes without a length"
-msgstr ""
+msgstr "{0} vías sin longitud"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Longest streak"
-msgstr ""
+msgstr "Racha más larga"
 
 #. 0: streak
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} days"
-msgstr ""
+msgstr "{0} días"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Consecutive climbing days"
-msgstr ""
+msgstr "Días de escalada consecutivos"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Mapped sends"
-msgstr ""
+msgstr "Escaladas completas mapeadas"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Unique climbed locations"
-msgstr ""
+msgstr "Ubicaciones de escalada únicas"
 
 #: src/routes/world/[...slug]/mini-sector-stats.svelte
 msgid "Climbs by difficulty"
-msgstr ""
+msgstr "Escaladas por dificultad"
 
 #~ msgid "Tick count by grade"
 #~ msgstr ""
@@ -4064,7 +4006,7 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Sends by weekday"
-msgstr ""
+msgstr "Escaladas completas por día de la semana"
 
 #~ msgid "Ticks by weekday"
 #~ msgstr ""
@@ -4077,22 +4019,22 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Activity"
-msgstr ""
+msgstr "Actividad"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Climber type"
-msgstr ""
+msgstr "Tipo de escalador"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Climbing heatmap"
-msgstr ""
+msgstr "Mapa de calor de escalada"
 
 #. 0: datum.label; 1: datum.count
 #. 0: segment.label; 1: segment.count
 #: src/routes/settings/logbook/logbook-bar-chart.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 msgid "Filter {0}: {1}"
-msgstr ""
+msgstr "Filtro {0}: {1}"
 
 #~ msgid "Progression interval"
 #~ msgstr ""
@@ -4111,7 +4053,7 @@ msgstr ""
 
 #: src/routes/settings/logbook/logbook-calendar.svelte
 msgid "Climbing activity over the last year"
-msgstr ""
+msgstr "Actividad de escalada del último año"
 
 #~ msgid "Filter {0}: {1} ticks"
 #~ msgstr ""
@@ -4121,7 +4063,7 @@ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Clear filter <0/>"
-msgstr ""
+msgstr "Borrar el filtro <0/>"
 
 #~ msgid "Your ticks ({0}{1})"
 #~ msgstr ""
@@ -4134,37 +4076,37 @@ msgstr ""
 
 #: src/lib/components/weather-widget.svelte
 msgid "Show detailed weather forecast"
-msgstr ""
+msgstr "Mostrar la previsión del tiempo detallada"
 
 #: src/lib/components/weather-widget.svelte
 msgid "Compact <0/>"
-msgstr ""
+msgstr "Compacto <0/>"
 
 #: src/lib/components/weather-widget.svelte
 msgid "Forecasts by <0>Open-Meteo</0>"
-msgstr ""
+msgstr "Previsiones de <0>Open-Meteo</0>"
 
 #: src/lib/components/map-links.svelte
 #: src/lib/components/map-links.svelte
 msgid "Open in..."
-msgstr ""
+msgstr "Abrir en..."
 
 #: src/lib/components/map-links.svelte
 msgid "Navigate..."
-msgstr ""
+msgstr "Navegar..."
 
 #: src/lib/components/map-links.svelte
 msgid "Navigate"
-msgstr ""
+msgstr "Navegar"
 
 #. 0: climbingLabel(link.id)
 #: src/lib/components/map-links.svelte
 msgid "Search on {0}"
-msgstr ""
+msgstr "Buscar en {0}"
 
 #: src/lib/components/map-links.svelte
 msgid "Climbing providers"
-msgstr ""
+msgstr "Proveedores de escalada"
 
 #~ msgid "Show all images"
 #~ msgstr ""
@@ -4178,30 +4120,30 @@ msgstr ""
 #: src/routes/world/[...slug]/area-kind-picker.svelte
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "Area"
-msgstr ""
+msgstr "Zona"
 
 #: src/lib/components/location-map.svelte
 #: src/routes/world/[...slug]/area-kind-picker.svelte
 msgid "Crag"
-msgstr ""
+msgstr "Crag"
 
 #. 0: current
 #: src/routes/world/[...slug]/area-kind-picker.svelte
 msgid "Area type: {0}"
-msgstr ""
+msgstr "Tipo de zona: {0}"
 
 #: src/routes/world/[...slug]/area-kind-picker.svelte
 msgid "Area type"
-msgstr ""
+msgstr "Tipo de zona"
 
 #: src/routes/world/[...slug]/area-kind-picker.svelte
 msgid "Log in with OpenStreetMap to change this area type."
-msgstr ""
+msgstr "Inicia sesión con OpenStreetMap para cambiar este tipo de zona."
 
 #. 0: route ? 'Route' \\: 'Area'
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "{0} overview"
-msgstr ""
+msgstr "Resumen de {0}"
 
 #~ msgid "Bolt count unknown"
 #~ msgstr ""
@@ -4211,28 +4153,28 @@ msgstr ""
 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "<0/> Show on map"
-msgstr ""
+msgstr "<0/> Mostrar en el mapa"
 
 #. 0: stats?.total ?? 0
 #: src/routes/world/[...slug]/mini-sector-stats.svelte
 msgid "{0} climbs by difficulty"
-msgstr ""
+msgstr "{0} escaladas por dificultad"
 
 #~ msgid "Region"
 #~ msgstr ""
 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "Number of bolts"
-msgstr ""
+msgstr "Número de parabolts"
 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "bolts"
-msgstr ""
+msgstr "parabolts"
 
 #: src/routes/world/[...slug]/overview-card.svelte
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "First ascensionist"
-msgstr ""
+msgstr "Primo ascensionista"
 
 #~ msgid "Grade comparison table"
 #~ msgstr ""
@@ -4242,7 +4184,7 @@ msgstr ""
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Equivalent grades"
-msgstr ""
+msgstr "Grados equivalentes"
 
 #~ msgid "Select any grade row to compare it across these scales."
 #~ msgstr ""
@@ -4253,31 +4195,31 @@ msgstr ""
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "About these scales"
-msgstr ""
+msgstr "Acerca de estas escalas"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Range"
-msgstr ""
+msgstr "Rango"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Used in"
-msgstr ""
+msgstr "Usado en"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "OSM tag"
-msgstr ""
+msgstr "Etiqueta OSM"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Counting…"
-msgstr ""
+msgstr "Contando…"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Download all data to see"
-msgstr ""
+msgstr "Descarga todos los datos para ver"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "In downloaded OSM data"
-msgstr ""
+msgstr "En los datos de OSM descargados"
 
 #: src/lib/components/commons-topo.svelte
 #: src/lib/components/commons-topo.svelte
@@ -4292,93 +4234,93 @@ msgstr[2] ""
 
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Bookmarked by me"
-msgstr ""
+msgstr "Guardado por mí"
 
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Commented by me"
-msgstr ""
+msgstr "Comentado por mí"
 
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Rated by me"
-msgstr ""
+msgstr "Valorado por mí"
 
 #. 0: this.minLength
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Longer than {0} m"
-msgstr ""
+msgstr "Más larga que {0} m"
 
 #: src/routes/explore/+page.svelte
 msgid "Could not search the climbing data."
-msgstr ""
+msgstr "No se pudo buscar en los datos de escalada."
 
 #: src/routes/explore/+page.svelte
 msgid "Could not load search results."
-msgstr ""
+msgstr "No se pudieron cargar los resultados de búsqueda."
 
 #: src/routes/explore/+page.svelte
 msgid "Search result heatmap"
-msgstr ""
+msgstr "Mapa de calor de los resultados de búsqueda"
 
 #: src/routes/explore/+page.svelte
 msgid "Result heatmap"
-msgstr ""
+msgstr "Mapa de calor de los resultados"
 
 #: src/lib/components/geo-heatmap.svelte
 msgid "Climbing activity heatmap"
-msgstr ""
+msgstr "Mapa de calor de la actividad de escalada"
 
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "This area contains both sectors and routes. Move routes into their appropriate sectors where possible."
-msgstr ""
+msgstr "Esta zona contiene tanto sectores como vías. Mueve las vías a sus sectores apropiados cuando sea posible."
 
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Other places"
-msgstr ""
+msgstr "Otros lugares"
 
 #: src/routes/explore/+page.svelte
 msgid "<0/> Edit search"
-msgstr ""
+msgstr "<0/> Editar la búsqueda"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "<0/> Explore"
-msgstr ""
+msgstr "<0/> Explorar"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "<0/> Clear search"
-msgstr ""
+msgstr "<0/> Borrar la búsqueda"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "<0/> Show results"
-msgstr ""
+msgstr "<0/> Mostrar los resultados"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Your changes are ready. Choose Show results to run the search."
-msgstr ""
+msgstr "Tus cambios están listos. Elige Mostrar los resultados para ejecutar la búsqueda."
 
 #: src/routes/world/[...slug]/+page.svelte
 msgctxt "Tab label: OpenStreetMap tags and edit history"
 msgid "OSM Data"
-msgstr ""
+msgstr "Datos de OSM"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Features by edit age"
-msgstr ""
+msgstr "Elementos por antigüedad de edición"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "This image comes from the `image` tag. Paths can only be drawn on Wikimedia Commons images so their association can be stored safely in OpenStreetMap."
-msgstr ""
+msgstr "Esta imagen proviene de la etiqueta `image`. Los trazados solo se pueden dibujar en imágenes de Wikimedia Commons, para que su asociación se pueda guardar de forma segura en OpenStreetMap."
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Drawing needs a wikimedia_commons image; the bare image tag cannot store route paths."
-msgstr ""
+msgstr "Dibujar necesita una imagen wikimedia_commons; la etiqueta image sola no puede guardar los trazados de las vías."
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Add another image"
-msgstr ""
+msgstr "Añadir otra imagen"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Reuse an image from this area or upload a free-licensed image to Wikimedia Commons."
-msgstr ""
+msgstr "Reutiliza una imagen de esta zona o sube una imagen con licencia libre a Wikimedia Commons."
 
 #~ msgid "You have ticked routes in this area"
 #~ msgstr ""
@@ -4386,11 +4328,11 @@ msgstr ""
 #: src/routes/+layout.svelte
 #: src/routes/+layout.svelte
 msgid "Reconnect"
-msgstr ""
+msgstr "Volver a conectar"
 
 #: src/routes/+layout.svelte
 msgid "You are now on the latest version of Bloknote."
-msgstr ""
+msgstr "Ya estás en la última versión de Bloknote."
 
 #~ msgid "Your ATProto session has expired"
 #~ msgstr ""
@@ -4400,82 +4342,82 @@ msgstr ""
 
 #: src/lib/components/about-dialog.svelte
 msgid "Delete all downloaded climbing data? It will be re-downloaded from scratch."
-msgstr ""
+msgstr "¿Eliminar todos los datos de escalada descargados? Se volverán a descargar desde cero."
 
 #: src/lib/components/about-dialog.svelte
 msgid "Reset the app? Offline caching is disabled and the page reloads from the network."
-msgstr ""
+msgstr "¿Restablecer la aplicación? El almacenamiento en caché sin conexión se desactiva y la página se recarga desde la red."
 
 #: src/lib/components/about-dialog.svelte
 msgid "Clear downloaded data"
-msgstr ""
+msgstr "Borrar los datos descargados"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Reset the app"
-msgstr ""
+msgstr "Restablecer la aplicación"
 
 #: src/lib/components/about-dialog.svelte
 msgid "Clearing the data forces a full redownload on the next load. Resetting the app additionally disables offline caching (the service worker) and drops the cached app files."
-msgstr ""
+msgstr "Borrar los datos fuerza una descarga completa en la próxima carga. Restablecer la aplicación además desactiva el almacenamiento en caché sin conexión (el service worker) y descarta los archivos de la aplicación en caché."
 
 #~ msgid "<0/> You are offline: the app works from the stored data."
 #~ msgstr ""
 
 #: src/lib/components/shell/sidebar/sidebar-status.svelte
 msgid "Local storage is unavailable: search only covers the pages you opened."
-msgstr ""
+msgstr "El almacenamiento local no está disponible: la búsqueda solo cubre las páginas que abriste."
 
 #: src/lib/components/shell/sidebar/sidebar-status.svelte
 msgid "Only the pages you visited are stored: search may be incomplete."
-msgstr ""
+msgstr "Solo se guardan las páginas que visitaste: la búsqueda puede estar incompleta."
 
 #: src/lib/components/shell/sidebar/sidebar-status.svelte
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Download all data"
-msgstr ""
+msgstr "Descargar todos los datos"
 
 #: src/lib/components/sector-stats.svelte
 #: src/routes/world/+error.svelte
 msgid "Error details"
-msgstr ""
+msgstr "Detalles del error"
 
 #: src/lib/components/sector-stats.svelte
 msgid "The graphs failed to render."
-msgstr ""
+msgstr "No se pudieron renderizar los gráficos."
 
 #: src/routes/world/+error.svelte
 msgid "Rebuilding…"
-msgstr ""
+msgstr "Reconstruyendo…"
 
 #: src/routes/world/+error.svelte
 msgid "Rebuild the local database"
-msgstr ""
+msgstr "Reconstruir la base de datos local"
 
 #: src/routes/world/+error.svelte
 msgid "This deletes the data stored in this browser and redownloads it, which fixes a corrupted local database."
-msgstr ""
+msgstr "Esto borra los datos guardados en este navegador y los vuelve a descargar, lo que arregla una base de datos local corrupta."
 
 #: src/lib/components/sector-stats.svelte
 msgid "Try again"
-msgstr ""
+msgstr "Reintentar"
 
 #: src/lib/components/about-dialog.svelte
 msgid "<0/> Star on GitHub"
-msgstr ""
+msgstr "<0/> Dale una estrella en GitHub"
 
 #: src/lib/components/about-dialog.svelte
 msgid "<0/> Report an issue"
-msgstr ""
+msgstr "<0/> Informar de un problema"
 
 #: src/lib/components/about-dialog.svelte
 msgid "<0/> Join the chat"
-msgstr ""
+msgstr "<0/> Únete al chat"
 
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/lib/components/sector-stats.svelte
 #: src/routes/grade-comparison/+layout.svelte
 msgid "Alpinism"
-msgstr ""
+msgstr "Alpinismo"
 
 #~ msgid "Show all climbs graded {0} in this place"
 #~ msgstr ""
@@ -4488,30 +4430,30 @@ msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Only show results inside the place you are browsing"
-msgstr ""
+msgstr "Mostrar solo resultados dentro del lugar que estás viendo"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "<0/> This place"
-msgstr ""
+msgstr "<0/> Este lugar"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Grade comparison chart"
-msgstr ""
+msgstr "Gráfico de comparación de grados"
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Grade comparison point cloud"
-msgstr ""
+msgstr "Nube de puntos de comparación de grados"
 
 #~ msgid "{0} {1}: {2} · level {3}"
 #~ msgstr ""
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Hover or select a grade to compare it across these scales."
-msgstr ""
+msgstr "Pasa el ratón o selecciona un grado para compararlo entre estas escalas."
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Hover or click a grade to see its equivalents across all displayed scales."
-msgstr ""
+msgstr "Pasa el ratón o haz clic en un grado para ver sus equivalentes en todas las escalas mostradas."
 
 #~ msgid "Subscribed: click to remove the feed from your ATProto repository"
 #~ msgstr ""
@@ -4524,55 +4466,54 @@ msgstr ""
 
 #: src/routes/grade-comparison/alpinism/+page.svelte
 msgid "Bloknote - Alpinism Grade Comparison"
-msgstr ""
+msgstr "Bloknote - Comparación de grados de alpinismo"
 
 #: src/lib/components/location-map.svelte
 msgid "Drag this pin to adjust the location"
-msgstr ""
+msgstr "Arrastra este marcador para ajustar la ubicación"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Location picked — click again to move the pin, or drag it to adjust."
-msgstr ""
+msgstr "Ubicación elegida — haz clic de nuevo para mover el marcador, o arrástralo para ajustarlo."
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Click on the map to drop the location pin."
-msgstr ""
+msgstr "Haz clic en el mapa para soltar el marcador de ubicación."
 
 #: src/lib/components/shell/sidebar/within-place-input.svelte
 msgid "Place name..."
-msgstr ""
+msgstr "Nombre del lugar..."
 
 #: src/lib/components/shell/sidebar/within-place-input.svelte
 msgid "Backspace"
-msgstr ""
+msgstr "Retroceso"
 
 #: src/lib/components/shell/sidebar/within-place-input.svelte
 msgid "Filter by place"
-msgstr ""
+msgstr "Filtrar por lugar"
 
 #. 0: id
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Could not load node {0} from OSM to apply this fix."
-msgstr ""
+msgstr "No se pudo cargar el nodo {0} desde OSM para aplicar esta corrección."
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "You are subscribed: open to unsubscribe or get the feed"
-msgstr ""
+msgstr "Estás suscrito: abre para darte de baja u obtener el feed"
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "Manage your feed subscription"
-msgstr ""
+#~ msgid "Manage your feed subscription"
+#~ msgstr ""
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Checking your subscription..."
-msgstr ""
+msgstr "Comprobando tu suscripción..."
 
 #~ msgid "You are subscribed: recent climbs and edits of this region appear in your ATProto feed."
 #~ msgstr ""
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Unsubscribe"
-msgstr ""
+msgstr "Darse de baja"
 
 #~ msgid "Save the subscription to your ATProto repository, or get the feed directly."
 #~ msgstr ""
@@ -4582,24 +4523,24 @@ msgstr ""
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Copied"
-msgstr ""
+msgstr "Copiado"
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Copy URL"
-msgstr ""
+msgstr "Copiar la URL"
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Open the feed"
-msgstr ""
+msgstr "Abrir el feed"
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "RSS feed"
-msgstr ""
+msgstr "Feed RSS"
 
 #. 0: plural(selected.size, ["# feature modified", "# features modified"])
 #: src/lib/components/shell/osm-changes.svelte
 msgid "{0}, all checked for the next changeset — uncheck what should be pushed later"
-msgstr ""
+msgstr "{0}, todos marcados para el próximo changeset — desmarca lo que deba enviarse más tarde"
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "# continent"
@@ -4611,38 +4552,38 @@ msgstr[2] ""
 #. 0: plural(continents.size, ["# continent", "# continents"]); 1: [...continents].join(", ")
 #: src/lib/components/shell/osm-changes.svelte
 msgid "<0/> These edits span {0}: {1}"
-msgstr ""
+msgstr "<0/> Estas ediciones abarcan {0}: {1}"
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Moderators often flag changesets touching several distant places at once. Uncheck everything but one continent, push, then repeat — each push becomes its own changeset."
-msgstr ""
+msgstr "Los moderadores suelen marcar los changesets que tocan varios lugares lejanos a la vez. Desmarca todo menos un continente, envía y repite — cada envío se convierte en su propio changeset."
 
 #. 0: displayName
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Include {0} in the next changeset"
-msgstr ""
+msgstr "Incluir {0} en el próximo changeset"
 
 #. 0: AUTO_COMMENT_LIMIT
 #: src/lib/components/shell/osm-changes.svelte
 msgid "With more than {0} changes, mappers reviewing the changeset need a short explanation of what you did and why."
-msgstr ""
+msgstr "Con más de {0} cambios, los mapeadores que revisan el changeset necesitan una breve explicación de lo que hiciste y por qué."
 
 #. 0: selected.size
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Save {0} to OpenStreetMap"
-msgstr ""
+msgstr "Guardar {0} en OpenStreetMap"
 
 #. 0: selected.size > AUTO_COMMENT_LIMIT ? '(required — explain your changes)' \\: '(optional)'
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Comment {0}"
-msgstr ""
+msgstr "Comentario {0}"
 
 #~ msgid "Possible matches found in the map data for {0} unrecognized {1}."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Review"
-msgstr ""
+msgstr "Revisar"
 
 #~ msgid "Pick the right route for each tick below — changing the route links the tick to it."
 #~ msgstr ""
@@ -4650,15 +4591,15 @@ msgstr ""
 #: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Done"
-msgstr ""
+msgstr "Hecho"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Show the climbs by length"
-msgstr ""
+msgstr "Mostrar las escaladas por longitud"
 
 #: src/routes/settings/logbook/tick-length.svelte
 msgid "<0/> m"
-msgstr ""
+msgstr "<0/> m"
 
 #~ msgid "Darker squares mean more ticks."
 #~ msgstr ""
@@ -4666,49 +4607,49 @@ msgstr ""
 #. 0: tick.name
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Log in with your OpenStreetMap account to create the route for \"{0}\" as a pending change you can undo and push."
-msgstr ""
+msgstr "Inicia sesión con tu cuenta de OpenStreetMap para crear la vía \\"{0}\\" como un cambio pendiente que puedes deshacer y enviar."
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Adding a route to OpenStreetMap requires an OSM account: the change is pushed as a regular OSM edit, credited to your account."
-msgstr ""
+msgstr "Añadir una vía a OpenStreetMap requiere una cuenta de OSM: el cambio se envía como una edición normal de OSM, acreditada a tu cuenta."
 
 #~ msgid "Ticks whose route is missing from your downloaded map data. This can only happen when your local data is not up to date — the route was added to OpenStreetMap after your dataset was built — or when the route is not on OpenStreetMap yet."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not check for updates: you appear to be offline."
-msgstr ""
+msgstr "No se pudo comprobar si hay actualizaciones: parece que estás sin conexión."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Your data is already the latest published one. Routes added to OpenStreetMap after it was built appear with the next data update."
-msgstr ""
+msgstr "Tus datos ya son los últimos publicados. Las vías añadidas a OpenStreetMap después de su construcción aparecerán con la próxima actualización de datos."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not update the data."
-msgstr ""
+msgstr "No se pudieron actualizar los datos."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Updating…"
-msgstr ""
+msgstr "Actualizando…"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Update data"
-msgstr ""
+msgstr "Actualizar los datos"
 
 #~ msgid "Missing from your downloaded map data: updating your data will place this tick under its crag."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not record the pending changes."
-msgstr ""
+msgstr "No se pudieron registrar los cambios pendientes."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Recording..."
-msgstr ""
+msgstr "Registrando..."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Contribute"
-msgstr ""
+msgstr "Contribuir"
 
 #~ msgid "{0} merged {1} a grade that {2} OpenStreetMap route is missing. Contribute {3}?"
 #~ msgstr ""
@@ -4716,93 +4657,86 @@ msgstr ""
 #. 0: contributionList.length; 1: contributionList.length === 1 ? "log has" \\: "logs have"; 2: contributionList.length === 1 ? "its" \\: "their"; 3: contributionList.length === 1 ? "it" \\: "them"
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "{0} merged {1} a grade that {2} OpenStreetMap route is missing. Contribute {3} as pending changes you can review and push?"
-msgstr ""
+msgstr "{0} fusionó {1} un grado que falta a {2} vía de OpenStreetMap. ¿Contribuir {3} como cambios pendientes que puedes revisar y enviar?"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Bookmark..."
-msgstr ""
+msgstr "Guardar..."
 
 #. 0: selection.size; 1: selection.size === 1 ? "" \\: "s"
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "Bookmark {0} selected item{1}. Already bookmarked ones are skipped."
-msgstr ""
+msgstr "Guardar {0} element{1} seleccionad{1}. Los ya guardados se omiten."
 
 #: src/routes/+layout.svelte
 msgid "Your logs are still visible below, but syncing them needs you to reconnect your account."
-msgstr ""
+msgstr "Tus registros siguen visibles abajo, pero sincronizarlos necesita que reconectes tu cuenta."
 
-#: src/routes/+page.svelte
-msgid "Your logs stay yours"
-msgstr ""
+#~ msgid "Your logs stay yours"
+#~ msgstr ""
 
 #: src/lib/components/tick-button.svelte
 #: src/lib/components/tick-button.svelte
 msgid "Could not save the log"
-msgstr ""
+msgstr "No se pudo guardar el registro"
 
 #: src/lib/components/tick-button.svelte
 msgid "Could not update the log"
-msgstr ""
+msgstr "No se pudo actualizar el registro"
 
 #: src/lib/components/tick-button.svelte
 #: src/lib/components/tick-button.svelte
 msgid "Could not delete the log"
-msgstr ""
+msgstr "No se pudo eliminar el registro"
 
-#: src/lib/components/tick-button.svelte
-#: src/lib/components/tick-button.svelte
-msgid "Edit your logs"
-msgstr ""
+#~ msgid "Edit your logs"
+#~ msgstr ""
 
 #: src/lib/components/tick-button.svelte
 #: src/lib/components/tick-button.svelte
 msgid "Log this climb"
-msgstr ""
+msgstr "Registrar esta escalada"
 
 #: src/lib/components/tick-button.svelte
 #: src/lib/components/tick-button.svelte
 msgid "Connect Atmosphere to log climbs"
-msgstr ""
+msgstr "Conecta Atmosphere para registrar escaladas"
 
-#. 0: routeTicks.length
-#: src/lib/components/tick-button.svelte
-msgid "Your logs ({0})"
-msgstr ""
+#~ msgid "Your logs ({0})"
+#~ msgstr ""
 
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Your logs"
-msgstr ""
+#~ msgid "Your logs"
+#~ msgstr ""
 
 #: src/lib/components/tick-button.svelte
 msgid "Edit this log"
-msgstr ""
+msgstr "Editar este registro"
 
 #: src/lib/components/tick-button.svelte
 #: src/lib/components/tick-button.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Delete log"
-msgstr ""
+msgstr "Eliminar el registro"
 
 #: src/lib/components/tick-button.svelte
 msgid "<0/> Add log"
-msgstr ""
+msgstr "<0/> Añadir un registro"
 
 #: src/lib/components/tick-button.svelte
 msgid "See all logs"
-msgstr ""
+msgstr "Ver todos los registros"
 
 #. 0: tick.grade
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "The grade {0} is imported from the log."
-msgstr ""
+msgstr "El grado {0} se importa del registro."
 
 #: src/routes/world/[...slug]/children-table.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "You have logged routes in this area"
-msgstr ""
+msgstr "Has registrado vías en esta zona"
 
 #~ msgid "Stores your personal climbing activity on the AT Protocol—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
 #~ msgstr ""
@@ -4810,7 +4744,7 @@ msgstr ""
 #. 0: day.key; 1: day.count
 #: src/routes/settings/logbook/logbook-calendar.svelte
 msgid "Filter {0}: {1} logs"
-msgstr ""
+msgstr "Filtro {0}: {1} registros"
 
 #~ msgid "Darker squares mean more logs."
 #~ msgstr ""
@@ -4820,89 +4754,86 @@ msgstr ""
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Import logs from other platforms"
-msgstr ""
+msgstr "Importar registros de otras plataformas"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Connect your Atmosphere account in the <0>Account</0> tab to import logs."
-msgstr ""
+msgstr "Conecta tu cuenta de Atmosphere en la pestaña <0>Cuenta</0> para importar registros."
 
 #. 0: result.imported; 1: result.imported === 1 ? "" \\: "s"; 2: result.alreadyLogged; 3: result.unmatched
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Imported {0} log{1} ({2} already logged, {3} without an OSM route)."
-msgstr ""
+msgstr "{0} registro{1} importad{1} ({2} ya registrado{1}, {3} sin vía de OSM)."
 
 #. 0: progress; 1: counts.matched + counts.unmatched
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "<0/> Importing {0}/{1} logs..."
-msgstr ""
+msgstr "<0/> Importando {0}/{1} registros..."
 
 #. 0: rows.length; 1: rows.length === 1 ? "" \\: "s"; 2: formatters[format]; 3: counts.matched; 4: counts.alreadyLogged
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "{0} log{1} from {2} <0/>: {3} matched, {4} already logged."
-msgstr ""
+msgstr "{0} registro{1} de {2} <0/>: {3} coinciden, {4} ya registrado{1}."
 
 #. 0: rows.length - counts.alreadyLogged; 1: rows.length - counts.alreadyLogged === 1 ? "" \\: "s"
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "<0/> Import {0} log{1}"
-msgstr ""
+msgstr "<0/> Importar {0} registro{1}"
 
 #. 0: counts.unmatched; 1: counts.unmatched === 1 ? "" \\: "s"
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "<0/> and {0} route{1} not found on OSM. You can add them still, and link them with OSM later from your logs list."
-msgstr ""
+msgstr "<0/> y {0} vía{1} no encontrada{1} en OSM. Aun así puedes añadirlas y vincularlas a OSM más tarde desde tu lista de registros."
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on OpenStreetMap yet are imported anyway and can be added to OSM later from your logs list."
-msgstr ""
+msgstr "Exporta tu diario desde <0>MountainProject</0> (perfil, «ver todas las escaladas», exportar como CSV), <1>TheCrag</1> (panel, acciones, CSV del diario), <2>8a.nu</2> (perfil, editar, descargar el CSV abajo), <3>Sendage</3>, <4>UKClimbing</4> (diario, exportar) o <5>OpenClimbing</5>, e impórtalo aquí. Las vías se buscan dentro del crag indicado por la exportación; las vías que aún no están en OpenStreetMap se importan igualmente y se pueden añadir a OSM más tarde desde tu lista de registros."
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "<0/> Import logs"
-msgstr ""
+msgstr "<0/> Importar registros"
 
 #~ msgid "Logs whose route is missing from your downloaded map data. This can only happen when your local data is not up to date — the route was added to OpenStreetMap after your dataset was built — or when the route is not on OpenStreetMap yet."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not save the log."
-msgstr ""
+msgstr "No se pudo guardar el registro."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not delete the log."
-msgstr ""
+msgstr "No se pudo eliminar el registro."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not link the log."
-msgstr ""
+msgstr "No se pudo vincular el registro."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Sort logs"
-msgstr ""
+msgstr "Ordenar los registros"
 
-#. 0: visibleTicks.length; 1: filter ? ` of ${sortedTicks.length}` \\: ""
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Your logs ({0}{1})"
-msgstr ""
+#~ msgid "Your logs ({0}{1})"
+#~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Pick the right route for each log below — changing the route links the log to it."
-msgstr ""
+msgstr "Elige la vía correcta para cada registro de abajo — cambiar la vía vincula el registro a ella."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Changing the route links the log to it."
-msgstr ""
+msgstr "Cambiar la vía vincula el registro a ella."
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Missing from your downloaded map data: updating your data will place this log under its crag."
-msgstr ""
+#~ msgid "Missing from your downloaded map data: updating your data will place this log under its crag."
+#~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "No logs match this chart filter."
-msgstr ""
+msgstr "Ningún registro coincide con este filtro del gráfico."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "No logs yet. Log them on a route page, or import a logbook above."
-msgstr ""
+msgstr "Aún no hay registros. Regístralos en una página de vía, o importa un diario arriba."
 
 #~ msgid "{0} logs ({1} sends, {2} attempts) · {3} routes · {4} sessions · {5} bookmarked · {6} comments · {7} ratings"
 #~ msgstr ""
@@ -4912,47 +4843,46 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Logs by weekday"
-msgstr ""
+msgstr "Registros por día de la semana"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Log types"
-msgstr ""
+msgstr "Tipos de registros"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Logs by ascent style"
-msgstr ""
+msgstr "Registros por estilo de ascensión"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Map heatmap of climbing logs"
-msgstr ""
+msgstr "Mapa de calor de los registros de escalada"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Add logs..."
-msgstr ""
+msgstr "Añadir registros..."
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Logged"
-msgstr ""
+#~ msgid "Logged"
+#~ msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Connect Atmosphere in the settings to search among your logs, bookmarks, ratings and comments."
-msgstr ""
+msgstr "Conecta Atmosphere en los ajustes para buscar entre tus registros, guardados, valoraciones y comentarios."
 
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Logged by me"
-msgstr ""
+msgstr "Registrado por mí"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "Add logs"
-msgstr ""
+msgstr "Añadir registros"
 
 #. 0: selection.size
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 msgid "Log {0} selected items."
-msgstr ""
+msgstr "Registrar {0} element{1} seleccionad{1}."
 
 #~ msgid "Log in to keep your logs, bookmarks, and comments in your own ATProto repository."
 #~ msgstr ""
@@ -4962,31 +4892,31 @@ msgstr ""
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 msgid "Polygon"
-msgstr ""
+msgstr "Polygon"
 
 #: src/routes/settings/logbook/logbook-calendar.svelte
 msgid "One year back"
-msgstr ""
+msgstr "Un año atrás"
 
 #: src/routes/settings/logbook/logbook-calendar.svelte
 msgid "One year forward"
-msgstr ""
+msgstr "Un año adelante"
 
 #: src/routes/settings/logbook/logbook-calendar.svelte
 msgid "Darker squares mean more logs. Drag to select a date range."
-msgstr ""
+msgstr "Los cuadrados más oscuros significan más registros. Arrastra para seleccionar un rango de fechas."
 
 #~ msgid "Scroll to zoom, drag to pan, double-click to reset"
 #~ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Other"
-msgstr ""
+msgstr "Otro"
 
 #. 0: styleLabel(group.style)
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} difficulty"
-msgstr ""
+msgstr "dificultad {0}"
 
 #~ msgid "Route grade of {0}"
 #~ msgstr ""
@@ -4994,55 +4924,54 @@ msgstr ""
 #. 0: name
 #: src/routes/settings/logbook/tick-route-edit.svelte
 msgid "Route style of {0}"
-msgstr ""
+msgstr "Estilo de la vía de {0}"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Missing from local data"
-msgstr ""
+msgstr "Falta en los datos locales"
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Added to your logbook, but referencing map data that is not in your downloaded dataset yet. The data is fully refreshed every few days — come back then to see it placed in the hierarchy."
-msgstr ""
+#~ msgid "Added to your logbook, but referencing map data that is not in your downloaded dataset yet. The data is fully refreshed every few days — come back then to see it placed in the hierarchy."
+#~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Not in OSM yet"
-msgstr ""
+msgstr "Aún no en OSM"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "These routes are not on OpenStreetMap yet. You can add them with the \"Add to OSM\" button on each log."
-msgstr ""
+msgstr "Estas vías aún no están en OpenStreetMap. Puedes añadirlas con el botón \\"Añadir a OSM\\" de cada registro."
 
 #. 0: label
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "No {0} logs to show."
-msgstr ""
+msgstr "No hay registros {0} que mostrar."
 
 #: src/lib/components/shell/sidebar/sidebar-status.svelte
 msgid "<0/> Downloading all data..."
-msgstr ""
+msgstr "<0/> Descargando todos los datos..."
 
 #: src/lib/components/route-logbook.svelte
 #: src/lib/components/route-logbook.svelte
 msgid "Cancel reply"
-msgstr ""
+msgstr "Cancelar la respuesta"
 
 #. 0: authorLabel(replyTo)
 #: src/lib/components/route-logbook.svelte
 msgid "<0/> Replying to {0} <1/>"
-msgstr ""
+msgstr "<0/> En respuesta a {0} <1/>"
 
 #: src/lib/components/route-logbook.svelte
 msgid "Write a reply..."
-msgstr ""
+msgstr "Escribe una respuesta..."
 
 #: src/lib/components/route-logbook.svelte
 msgid "Reply to another comment"
-msgstr ""
+msgstr "Responder a otro comentario"
 
 #: src/lib/components/route-logbook.svelte
 #: src/lib/components/route-logbook.svelte
 msgid "Reply"
-msgstr ""
+msgstr "Responder"
 
 #~ msgid "Your climbs, ratings and bookmarks live on your own ATProto identity: the data moves with you across apps."
 #~ msgstr ""
@@ -5050,167 +4979,165 @@ msgstr ""
 #: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "Log in"
-msgstr ""
+msgstr "Iniciar sesión"
 
 #~ msgid "No account yet? <0>Create one on Bluesky</0> or use any other ATProto provider."
 #~ msgstr ""
 
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "You are already logged in with OpenStreetMap."
-msgstr ""
+msgstr "Ya has iniciado sesión con OpenStreetMap."
 
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "No account yet? <0>Create one on openstreetmap.org</0>."
-msgstr ""
+msgstr "¿Aún no tienes cuenta? <0>Crea una en openstreetmap.org</0>."
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "No account yet? <0>Create one on Wikimedia Commons</0>."
-msgstr ""
+msgstr "¿Aún no tienes cuenta? <0>Crea una en Wikimedia Commons</0>."
 
 #: src/lib/components/route-logbook.svelte
 msgid "<0/> Comments"
-msgstr ""
+msgstr "<0/> Comentarios"
 
 #: src/lib/components/bookmark-button.svelte
 #: src/lib/components/bookmark-button.svelte
 msgid "Connect Atmosphere to add climbs to your to-do list"
-msgstr ""
+msgstr "Conecta Atmosphere para añadir escaladas a mi lista de pendientes"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "Open the search settings"
-msgstr ""
+msgstr "Abrir los ajustes de búsqueda"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Still affected"
-msgstr ""
+msgstr "Todavía afectado"
 
 #: src/routes/diagnostics/+page.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Deleted from OSM"
-msgstr ""
+msgstr "Eliminado de OSM"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "No longer tagged as climbing"
-msgstr ""
+msgstr "Ya no está etiquetado como escalada"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Moved, may now be inside a region"
-msgstr ""
+msgstr "Movido, ahora quizá dentro de una región"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Bloknote - Pipeline diagnostics"
-msgstr ""
+msgstr "Bloknote - Diagnósticos del pipeline"
 
 #. 0: loadError
 #: src/routes/diagnostics/+page.svelte
 msgid "Failed to load the diagnostics: {0}"
-msgstr ""
+msgstr "No se pudieron cargar los diagnósticos: {0}"
 
 #. 0: stillAffected
 #: src/routes/diagnostics/+page.svelte
 msgid "{0} still affected"
-msgstr ""
+msgstr "{0} todavía afectad{1}"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Verifying…"
-msgstr ""
+msgstr "Verificando…"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Verify again"
-msgstr ""
+msgstr "Verificar de nuevo"
 
 #. 0: new Date(diagnostics.generatedAt).toLocaleString()
 #: src/routes/diagnostics/+page.svelte
 msgid "Generated {0}"
-msgstr ""
+msgstr "Generado el {0}"
 
 #. 0: verifyError
 #: src/routes/diagnostics/+page.svelte
 msgid "Verification failed: {0}"
-msgstr ""
+msgstr "La verificación falló: {0}"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "No known issues. 🎉"
-msgstr ""
+msgstr "Ningún problema conocido. 🎉"
 
 #: src/routes/diagnostics/+page.svelte
 #: src/routes/diagnostics/+page.svelte
 msgid "Outside every region"
-msgstr ""
+msgstr "Fuera de todas las regiones"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Skipped by the build: no region boundary covers them yet. Fix the position in OSM, or add a boundary in the editor."
-msgstr ""
+msgstr "Omitidos por la compilación: ninguna frontera de región los cubre todavía. Corrige la posición en OSM, o añade una frontera en el editor."
 
 #: src/routes/diagnostics/+page.svelte
 #: src/routes/diagnostics/+page.svelte
 msgid "Duplicate paths"
-msgstr ""
+msgstr "Rutas duplicadas"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Two elements share the same slug in their parent: the last one wins. Disambiguate the names in OSM."
-msgstr ""
+msgstr "Dos elementos comparten el mismo slug en su parent: gana el último. Diferencia los nombres en OSM."
 
 #: src/routes/diagnostics/+page.svelte
 msgid "No coordinates"
-msgstr ""
+msgstr "Sin coordenadas"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "The element has no representative position (empty relation or missing geometry)."
-msgstr ""
+msgstr "El elemento no tiene posición representativa (relación vacía o geometría faltante)."
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Open in app"
-msgstr ""
+msgstr "Abrir en la aplicación"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Boundary editor"
-msgstr ""
+msgstr "Editor de fronteras"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Fix in OSM"
-msgstr ""
+msgstr "Corregir en OSM"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Pipeline diagnostics"
-msgstr ""
+msgstr "Diagnósticos del pipeline"
 
 #~ msgid "Places where the data generation pipeline could not produce a correct entry (issue #420). Every place is re-queried from OSM when the page opens: a fix may have already landed since the build."
 #~ msgstr ""
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Images of this feature"
-msgstr ""
+msgstr "Imágenes de este elemento"
 
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 msgid "Sends over time"
-msgstr ""
+msgstr "Escaladas completas en el tiempo"
 
 #. 0: point.grade; 1: point.ascent; 2: point.date
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 msgid "{0} {1} on {2}"
-msgstr ""
+msgstr "{0} {1} el {2}"
 
 #. 0: styleLabel(style)
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} sends over time"
-msgstr ""
+msgstr "{0} escaladas completas en el tiempo"
 
-#: src/routes/settings/account/accounts-tab.svelte
-msgid "Connected as <0/> · <1>your page</1> · <2>latest changesets</2>"
-msgstr ""
+#~ msgid "Connected as <0/> · <1>your page</1> · <2>latest changesets</2>"
+#~ msgstr ""
 
-#: src/routes/settings/account/accounts-tab.svelte
-msgid "Connected as <0/> · <1>your page</1>"
-msgstr ""
+#~ msgid "Connected as <0/> · <1>your page</1>"
+#~ msgstr ""
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Could not update the list"
-msgstr ""
+msgstr "No se pudo actualizar la lista"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Could not create the list"
-msgstr ""
+msgstr "No se pudo crear la lista"
 
 #~ msgid "Add to a list"
 #~ msgstr ""
@@ -5220,39 +5147,39 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Bookmark lists"
-msgstr ""
+msgstr "Listas de guardados"
 
 #~ msgid "<0/> New list..."
 #~ msgstr ""
 
 #: src/lib/components/bookmark-button.svelte
 msgid "New bookmark list"
-msgstr ""
+msgstr "Nueva lista de guardados"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Group climbs in a named list, like \"Summer vacation 2027\"."
-msgstr ""
+msgstr "Agrupa escaladas en una lista con nombre, como \\"Vacaciones de verano 2027\\"."
 
 #: src/lib/components/bookmark-button.svelte
 msgid "List name"
-msgstr ""
+msgstr "Nombre de la lista"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Create list"
-msgstr ""
+msgstr "Crear la lista"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Rename list"
-msgstr ""
+msgstr "Renombrar la lista"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Delete list"
-msgstr ""
+msgstr "Eliminar la lista"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Empty list. Add climbs with the list button next to the bookmark."
-msgstr ""
+msgstr "Lista vacía. Añade escaladas con el botón de lista junto al guardado."
 
 #~ msgid "Cluster statistics"
 #~ msgstr ""
@@ -5260,192 +5187,192 @@ msgstr ""
 #. 0: stats.ungraded
 #: src/lib/components/cluster-chart-preview.svelte
 msgid "· {0} ungraded"
-msgstr ""
+msgstr "· {0} sin grado"
 
 #. 0: stats.total
 #: src/lib/components/cluster-chart-preview.svelte
 msgid "{0} climbs<0/>"
-msgstr ""
+msgstr "{0} escaladas<0/>"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Places where the data generation pipeline could not produce a correct entry (issue #420). Every place is re-queried from OSM when the page opens: fixed places are hidden, a fix may have already landed since the build."
-msgstr ""
+msgstr "Lugares para los que el pipeline de generación de datos no pudo producir una entrada correcta (issue #420). Cada lugar se vuelve a consultar a OSM al abrir la página: los lugares corregidos se ocultan, puede que una corrección ya haya llegado desde la compilación."
 
 #. 0: totalIssues - stillAffected
 #: src/routes/diagnostics/+page.svelte
 msgid "{0} fixed since the build"
-msgstr ""
+msgstr "{0} corregidos desde la compilación"
 
 #. 0: totalIssues
 #: src/routes/diagnostics/+page.svelte
 msgid "All {0} issues from the build were already fixed in OSM. 🎉"
-msgstr ""
+msgstr "Todos los {0} problemas de la compilación ya estaban corregidos en OSM. 🎉"
 
 #: src/lib/components/osm-data.svelte
 msgid "Could not load the OSM data."
-msgstr ""
+msgstr "No se pudieron cargar los datos de OSM."
 
 #: src/lib/components/osm-data.svelte
 msgid "Show the members of this relation"
-msgstr ""
+msgstr "Mostrar los miembros de esta relación"
 
 #: src/lib/components/osm-data.svelte
 msgid "Way nodes"
-msgstr ""
+msgstr "Nodos del way"
 
 #: src/lib/components/osm-data.svelte
 msgid "Relation members"
-msgstr ""
+msgstr "Miembros de la relación"
 
 #: src/lib/components/osm-data.svelte
 msgid "Loading from OpenStreetMap..."
-msgstr ""
+msgstr "Cargando desde OpenStreetMap..."
 
 #: src/lib/components/osm-data.svelte
 msgid "No members."
-msgstr ""
+msgstr "Sin miembros."
 
 #. 0: label; 1: entry.type; 2: entry.id
 #: src/routes/diagnostics/+page.svelte
 msgid "Delete {0} ({1}/{2}) from OpenStreetMap? This cannot be undone."
-msgstr ""
+msgstr "¿Eliminar {0} ({1}/{2}) de OpenStreetMap? Esto no se puede deshacer."
 
 #. 0: entry.type; 1: label
 #: src/routes/diagnostics/+page.svelte
 msgid "Delete duplicated {0} {1}"
-msgstr ""
+msgstr "Eliminar el {0} duplicado {1}"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Deleting…"
-msgstr ""
+msgstr "Eliminando…"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Delete from OSM"
-msgstr ""
+msgstr "Eliminar de OSM"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "Log in to delete"
-msgstr ""
+msgstr "Inicia sesión para eliminar"
 
 #. 0: deleteError
 #: src/routes/diagnostics/+page.svelte
 msgid "Deletion failed: {0}"
-msgstr ""
+msgstr "La eliminación falló: {0}"
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Paste a Commons file page or image URL, like https://commons.wikimedia.org/wiki/File:Crag.jpg."
-msgstr ""
+msgstr "Pega una página de archivo de Commons o una URL de imagen, como https://commons.wikimedia.org/wiki/File:Crag.jpg."
 
 #: src/lib/components/topo/add-image-dialog.svelte
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "This image is already attached to this feature."
-msgstr ""
+msgstr "Esta imagen ya está adjunta a este elemento."
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Add an existing image from Wikimedia Commons"
-msgstr ""
+msgstr "Añadir una imagen existente de Wikimedia Commons"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Edit items"
-msgstr ""
+msgstr "Editar elementos"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgid "All diagnostics worldwide…"
-msgstr ""
+msgstr "Todos los diagnósticos del mundo…"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "For the tagging diagnostics scanned over the whole dataset, see <0>Tagging diagnostics</0>."
-msgstr ""
+msgstr "Para los diagnósticos de etiquetado escaneados sobre todo el conjunto de datos, ve <0>Diagnósticos de etiquetado</0>."
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Bloknote - Tagging diagnostics"
-msgstr ""
+msgstr "Bloknote - Diagnósticos de etiquetado"
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Preparing all data..."
-msgstr ""
+msgstr "Preparando todos los datos..."
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Scanning the whole world needs all the data on this device."
-msgstr ""
+msgstr "Escanear el mundo entero necesita todos los datos en este dispositivo."
 
 #. 0: scanError
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "The scan failed: {0} <0>Retry</0>"
-msgstr ""
+msgstr "El escaneo falló: {0} <0>Reintentar</0>"
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "<0/> Scanning the whole world…"
-msgstr ""
+msgstr "<0/> Escaneando el mundo entero…"
 
 #. 0: result.scanned.toLocaleString(); 1: result.diagnostics.length; 2: result.diagnostics.length === 1 ? "" \\: "s"; 3: total.toLocaleString(); 4: total === 1 ? "" \\: "s"
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "{0} elements scanned, {1} diagnostic{2}, {3} failure{4}."
-msgstr ""
+msgstr "{0} elementos escaneados, {1} diagnóstic{2}, {3} fallo{4}."
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Scan again"
-msgstr ""
+msgstr "Escanear de nuevo"
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Nothing failed anywhere in the world."
-msgstr ""
+msgstr "Nada falló en ningún lugar del mundo."
 
 #. 0: selected.title
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Where {0} happens"
-msgstr ""
+msgstr "Dónde ocurre {0}"
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Close map"
-msgstr ""
+msgstr "Cerrar el mapa"
 
 #. 0: selected.title
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Heatmap of {0}"
-msgstr ""
+msgstr "Mapa de calor de {0}"
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Failures are aggregated on a 0.5° grid: brighter means more failing elements."
-msgstr ""
+msgstr "Los fallos se agregan en una cuadrícula de 0,5°: más brillante significa más elementos con fallos."
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Tagging diagnostics"
-msgstr ""
+msgstr "Diagnósticos de etiquetado"
 
 #: src/routes/diagnostics/tagging/+page.svelte
 msgid "Every tagging diagnostic the app runs, scanned over the whole downloaded dataset. The scan reads the static data, so pending local edits are not included. The per-place diagnostics of an area are in its Diagnostics tab."
-msgstr ""
+msgstr "Cada diagnóstico de etiquetado que ejecuta la aplicación, escaneado sobre todo el conjunto de datos descargado. El escaneo lee los datos estáticos, las ediciones locales pendientes no se incluyen. Los diagnósticos por lugar de una zona están en su pestaña de Diagnósticos."
 
 #~ msgid "Add a point here"
 #~ msgstr ""
 
 #: src/lib/components/location-map.svelte
 msgid "Add a route, crag, boulder or cliff"
-msgstr ""
+msgstr "Añadir una vía, un crag, un bloque o una pared"
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "Add crag on map"
-msgstr ""
+msgstr "Añadir un crag en el mapa"
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "Crag name"
-msgstr ""
+msgstr "Nombre del crag"
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "Create crag"
-msgstr ""
+msgstr "Crear el crag"
 
 #. 0: base
 #: src/lib/components/shell/osm-changes.svelte
 msgid "{0} line"
-msgstr ""
+msgstr "Línea {0}"
 
 #. 0: base
 #: src/lib/components/shell/osm-changes.svelte
 msgid "{0} point"
-msgstr ""
+msgstr "Punto {0}"
 
 #~ msgid "{0} points"
 #~ msgstr ""
@@ -5459,114 +5386,108 @@ msgstr ""
 #. 0: nodesDiff.initial.length; 1: nodesDiff.final.length
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Points: {0} → {1}"
-msgstr ""
+msgstr "Puntos: {0} → {1}"
 
 #~ msgid "Drag to move, right-click to remove"
 #~ msgstr ""
 
 #: src/lib/components/location-map.svelte
 msgid "Click or drag to add a point here"
-msgstr ""
+msgstr "Haz clic o arrastra para añadir un punto aquí"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Unnamed cliff"
-msgstr ""
+msgstr "Pared sin nombre"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Deselect the cliff"
-msgstr ""
+msgstr "Deseleccionar la pared"
 
 #. 0: attachedSectorName
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Remove from {0}"
-msgstr ""
+msgstr "<0/> Quitar de {0}"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Move to sector..."
-msgstr ""
+msgstr "<0/> Mover a un sector..."
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "No sector relations in this place"
-msgstr ""
+msgstr "No hay relaciones de sector en este lugar"
 
 #: src/lib/components/route-logbook.svelte
 msgid "<0/> Comment"
-msgstr ""
+msgstr "<0/> Comentar"
 
-#. 0: stats.count; 1: stats.count === 1 ? "" \\: "s"
-#: src/lib/components/route-rating.svelte
-msgid "{0} rating{1} from the community"
-msgstr ""
+#~ msgid "{0} rating{1} from the community"
+#~ msgstr ""
 
-#. 0: currentSummary.ticks.count; 1: currentSummary.ticks.count === 1 ? "" \\: "s"
-#. 0: currentSummary.ticks.count; 1: currentSummary.ticks.count === 1 ? "" \\: "s"
-#: src/lib/components/route-rating.svelte
-#: src/lib/components/route-rating.svelte
-msgid "{0} logged ascent{1}"
-msgstr ""
+#~ msgid "{0} logged ascent{1}"
+#~ msgstr ""
 
 #. 0: point.scale.flags; 1: point.scale.name; 2: point.grade; 3: point.ref; 4: getGradeFromReference(point.ref, labelScale)
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "{0} {1}: {2} · level {3} · ≈{4}"
-msgstr ""
+msgstr "{0} {1}: {2} · nivel {3} · ≈{4}"
 
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Only routes mapped as nodes can be split."
-msgstr ""
+msgstr "Solo las vías mapeadas como nodos se pueden dividir."
 
 #: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Could not load the parent sector to split this route."
-msgstr ""
+msgstr "No se pudo cargar el sector parent para dividir esta vía."
 
 #: src/lib/components/diagnostics-panel.svelte
 msgid "The grade to move is gone."
-msgstr ""
+msgstr "El grado a mover se ha ido."
 
 #: src/lib/components/editable/editable-grade-value.svelte
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "UKAdj"
-msgstr ""
+msgstr "UKAdj"
 
 #. 0: siblingScale.id
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "{0} grades"
-msgstr ""
+msgstr "{0} grados"
 
 #. 0: siblingScale.id
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Remove the {0} grade"
-msgstr ""
+msgstr "Quitar el grado {0}"
 
 #. 0: siblingScale.id
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Set the {0} grade"
-msgstr ""
+msgstr "Poner el grado {0}"
 
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Climbing gyms"
-msgstr ""
+msgstr "Rocódromos"
 
 #: src/lib/components/tick-button.svelte
 msgid "No style / not known"
-msgstr ""
+msgstr "Sin estilo / no conocido"
 
 #: src/lib/components/bookmark-button.svelte
 #: src/lib/components/bookmark-button.svelte
 msgid "Edit the lists with this climb"
-msgstr ""
+msgstr "Editar las listas con esta escalada"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "See all lists"
-msgstr ""
+msgstr "Ver todas las listas"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "<0/> New list"
-msgstr ""
+msgstr "<0/> Nueva lista"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Lists with this climb"
-msgstr ""
+msgstr "Listas con esta escalada"
 
 #~ msgid "<0/> On your to-do list"
 #~ msgstr ""
@@ -5579,173 +5500,169 @@ msgstr ""
 
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 msgid "Double-click to reset the zoom"
-msgstr ""
+msgstr "Doble clic para restablecer el zoom"
 
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 msgid "Scroll to zoom, drag to pan"
-msgstr ""
+msgstr "Desplázate para hacer zoom, arrastra para mover"
 
 #~ msgid "No sends in the visible range. Double-click to reset the zoom."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 msgid "Unnamed climb"
-msgstr ""
+msgstr "Escalada sin nombre"
 
 #. 0: datum.count; 1: Math.round((datum.count / total) * 100)
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 msgid "{0} logs · {1}%"
-msgstr ""
+msgstr "{0} registros · {1} %"
 
 #~ msgid "No ATProto handle"
 #~ msgstr ""
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Not part of a list yet."
-msgstr ""
+msgstr "Todavía no forma parte de una lista."
 
 #~ msgid "Darker squares mean more logs; the pie shows the ascent styles. Drag to select a date range."
 #~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "The route was deleted from OpenStreetMap. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby."
-msgstr ""
+msgstr "La vía fue eliminada de OpenStreetMap. El registro conserva su último nombre y grado conocidos, y se vuelve a vincular automáticamente cuando la vía se recree cerca."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Deleted from OpenStreetMap — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."
-msgstr ""
+msgstr "Eliminado de OpenStreetMap — el registro conserva su último nombre y grado conocidos, y su referencia para poder vincularlo de nuevo si la vía se recrea."
 
 #. 0: rematchFound.length; 1: rematchFound.length === 1 ? "log" \\: "logs"
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Possible matches found in the map data for {0} unmatched {1}."
-msgstr ""
+msgstr "Posibles coincidencias encontradas en los datos del mapa para {0} {1} sin coincidencia."
 
 #. 0: section.title
 #: src/lib/components/shell/app-shell.svelte
 msgid "Docs · {0}"
-msgstr ""
+msgstr "Documentación · {0}"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "Grade comparison"
-msgstr ""
+msgstr "Comparación de grados"
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "<0/> Bloknote"
-msgstr ""
+msgstr "<0/> Bloknote"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "List deleted"
-msgstr ""
+msgstr "Lista eliminada"
 
 #. 0: list.name
 #. 0: resolvedRefs[`${item.type}-${item.id}`]?.name ?? `${item.type}/${item.id}`
 #: src/routes/settings/logbook/user-stats-panel.svelte
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} can be restored."
-msgstr ""
+msgstr "{0} se puede restaurar."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Restore"
-msgstr ""
+msgstr "Restaurar"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "<0/> Remove bookmark"
-msgstr ""
+msgstr "<0/> Quitar el guardado"
 
-#: src/lib/components/route-rating.svelte
-msgid "Rating"
-msgstr ""
+#~ msgid "Rating"
+#~ msgstr ""
 
-#. 0: stats.count; 1: stats.count === 1 ? "" \\: "s"
-#: src/lib/components/route-rating.svelte
-msgid "from {0} vote{1}"
-msgstr ""
+#~ msgid "from {0} vote{1}"
+#~ msgstr ""
 
 #: src/lib/components/shell/app-shell.svelte
 #: src/lib/components/shell/app-shell.svelte
 msgid "Go back"
-msgstr ""
+msgstr "Volver"
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "<0/> About Bloknote"
-msgstr ""
+msgstr "<0/> Acerca de Bloknote"
 
 #~ msgid "GitHub repository"
 #~ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Filter the list for attempts"
-msgstr ""
+msgstr "Filtrar la lista por intentos"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Show the activity chart"
-msgstr ""
+msgstr "Mostrar el gráfico de actividad"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Show the bookmarked climbs"
-msgstr ""
+msgstr "Mostrar las escaladas guardadas"
 
 #. 0: stats.totalTicks; 1: stats.totalSends; 0.0: stats.totalAttempts; 2: routeCount; 1.0: sessionCount; 2.0: atproto.stars.length; 3: atproto.comments.length; 4: atproto.ratings.length
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
-msgstr ""
+msgstr "{0} registros ({1} completadas, <0>{0} intentos</0>) · {2} vías · <1>{0} sesiones</1> · <2>{0} guardadas</2> · {3} comentarios · {4} valoraciones"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Rated climbs"
-msgstr ""
+msgstr "Escaladas valoradas"
 
 #. 0: ratingStats.unrated
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} climbs without a rating"
-msgstr ""
+msgstr "{0} escaladas sin valoración"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Filter the list for climbs without a star rating"
-msgstr ""
+msgstr "Filtrar la lista por escaladas sin valoración de estrellas"
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "Remote logbook"
-msgstr ""
+msgstr "Diario remoto"
 
 #. 0: name
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "{0}'s logbook"
-msgstr ""
+msgstr "Diario de {0}"
 
 #. 0: did
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "Read-only view of another climber's public logs ({0})."
-msgstr ""
+msgstr "Vista de solo lectura de los registros públicos de otro escalador ({0})."
 
-#: src/routes/settings/logbook/remote-logbook.svelte
-msgid "View your logbook"
-msgstr ""
+#~ msgid "View your logbook"
+#~ msgstr ""
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "Could not load this logbook. The account may not exist, or its repository is unavailable."
-msgstr ""
+msgstr "No se pudo cargar este diario. Puede que la cuenta no exista, o que su repositorio no esté disponible."
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "No public logs."
-msgstr ""
+msgstr "Sin registros públicos."
 
 #: src/lib/components/editable/editable-grade-value.svelte
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Filter grades"
-msgstr ""
+msgstr "Filtrar grados"
 
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "No grades"
-msgstr ""
+msgstr "Sin grados"
 
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Add grade opinion"
-msgstr ""
+msgstr "Añadir opinión de grado"
 
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Remove opinion"
-msgstr ""
+msgstr "Quitar la opinión"
 
 #~ msgid "Drag to resize the chart, double-click to reset"
 #~ msgstr ""
@@ -5753,200 +5670,194 @@ msgstr ""
 #. 0: totalChildren - shownChildrenCount
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Show more ({0} remaining)"
-msgstr ""
+msgstr "Mostrar más ({0} restantes)"
 
-#: src/lib/components/about-dialog.svelte
-msgid "A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from the map, your edits are changesets on OpenStreetMap, and your logbook lives on Atmosphere. Read the <0>documentation</0> for the details."
-msgstr ""
+#~ msgid "A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from the map, your edits are changesets on OpenStreetMap, and your logbook lives on Atmosphere. Read the <0>documentation</0> for the details."
+#~ msgstr ""
 
-#: src/lib/components/login-prompt-dialog.svelte
-msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
-msgstr ""
+#~ msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
+#~ msgstr ""
 
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
-msgstr ""
+msgstr "¿Aún no tienes cuenta? <0>Crea una en Bluesky</0> o usa cualquier otro proveedor de Atmosphere."
 
 #: src/lib/components/atproto-login.svelte
 msgid "You will be redirected to your Atmosphere provider to log in and authorize Bloknote."
-msgstr ""
+msgstr "Serás redirigido a tu proveedor de Atmosphere para iniciar sesión y autorizar a Bloknote."
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "You are subscribed: recent climbs and edits of this region appear in your Atmosphere feed."
-msgstr ""
+#~ msgid "You are subscribed: recent climbs and edits of this region appear in your Atmosphere feed."
+#~ msgstr ""
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "Save the subscription to your Atmosphere repository, or get the feed directly."
-msgstr ""
+#~ msgid "Save the subscription to your Atmosphere repository, or get the feed directly."
+#~ msgstr ""
 
 #: src/lib/components/rss-feed-button.svelte
 msgid "Subscribe on Atmosphere"
-msgstr ""
+msgstr "Suscribirse en Atmosphere"
 
 #: src/routes/+page.svelte
 msgid "Log your climbs on your Atmosphere identity: the data moves with you across apps."
-msgstr ""
+msgstr "Registra tus escaladas en tu identidad de Atmosphere: los datos te acompañan entre aplicaciones."
 
 #: src/routes/+layout.svelte
 msgid "No Atmosphere handle"
-msgstr ""
+msgstr "Sin alias de Atmosphere"
 
 #: src/routes/+layout.svelte
 msgid "Reconnect your Atmosphere account"
-msgstr ""
+msgstr "Vuelve a conectar tu cuenta de Atmosphere"
 
 #: src/routes/+layout.svelte
 msgid "Your Atmosphere session has expired"
-msgstr ""
+msgstr "Tu sesión de Atmosphere ha caducado"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgctxt "Tab label: community activity on a route (ascents, bookmarks, comments)"
 msgid "Activity"
-msgstr ""
+msgstr "Actividad"
 
 #: src/lib/components/charts/grade-histogram.svelte
 #: src/lib/components/charts/grade-histogram.svelte
 msgid "Click to filter"
-msgstr ""
+msgstr "Haz clic para filtrar"
 
 #: src/routes/explore/+page.svelte
 msgid "No search is active. Set a search or filters to explore the climbing data."
-msgstr ""
+msgstr "No hay búsqueda activa. Establece una búsqueda o filtros para explorar los datos de escalada."
 
 #: src/routes/explore/+page.svelte
 msgid "<0/> Explore data"
-msgstr ""
+msgstr "<0/> Explorar los datos"
 
-#: src/routes/settings/account/accounts-tab.svelte
-#: src/routes/settings/logbook/+page.svelte
-msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
-msgstr ""
+#~ msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
+#~ msgstr ""
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "Could not resolve the location."
-msgstr ""
+msgstr "No se pudo resolver la ubicación."
 
 #: src/lib/components/cluster-chart-preview.svelte
 msgid "<0/> Click to open this place"
-msgstr ""
+msgstr "<0/> Haz clic para abrir este lugar"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Creating the route in the closest sector…"
-msgstr ""
+msgstr "Creando la vía en el sector más cercano…"
 
 #. 0: placementMode
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Click the map to place the new {0}."
-msgstr ""
+msgstr "Haz clic en el mapa para colocar el nuevo {0}."
 
 #. 0: drawMode; 1: drawPoints.length; 2: drawPoints.length === 1 ? "point" \\: "points"; 3: drawMode === "boulder" ? "at least 3" \\: "at least 2"
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Click the map to draw the {0} ({1} {2} so far, {3} needed), then press Done."
-msgstr ""
+msgstr "Haz clic en el mapa para dibujar {0} ({1} {2} hasta ahora, {3} necesarios) y pulsa Hecho."
 
 #: src/lib/components/cluster-chart-preview.svelte
 msgid "Cluster statistics, activate to open this place"
-msgstr ""
+msgstr "Estadísticas del clúster, activa para abrir este lugar"
 
 #: src/lib/data/region-locator.svelte.ts
 msgid "Unnamed sector"
-msgstr ""
+msgstr "Sector sin nombre"
 
 #: src/lib/components/shell/app-shell.svelte
 #: src/lib/components/shell/app-shell.svelte
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "Go back to the home page"
-msgstr ""
+msgstr "Volver a la página de inicio"
 
 #. 0: unplaceable.join(", ")
 #: src/lib/components/shell/osm-changes.svelte
 msgid "{0}. Add routes or sectors to them or to their parent sector, or move them inside an existing area — "
-msgstr ""
+msgstr "{0}. Añade vías o sectores a ellos o a su sector parent, o muévelos dentro de una zona existente — "
 
 #: src/lib/components/location-map.svelte
 msgid "Drag to move, click to select the node, right-click to remove"
-msgstr ""
+msgstr "Arrastra para mover, haz clic para seleccionar el nodo, clic derecho para eliminar"
 
 #: src/lib/components/location-map.svelte
 msgid "Zoom in until the cliffs of the region are shown"
-msgstr ""
+msgstr "Haz zoom hasta que se muestren las paredes de la región"
 
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 msgid "Exit cliff editing"
-msgstr ""
+msgstr "Salir de la edición de la pared"
 
 #: src/lib/components/location-map.svelte
 msgid "<0/> Pick parent sector"
-msgstr ""
+msgstr "<0/> Elegir el sector parent"
 
 #. 0: selectedCliffIsBoulder ? "cliff" \\: "boulder"
 #: src/lib/components/location-map.svelte
 msgid "Change to {0}"
-msgstr ""
+msgstr "Cambiar a {0}"
 
 #: src/lib/components/location-map.svelte
 msgid "Separate the way in two at this node"
-msgstr ""
+msgstr "Dividir el way en dos en este nodo"
 
 #: src/lib/components/location-map.svelte
 msgid "Pick an inner node of an open line"
-msgstr ""
+msgstr "Elige un nodo interior de una línea abierta"
 
 #: src/lib/components/location-map.svelte
 msgid "<0/> Split at node"
-msgstr ""
+msgstr "<0/> Dividir en el nodo"
 
 #: src/lib/components/location-map.svelte
 msgid "<0/> Delete node"
-msgstr ""
+msgstr "<0/> Eliminar el nodo"
 
 #: src/lib/components/location-map.svelte
 msgid "Drag the points to reshape, click a point to select it, click outside to exit."
-msgstr ""
+msgstr "Arrastra los puntos para dar forma, haz clic en un punto para seleccionarlo, haz clic fuera para salir."
 
 #. 0: cliffKey
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "{0} becomes a member of"
-msgstr ""
+msgstr "{0} pasa a ser miembro de"
 
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "The cliff way becomes a member of"
-msgstr ""
+msgstr "El way de la pared pasa a ser miembro de"
 
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "Pick the parent sector"
-msgstr ""
+msgstr "Elegir el sector parent"
 
 #. 0: cliffKey ? `${cliffKey} becomes a member of` \\: "The cliff way becomes a member of"
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "{0} the picked sector or crag. Regions cannot hold it directly."
-msgstr ""
+msgstr "{0} el sector o crag elegido. Las regiones no pueden contenerlo directamente."
 
 #: src/lib/components/cliff-parent-picker.svelte
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "Search sectors by name"
-msgstr ""
+msgstr "Buscar sectores por nombre"
 
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "No loaded sector matches."
-msgstr ""
+msgstr "Ningún sector cargado coincide."
 
 #. 0: label
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "Collapse {0}"
-msgstr ""
+msgstr "Contraer {0}"
 
 #. 0: label
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "Expand {0}"
-msgstr ""
+msgstr "Expandir {0}"
 
 #. 0: label
 #: src/lib/components/cliff-parent-picker.svelte
 msgid "Attach the cliff way to {0}"
-msgstr ""
+msgstr "Adjuntar el way de la pared a {0}"
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "# member"
@@ -5964,182 +5875,174 @@ msgstr[2] ""
 
 #: src/routes/settings/logbook/logbook-calendar.svelte
 msgid "No named routes"
-msgstr ""
+msgstr "Sin vías con nombre"
 
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Looking for scales for other styles?"
-msgstr ""
+msgstr "¿Buscas escalas para otros estilos?"
 
 #: src/lib/components/location-map.svelte
 msgid "Loading cliffs..."
-msgstr ""
+msgstr "Cargando paredes..."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Removed from the list"
-msgstr ""
+msgstr "Quitado de la lista"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Remove from the list"
-msgstr ""
+msgstr "Quitar de la lista"
 
 #. 0: resolvedRefs[`${item.type}-${item.id}`]?.name ?? `${item.type}/${item.id}`
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Remove {0} from the list"
-msgstr ""
+msgstr "Quitar {0} de la lista"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Drag the point on the map to move the route."
-msgstr ""
+msgstr "Arrastra el punto en el mapa para mover la vía."
 
 #: src/lib/components/shell/sidebar/app-sidebar-node.svelte
 msgid "Add area"
-msgstr ""
+msgstr "Añadir una zona"
 
-#: src/routes/settings/account/accounts-tab.svelte
-msgid "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
-msgstr ""
+#~ msgid "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
+#~ msgstr ""
 
 #: src/routes/settings/logbook/logbook-chart-card.svelte
 msgid "Drag to resize the map, double-click to reset"
-msgstr ""
+msgstr "Arrastra para redimensionar el mapa, doble clic para restablecer"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Move to new sector..."
-msgstr ""
+msgstr "Mover a un sector nuevo..."
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "Downloads"
-msgstr ""
+msgstr "Descargas"
 
 #: src/lib/components/topo/topo-viewer.svelte
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Make images available offline"
-msgstr ""
+msgstr "Hacer las imágenes disponibles sin conexión"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "Bloknote app"
-msgstr ""
+msgstr "Aplicación Bloknote"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "Bloknote data"
-msgstr ""
+msgstr "Datos de Bloknote"
 
-#: src/routes/settings/downloads/+page.svelte
-msgid "Free space"
-msgstr ""
+#~ msgid "Free space"
+#~ msgstr ""
 
 #: src/routes/settings/downloads/+page.svelte
 #: src/routes/settings/downloads/+page.svelte
 msgid "Storage usage"
-msgstr ""
+msgstr "Uso del almacenamiento"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "Storage usage is not available in this browser."
-msgstr ""
+msgstr "El uso del almacenamiento no está disponible en este navegador."
 
 #~ msgid "What Bloknote keeps on this device: the app itself with the cached map tiles, the downloaded climbing dataset, and the images made available offline."
 #~ msgstr ""
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "Search a place…"
-msgstr ""
+msgstr "Buscar un lugar…"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "Search a place"
-msgstr ""
+msgstr "Buscar un lugar"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "The climbing dataset is not downloaded yet: download it from the sidebar first to pick places here."
-msgstr ""
+msgstr "El conjunto de datos de escalada aún no está descargado: descárgalo primero desde la barra lateral para elegir lugares aquí."
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "No place matches."
-msgstr ""
+msgstr "Ningún lugar coincide."
 
 #. 0: availableCount; 1: images.length
 #: src/routes/settings/downloads/+page.svelte
 msgid "{0} of {1} images already available"
-msgstr ""
+msgstr "{0} de {1} imágenes ya disponibles"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "This place has no Commons images to download."
-msgstr ""
+msgstr "Este lugar no tiene imágenes de Commons para descargar."
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "All images downloaded"
-msgstr ""
+msgstr "Todas las imágenes descargadas"
 
 #. 0: progress.done; 1: progress.total
 #: src/routes/settings/downloads/+page.svelte
 msgid "Downloading {0}/{1}…"
-msgstr ""
+msgstr "Descargando {0}/{1}…"
 
 #. 0: images.length - availableCount
 #: src/routes/settings/downloads/+page.svelte
 msgid "Download {0} images"
-msgstr ""
+msgstr "Descargar {0} imágenes"
 
 #. 0: failures
 #: src/routes/settings/downloads/+page.svelte
 msgid "{0} failed"
-msgstr ""
+msgstr "{0} fallaron"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "Images available offline"
-msgstr ""
+msgstr "Imágenes disponibles sin conexión"
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "Pick a region or crag to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
-msgstr ""
+msgstr "Elige una región o un crag para almacenar en caché las imágenes de Wikimedia Commons de todas sus escaladas. Las imágenes descargadas se guardan en el dispositivo y se muestran incluso sin conexión."
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "What Bloknote keeps on this device: the app itself with the cached map tiles, the downloaded climbing dataset, and the images made available offline. The free space is the browser's own estimate of what it will still let this site store."
-msgstr ""
+msgstr "Lo que Bloknote guarda en este dispositivo: la aplicación misma con las teselas de mapa en caché, el conjunto de datos de escalada descargado, y las imágenes disponibles sin conexión. El espacio libre es la estimación del navegador de lo que todavía dejará almacenar a este sitio."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Dev mode: update the local data instead (<0/>)."
-msgstr ""
+msgstr "Modo desarrollo: actualiza en su lugar los datos locales (<0/>)."
 
 #: src/lib/components/shell/offline-indicator.svelte
 msgid "You are offline: the app works from the stored data."
-msgstr ""
+msgstr "Estás sin conexión: la aplicación funciona con los datos guardados."
 
 #: src/lib/components/shell/offline-indicator.svelte
 msgid "<0/> Offline"
-msgstr ""
+msgstr "<0/> Sin conexión"
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "<0/> Back to the map"
 msgstr "<0/> Volver al mapa"
 
-#. 0: docIcons[section.id]
-#. 0: docIcons[section.id]
-#. 0: section.icon
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-msgid "{0} shrink-0 size-4"
-msgstr ""
+#~ msgid "{0} shrink-0 size-4"
+#~ msgstr ""
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "Winter"
-msgstr ""
+msgstr "Invierno"
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "Spring"
-msgstr ""
+msgstr "Primavera"
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "Summer"
-msgstr ""
+msgstr "Verano"
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "Autumn"
-msgstr ""
+msgstr "Otoño"
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "The community activity is not available offline: it is queried from the shared ascent index."
-msgstr ""
+msgstr "La actividad de la comunidad no está disponible sin conexión: se consulta desde el índice compartido de ascensiones."
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "send"
@@ -6158,80 +6061,79 @@ msgstr[2] ""
 #. 0: plural(counts.sends, ["send", "sends"])
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "<0/> {0} logged <1/>"
-msgstr ""
+msgstr "<0/> {0} registradas <1/>"
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "Across the mapped routes of this place."
-msgstr ""
+msgstr "Sobre las vías mapeadas de este lugar."
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "Sends by season"
-msgstr ""
+msgstr "Escaladas completas por estación"
 
 #. 0: season.label; 1: season.count
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "{0}: {1} sends"
-msgstr ""
+msgstr "{0}: {1} completadas"
 
 #: src/routes/world/[...slug]/area-activity.svelte
 msgid "No community sends logged on these routes yet."
-msgstr ""
+msgstr "Aún no hay escaladas completas de la comunidad registradas en estas vías."
 
-#: src/routes/world/[...slug]/route-activity.svelte
-msgid "Ascent"
-msgstr ""
+#~ msgid "Ascent"
+#~ msgstr ""
 
 #: src/routes/world/[...slug]/route-activity.svelte
 #: src/routes/world/[...slug]/route-activity.svelte
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "You"
-msgstr ""
+msgstr "Tú"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Ascents"
-msgstr ""
+msgstr "Ascensiones"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "No logged ascent yet."
-msgstr ""
+msgstr "Aún no hay ascensiones registradas."
 
 #. 0: ascents.length
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Ascents ({0})"
-msgstr ""
+msgstr "Ascensiones ({0})"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Bookmarks"
-msgstr ""
+msgstr "Guardados"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Nobody bookmarked this route yet."
-msgstr ""
+msgstr "Nadie ha guardado todavía esta vía."
 
 #. 0: bookmarks.length
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Bookmarks ({0})"
-msgstr ""
+msgstr "Guardados ({0})"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Ratings"
-msgstr ""
+msgstr "Valoraciones"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Nobody rated this route yet."
-msgstr ""
+msgstr "Nadie ha valorado todavía esta vía."
 
 #. 0: rating.stars
 #. 0: rating.stars
 #: src/routes/world/[...slug]/route-activity.svelte
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "{0} of 5 stars"
-msgstr ""
+msgstr "{0} de 5 estrellas"
 
 #. 0: ratings.length
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Ratings ({0})"
-msgstr ""
+msgstr "Valoraciones ({0})"
 
 #: src/lib/components/map-links.svelte
 msgid "Navigation starts at the nearest parking."
@@ -6245,17 +6147,14 @@ msgstr "Vuelve a conectar tu cuenta de Atmosphere en los ajustes de la cuenta pa
 msgid "Privacy"
 msgstr "Privacidad"
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Your ticks and star ratings are public by default: anyone can read them in your Atmosphere repository, and other climbing apps can build on them. You can move them to a private space of your own instead, where only you and the apps you authorize can read them."
-msgstr "Tus ascensiones y valoraciones con estrellas son públicas por defecto: cualquiera puede leerlas en tu repositorio de Atmosphere, y otras aplicaciones de escalada pueden construir sobre ellas. Puedes moverlas a un espacio privado tuyo, donde solo tú y las aplicaciones que autorices pueden leerlas."
+#~ msgid "Your ticks and star ratings are public by default: anyone can read them in your Atmosphere repository, and other climbing apps can build on them. You can move them to a private space of your own instead, where only you and the apps you authorize can read them."
+#~ msgstr "Tus ascensiones y valoraciones con estrellas son públicas por defecto: cualquiera puede leerlas en tu repositorio de Atmosphere, y otras aplicaciones de escalada pueden construir sobre ellas. Puedes moverlas a un espacio privado tuyo, donde solo tú y las aplicaciones que autorices pueden leerlas."
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Moving your logbook records..."
-msgstr "Moviendo tus registros del cuaderno..."
+#~ msgid "Moving your logbook records..."
+#~ msgstr "Moviendo tus registros del cuaderno..."
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Your ticks and ratings are private."
-msgstr "Tus ascensiones y valoraciones son privadas."
+#~ msgid "Your ticks and ratings are private."
+#~ msgstr "Tus ascensiones y valoraciones son privadas."
 
 #: src/routes/settings/logbook/logbook-privacy.svelte
 msgid "Make them public"
@@ -6264,3 +6163,312 @@ msgstr "Hacerlas públicas"
 #: src/routes/settings/logbook/logbook-privacy.svelte
 msgid "Make them private"
 msgstr "Hacerlas privadas"
+
+#: src/routes/+page.svelte
+msgid "My logs stay mine"
+msgstr "Mis registros siguen siendo míos"
+
+#: src/lib/components/about-dialog.svelte
+msgid "A free and open-source climbing directory built on OpenStreetMap: the places and their grades come straight from the map, my edits are changesets on OpenStreetMap, and my logbook lives on Atmosphere. Read the <0>documentation</0> for the details."
+msgstr "Un directorio de escalada libre y de código abierto construido sobre OpenStreetMap: los lugares y sus grados vienen directamente del mapa, mis ediciones son changesets en OpenStreetMap, y mi diario vive en Atmosphere. Lee la <0>documentación</0> para los detalles."
+
+#: src/lib/components/login-prompt-dialog.svelte
+msgid "My climbs, ratings and bookmarks live on my own Atmosphere identity: the data moves with me across apps."
+msgstr "Mis escaladas, valoraciones y guardados viven en mi propia identidad de Atmosphere: los datos me acompañan entre aplicaciones."
+
+#: src/lib/components/pending-sync-badge.svelte
+msgid "Saved on this device — not yet synced to my Atmosphere account"
+msgstr "Guardado en este dispositivo — aún no sincronizado con mi cuenta de Atmosphere"
+
+#~ msgid "Remove my rating"
+#~ msgstr ""
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "Manage my feed subscription"
+msgstr "Gestionar mi suscripción al feed"
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "You are subscribed: recent climbs and edits of this region appear in my Atmosphere feed."
+msgstr "Estás suscrito: las escaladas y ediciones recientes de esta región aparecen en mi feed de Atmosphere."
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "Save the subscription to my Atmosphere repository, or get the feed directly."
+msgstr "Guarda la suscripción en mi repositorio de Atmosphere, u obtén el feed directamente."
+
+#: src/lib/components/tick-button.svelte
+#: src/lib/components/tick-button.svelte
+msgid "Edit my logs"
+msgstr "Editar mis registros"
+
+#. 0: routeTicks.length
+#: src/lib/components/tick-button.svelte
+msgid "My logs ({0})"
+msgstr "Mis registros ({0})"
+
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "My logs"
+msgstr "Mis registros"
+
+#: src/routes/settings/account/accounts-tab.svelte
+msgid "Connected as <0/> · <1>my page</1> · <2>latest changesets</2>"
+msgstr "Conectado como <0/> · <1>mi página</1> · <2>últimos changesets</2>"
+
+#: src/routes/settings/account/accounts-tab.svelte
+msgid "Connected as <0/> · records are stored in my Atmosphere repository (PDS) · <1>browse my data on pds.ls</1>"
+msgstr "Conectado como <0/> · los registros se guardan en mi repositorio de Atmosphere (PDS) · <1>explorar mis datos en pds.ls</1>"
+
+#: src/routes/settings/account/accounts-tab.svelte
+#: src/routes/settings/logbook/+page.svelte
+msgid "Stores my personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in my own data repository, separate from OpenStreetMap."
+msgstr "Guarda mi actividad de escalada personal en Atmosphere — entradas de diario y ascensiones, comentarios, valoraciones de estrellas y escaladas guardadas — en mi propio repositorio de datos, separado de OpenStreetMap."
+
+#: src/routes/settings/account/accounts-tab.svelte
+msgid "Connected as <0/> · <1>my page</1>"
+msgstr "Conectado como <0/> · <1>mi página</1>"
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "My ticks and star ratings are public by default: anyone can read them in my Atmosphere repository, and other climbing apps can build on them. I can move them to a private space of my own instead, where only I and the apps I authorize can read them."
+msgstr "Mis registros y valoraciones de estrellas son públicos por defecto: cualquiera puede leerlos en mi repositorio de Atmosphere, y otras aplicaciones de escalada pueden construir sobre ellos. Puedo moverlos a un espacio privado mío, donde solo yo y las aplicaciones que autorice podemos leerlos."
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Moving my logbook records..."
+msgstr "Moviendo mis entradas del diario..."
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "My ticks and ratings are private."
+msgstr "Mis registros y valoraciones son privados."
+
+#: src/routes/settings/logbook/remote-logbook.svelte
+msgid "View my logbook"
+msgstr "Ver mi diario"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Added to my logbook, but referencing map data that is not in my downloaded dataset yet. The data is fully refreshed every few days — come back then to see it placed in the hierarchy."
+msgstr "Añadido a mi diario, pero referencia datos del mapa que aún no están en mi conjunto de datos descargado. Los datos se actualizan completamente cada pocos días — vuelve entonces para verlo colocado en la jerarquía."
+
+#. 0: visibleTicks.length; 1: filter ? ` of ${sortedTicks.length}` \\: ""
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "My logs ({0}{1})"
+msgstr "Mis registros ({0}{1})"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Missing from my downloaded map data: updating the data will place this log under its crag."
+msgstr "Falta en mis datos del mapa descargados: actualizar los datos colocará este registro bajo su crag."
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "My climbing stats"
+msgstr "Mis estadísticas de escalada"
+
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgid "From my logbook"
+msgstr "De mi diario"
+
+#: src/routes/world/[...slug]/route-activity.svelte
+msgctxt "Ascent style: an attempt that may not have reached the top"
+msgid "Attempt"
+msgstr "Intento"
+
+#: src/routes/world/[...slug]/route-activity.svelte
+msgctxt "Ascent style: a successful climb (a send)"
+msgid "Send"
+msgstr "Completada"
+
+#: src/routes/world/[...slug]/route-activity.svelte
+msgctxt "Ascent style of a logged climb, when the outcome is unknown"
+msgid "Ascent"
+msgstr "Ascensión"
+
+#: src/lib/components/climbing-styles.svelte
+msgctxt "Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick"
+msgid "Climbing style"
+msgstr "Estilo de escalada"
+
+#: src/lib/components/climbing-styles.svelte
+msgctxt "Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick"
+msgid "Style"
+msgstr "Estilo"
+
+#: src/lib/components/climbing-styles.svelte
+#: src/lib/components/editable/editable-pitches.svelte
+msgctxt "The number of rope pitches of a multi-pitch route"
+msgid "Number of pitches"
+msgstr "Número de largos"
+
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "Rating"
+msgstr "Valoración"
+
+#. 0: star; 1: star === 1 ? "" \\: "s"
+#. 0: star; 1: star === 1 ? "" \\: "s"
+#: src/lib/components/route-rating.svelte
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "Rate {0} star{1}"
+msgstr "Valorar con {0} estrell{1}"
+
+#: src/lib/components/route-rating.svelte
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "Connect Atmosphere to rate"
+msgstr "Conecta Atmosphere para valorar"
+
+#: src/lib/components/route-rating.svelte
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "Remove my rating"
+msgstr "Quitar mi valoración"
+
+#. 0: stats.count; 1: stats.count === 1 ? "" \\: "s"
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "{0} rating{1} from the community"
+msgstr "{0} valoraci{1} de la comunidad"
+
+#. 0: stats.count; 1: stats.count === 1 ? "" \\: "s"
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "from {0} vote{1}"
+msgstr "de {0} vot{1}"
+
+#. 0: currentSummary.ticks.count; 1: currentSummary.ticks.count === 1 ? "" \\: "s"
+#. 0: currentSummary.ticks.count; 1: currentSummary.ticks.count === 1 ? "" \\: "s"
+#: src/lib/components/route-rating.svelte
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "{0} logged ascent{1}"
+msgstr "{0} ascensión{1} registrada{1}"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: a successful climb (a send)"
+msgid "Send"
+msgstr "Completada"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: a successful climb (a send)"
+msgid "Redpoint"
+msgstr "Redpoint"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: a successful climb (a send)"
+msgid "Onsight"
+msgstr "Onsight"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: a successful climb (a send)"
+msgid "Flash"
+msgstr "Flash"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: a successful climb (a send)"
+msgid "Pinkpoint"
+msgstr "Pinkpoint"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: an attempt that may not have reached the top"
+msgid "Attempt"
+msgstr "Intento"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: an attempt that may not have reached the top"
+msgid "Hangdog"
+msgstr "Hangdog"
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/tick-button.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgctxt "Ascent style group: an attempt that may not have reached the top"
+msgid "Bailed"
+msgstr "Abandonada"
+
+#: src/routes/grade-comparison/+layout.svelte
+msgctxt "The danger rating of a route (the YDS danger column, e.g. PG13)"
+msgid "Danger"
+msgstr "Peligro"
+
+#: src/routes/settings/+page.svelte
+msgctxt "A grading scale (e.g. French, YDS)"
+msgid "Scale"
+msgstr "Escala"
+
+#: src/lib/components/editable/editable-length.svelte
+msgctxt "The length of a climbing route, or the height of a boulder, in meters"
+msgid "Boulder height"
+msgstr "Altura del bloque"
+
+#: src/lib/components/editable/editable-length.svelte
+msgctxt "The length of a climbing route, or the height of a boulder, in meters"
+msgid "Route length"
+msgstr "Longitud de la vía"
+
+#: src/lib/components/editable/editable-length.svelte
+msgctxt "The length of a climbing route, or the height of a boulder, in meters"
+msgid "Height"
+msgstr "Altura"
+
+#: src/lib/components/editable/editable-length.svelte
+msgctxt "The length of a climbing route, or the height of a boulder, in meters"
+msgid "Length"
+msgstr "Longitud"
+
+#: src/lib/components/editable/editable-length.svelte
+msgctxt "The length of a climbing route, or the height of a boulder, in meters"
+msgid "m"
+msgstr "m"
+
+#: src/lib/components/editable/editable-length.svelte
+#: src/lib/components/editable/editable-length.svelte
+msgctxt "The length of a climbing route, or the height of a boulder, in meters"
+msgid "Route length exceeds 30 meters"
+msgstr "La longitud de la vía supera los 30 metros"
+
+#: src/lib/components/editable/editable-pitches.svelte
+msgctxt "The number of rope pitches of a multi-pitch route"
+msgid "Pitches"
+msgstr "Largos"
+
+#: src/routes/settings/downloads/+page.svelte
+msgctxt "Storage space still available on the device"
+msgid "Free space"
+msgstr "Espacio libre"
+
+#. 0: charge
+#: src/routes/world/[...slug]/gym-page.svelte
+msgctxt "The entry to the gym is free of charge"
+msgid "Fee: {0}"
+msgstr "Entrada: {0}"
+
+#: src/routes/world/[...slug]/gym-page.svelte
+msgctxt "The entry to the gym is free of charge"
+msgid "Fee"
+msgstr "Entrada"
+
+#: src/routes/world/[...slug]/gym-page.svelte
+msgctxt "The entry to the gym is free of charge"
+msgid "Free"
+msgstr "Gratis"
+
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgctxt "Filter: climbs I logged"
+msgid "Logged"
+msgstr "Registrado"
+
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgctxt "Filter: climbs I rated"
+msgid "Rated"
+msgstr "Valorado"

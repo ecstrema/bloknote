@@ -36,7 +36,7 @@
     },
     {
       icon: "icon-[lucide--notebook-pen]",
-      title: "Your logs stay yours",
+      title: "My logs stay mine",
       text: "Log your climbs on your Atmosphere identity: the data moves with you across apps.",
     },
     {

@@ -32,6 +32,7 @@
 
     {
       id: "danger",
+      // @wc-context: The danger rating of a route (the YDS danger column, e.g. PG13)
       label: "Danger",
       href: resolve("grade-comparison/danger"),
     },

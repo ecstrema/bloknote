@@ -114,7 +114,7 @@
       <h2 class="font-medium">{name}'s logbook</h2>
       <p class="mt-1 text-sm text-muted-foreground">Read-only view of another climber's public logs ({did}).</p>
     </div>
-    <Button size="sm" variant="outline" href={resolve("/settings/logbook")}>View your logbook</Button>
+    <Button size="sm" variant="outline" href={resolve("/settings/logbook")}>View my logbook</Button>
   </div>
 
   {#if loading}

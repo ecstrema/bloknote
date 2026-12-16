@@ -96,6 +96,7 @@
           <Table.Row>
             <Table.Head class="h-8 py-1 text-xs">Preferred</Table.Head>
             <Table.Head class="h-8 py-1 text-xs">Understood</Table.Head>
+            <!-- @wc-context: A grading scale (e.g. French, YDS) -->
             <Table.Head class="h-8 py-1 text-xs">Scale</Table.Head>
           </Table.Row>
         </Table.Header>

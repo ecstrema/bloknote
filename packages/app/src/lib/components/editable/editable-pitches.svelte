@@ -31,6 +31,7 @@
 </script>
 
 {#if rawPitches || isMultipitch}
+  <!-- @wc-context: The number of rope pitches of a multi-pitch route -->
   <span class="flex items-baseline gap-1 text-muted-foreground" title="Number of pitches">
     <EditableTextarea
       singleLine

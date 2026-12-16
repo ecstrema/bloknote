@@ -35,12 +35,14 @@
 
   /** The premade "from your logbook" filters the user can toggle (issue #166) */
   const PREMADE_FILTERS = [
+    // @wc-context: Filter: climbs I logged
     { kind: "ticked", label: "Logged", icon: "icon-[lucide--check-circle-2]" },
     {
       kind: "bookmarked",
       label: "Bookmarked",
       icon: "icon-[lucide--bookmark]",
     },
+    // @wc-context: Filter: climbs I rated
     { kind: "rated", label: "Rated", icon: "icon-[lucide--gauge]" },
     {
       kind: "commented",
@@ -284,7 +286,7 @@
       />
 
       <section class="flex flex-col gap-2">
-        <p class="text-xs font-semibold uppercase text-muted-foreground">From your logbook</p>
+        <p class="text-xs font-semibold uppercase text-muted-foreground">From my logbook</p>
         {#if atproto.configured}
           <div class="flex flex-wrap gap-1.5">
             {#each PREMADE_FILTERS as premade (premade.kind)}
@@ -293,6 +295,7 @@
                 variant={draftPremades.includes(premade.kind) ? "default" : "outline"}
                 onclick={() => togglePremade(premade.kind)}
               >
+                <!-- @wc-ignore -->
                 <span class="{premade.icon} shrink-0 size-3.5"></span>
                 {premade.label}
               </Button>

@@ -50,6 +50,7 @@
 
 {#if length !== undefined || appState.osmUser.loggedIn}
   <div class="flex flex-col items-start gap-1">
+    <!-- @wc-context: The length of a climbing route, or the height of a boulder, in meters -->
     <span class="flex items-baseline gap-1 text-muted-foreground" title={isBoulder ? "Boulder height" : "Route length"}>
       <EditableTextarea
         singleLine

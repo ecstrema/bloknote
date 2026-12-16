@@ -37,6 +37,7 @@
       { key: "app", label: "Bloknote app", bytes: usage.app, color: "var(--primary)" },
       { key: "data", label: "Bloknote data", bytes: usage.data, color: "#22c55e" },
       { key: "images", label: "Images", bytes: usage.images, color: "#f59e0b" },
+      // @wc-context: Storage space still available on the device
       { key: "rest", label: "Free space", bytes: usage.rest, color: "var(--muted)" },
     ];
     let start = 0;

@@ -164,7 +164,7 @@
         <span>
           Connected as <span class="font-medium text-foreground">{osmUsername}</span> ·
           <a class="text-primary hover:underline" href={osmUserUrl} target="_blank" rel="noopener noreferrer">
-            your page</a
+            my page</a
           >
           ·
           <a class="text-primary hover:underline" href={osmChangesetsUrl} target="_blank" rel="noopener noreferrer">
@@ -189,8 +189,8 @@
   <div>
     <h2 class="font-medium">Atmosphere</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and
-      bookmarked climbs—in your own data repository, separate from OpenStreetMap.
+      Stores my personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and
+      bookmarked climbs—in my own data repository, separate from OpenStreetMap.
     </p>
     {#if atproto.session}
       {@const avatar = atproto.avatar ?? osmAvatar}
@@ -200,14 +200,14 @@
         {/if}
         <span>
           Connected as <span class="font-medium text-foreground">{atproto.session.handle ?? atproto.session.did}</span>
-          · records are stored in your Atmosphere repository (PDS) ·
+          · records are stored in my Atmosphere repository (PDS) ·
           <a
             class="text-primary hover:underline"
             href={`https://pds.ls/at://${atproto.session.did}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            browse your data on pds.ls</a
+            browse my data on pds.ls</a
           >
         </span>
       </p>
@@ -252,7 +252,7 @@
       <p class="mt-2 text-xs text-muted-foreground">
         Connected as <span class="font-medium text-foreground">{commonsUsername}</span> ·
         <a class="text-primary hover:underline" href={commonsUserUrl} target="_blank" rel="noopener noreferrer">
-          your page</a
+          my page</a
         >
       </p>
     {/if}

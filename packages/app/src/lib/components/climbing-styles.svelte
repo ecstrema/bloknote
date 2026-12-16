@@ -89,6 +89,7 @@
 
 {#if canEdit}
   <Popover.Root>
+    <!-- @wc-context: Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick -->
     <Popover.Trigger
       class={cn(
         "cursor-pointer rounded-sm bg-muted px-1.5 py-0.5 text-sm hover:bg-accent focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -130,6 +131,7 @@
               </Button>
             {:else}
               <label class="flex flex-col gap-1 text-xs text-muted-foreground">
+                <!-- @wc-context: The number of rope pitches of a multi-pitch route -->
                 Number of pitches
                 <!-- svelte-ignore a11y_label_has_associated_control -->
                 <Input

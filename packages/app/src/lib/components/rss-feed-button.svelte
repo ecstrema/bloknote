@@ -106,7 +106,7 @@
               ? "You are subscribed: open to unsubscribe or get the feed"
               : "Subscribe to the RSS feed of recently added or edited climbs"}
             aria-label={subscribed
-              ? "Manage your feed subscription"
+              ? "Manage my feed subscription"
               : "Subscribe to the RSS feed of recently added or edited climbs"}
           >
             <span class="icon-[lucide--rss] shrink-0 size-4"></span>
@@ -121,12 +121,12 @@
             <p class="text-xs text-muted-foreground">Checking your subscription...</p>
           {:else if subscribed}
             <p class="text-xs text-muted-foreground">
-              You are subscribed: recent climbs and edits of this region appear in your Atmosphere feed.
+              You are subscribed: recent climbs and edits of this region appear in my Atmosphere feed.
             </p>
             <Button size="xs" variant="outline" disabled={busy} onclick={toggleSubscription}>Unsubscribe</Button>
           {:else}
             <p class="text-xs text-muted-foreground">
-              Save the subscription to your Atmosphere repository, or get the feed directly.
+              Save the subscription to my Atmosphere repository, or get the feed directly.
             </p>
             <Button size="xs" disabled={busy} onclick={toggleSubscription}>Subscribe on Atmosphere</Button>
           {/if}

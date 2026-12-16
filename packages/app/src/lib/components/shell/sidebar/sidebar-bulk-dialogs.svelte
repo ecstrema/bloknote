@@ -353,12 +353,14 @@
           <Dialog.Description>Log {selection.size} selected items.</Dialog.Description>
         </Dialog.Header>
         <Select aria-label="Ascent style" bind:value={tickStyle}>
+          <!-- @wc-context: Ascent style group: a successful climb (a send) -->
           <optgroup label="Send">
             <option value="redpoint">Redpoint</option>
             <option value="onsight">Onsight</option>
             <option value="flash">Flash</option>
             <option value="pinkpoint">Pinkpoint</option>
           </optgroup>
+          <!-- @wc-context: Ascent style group: an attempt that may not have reached the top -->
           <optgroup label="Attempt">
             <option value="hangdog">Hangdog</option>
             <option value="bailed">Bailed</option>

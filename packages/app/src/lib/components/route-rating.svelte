@@ -120,6 +120,7 @@
   }
 </script>
 
+<!-- @wc-context: Star rating of a climb (1 to 5 stars), not the climbing grade -->
 <div
   class="group/rating flex items-center gap-0.5"
   role="group"
@@ -189,8 +190,8 @@
     <button
       type="button"
       class="hidden shrink-0 self-center text-muted-foreground max-md:block group-hover/rating:block hover:text-destructive"
-      title="Remove your rating"
-      aria-label="Remove your rating"
+      title="Remove my rating"
+      aria-label="Remove my rating"
       disabled={busy}
       onclick={onDeleteRating}
     >
