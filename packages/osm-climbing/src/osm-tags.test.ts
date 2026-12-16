@@ -300,6 +300,10 @@ describe("deprecated tags in processedTags / getTagRule", () => {
     // numeric tags only accept numbers
     expect(callRule(getTagRule("route", "climbing:bolts"), "12")).toBe(true);
     expect(callRule(getTagRule("route", "climbing:bolts"), "many")).toBe(false);
+    // climbing:bolt carries a bolt count or "anchor" on the anchor points (issue #607)
+    expect(callRule(getTagRule("route", "climbing:bolt"), "12")).toBe(true);
+    expect(callRule(getTagRule("route", "climbing:bolt"), "anchor")).toBe(true);
+    expect(callRule(getTagRule("route", "climbing:bolt"), "bolts")).toBe(false);
     // grade ranges carry plain grades of the same scale
     expect(callRule(getTagRule("route", "climbing:grade:french:min"), "6a")).toBe(true);
   });

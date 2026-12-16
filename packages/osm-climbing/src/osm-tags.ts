@@ -103,6 +103,9 @@ const climbingStyleLabels = [
   ["deepwater", "Deep-water solo"],
 ] as const;
 
+/** Style tag keys with their user-facing labels, in the canonical order */
+export const climbingStyles = climbingStyleLabels;
+
 export function getClimbingStyles(tags: Tags) {
   return climbingStyleLabels.flatMap(([key, label]) => {
     const value = tags[`climbing:${key}` as Key]?.trim();
@@ -408,10 +411,14 @@ const gradeRangeTags: ProcessedTags = Object.fromEntries(
  * Recognized climbing tags that the app understands (or tolerates) but does not act on yet.
  * See https://wiki.openstreetmap.org/wiki/Climbing and the key list in packages/common/src/index.d.ts.
  */
+/** `climbing:bolt` carries the number of bolts of the point, or "anchor" when the point is the
+ * anchor itself (issue #607): both are valid, especially on climbing=route_top points */
+const boltTag = (value: string) => numericTag(value) || value.trim().toLowerCase() === "anchor";
+
 const recognizedClimbingTags: ProcessedTags = {
   "climbing:multipitch": yesNoTag,
   "climbing:bolts": numericTag,
-  "climbing:bolt": numericTag,
+  "climbing:bolt": boltTag,
   "climbing:bolted": yesNoTag,
   "climbing:boulder:indoor": yesNoTag,
   "climbing:chains": yesNoTag,
