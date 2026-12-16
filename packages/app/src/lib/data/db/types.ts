@@ -93,6 +93,8 @@ export type DbRequest =
   | { id: number; type: "getNode"; slug: string }
   | { id: number; type: "getChildren"; slug: string }
   | { id: number; type: "getSubtreeElements"; slug: string; limit?: number }
+  /** Raw image tag values (wikimedia_commons/image[:n]) of every element of a subtree (issue #600) */
+  | { id: number; type: "getSubtreeImageTags"; slug: string }
   | { id: number; type: "getDiagnosticsStatus"; slug: string }
   | { id: number; type: "getSubtreeStats"; slug: string }
   | { id: number; type: "getGradeUsage" }
@@ -149,6 +151,7 @@ export type DbResponse =
   | { id: number; type: "node"; data: DataJSON | undefined }
   | { id: number; type: "children"; data: Record<string, DataJSON> }
   | { id: number; type: "subtreeElements"; data: Record<string, DataJSON>; truncated: boolean }
+  | { id: number; type: "subtreeImageTags"; values: string[] }
   | { id: number; type: "diagnosticsStatus"; status: DiagnosticStatus | undefined }
   | { id: number; type: "allDiagnostics"; data: GlobalDiagnosticsResult }
   | {

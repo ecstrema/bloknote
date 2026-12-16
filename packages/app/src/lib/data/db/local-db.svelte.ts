@@ -250,6 +250,11 @@ class LocalDb {
     return { data: res.data, truncated: res.truncated };
   }
 
+  /** Raw image tag values (wikimedia_commons/image[:n]) of every element of a subtree (issue #600) */
+  async getSubtreeImageTags(slug: string): Promise<string[]> {
+    return (await this.send({ type: "getSubtreeImageTags", slug }, "subtreeImageTags")).values;
+  }
+
   async getDiagnosticsStatus(slug: string): Promise<DiagnosticStatus | undefined> {
     return (await this.send({ type: "getDiagnosticsStatus", slug }, "diagnosticsStatus")).status;
   }

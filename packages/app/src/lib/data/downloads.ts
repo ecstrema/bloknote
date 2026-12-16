@@ -1,7 +1,6 @@
 import { browser } from "$app/env";
 import { localDb } from "./db/local-db.svelte.js";
-import { getImagesFromTags } from "../components/topo/topo-helpers.js";
-import type { Tags } from "osm-api";
+import { commonsImageKey, normalizeCommonsTitle } from "../components/topo/topo-helpers.js";
 
 /**
  * Offline storage accounting and Wikimedia Commons image downloading (issue #579). The sizes come
@@ -15,8 +14,10 @@ const MAP_TILES_CACHE = "map-tiles-v1";
 const COMMONS_IMAGES_CACHE = "commons-images-v1";
 
 export interface StorageUsage {
-  /** The app shell and the cached map tiles */
+  /** The app shell itself, without the map tiles (issue #603) */
   app: number;
+  /** The cached map tiles, which grow with the map navigation (issue #603) */
+  tiles: number;
   /** The SQLite climbing dataset (everything else the browser stores) */
   data: number;
   /** The downloaded Commons images */
@@ -50,12 +51,12 @@ export async function getStorageUsage(): Promise<StorageUsage | undefined> {
     cacheBytes(COMMONS_IMAGES_CACHE),
     navigator.storage.estimate(),
   ]);
-  const app = pages + tiles;
-  const used = estimate.usage ?? app + images;
+  const used = estimate.usage ?? pages + tiles + images;
   return {
-    app,
+    app: pages,
+    tiles,
     images,
-    data: Math.max(0, used - app - images),
+    data: Math.max(0, used - pages - tiles - images),
     rest: Math.max(0, (estimate.quota ?? 0) - used),
   };
 }
@@ -69,23 +70,63 @@ export interface OfflineImage {
 /** Collects the unique Wikimedia Commons images referenced in the subtree of `slug` (issue #579) */
 export async function collectSubtreeImages(slug: string): Promise<OfflineImage[]> {
   if (!localDb.ready) return [];
-  const { data } = await localDb.getSubtreeElements(slug);
+  // Only the image tag values are read (issue #600): streaming the whole subtree would hit the
+  // 2000-element cap and undercount the images of big regions like Europe
+  const values = await localDb.getSubtreeImageTags(slug);
   const images = new Map<string, OfflineImage>();
-  for (const element of Object.values(data)) {
-    // Geographic folders carry no tags
-    if (element.type === "geographic") continue;
-    for (const image of getImagesFromTags((element as { tags?: Tags }).tags)) {
-      // Bare upload.wikimedia.org or foreign URLs cannot be mapped to a cacheable FilePath URL
-      if (/^https?:\/\//i.test(image.normalizedTitle)) continue;
-      const title = image.normalizedTitle.replace(/^(file|image):/i, "").trim();
-      if (!title || images.has(title.toLowerCase())) continue;
-      images.set(title.toLowerCase(), {
-        title,
-        url: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(title)}?width=1600`,
-      });
+  for (const value of values) {
+    // Bare upload.wikimedia.org or foreign URLs cannot be mapped to a cacheable FilePath URL
+    if (/^https?:\/\//i.test(value)) continue;
+    const title = normalizeCommonsTitle(value).replace(/^(file|image):/i, "").trim();
+    if (!title || images.has(title.toLowerCase())) continue;
+    images.set(title.toLowerCase(), {
+      title,
+      url: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(title)}?width=1600`,
+    });
+  }
+  return await resolveThumbUrls([...images.values()]);
+}
+
+const COMMONS_API_BATCH = 50;
+
+/**
+ * Resolves the direct upload.wikimedia.org URL of every image through the Commons API (issue #602):
+ * uploads are cached by the service worker under their own URL, whose content-length is readable,
+ * so the Images category measures what was actually downloaded instead of counting it in the
+ * dataset. Falls back to the Special:FilePath URL when the resolution fails (e.g. offline).
+ */
+async function resolveThumbUrls(images: OfflineImage[]): Promise<OfflineImage[]> {
+  const resolved: OfflineImage[] = [];
+  for (let start = 0; start < images.length; start += COMMONS_API_BATCH) {
+    const batch = images.slice(start, start + COMMONS_API_BATCH);
+    const params = new URLSearchParams({
+      action: "query",
+      format: "json",
+      origin: "*",
+      prop: "imageinfo",
+      iiprop: "url",
+      iiurlwidth: "1600",
+      titles: batch.map((image) => `File:${image.title}`).join("|"),
+    });
+    try {
+      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Commons API error ${response.status}`);
+      const data = (await response.json()) as {
+        query?: { pages?: Record<string, { title?: string; imageinfo?: { thumburl?: string }[] }> };
+      };
+      const thumbs = new Map(
+        Object.values(data.query?.pages ?? {})
+          .filter((page) => page.imageinfo?.[0]?.thumburl && page.title)
+          .map((page) => [commonsImageKey(page.title!), page.imageinfo![0]!.thumburl!]),
+      );
+      for (const image of batch) {
+        resolved.push({ ...image, url: thumbs.get(commonsImageKey(`File:${image.title}`)) ?? image.url });
+      }
+    } catch {
+      resolved.push(...batch);
     }
   }
-  return [...images.values()];
+  return resolved;
 }
 
 /** URLs of the images already stored in the Commons cache of the service worker */
@@ -99,9 +140,23 @@ export async function offlineImageUrls(): Promise<Set<string>> {
 }
 
 /** Wikimedia asks heavy clients to stay well under ~200 requests per second (API guidelines):
- *  a few parallel downloads with a pause between them stay far below any limit (issue #579) */
+ *  at most 10 image downloads started per second, across all the parallel workers (issue #600) */
 const CONCURRENCY = 4;
-const PAUSE_MS = 100;
+const MAX_PER_SECOND = 10;
+/** Start times of the last second, shared by the workers */
+const started: number[] = [];
+
+async function acquireStart(): Promise<void> {
+  for (;;) {
+    const now = Date.now();
+    while (started.length > 0 && now - started[0]! >= 1000) started.shift();
+    if (started.length < MAX_PER_SECOND) {
+      started.push(now);
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, started[0]! + 1000 - now));
+  }
+}
 
 /**
  * Fetches the images so the service worker caches them. Resolves the number of failures; the
@@ -118,18 +173,23 @@ export async function downloadImages(
     while (queue.length > 0) {
       const image = queue.shift();
       if (!image) return;
+      await acquireStart();
       try {
-        // no-cors: Special:FilePath redirects cross-origin without CORS headers, so a cors request
-        // would fail every time. The opaque response cannot be inspected, but the service worker
-        // stores it in the Commons cache, which is the whole point of the download (issue #586).
-        const response = await fetch(image.url, { mode: "no-cors" });
-        if (response.type !== "opaque" && !response.ok) failed++;
+        // upload.wikimedia.org serves CORS headers, so the response stays readable and the service
+        // worker caches it under its own URL, content-length included (issue #602)
+        const response = await fetch(image.url);
+        if (!response.ok) failed++;
       } catch {
-        failed++;
+        // Special:FilePath fallback URLs redirect cross-origin without CORS headers (issue #586):
+        // a no-cors request still reaches the service worker cache
+        try {
+          await fetch(image.url, { mode: "no-cors" });
+        } catch {
+          failed++;
+        }
       }
       done++;
       onProgress(done, images.length);
-      await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));

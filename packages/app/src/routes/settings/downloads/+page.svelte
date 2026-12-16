@@ -23,9 +23,12 @@
   // of a place available offline
 
   let usage = $state<StorageUsage>();
+  let measured = $state(false);
 
   async function measure() {
     usage = await getStorageUsage();
+    // The estimate takes a moment: distinguish "computing" from "unavailable" (issue #601)
+    measured = true;
   }
   $effect(() => {
     void measure();
@@ -35,6 +38,8 @@
     if (!usage) return [];
     const list = [
       { key: "app", label: "Bloknote app", bytes: usage.app, color: "var(--primary)" },
+      // The map tiles grow with the navigation: shown apart from the app itself (issue #603)
+      { key: "tiles", label: "Map tiles", bytes: usage.tiles, color: "#3b82f6" },
       { key: "data", label: "Bloknote data", bytes: usage.data, color: "#22c55e" },
       { key: "images", label: "Images", bytes: usage.images, color: "#f59e0b" },
       // @wc-context: Storage space still available on the device
@@ -58,6 +63,7 @@
   let searching = $state(false);
   let searched = $state(false);
   let selectedSlug = $state<string>();
+  let selectedName = $state("");
   let images = $state<OfflineImage[]>([]);
   let offlineUrls = $state(new Set<string>());
   let busy = $state(false);
@@ -77,8 +83,9 @@
     searched = false;
     const slugs: string[] = [];
     const search = localDb.filter(
-      // Regions and crags only: routes carry no images of their own, their subtree is just parts
-      { text: query.trim(), types: ["geographic", "area"], styles: [], tags: [] } satisfies SearchFilters,
+      // Geographic folders only (issue #600): the crags of a region are reached from its subtree,
+      // and the individual areas cluttered the picker
+      { text: query.trim(), types: ["geographic"], styles: [], tags: [] } satisfies SearchFilters,
       (batch) => slugs.push(...batch),
     );
     await search.next();
@@ -95,6 +102,14 @@
   async function selectPlace(slug: string) {
     selectedSlug = slug;
     failures = 0;
+    // The name is resolved from the dataset (issue #600): a new search must not make the title of
+    // the selected place fall back to its raw slug
+    try {
+      const elements = await localDb.getElements([slug]);
+      selectedName = getLocalizedName(elements[slug] as OsmFeature) || slug;
+    } catch {
+      selectedName = slug;
+    }
     images = await collectSubtreeImages(slug);
     offlineUrls = await offlineImageUrls();
   }
@@ -109,7 +124,6 @@
     void measure();
   }
 
-  const selectedName = $derived(results.find((r) => r.slug === selectedSlug)?.name ?? selectedSlug);
   const availableCount = $derived(images.filter((image) => offlineUrls.has(image.url)).length);
 </script>
 
@@ -128,7 +142,7 @@
             data={segments}
             x="bytes"
             y="row"
-            xDomain={[0, Math.max(1, usage.app + usage.data + usage.images + usage.rest)]}
+            xDomain={[0, Math.max(1, usage.app + usage.tiles + usage.data + usage.images + usage.rest)]}
             yDomain={["all"]}
             xScale={scaleLinear()}
             yScale={scaleBand()}
@@ -164,8 +178,13 @@
         {/each}
       </div>
     </div>
-  {:else}
+  {:else if measured}
     <p class="mt-2 text-sm text-muted-foreground">Storage usage is not available in this browser.</p>
+  {:else}
+    <p class="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+      <span aria-hidden="true" class="icon-[lucide--loader-circle] inline size-3.5 animate-spin"></span>
+      Computing the storage usage…
+    </p>
   {/if}
 </section>
 
@@ -175,7 +194,7 @@
 <section class="border-t py-6">
   <h2 class="font-medium">Images available offline</h2>
   <p class="mt-1 text-sm text-muted-foreground">
-    Pick a region or crag to cache the Wikimedia Commons images of all its climbs. Downloaded
+    Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded
     images are kept on the device and shown even without a connection.
   </p>
 

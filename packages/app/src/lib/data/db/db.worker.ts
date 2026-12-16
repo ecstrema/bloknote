@@ -923,6 +923,23 @@ async function handle(req: DbRequest): Promise<DbResponse> {
       );
       return { id: req.id, type: "subtreeElements", data, truncated };
     }
+    case "getSubtreeImageTags": {
+      // Only the rows carrying an image tag are read (issue #600): the subtree of a region is far
+      // too big to stream like getSubtreeElements, whose 2000-element cap cut the image lists short
+      const keyMatch =
+        "(je.key = 'image' OR je.key = 'wikimedia_commons' OR je.key GLOB 'image:[0-9]*' OR je.key GLOB 'wikimedia_commons:[0-9]*')";
+      const rows = req.slug
+        ? db.selectArrays(
+            `SELECT je.value FROM elements e, json_each(e.data, '$.tags') je
+             WHERE e.type != 'geographic' AND (slug = ? OR substr(slug, 1, ?) = ?) AND ${keyMatch}`,
+            [req.slug, req.slug.length + 1, `${req.slug}/`],
+          )
+        : db.selectArrays(
+            `SELECT je.value FROM elements e, json_each(e.data, '$.tags') je
+             WHERE e.type != 'geographic' AND ${keyMatch}`,
+          );
+      return { id: req.id, type: "subtreeImageTags", values: [...new Set(rows.map((row) => row[0] as string))] };
+    }
     case "getAllDiagnostics":
       return { id: req.id, type: "allDiagnostics", data: await scanAllDiagnosticsCached(db) };
     case "getDiagnosticsStatus": {
