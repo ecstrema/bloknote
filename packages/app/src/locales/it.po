@@ -5238,3 +5238,12 @@ msgstr "Registrato"
 msgctxt "Filter: climbs you rated"
 msgid "Rated"
 msgstr "Valutato"
+
+#: src/routes/world/[...slug]/route-activity.svelte
+msgid "Could not delete the rating."
+msgstr "Impossibile rimuovere la valutazione."
+
+#: src/routes/world/[...slug]/route-activity.svelte
+#: src/routes/world/[...slug]/route-activity.svelte
+msgid "Remove your rating"
+msgstr "Rimuovi la tua valutazione"

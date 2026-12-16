@@ -12,6 +12,8 @@
     type AggregatorTick,
   } from "#lib/data/network/aggregator.js";
   import { authorName } from "#lib/data/network/author-names.svelte.js";
+  import { errorMessage } from "#lib/helpers/errors.js";
+  import type { LocalRatingEntry } from "#lib/data/network/atproto.svelte.js";
   import type { OsmFeature } from "osm-api";
 
   // The activity tab of a route (issue #524): the people who logged an ascent, the bookmarks,
@@ -104,6 +106,8 @@
     pending: boolean;
     stars: number;
     date: string | undefined;
+    /** Set on the user's own ratings, so they can be deleted (issue #612) */
+    entry?: LocalRatingEntry;
   }
 
   // Same shape as the bookmarks: own local ratings first, then the community ones not already
@@ -115,6 +119,7 @@
       pending: !r.uri,
       stars: normalizedRatingToStars(r.rating),
       date: r.createdAt,
+      entry: r,
     }));
     const remote = remoteRatingData
       .filter((r) => !localRatings.some((local) => local.uri === r.uri))
@@ -129,6 +134,21 @@
       );
     return [...own, ...remote].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   });
+
+  // Deleting a rating needs the Atmosphere session: the button only shows on the user's own rows
+  let deletingRating = $state(false);
+  let ratingError = $state<string>();
+  async function onDeleteRating(entry: LocalRatingEntry) {
+    deletingRating = true;
+    ratingError = undefined;
+    try {
+      await atproto.deleteRating(entry);
+    } catch (error) {
+      ratingError = errorMessage(error, "Could not delete the rating.");
+    } finally {
+      deletingRating = false;
+    }
+  }
 </script>
 
 <section class="flex flex-col gap-3 rounded-md border p-3.5" aria-label="Ascents">
@@ -176,6 +196,9 @@
 
 <section class="flex flex-col gap-3 rounded-md border p-3.5" aria-label="Ratings">
   <h2 class="text-sm font-semibold">Ratings ({ratings.length})</h2>
+  {#if ratingError}
+    <p class="text-sm text-destructive">{ratingError}</p>
+  {/if}
   {#if ratings.length === 0}
     <p class="text-sm text-muted-foreground">Nobody rated this route yet.</p>
   {:else}
@@ -195,6 +218,18 @@
           {/if}
           {#if rating.pending}
             <PendingSyncBadge />
+          {/if}
+          {#if rating.entry}
+            <button
+              type="button"
+              class="ms-auto self-center text-muted-foreground hover:text-destructive"
+              title="Remove your rating"
+              aria-label="Remove your rating"
+              disabled={deletingRating}
+              onclick={() => onDeleteRating(rating.entry!)}
+            >
+              <span aria-hidden="true" class="icon-[lucide--trash-2] shrink-0 size-3.5"></span>
+            </button>
           {/if}
         </li>
       {/each}

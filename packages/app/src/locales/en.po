@@ -5227,3 +5227,12 @@ msgstr "Logged"
 msgctxt "Filter: climbs you rated"
 msgid "Rated"
 msgstr "Rated"
+
+#: src/routes/world/[...slug]/route-activity.svelte
+msgid "Could not delete the rating."
+msgstr "Could not delete the rating."
+
+#: src/routes/world/[...slug]/route-activity.svelte
+#: src/routes/world/[...slug]/route-activity.svelte
+msgid "Remove your rating"
+msgstr "Remove your rating"
