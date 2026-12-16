@@ -4,27 +4,24 @@
 
 import { l } from "@atproto/lex";
 
-const $nsid = "org.bloknote.feed.subscription";
+const $nsid = "site.standard.graph.subscription";
 
 type $nsid = typeof $nsid;
 
 export { $nsid };
 
-type Main = { $type: "org.bloknote.feed.subscription";
+/** Record declaring a subscription to a publication. */
+type Main = { $type: "site.standard.graph.subscription";
 
   /**
-   * Slug of the subscribed region (e.g. europe/france), following the static API tree
+   * AT-URI reference to the publication record being subscribed to (ex: at://did:plc:abc123/site.standard.publication/xyz789).
    */
-  "subject":string;
-
-  /**
-   * ISO 8601 timestamp when the feed was subscribed to
-   */
-  "createdAt"?:l.DatetimeString };
+  "publication":l.AtUriString;"createdAt"?:l.DatetimeString };
 
 export type { Main };
 
-const main = /*#__PURE__*/ l.record<"tid", Main>("tid", $nsid, /*#__PURE__*/ l.object({"subject":/*#__PURE__*/ l.string({"maxLength":512}),"createdAt":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"datetime"}))}));
+/** Record declaring a subscription to a publication. */
+const main = /*#__PURE__*/ l.record<"tid", Main>("tid", $nsid, /*#__PURE__*/ l.object({"publication":/*#__PURE__*/ l.string({"format":"at-uri"}),"createdAt":/*#__PURE__*/ l.optional(/*#__PURE__*/ l.string({"format":"datetime"}))}));
 
 export { main };
 

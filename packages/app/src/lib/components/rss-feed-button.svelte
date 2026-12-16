@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { browser } from "$app/env";
   import { Button } from "#components/ui/button/index.js";
   import * as Popover from "#components/ui/popover/index.js";
   import { resolve } from "$app/paths";
@@ -8,7 +9,11 @@
   let { slug, class: className }: { slug: string; class?: string } = $props();
 
   // The feed is served next to the page itself (issue #380), not under /api/
-  const feedUrl = $derived(`${resolve("/world/[...slug]", { slug }).replace(/\/$/, "")}/feed.xml`);
+  const pagePath = $derived(resolve("/world/[...slug]", { slug }).replace(/\/$/, ""));
+  const feedUrl = $derived(`${pagePath}/feed.xml`);
+  // Subscription records on the PDS hold absolute URLs: the feed, and the page it belongs to
+  const absolutePageUrl = $derived(browser ? `${location.origin}${pagePath}` : pagePath);
+  const absoluteFeedUrl = $derived(browser ? `${location.origin}${feedUrl}` : feedUrl);
 
   // The feed only exists for areas with recent edits: probe it before showing the button. The
   // probes are memoized per feed, so navigating between the pages does not refetch them (issue #390)
@@ -23,8 +28,8 @@
     return () => (cancelled = true);
   });
 
-  // With a connected ATProto account, subscribing stores an org.bloknote.feed.subscription
-  // record in the user's PDS instead of just opening the feed (issues #380, #390)
+  // With a connected ATProto account, subscribing stores a community.lexicon.rss.subscription
+  // record in the user's PDS instead of just opening the feed (issues #380, #390, #593)
   let subscribed = $state<boolean>();
   let busy = $state(false);
   let open = $state(false);
@@ -34,7 +39,8 @@
     atproto
       .listFeedSubscriptions()
       .then((entries) => {
-        if (!cancelled) subscribed = entries.some((entry) => entry.subject === slug);
+        if (!cancelled)
+          subscribed = entries.some((entry) => entry.url === absoluteFeedUrl || entry.url === absolutePageUrl);
       })
       .catch(() => {
         if (!cancelled) subscribed = undefined;
@@ -46,7 +52,7 @@
     if (busy || !atproto.configured) return;
     busy = true;
     try {
-      subscribed = await atproto.toggleFeedSubscription(slug);
+      subscribed = await atproto.toggleFeedSubscription(absoluteFeedUrl, absolutePageUrl);
     } catch (error) {
       console.error("Could not update the feed subscription", error);
     } finally {

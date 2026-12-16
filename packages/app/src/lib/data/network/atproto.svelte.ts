@@ -2,12 +2,13 @@ import { browser } from "$app/env";
 import { MAX_RATING } from "@bloknote/common";
 import type {
   CommentRecord,
-  FeedSubscriptionRecord,
   ListRecord,
   OsmElementRef,
   OpinionRecord,
   RatingRecord,
+  RssSubscriptionRecord,
   SettingsRecord,
+  SiteStandardSubscriptionRecord,
   StarRecord,
   TickAscent,
   TickRecord,
@@ -46,8 +47,10 @@ const COMMENT_COLLECTION = "org.bloknote.osm.comment";
 const RATING_COLLECTION = "org.bloknote.osm.rating";
 /** Suggested values for OSM fields (e.g. grade opinions), synced to the PDS (issue #512) */
 const OPINION_COLLECTION = "org.bloknote.osm.opinion";
-/** RSS feed subscriptions, synced to the PDS so readers can follow region changes (issue #380) */
-const FEED_SUBSCRIPTION_COLLECTION = "org.bloknote.feed.subscription";
+/** RSS feed subscriptions, synced to the PDS so any atproto reader can follow region changes (issues #380, #593) */
+const RSS_SUBSCRIPTION_COLLECTION = "community.lexicon.rss.subscription";
+/** site.standard publication subscriptions, which other readers may have written instead (issue #593) */
+const SITE_STANDARD_SUBSCRIPTION_COLLECTION = "site.standard.graph.subscription";
 const SETTINGS_COLLECTION = "org.bloknote.actor.settings";
 /** All synced preferences live in a single fixed-rkey record per account (issue #187) */
 const SETTINGS_RKEY = "self";
@@ -72,10 +75,43 @@ const PRODUCTION_CLIENT_ID = "https://ecstrema.github.io/bloknote/client-metadat
  * permission is needed. Must stay in sync with static/client-metadata.json.
  */
 const OAUTH_SCOPE =
-  "atproto repo:org.bloknote.logbook.tick?action=create&action=update&action=delete repo:org.bloknote.osm.bookmark?action=create&action=delete repo:org.bloknote.osm.list?action=create&action=update&action=delete repo:org.bloknote.osm.comment?action=create&action=delete repo:org.bloknote.osm.rating?action=create&action=delete repo:org.bloknote.osm.opinion?action=create&action=delete repo:org.bloknote.actor.settings?action=create&action=update repo:org.bloknote.feed.subscription?action=create&action=delete blob:* repo:app.bsky.actor.profile?action=create&action=update rpc:app.bsky.actor.getPreferences?l=*";
+  "atproto repo:org.bloknote.logbook.tick?action=create&action=update&action=delete repo:org.bloknote.osm.bookmark?action=create&action=delete repo:org.bloknote.osm.list?action=create&action=update&action=delete repo:org.bloknote.osm.comment?action=create&action=delete repo:org.bloknote.osm.rating?action=create&action=delete repo:org.bloknote.osm.opinion?action=create&action=delete repo:org.bloknote.actor.settings?action=create&action=update repo:community.lexicon.rss.subscription?action=create&action=delete repo:site.standard.graph.subscription?action=create&action=delete blob:* repo:app.bsky.actor.profile?action=create&action=update rpc:app.bsky.actor.getPreferences?l=*";
 
 /** Boulder scales of the org.bloknote.defs vocabulary: they pick the tick's `boulderScale` field over `routeScale` (issue #542) */
 const BOULDER_DEF_SCALES = new Set(["font", "hueco"]);
+
+/** Resolved page URLs of site.standard.publication records, by AT-URI, cached for the session */
+const publicationPageUrls = new Map<string, Promise<string | undefined>>();
+
+/**
+ * Resolves the page URL a site.standard publication record points at (issue #593): the publication
+ * lives in its publisher's repo, so it is fetched through the DID's PDS with public endpoints.
+ * Failures resolve to undefined and are retried on the next lookup.
+ */
+function publicationPageUrl(atUri: string): Promise<string | undefined> {
+  let pending = publicationPageUrls.get(atUri);
+  if (!pending) {
+    pending = (async () => {
+      const match = /^at:\/\/(?<repo>[^/]+)\/(?<collection>[^/]+)\/(?<rkey>[^/]+)$/.exec(atUri)?.groups;
+      if (!match) return undefined;
+      const { repo = "", collection = "", rkey = "" } = match;
+      if (!repo || !collection || !rkey) return undefined;
+      const pds = await fetch(`https://plc.directory/${repo}`)
+        .then((res) => (res.ok ? res.json() : undefined))
+        .then((doc) => doc?.service?.find((service: { id: string }) => service.id === "#atproto_pds")?.serviceEndpoint)
+        .catch(() => undefined);
+      if (!pds) return undefined;
+      const query = new URLSearchParams({ repo, collection, rkey });
+      const res = await fetch(`${pds}/xrpc/com.atproto.repo.getRecord?${query}`).catch(() => undefined);
+      if (!res?.ok) return undefined;
+      const value = (await res.json().catch(() => undefined))?.value as { url?: string } | undefined;
+      return value?.url;
+    })();
+    pending.catch(() => publicationPageUrls.delete(atUri));
+    publicationPageUrls.set(atUri, pending);
+  }
+  return pending;
+}
 
 export interface AtProtoSession {
   did: string;
@@ -116,8 +152,22 @@ export interface LocalOpinionEntry extends OpinionRecord {
   label?: string;
 }
 
-export interface LocalFeedSubscriptionEntry extends FeedSubscriptionRecord {
+export interface LocalRssSubscriptionEntry extends RssSubscriptionRecord {
   uri?: string;
+}
+
+export interface LocalSiteStandardSubscriptionEntry extends SiteStandardSubscriptionRecord {
+  uri?: string;
+}
+
+/** A feed subscription found in one of the common subscription lexicons (issue #593) */
+export interface FeedSubscriptionEntry {
+  /** The subscribed feed or page URL, as written by the source lexicon */
+  url: string;
+  /** AT-URI of the subscription record in the user's repo, when it must be deleted to unsubscribe */
+  uri?: string;
+  /** Collection the record came from */
+  collection: string;
 }
 
 /**
@@ -1262,27 +1312,55 @@ class AtProtoClient {
    * session: listRecords is a public endpoint, so this stays cheap, but the button is the only
    * consumer and re-fetching on every render would be wasteful.
    */
-  #feedSubscriptions?: Promise<LocalFeedSubscriptionEntry[]>;
+  #feedSubscriptions?: Promise<FeedSubscriptionEntry[]>;
 
-  listFeedSubscriptions(): Promise<LocalFeedSubscriptionEntry[]> {
-    this.#feedSubscriptions ??= this.#listRemote<LocalFeedSubscriptionEntry>(FEED_SUBSCRIPTION_COLLECTION);
+  listFeedSubscriptions(): Promise<FeedSubscriptionEntry[]> {
+    this.#feedSubscriptions ??= this.#listFeedSubscriptions();
     return this.#feedSubscriptions;
   }
 
   /**
-   * Subscribes to or unsubscribes from the RSS feed of a region (issue #380) by writing an
-   * org.bloknote.feed.subscription record to the PDS. Returns the new subscribed state.
+   * Subscriptions across the common lexicons (issue #593): community.lexicon.rss.subscription is
+   * what this app writes, plus the site.standard publication subscriptions another reader may have
+   * written, resolved to the page URL of their publication.
    */
-  async toggleFeedSubscription(slug: string): Promise<boolean> {
+  async #listFeedSubscriptions(): Promise<FeedSubscriptionEntry[]> {
+    const [rss, standard] = await Promise.all([
+      this.#listRemote<LocalRssSubscriptionEntry>(RSS_SUBSCRIPTION_COLLECTION),
+      this.#listRemote<LocalSiteStandardSubscriptionEntry>(SITE_STANDARD_SUBSCRIPTION_COLLECTION).catch(() => []),
+    ]);
+    const entries: FeedSubscriptionEntry[] = rss.map((record) => ({
+      url: record.url,
+      uri: record.uri,
+      collection: RSS_SUBSCRIPTION_COLLECTION,
+    }));
+    for (const record of standard) {
+      const url = await publicationPageUrl(record.publication);
+      if (url) entries.push({ url, uri: record.uri, collection: SITE_STANDARD_SUBSCRIPTION_COLLECTION });
+    }
+    return entries;
+  }
+
+  /**
+   * Subscribes to or unsubscribes from the RSS feed of a region (issue #380) by writing a
+   * community.lexicon.rss.subscription record to the PDS. Subscriptions already set in the other
+   * common lexicon (site.standard.graph.subscription) are detected and cleaned up instead of
+   * leaving duplicates behind (issue #593). Returns the new subscribed state.
+   */
+  async toggleFeedSubscription(feedUrl: string, pageUrl: string): Promise<boolean> {
+    if (!this.session) throw new Error("Atmosphere is not configured");
     const entries = await this.listFeedSubscriptions();
-    const existing = entries.find((entry) => entry.subject === slug);
+    const existing = entries.filter((entry) => entry.url === feedUrl || entry.url === pageUrl);
     this.#feedSubscriptions = undefined;
-    if (existing) {
-      if (existing.uri) await this.#deleteRemoteRecord(FEED_SUBSCRIPTION_COLLECTION, existing.uri);
+    if (existing.length > 0) {
+      for (const entry of existing) {
+        if (entry.uri) await this.#deleteRemoteRecord(entry.collection, entry.uri);
+      }
       return false;
     }
-    await this.#createRemoteRecord(FEED_SUBSCRIPTION_COLLECTION, {
-      subject: slug,
+    await this.#createRemoteRecord(RSS_SUBSCRIPTION_COLLECTION, {
+      url: feedUrl,
+      siteUrl: pageUrl,
       createdAt: new Date().toISOString(),
     });
     return true;

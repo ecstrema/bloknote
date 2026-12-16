@@ -3,4 +3,6 @@
  */
 
 export * as com from "./com.ts";
+export * as community from "./community.ts";
 export * as org from "./org.ts";
+export * as site from "./site.ts";
