@@ -35,6 +35,14 @@ export const MAP_PROVIDERS: MapProvider[] = [
     buildHref: ({ lat, lon }) => `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`,
   },
   {
+    id: "googleapp",
+    label: "Google Maps app",
+    description: "Native app deep link (comgooglemaps://)",
+    mobileOnly: true,
+    defaultEnabled: true,
+    buildHref: ({ lat, lon }) => `comgooglemaps://?q=${lat},${lon}`,
+  },
+  {
     id: "apple",
     label: "Apple Maps",
     description: "Web & Apple devices",

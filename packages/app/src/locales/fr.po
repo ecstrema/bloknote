@@ -1145,7 +1145,6 @@ msgid "Some options only open native apps on mobile devices."
 msgstr "Certaines options n'ouvrent les applications natives que sur mobile."
 
 #: src/lib/components/map-links.svelte
-#: src/routes/settings/+page.svelte
 msgid "Open in maps"
 msgstr "Ouvrir dans les cartes"
 
@@ -1162,14 +1161,11 @@ msgid "<0/> Show fewer"
 msgstr "<0/> Afficher moins"
 
 #. 0: extraProviders.length
-#. 0: hiddenCount
 #: src/lib/components/map-links.svelte
-#: src/lib/components/map-provider-toggles.svelte
 msgid "<0/> More ({0})"
 msgstr "<0/> Plus ({0})"
 
 #: src/lib/components/map-links.svelte
-#: src/lib/components/map-provider-toggles.svelte
 msgid "Mobile"
 msgstr "Mobile"
 
@@ -1265,13 +1261,11 @@ msgstr "Créer la voie"
 #~ msgid "Create sector"
 #~ msgstr "Créer le secteur"
 
-#: src/routes/settings/+page.svelte
-msgid "Choose which map providers appear in the \"Open in\" drawer. Mobile-only apps cannot be detected automatically from a web browser."
-msgstr "Choisissez les fournisseurs de cartes affichés dans le panneau « Ouvrir dans ». Les applications mobiles uniquement ne peuvent pas être détectées automatiquement depuis un navigateur."
+#~ msgid "Choose which map providers appear in the \"Open in\" drawer. Mobile-only apps cannot be detected automatically from a web browser."
+#~ msgstr "Choisissez les fournisseurs de cartes affichés dans le panneau « Ouvrir dans ». Les applications mobiles uniquement ne peuvent pas être détectées automatiquement depuis un navigateur."
 
-#: src/lib/components/map-provider-toggles.svelte
-msgid "<0/> Fewer providers"
-msgstr "<0/> Moins de fournisseurs"
+#~ msgid "<0/> Fewer providers"
+#~ msgstr "<0/> Moins de fournisseurs"
 
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Scanning area..."
@@ -6238,3 +6232,7 @@ msgstr ""
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Ratings ({0})"
 msgstr ""
+
+#: src/lib/components/map-links.svelte
+msgid "Navigation starts at the nearest parking."
+msgstr "La navigation démarre au parking le plus proche."

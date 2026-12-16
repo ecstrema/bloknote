@@ -22,4 +22,10 @@ describe("map-providers", () => {
       expect(href).toContain("2.6");
     }
   });
+
+  it("deep-links into the native Google Maps app on mobile (issue #179)", () => {
+    const googleApp = MAP_PROVIDERS.find((p) => p.id === "googleapp")!;
+    expect(googleApp.mobileOnly).toBe(true);
+    expect(googleApp.buildHref({ lat: 48.4, lon: 2.6 })).toBe("comgooglemaps://?q=48.4,2.6");
+  });
 });

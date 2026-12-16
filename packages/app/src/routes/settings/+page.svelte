@@ -2,7 +2,6 @@
   import { resolve } from "$app/paths";
   import { Button } from "#components/ui/button/index.js";
   import { Select } from "#components/ui/select/index.js";
-  import MapProviderToggles from "#components/map-provider-toggles.svelte";
   import {
     allBoulderScales,
     allRouteScales,
@@ -305,18 +304,5 @@
       />
       Low data usage
     </label>
-  </section>
-
-  <section
-    class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start"
-  >
-    <div>
-      <h2 class="font-medium">Open in maps</h2>
-      <p class="mt-1 text-sm text-muted-foreground">
-        Choose which map providers appear in the "Open in" drawer. Mobile-only
-        apps cannot be detected automatically from a web browser.
-      </p>
-    </div>
-    <MapProviderToggles />
   </section>
 

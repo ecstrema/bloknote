@@ -1145,7 +1145,6 @@ msgid "Some options only open native apps on mobile devices."
 msgstr "Manche Optionen öffnen nur native Apps auf Mobilgeräten."
 
 #: src/lib/components/map-links.svelte
-#: src/routes/settings/+page.svelte
 msgid "Open in maps"
 msgstr "In Karten öffnen"
 
@@ -1162,14 +1161,11 @@ msgid "<0/> Show fewer"
 msgstr "<0/> Weniger anzeigen"
 
 #. 0: extraProviders.length
-#. 0: hiddenCount
 #: src/lib/components/map-links.svelte
-#: src/lib/components/map-provider-toggles.svelte
 msgid "<0/> More ({0})"
 msgstr "<0/> Mehr ({0})"
 
 #: src/lib/components/map-links.svelte
-#: src/lib/components/map-provider-toggles.svelte
 msgid "Mobile"
 msgstr "Mobil"
 
@@ -1265,13 +1261,11 @@ msgstr "Route erstellen"
 #~ msgid "Create sector"
 #~ msgstr "Sektor erstellen"
 
-#: src/routes/settings/+page.svelte
-msgid "Choose which map providers appear in the \"Open in\" drawer. Mobile-only apps cannot be detected automatically from a web browser."
-msgstr "Wähle, welche Kartenanbieter im „Öffnen in“-Menü erscheinen. Nur-mobil-Apps können in einem Webbrowser nicht automatisch erkannt werden."
+#~ msgid "Choose which map providers appear in the \"Open in\" drawer. Mobile-only apps cannot be detected automatically from a web browser."
+#~ msgstr "Wähle, welche Kartenanbieter im „Öffnen in“-Menü erscheinen. Nur-mobil-Apps können in einem Webbrowser nicht automatisch erkannt werden."
 
-#: src/lib/components/map-provider-toggles.svelte
-msgid "<0/> Fewer providers"
-msgstr "<0/> Weniger Anbieter"
+#~ msgid "<0/> Fewer providers"
+#~ msgstr "<0/> Weniger Anbieter"
 
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Scanning area..."
@@ -6227,3 +6221,7 @@ msgstr ""
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Ratings ({0})"
 msgstr ""
+
+#: src/lib/components/map-links.svelte
+msgid "Navigation starts at the nearest parking."
+msgstr "Die Navigation startet am nächstgelegenen Parkplatz."

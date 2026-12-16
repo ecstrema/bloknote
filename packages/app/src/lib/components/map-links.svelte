@@ -2,8 +2,10 @@
   import { Button } from "#components/ui/button/index.js";
   import * as Sheet from "#components/ui/sheet/index.js";
   import { MAP_PROVIDERS, type MapCoordinates, type MapProvider } from "#lib/data/map-providers.js";
+  import { findNearestParking } from "#lib/data/network/parking.js";
   import { settings } from "#lib/data/settings.svelte.js";
   import { IsMobile } from "#lib/hooks/is-mobile.svelte.js";
+  import { featureToTypeOSM } from "@bloknote/osm-climbing";
   import type { OsmFeature } from "osm-api";
   import { getClimbingProviderLinks } from "#lib/data/climbing-providers.js";
 
@@ -22,7 +24,21 @@
   const isMobile = new IsMobile();
   let open = $state(false);
   let showMore = $state(false);
+  /** The nearest parking around an area, when Overpass finds one: a better navigation target than the area's own center (issue #179) */
+  let parkingCoordinates = $state<MapCoordinates>();
 
+  // Areas navigate to the nearest parking: the dataset holds no parking data, so it is looked up
+  // when the drawer opens and cached per feature for the session (issue #179)
+  $effect(() => {
+    if (!open || !feature || feature.type !== "relation" || featureToTypeOSM(feature) === "route") return;
+    let cancelled = false;
+    findNearestParking(`${feature.type}/${feature.id}`, coordinates).then((found) => {
+      if (!cancelled && found) parkingCoordinates = found;
+    });
+    return () => (cancelled = true);
+  });
+
+  const target = $derived(parkingCoordinates ?? coordinates);
   const enabledProviders = $derived(settings.getEnabledMapProviders(isMobile.current));
   const extraProviders = $derived(
     MAP_PROVIDERS.filter((provider) => !settings.isMapProviderEnabled(provider.id, isMobile.current)),
@@ -31,6 +47,12 @@
 
   function linkAttrs(provider: MapProvider) {
     return provider.external ? { target: "_blank", rel: "noopener noreferrer" } : {};
+  }
+
+  function useProvider(provider: MapProvider, enabled: boolean) {
+    // Using a provider from the "More" section promotes it into the defaults (issue #595)
+    if (!enabled) settings.setMapProviderEnabled(provider.id, true, isMobile.current);
+    open = false;
   }
 
   function climbingLabel(id: (typeof climbingLinks)[number]["id"]): string {
@@ -55,6 +77,9 @@
         {name ? `Choose a maps provider for ${name}.` : "Choose a maps provider."}
         {#if !isMobile.current}
           Some options only open native apps on mobile devices.
+        {/if}
+        {#if parkingCoordinates}
+          Navigation starts at the nearest parking.
         {/if}
       </Sheet.Description>
     </Sheet.Header>
@@ -130,9 +155,9 @@
 {#snippet providerRow(provider: MapProvider, enabled: boolean)}
   <div class="flex items-center gap-2 rounded-md border px-3 py-2">
     <a
-      href={provider.buildHref(coordinates, name)}
+      href={provider.buildHref(target, name)}
       {...linkAttrs(provider)}
-      onclick={() => (open = false)}
+      onclick={() => useProvider(provider, enabled)}
       class="flex min-w-0 flex-1 items-center justify-between gap-2 text-sm hover:underline"
     >
       <div class="min-w-0">
