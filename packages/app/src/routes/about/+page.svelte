@@ -195,6 +195,8 @@
   let searched = $state(false);
   let selectedSlug = $state<string>();
   let selectedName = $state("");
+  /** Counting the images of a subtree takes a while on big regions like Europe: the panel must say so */
+  let counting = $state(false);
   let images = $state<OfflineImage[]>([]);
   let offlineUrls = $state(new Set<string>());
   let busy = $state(false);
@@ -233,6 +235,9 @@
   async function selectPlace(slug: string) {
     selectedSlug = slug;
     failures = 0;
+    counting = true;
+    // The previous selection must not linger while the new one is counted (Europe takes a while)
+    images = [];
     // The name is resolved from the dataset (issue #600): a new search must not make the title of
     // the selected place fall back to its raw slug
     try {
@@ -241,8 +246,12 @@
     } catch {
       selectedName = slug;
     }
-    images = await collectSubtreeImages(slug);
+    const collected = await collectSubtreeImages(slug);
+    // A newer selection may have started while this one was counted: only it may update the panel
+    if (selectedSlug !== slug) return;
+    images = collected;
     offlineUrls = await offlineImageUrls();
+    counting = false;
   }
 
   async function download() {
@@ -467,13 +476,18 @@
       <div class="mt-4 rounded-md border p-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="text-sm font-medium">{selectedName}</p>
-          {#if images.length > 0}
+          {#if !counting && images.length > 0}
             <p class="text-xs text-muted-foreground">
               {availableCount} of {images.length} images already available
             </p>
           {/if}
         </div>
-        {#if images.length === 0}
+        {#if counting}
+          <p class="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+            <span aria-hidden="true" class="icon-[lucide--loader-circle] inline size-3.5 animate-spin"></span>
+            Counting the images of the whole subtree…
+          </p>
+        {:else if images.length === 0}
           <p class="mt-1 text-sm text-muted-foreground">This place has no Commons images to download.</p>
         {:else}
           <div class="mt-3 flex flex-wrap items-center gap-2">
