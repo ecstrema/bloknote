@@ -3,6 +3,7 @@ import type { Key, OsmFeature, OsmNode, OsmRelation, OsmWay, Tags } from "osm-ap
 import type { DataTree } from "#lib/types.js";
 import {
   classifyClimbStyle,
+  climbingStyles,
   featureToTypeOSM,
   getGrade,
   getTagRule,
@@ -55,6 +56,12 @@ export interface DiagnosticPatch {
    * geometry and is usually not part of the data tree, so it is edited outside of it.
    */
   wayNodeRemove?: { id: number; keys: Key[] };
+  /**
+   * Creates `count` new route nodes in the diagnosed area (issue #605), each receiving the `set`
+   * tags: offered when an area carries route count tags (climbing:sport=4, ...) instead of the
+   * actual routes.
+   */
+  createRoutes?: { count: number; set?: Partial<Record<Key, string>> };
 }
 
 export interface DiagnosticFix {
@@ -183,7 +190,36 @@ export function getFeatureDiagnostics(
         fixes,
       });
     } else if (!rule(value)) {
+      // climbing:multipitch=1 (issue #605): a route with a single pitch is not a multi-pitch, and
+      // the generic "invalid value" message would not explain that. Areas are skipped here: a
+      // numeric multipitch tag on an area is a route count, reported by the summary-tag
+      // diagnostic below.
+      if (key === "climbing:multipitch" && /^\d+$/.test(value.trim())) {
+        if (featureType === "route") {
+          diagnostics.push({
+            id: "invalid:climbing:multipitch-numeric",
+            severity: "error",
+            title: `"climbing:multipitch=${value.trim()}" does not make sense`,
+            description: `A route is a multi-pitch or it is not: climbing:multipitch should only hold "yes", on multi-pitch routes. ${
+              Number(value) > 1
+                ? `The number of pitches is already carried by climbing:pitches=${value.trim()}.`
+                : "A route with one pitch cannot be a multi-pitch."
+            } The fix is to remove the climbing:multipitch key.`,
+            tags: ["climbing:multipitch"],
+            fixes: [{ label: "Remove climbing:multipitch", patch: { remove: ["climbing:multipitch"] } }],
+          });
+        }
+        continue;
+      }
       const fixes: DiagnosticFix[] = [];
+      // sport=ice_climbing is a common legacy variant of tagging ice climbing (issue #604): offer
+      // the proper form instead of just dropping the tag
+      if (key === "sport" && value.split(";").map((s) => s.trim()).includes("ice_climbing")) {
+        fixes.push({
+          label: "Set sport=climbing and climbing:ice=yes",
+          patch: { set: { sport: "climbing", "climbing:ice": "yes" } },
+        });
+      }
       if (key === "climbing:length") {
         const parsedLength = parseClimbingLength(value);
         if (parsedLength && parsedLength.meters > 0) {
@@ -214,8 +250,15 @@ export function getFeatureDiagnostics(
   }
 
   // highway=via_ferrata elements do not need sport=climbing, per
-  // https://wiki.openstreetmap.org/wiki/Tag:highway%3Dvia_ferrata (issue #251)
-  if (!routePartOfParent && featureType && tags.sport !== "climbing" && tags.highway !== "via_ferrata") {
+  // https://wiki.openstreetmap.org/wiki/Tag:highway%3Dvia_ferrata (issue #251). Legacy
+  // sport=ice_climbing is handled by the invalid:sport diagnostic with its own fix (issue #604)
+  if (
+    !routePartOfParent &&
+    featureType &&
+    tags.sport !== "climbing" &&
+    tags.highway !== "via_ferrata" &&
+    !tags.sport?.includes("ice_climbing")
+  ) {
     diagnostics.push({
       id: "missing:sport",
       severity: "warning",
@@ -467,6 +510,24 @@ export function getFeatureDiagnostics(
     });
   }
 
+  // "climbing:bolts=yes" is a valid value, but on a sport route it only restates
+  // climbing:sport=yes (issue #605): it is only useful with a bolt count
+  if (
+    featureType === "route" &&
+    tags["climbing:bolts"]?.trim().toLowerCase() === "yes" &&
+    tags["climbing:sport"] === "yes"
+  ) {
+    diagnostics.push({
+      id: "redundant:climbing:bolts",
+      severity: "warning",
+      title: 'Redundant "climbing:bolts=yes"',
+      description:
+        '"climbing:bolts=yes" is valid, but on a sport route it is redundant: the bolts are already implied by climbing:sport=yes. Set the bolt count (e.g. climbing:bolts=7) or remove the tag.',
+      tags: ["climbing:bolts"],
+      fixes: [{ label: "Remove climbing:bolts", patch: { remove: ["climbing:bolts"] } }],
+    });
+  }
+
   if (
     featureType === "area" &&
     tags.climbing === "crag" &&
@@ -553,12 +614,61 @@ export function getFeatureDiagnostics(
     }
   }
 
+  // Areas carrying route summaries instead of routes (issue #605): climbing:<style>=n on an area
+  // means "this area holds n routes of that style", and grade range tags on an area without any
+  // graded route child describe climbs that are not mapped as elements yet. All of these are
+  // warnings asking the mapper to create the actual routes instead.
+  if (children && featureType === "area") {
+    const counts = climbingStyles.flatMap(([style, label]) => {
+      const count = Number(tags[`climbing:${style}`]);
+      return Number.isInteger(count) && count > 0 ? [{ style, label, count }] : [];
+    });
+    const hasGradedRoutes = children.some(
+      (child) => featureToTypeOSM(child) === "route" && GRADE_KEYS.some((k) => nonEmpty((child.tags ?? {})[k])),
+    );
+    const rangeKeys = hasGradedRoutes
+      ? []
+      : gradeTags
+          .flatMap(([gradeTag]) => [`${gradeTag}:min` as Key, `${gradeTag}:max` as Key])
+          .filter((tag) => nonEmpty(tags[tag]));
+    if (counts.length > 0 || rangeKeys.length > 0) {
+      const summaryKeys = [...counts.map((c) => `climbing:${c.style}` as Key), ...rangeKeys];
+      diagnostics.push({
+        id: "area:summary-tags",
+        severity: "warning",
+        title: "Route summary tags instead of routes",
+        description: `This area describes its routes with summary tags (${summaryKeys
+          .map((tag) => `${tag}=${tags[tag]}`)
+          .join(", ")}) instead of the routes themselves: climbing:<style>=n means the area holds n routes of that style, and the grade range tags describe the grades of climbs that are not mapped as routes yet. Do you know what these routes are? Adding them as individual route elements with their own tags is better; the summary tags can then be removed.`,
+        tags: summaryKeys,
+        fixes: [
+          ...counts.map(
+            (count) =>
+              ({
+                label: `Create ${count.count} ${count.label} route${count.count > 1 ? "s" : ""}`,
+                patch: {
+                  createRoutes: { count: count.count, set: { [`climbing:${count.style}`]: "yes" } },
+                } satisfies DiagnosticPatch,
+              }) satisfies DiagnosticFix,
+          ),
+          ...summaryKeys.map((tag) => ({ label: `Remove ${tag}`, patch: { remove: [tag] } })),
+        ],
+      });
+    }
+  }
+
   // A multipitch route mapped with a bottom and a top point must only reference one of them in the
   // parent relation (see issue #135)
   if (children) {
+    const seenPartIds = new Set<string>();
     for (const name of findDuplicatedRoutePartNames(children)) {
+      // Two distinct names can normalize to the same diagnostic id: keep one of them, duplicate
+      // ids would break the keyed rendering of the list (issue #605)
+      const id = `duplicate:route-parts:${name.trim().toLowerCase().replace(/\s+/g, "-")}`;
+      if (seenPartIds.has(id)) continue;
+      seenPartIds.add(id);
       diagnostics.push({
-        id: `duplicate:route-parts:${name.trim().toLowerCase().replace(/\s+/g, "-")}`,
+        id,
         severity: "warning",
         title: `Route "${name}" has both a bottom and a top point`,
         description:

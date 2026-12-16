@@ -442,6 +442,63 @@ describe("getFeatureDiagnostics", () => {
     expect(getFeatureDiagnostics(crag, [bottom]).some((d) => d.id.startsWith("duplicate:route-parts"))).toBe(false);
   });
 
+  it("explains why climbing:multipitch=1 is wrong and offers to remove it (issue #605)", () => {
+    const diagnostic = getFeatureDiagnostics(
+      route({ sport: "climbing", climbing: "route_bottom", "climbing:multipitch": "1" }),
+    ).find((d) => d.id === "invalid:climbing:multipitch-numeric");
+
+    expect(diagnostic?.severity).toBe("error");
+    expect(diagnostic?.fixes).toEqual([
+      { label: "Remove climbing:multipitch", patch: { remove: ["climbing:multipitch"] } },
+    ]);
+  });
+
+  it("offers the proper form of legacy sport=ice_climbing (issue #604)", () => {
+    const diagnostic = getFeatureDiagnostics(
+      route({ sport: "ice_climbing", climbing: "route_bottom", "climbing:grade:ice": "WI4" }),
+    ).find((d) => d.id === "invalid:sport");
+
+    expect(diagnostic?.fixes).toContainEqual({
+      label: "Set sport=climbing and climbing:ice=yes",
+      patch: { set: { sport: "climbing", "climbing:ice": "yes" } },
+    });
+    // The generic missing-sport warning would only drop the ice information
+    expect(getFeatureDiagnostics(route({ sport: "ice_climbing", climbing: "route_bottom" })).map((d) => d.id)).not.toContain(
+      "missing:sport",
+    );
+  });
+
+  it("flags climbing:bolts=yes as redundant on sport routes (issue #605)", () => {
+    const diagnostic = getFeatureDiagnostics(
+      route({
+        sport: "climbing",
+        climbing: "route_bottom",
+        "climbing:sport": "yes",
+        "climbing:bolts": "yes",
+      }),
+    ).find((d) => d.id === "redundant:climbing:bolts");
+
+    expect(diagnostic?.severity).toBe("warning");
+    expect(diagnostic?.fixes).toEqual([{ label: "Remove climbing:bolts", patch: { remove: ["climbing:bolts"] } }]);
+  });
+
+  it("flags route count tags on areas and offers to create the routes (issue #605)", () => {
+    const area = { type: "relation", id: 2, tags: { climbing: "area", "climbing:sport": "4", "climbing:multipitch": "2" } };
+    const diagnostic = getFeatureDiagnostics(area as OsmFeature, [], undefined).find(
+      (d) => d.id === "area:summary-tags",
+    );
+
+    expect(diagnostic?.severity).toBe("warning");
+    expect(diagnostic?.fixes).toContainEqual({
+      label: "Create 4 Sport routes",
+      patch: { createRoutes: { count: 4, set: { "climbing:sport": "yes" } } },
+    });
+    expect(diagnostic?.fixes).toContainEqual({
+      label: "Remove climbing:sport",
+      patch: { remove: ["climbing:sport"] },
+    });
+  });
+
   it("flags useless default-valued tags such as deepwater=no (issue #233)", () => {
     const diags = getFeatureDiagnostics(
       route({

@@ -13,7 +13,7 @@
   import { getAppState } from "#lib/data/app-state.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import { featureToType } from "#lib/data/parse/data.js";
-  import { getGrade } from "@bloknote/osm-climbing";
+  import { getCoordinates, getGrade } from "@bloknote/osm-climbing";
   import {
     collectSubtreeDiagnostics,
     diagnosticFixesForPlace,
@@ -243,6 +243,32 @@
         return;
       }
 
+      // Creating the routes counted by the summary tags of an area (issue #605): new route nodes
+      // at the area position, each tagged with the style of the count
+      if (patch.createRoutes) {
+        const { count, set } = patch.createRoutes;
+        if (!(await ensureNodeLoaded(targetSlug))) {
+          fixError = `Could not load "${targetSlug}" to apply this fix.`;
+          return;
+        }
+        const parent = appState.tree.getReactiveNode(targetSlug);
+        const parentFeature = parent?.feature;
+        if (!parent || !parentFeature) {
+          fixError = `Could not load "${targetSlug}" to create the routes in it.`;
+          return;
+        }
+        const coordinates = getCoordinates(parentFeature);
+        for (let i = 0; i < count; i++) {
+          const newSlug = appState.createRoute(
+            parent,
+            targetSlug,
+            coordinates ? { lat: coordinates.lat, lon: coordinates.lon } : undefined,
+          );
+          if (set && Object.keys(set).length > 0) appState.applyTagPatch(newSlug, { set });
+        }
+        return;
+      }
+
       // Replacing a relation member (issue #392) targets the parent relation, not the element
       if (patch.replaceRelationMemberIn) {
         const { relationSlug, from, to } = patch.replaceRelationMemberIn;
@@ -413,7 +439,9 @@
           </div>
 
           <ul class="flex flex-col gap-2">
-            {#each entry.diagnostics as diag (diag.id)}
+            <!-- Keyed by position: two diagnostics of an entry can share an id, and two fixes the
+              same label (issue #605: duplicate each keys would break the rendering) -->
+            {#each entry.diagnostics as diag, diagIndex (diagIndex)}
               {@const fixes = diagnosticFixesForPlace(diag, entry.slug)}
               <li class="rounded border bg-muted/30 p-2.5 text-sm flex flex-col gap-1.5">
                 <div class="flex items-center gap-2 font-medium">
@@ -433,7 +461,7 @@
                 <p class="text-xs text-muted-foreground">{diag.description}</p>
                 {#if appState.osmUser.loggedIn && fixes.length > 0}
                   <div class="relative z-20 flex flex-wrap gap-1.5 pt-1">
-                    {#each fixes as fix (fix.label)}
+                    {#each fixes as fix, fixIndex (fixIndex)}
                       <Button
                         size="xs"
                         variant="outline"
