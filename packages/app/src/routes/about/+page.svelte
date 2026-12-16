@@ -169,6 +169,15 @@
   }
   $effect(() => {
     void measure();
+    // On a fresh visit the first measurement races the service worker filling the app cache, and
+    // the dataset bucket only changes when a download finishes: re-measure in both cases
+    if ("serviceWorker" in navigator) void navigator.serviceWorker.ready.then(() => measure());
+  });
+  $effect(() => {
+    // Track the dataset status: it changes while it downloads and when it completes
+    void localDb.status;
+    void localDb.ready;
+    void measure();
   });
 
   const segments = $derived.by(() => {
@@ -183,11 +192,14 @@
       { key: "rest", label: "Free space", bytes: usage.rest, color: "var(--muted)" },
     ];
     let start = 0;
-    return list.map((segment) => {
-      const entry = { ...segment, start, end: start + segment.bytes };
-      start = entry.end;
-      return entry;
-    });
+    return list
+      .map((segment) => {
+        const entry = { ...segment, start, end: start + segment.bytes };
+        start = entry.end;
+        return entry;
+      })
+      // Empty categories only say "0 B": they say nothing about what is stored, so hide them
+      .filter((segment) => segment.bytes > 0);
   });
   let width = $state(0);
 
@@ -378,6 +390,12 @@
       estimate of what it will still let this site store.
     </p>
     {#if usage}
+      {#if segments.length === 0}
+        <p class="mt-4 text-sm text-muted-foreground">
+          Nothing is stored on this device yet: the app fills this as you browse
+          and download data.
+        </p>
+      {:else}
       <div class="mt-4 flex flex-col gap-3">
         <div class="relative w-full" bind:clientWidth={width} role="presentation">
           {#if width > 0}
@@ -421,6 +439,7 @@
           {/each}
         </div>
       </div>
+      {/if}
     {:else if measured}
       <p class="mt-2 text-sm text-muted-foreground">Storage usage is not available in this browser.</p>
     {:else}

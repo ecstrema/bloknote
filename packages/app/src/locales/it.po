@@ -5280,3 +5280,7 @@ msgid_plural "Download # images"
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
+
+#: src/routes/about/+page.svelte
+msgid "Nothing is stored on this device yet: the app fills this as you browse and download data."
+msgstr ""
