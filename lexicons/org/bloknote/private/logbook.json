@@ -1,0 +1,13 @@
+{
+  "lexicon": 1,
+  "id": "org.bloknote.private.logbook",
+  "defs": {
+    "main": {
+      "type": "space",
+      "key": "literal:self",
+      "title": "Bloknote private logbook",
+      "description": "A personal space holding a climber's logbook ticks and star ratings privately: only the account itself and the apps it authorizes can read them.",
+      "collections": ["org.bloknote.logbook.tick", "org.bloknote.osm.rating"]
+    }
+  }
+}

@@ -11,7 +11,7 @@
     "./polyfills": "./src/polyfills.ts"
   },
   "scripts": {
-    "generate": "lex build --lexicons ../../lexicons --out src/lexicons --lib @atproto/lex --index-file --clear --import-ext \".ts\""
+    "generate": "lex build --lexicons ../../lexicons --out src/lexicons --lib @atproto/lex --index-file --clear --import-ext \".ts\" --exclude \"org.bloknote.private.logbook\""
   },
   "devDependencies": {
     "@atproto/lex": "catalog:",

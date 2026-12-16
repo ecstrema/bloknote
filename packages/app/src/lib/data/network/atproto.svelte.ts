@@ -51,6 +51,12 @@ const OPINION_COLLECTION = "org.bloknote.osm.opinion";
 const RSS_SUBSCRIPTION_COLLECTION = "community.lexicon.rss.subscription";
 /** site.standard publication subscriptions, which other readers may have written instead (issue #593) */
 const SITE_STANDARD_SUBSCRIPTION_COLLECTION = "site.standard.graph.subscription";
+/**
+ * The private space holding the ticks and ratings of accounts that opted out of public logging
+ * (issue #313): the space authority is the account itself, with a single fixed space key.
+ */
+const PRIVATE_LOGBOOK_SPACE_TYPE = "org.bloknote.private.logbook";
+const PRIVATE_LOGBOOK_SKEY = "self";
 const SETTINGS_COLLECTION = "org.bloknote.actor.settings";
 /** All synced preferences live in a single fixed-rkey record per account (issue #187) */
 const SETTINGS_RKEY = "self";
@@ -69,13 +75,15 @@ const PRODUCTION_CLIENT_ID = "https://ecstrema.github.io/bloknote/client-metadat
 /**
  * Minimal granular permissions: only create/delete records in the app's own
  * collections on the user's PDS (ticks, bookmarks, comments, ratings, synced
- * settings), plus the Bluesky profile write and preferences read needed to copy
- * an avatar and honor the account's language preferences (issue #284). Record
- * listing (com.atproto.repo.listRecords) is a public endpoint, so no read
- * permission is needed. Must stay in sync with static/client-metadata.json.
+ * settings), plus the private logbook space (ticks and ratings of accounts that
+ * opted out of public logging, issue #313), the Bluesky profile write and
+ * preferences read needed to copy an avatar and honor the account's language
+ * preferences (issue #284). Record listing (com.atproto.repo.listRecords) is a
+ * public endpoint, so no read permission is needed. Must stay in sync with
+ * static/client-metadata.json.
  */
 const OAUTH_SCOPE =
-  "atproto repo:org.bloknote.logbook.tick?action=create&action=update&action=delete repo:org.bloknote.osm.bookmark?action=create&action=delete repo:org.bloknote.osm.list?action=create&action=update&action=delete repo:org.bloknote.osm.comment?action=create&action=delete repo:org.bloknote.osm.rating?action=create&action=delete repo:org.bloknote.osm.opinion?action=create&action=delete repo:org.bloknote.actor.settings?action=create&action=update repo:community.lexicon.rss.subscription?action=create&action=delete repo:site.standard.graph.subscription?action=create&action=delete blob:* repo:app.bsky.actor.profile?action=create&action=update rpc:app.bsky.actor.getPreferences?l=*";
+  "atproto repo:org.bloknote.logbook.tick?action=create&action=update&action=delete repo:org.bloknote.osm.bookmark?action=create&action=delete repo:org.bloknote.osm.list?action=create&action=update&action=delete repo:org.bloknote.osm.comment?action=create&action=delete repo:org.bloknote.osm.rating?action=create&action=delete repo:org.bloknote.osm.opinion?action=create&action=delete repo:org.bloknote.actor.settings?action=create&action=update repo:community.lexicon.rss.subscription?action=create&action=delete repo:site.standard.graph.subscription?action=create&action=delete space:org.bloknote.private.logbook?collection=org.bloknote.logbook.tick&collection=org.bloknote.osm.rating&manage=create blob:* repo:app.bsky.actor.profile?action=create&action=update rpc:app.bsky.actor.getPreferences?l=*";
 
 /** Boulder scales of the org.bloknote.defs vocabulary: they pick the tick's `boulderScale` field over `routeScale` (issue #542) */
 const BOULDER_DEF_SCALES = new Set(["font", "hueco"]);
@@ -240,6 +248,16 @@ function remoteListRecord(entry: LocalListEntry): ListRecord {
   };
 }
 
+/** True when a record uri points into a private space (at:space/) instead of the public repo (at://) */
+function isSpaceRecordUri(uri: string): boolean {
+  return uri.startsWith("at:space/");
+}
+
+/** The space reference (at:space/authority/type/skey) of an at:space record uri */
+function spaceRefOfRecordUri(uri: string): string {
+  return uri.split("/").slice(0, 4).join("/");
+}
+
 /** Deterministic local id for a tick: stable across PDS re-syncs without polluting the record */
 function tickLocalId(entry: LocalTickEntry | TickRecord): string {
   const signature = JSON.stringify({
@@ -359,6 +377,13 @@ class AtProtoClient {
    * remain visible, but PDS writes need a reconnection (issue #379).
    */
   sessionExpired = $state(false);
+  /**
+   * Whether the ticks and ratings live in the account's private space instead of the public
+   * repository, discovered from the account on every sync (issue #313).
+   */
+  logbookPrivate = $state(false);
+  /** True while the logbook records are being moved between the public repository and the private space */
+  logbookPrivacyBusy = $state(false);
   ticks = $state<LocalTickEntry[]>(
     ensureTickLocalIds(readJson<LocalTickEntry[]>(TICKS_STORAGE_KEY, []).map(normalizeTick)),
   );
@@ -378,6 +403,8 @@ class AtProtoClient {
   #client?: BrowserOAuthClient;
   #oauthSession?: OAuthSession;
   #ready?: Promise<void>;
+  /** The private logbook space of the account (at:space uri) or undefined when there is none, resolved once per session (issue #313) */
+  #logbookSpace?: Promise<string | undefined>;
   /** Last successful #hydrate, used to rate-limit the background re-syncs */
   #lastHydrateAt = 0;
   #syncing?: Promise<void>;
@@ -540,12 +567,15 @@ class AtProtoClient {
     const session = this.#oauthSession;
     if (!session) return;
     try {
+      // The ticks and ratings of accounts that opted out of public logging live in their private
+      // space instead of the public repository (issue #313)
+      this.logbookPrivate = (await this.#logbookSpaceRef()) !== undefined;
       const [remoteTicks, remoteStars, remoteLists, remoteComments, remoteRatings, remoteOpinions] = await Promise.all([
-        this.#listRemote<LocalTickEntry>(TICK_COLLECTION).then((ticks) => ticks.map(normalizeTick)),
+        this.#listLogbookRecords<LocalTickEntry>(TICK_COLLECTION).then((ticks) => ticks.map(normalizeTick)),
         this.#listRemote<LocalStarEntry>(STAR_COLLECTION),
         this.#listRemote<LocalListEntry>(LIST_COLLECTION),
         this.#listRemote<LocalCommentEntry>(COMMENT_COLLECTION),
-        this.#listRemote<LocalRatingEntry>(RATING_COLLECTION),
+        this.#listLogbookRecords<LocalRatingEntry>(RATING_COLLECTION),
         this.#listRemote<LocalOpinionEntry>(OPINION_COLLECTION),
       ]);
       await this.#fetchRemoteSettings();
@@ -641,7 +671,7 @@ class AtProtoClient {
           delete record.label;
           delete record.author;
           delete record.localId;
-          e.uri = await this.#createRemoteRecord(collection, record);
+          e.uri = await this.#createLogbookRecord(collection, record);
         }),
     );
   }
@@ -848,21 +878,23 @@ class AtProtoClient {
     if (res.status === 403) this.needsNewPermissions = true;
   }
 
-  async #createRemoteRecord(collection: string, record: object): Promise<string> {
+  async #createRemoteRecord(collection: string, record: object, rkey?: string): Promise<string> {
     const session = this.#oauthSession;
     if (!session) throw new Error("Atmosphere is not configured");
+    const body: Record<string, unknown> = {
+      repo: session.did,
+      collection,
+      // The lexicons are not published to the ATProto lexicon registry yet:
+      // disable PDS-side validation, otherwise known PDS instances reject the
+      // record with HTTP 400
+      validate: false,
+      record: { $type: collection, ...record },
+    };
+    if (rkey) body.rkey = rkey;
     const res = await this.#xrpc("/xrpc/com.atproto.repo.createRecord", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        repo: session.did,
-        collection,
-        // The lexicons are not published to the ATProto lexicon registry yet:
-        // disable PDS-side validation, otherwise known PDS instances reject the
-        // record with HTTP 400
-        validate: false,
-        record: { $type: collection, ...record },
-      }),
+      body: JSON.stringify(body),
     });
     if (!res.ok) {
       this.#markInsufficientScope(res);
@@ -919,6 +951,271 @@ class AtProtoClient {
     }
   }
 
+  /** The private logbook space of the account (at:space uri) or undefined when there is none (issue #313) */
+  #logbookSpaceRef(): Promise<string | undefined> {
+    this.#logbookSpace ??= this.#discoverLogbookSpace();
+    return this.#logbookSpace;
+  }
+
+  /**
+   * Looks the private logbook space up in the account's spaces (issue #313). Errors (a session
+   * without the space scope, a PDS without spaces support, being offline) mean public mode.
+   */
+  async #discoverLogbookSpace(): Promise<string | undefined> {
+    try {
+      const session = this.#oauthSession;
+      if (!session) return undefined;
+      const query = new URLSearchParams({ spaceType: PRIVATE_LOGBOOK_SPACE_TYPE, spaceDid: session.did });
+      const res = await this.#xrpc(`/xrpc/com.atproto.space.listSpaces?${query}`);
+      if (!res.ok) return undefined;
+      const data = (await res.json()) as { spaces?: { space: string }[] };
+      return data.spaces?.[0]?.space;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** The private logbook space, creating it on first use (issue #313) */
+  async #ensureLogbookSpace(): Promise<string> {
+    const existing = await this.#discoverLogbookSpace();
+    if (existing) return existing;
+    const session = this.#oauthSession;
+    if (!session) throw new Error("Atmosphere is not configured");
+    const res = await this.#xrpc("/xrpc/com.atproto.space.createSpace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        spaceType: PRIVATE_LOGBOOK_SPACE_TYPE,
+        skey: PRIVATE_LOGBOOK_SKEY,
+        policy: { $type: "com.atproto.personalspace.policy" },
+      }),
+    });
+    if (!res.ok) {
+      this.#markInsufficientScope(res);
+      throw new Error(`Could not create your private space (HTTP ${res.status})${await xrpcErrorMessage(res)}`);
+    }
+    const data = (await res.json()) as { space?: string };
+    if (!data.space) throw new Error("Your Atmosphere data server did not return a space reference");
+    return data.space;
+  }
+
+  /** Lists the account's records of a collection in its private logbook space, paged (issue #313) */
+  async #listSpaceRecords(
+    space: string,
+    collection: string,
+  ): Promise<{ collection: string; rkey: string; cid?: string; value: Record<string, unknown> }[]> {
+    const session = this.#oauthSession;
+    if (!session) throw new Error("Atmosphere is not configured");
+    const out: { collection: string; rkey: string; cid?: string; value: Record<string, unknown> }[] = [];
+    let cursor: string | undefined;
+    do {
+      const query = new URLSearchParams({ space, repo: session.did, collection, limit: "100" });
+      if (cursor) query.set("cursor", cursor);
+      const res = await this.#xrpc(`/xrpc/com.atproto.space.listRecords?${query}`);
+      if (!res.ok) {
+        throw new Error(
+          `Could not list ${collection} in your private space (HTTP ${res.status})${await xrpcErrorMessage(res)}`,
+        );
+      }
+      const data = (await res.json()) as {
+        records?: { collection: string; rkey: string; cid?: string; value: Record<string, unknown> }[];
+        cursor?: string;
+      };
+      for (const record of data.records ?? []) out.push(record);
+      cursor = data.cursor;
+    } while (cursor);
+    return out;
+  }
+
+  /** Lists the logbook records of a collection, from the private space when the account uses one (issue #313) */
+  async #listLogbookRecords<T extends { uri?: string }>(collection: string): Promise<T[]> {
+    const session = this.#oauthSession;
+    const space = await this.#logbookSpaceRef();
+    if (!space || !session) return this.#listRemote<T>(collection);
+    const records = await this.#listSpaceRecords(space, collection);
+    return records.map(
+      (record) =>
+        // The space record uri: at:space/authority/type/skey/author/collection/rkey
+        ({ ...record.value, uri: `${space}/${session.did}/${record.collection}/${record.rkey}`, cid: record.cid }) as unknown as T,
+    );
+  }
+
+  /** Creates a record in the private logbook space, returning its at:space record uri (issue #313) */
+  async #createSpaceRecord(space: string, collection: string, record: object, rkey?: string): Promise<string> {
+    const session = this.#oauthSession;
+    if (!session) throw new Error("Atmosphere is not configured");
+    const body: Record<string, unknown> = {
+      space,
+      repo: session.did,
+      collection,
+      // Same as public records: the lexicons are not published yet
+      validate: false,
+      record: { $type: collection, ...record },
+    };
+    if (rkey) body.rkey = rkey;
+    const res = await this.#xrpc("/xrpc/com.atproto.space.createRecord", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      this.#markInsufficientScope(res);
+      throw new Error(`Could not save the record to your private space (HTTP ${res.status})${await xrpcErrorMessage(res)}`);
+    }
+    const data = (await res.json()) as { uri?: string };
+    const uri = data.uri ?? "";
+    const recordRkey = uri.split("/").at(-1);
+    if (!recordRkey) throw new Error("Your Atmosphere data server did not return a record uri");
+    // Space records are addressed by the at:space form: reconstruct it if the server replied otherwise
+    return isSpaceRecordUri(uri) ? uri : `${space}/${session.did}/${collection}/${recordRkey}`;
+  }
+
+  async #putSpaceRecord(space: string, collection: string, uri: string, record: object): Promise<void> {
+    const session = this.#oauthSession;
+    if (!session) throw new Error("Atmosphere is not configured");
+    const rkey = uri.split("/").at(-1);
+    if (!rkey) throw new Error(`Invalid record uri: ${uri}`);
+    const res = await this.#xrpc("/xrpc/com.atproto.space.putRecord", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        space,
+        repo: session.did,
+        collection,
+        rkey,
+        validate: false,
+        record: { $type: collection, ...record },
+      }),
+    });
+    if (!res.ok) {
+      this.#markInsufficientScope(res);
+      throw new Error(`Could not update the record in your private space (HTTP ${res.status})${await xrpcErrorMessage(res)}`);
+    }
+  }
+
+  async #deleteSpaceRecord(space: string, collection: string, uri: string): Promise<void> {
+    const session = this.#oauthSession;
+    if (!session) throw new Error("Atmosphere is not configured");
+    const rkey = uri.split("/").at(-1);
+    if (!rkey) throw new Error(`Invalid record uri: ${uri}`);
+    const res = await this.#xrpc("/xrpc/com.atproto.space.deleteRecord", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ space, repo: session.did, collection, rkey }),
+    });
+    if (!res.ok) {
+      this.#markInsufficientScope(res);
+      throw new Error(`Could not delete the record from your private space (HTTP ${res.status})${await xrpcErrorMessage(res)}`);
+    }
+  }
+
+  /** Creates a logbook record (tick or rating) in the private space when the account uses one, in the public repository otherwise (issue #313) */
+  async #createLogbookRecord(collection: string, record: object, rkey?: string): Promise<string> {
+    const space = await this.#logbookSpaceRef();
+    if (space) return this.#createSpaceRecord(space, collection, record, rkey);
+    return this.#createRemoteRecord(collection, record, rkey);
+  }
+
+  /** Updates a logbook record, routed by its uri: at:space/ uris live in the private space (issue #313) */
+  async #putLogbookRecord(collection: string, uri: string, record: object): Promise<void> {
+    if (isSpaceRecordUri(uri)) return this.#putSpaceRecord(spaceRefOfRecordUri(uri), collection, uri, record);
+    return this.#putRemoteRecord(collection, uri, record);
+  }
+
+  /** Deletes a logbook record, routed by its uri: at:space/ uris live in the private space (issue #313) */
+  async #deleteLogbookRecord(collection: string, uri: string): Promise<void> {
+    if (isSpaceRecordUri(uri)) return this.#deleteSpaceRecord(spaceRefOfRecordUri(uri), collection, uri);
+    return this.#deleteRemoteRecord(collection, uri);
+  }
+
+  /** Repoints the local cache and the pending offline writes of a moved logbook record to its new uri (issue #313) */
+  #remapLogbookRecordUri(collection: string, oldUri: string, newUri: string) {
+    const entries = collection === TICK_COLLECTION ? this.ticks : collection === RATING_COLLECTION ? this.ratings : [];
+    let changed = false;
+    for (const entry of entries) {
+      if (entry.uri === oldUri) {
+        entry.uri = newUri;
+        changed = true;
+      }
+    }
+    if (this.#pendingTickEdits.delete(oldUri)) this.#pendingTickEdits.add(newUri);
+    if (this.#pendingTickDeletes.delete(oldUri)) this.#pendingTickDeletes.add(newUri);
+    if (!changed) return;
+    if (collection === TICK_COLLECTION) this.#persistTicks();
+    else this.#persistRatings();
+  }
+
+  /** Copies the public records of a logbook collection into the private space, keeping their record keys, then deletes them from the repository (issue #313) */
+  async #moveLogbookCollectionToSpace(space: string, collection: string): Promise<void> {
+    const entries = await this.#listRemote<{ uri?: string; cid?: string }>(collection);
+    for (const entry of entries) {
+      if (!entry.uri || isSpaceRecordUri(entry.uri)) continue;
+      const record: Record<string, unknown> = { ...entry };
+      delete record.uri;
+      delete record.cid;
+      // The record key is preserved, so a record moved back and forth keeps its identity
+      const newUri = await this.#createSpaceRecord(space, collection, record, entry.uri.split("/").at(-1));
+      await this.#deleteRemoteRecord(collection, entry.uri);
+      this.#remapLogbookRecordUri(collection, entry.uri, newUri);
+    }
+  }
+
+  /** Copies the private space records of a logbook collection back into the public repository, keeping their record keys, then deletes them from the space (issue #313) */
+  async #moveLogbookCollectionToRepo(space: string, collection: string): Promise<void> {
+    const session = this.#oauthSession;
+    if (!session) throw new Error("Atmosphere is not configured");
+    for (const record of await this.#listSpaceRecords(space, collection)) {
+      const spaceUri = `${space}/${session.did}/${record.collection}/${record.rkey}`;
+      await this.#createRemoteRecord(collection, record.value, record.rkey);
+      await this.#deleteSpaceRecord(space, collection, spaceUri);
+      this.#remapLogbookRecordUri(collection, spaceUri, `at://${session.did}/${collection}/${record.rkey}`);
+    }
+  }
+
+  /**
+   * Moves the ticks and ratings into a private space of the account (issue #313): the space is
+   * created on first use, then every public record is copied into it with its original record key
+   * and deleted from the public repository. New records are written to the space directly.
+   */
+  async makeLogbookPrivate(): Promise<void> {
+    if (!this.session) throw new Error("Atmosphere is not configured");
+    if (this.logbookPrivacyBusy) return;
+    this.logbookPrivacyBusy = true;
+    try {
+      const space = await this.#ensureLogbookSpace();
+      this.#logbookSpace = Promise.resolve(space);
+      await Promise.all([
+        this.#moveLogbookCollectionToSpace(space, TICK_COLLECTION),
+        this.#moveLogbookCollectionToSpace(space, RATING_COLLECTION),
+      ]);
+      this.logbookPrivate = true;
+    } finally {
+      this.logbookPrivacyBusy = false;
+    }
+  }
+
+  /** Moves the ticks and ratings back into the public repository and stops using the private space (issue #313) */
+  async makeLogbookPublic(): Promise<void> {
+    if (!this.session) throw new Error("Atmosphere is not configured");
+    if (this.logbookPrivacyBusy) return;
+    this.logbookPrivacyBusy = true;
+    try {
+      const space = await this.#logbookSpaceRef();
+      if (!space) {
+        this.logbookPrivate = false;
+        return;
+      }
+      await Promise.all([
+        this.#moveLogbookCollectionToRepo(space, TICK_COLLECTION),
+        this.#moveLogbookCollectionToRepo(space, RATING_COLLECTION),
+      ]);
+      this.#logbookSpace = Promise.resolve(undefined);
+      this.logbookPrivate = false;
+    } finally {
+      this.logbookPrivacyBusy = false;
+    }
+  }
+
   #persistTicks() {
     if (browser) localStorage.setItem(TICKS_STORAGE_KEY, JSON.stringify(this.ticks));
   }
@@ -943,7 +1240,7 @@ class AtProtoClient {
         continue;
       }
       try {
-        await this.#putRemoteRecord(TICK_COLLECTION, uri, remoteTickRecord(entry));
+        await this.#putLogbookRecord(TICK_COLLECTION, uri, remoteTickRecord(entry));
         this.#pendingTickEdits.delete(uri);
       } catch {
         if (!this.#oauthSession) return;
@@ -951,7 +1248,7 @@ class AtProtoClient {
     }
     for (const uri of [...this.#pendingTickDeletes]) {
       try {
-        await this.#deleteRemoteRecord(TICK_COLLECTION, uri);
+        await this.#deleteLogbookRecord(TICK_COLLECTION, uri);
         this.#pendingTickDeletes.delete(uri);
       } catch {
         if (!this.#oauthSession) return;
@@ -1031,7 +1328,7 @@ class AtProtoClient {
     const local = this.ticks[0]!;
     if (this.session && feature.id > 0) {
       try {
-        local.uri = await this.#createRemoteRecord(TICK_COLLECTION, remoteTickRecord(record));
+        local.uri = await this.#createLogbookRecord(TICK_COLLECTION, remoteTickRecord(record));
         this.#persistTicks();
       } catch (error) {
         if (!this.#oauthSession) throw error;
@@ -1071,7 +1368,7 @@ class AtProtoClient {
     };
     if (this.#oauthSession) {
       try {
-        record.uri = await this.#createRemoteRecord(TICK_COLLECTION, remoteTickRecord(record));
+        record.uri = await this.#createLogbookRecord(TICK_COLLECTION, remoteTickRecord(record));
       } catch (error) {
         if (!this.#oauthSession) throw error;
       }
@@ -1096,7 +1393,7 @@ class AtProtoClient {
     if (!this.session) throw new Error("Atmosphere is not configured");
     if (entry.uri) {
       try {
-        await this.#putRemoteRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
+        await this.#putLogbookRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
       } catch (error) {
         if (!this.#oauthSession) throw error;
         // Offline or flaky network: the edit stays local and is pushed by the next sync (issue #282)
@@ -1134,7 +1431,7 @@ class AtProtoClient {
     }
     if (entry.uri) {
       try {
-        await this.#putRemoteRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
+        await this.#putLogbookRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
       } catch (error) {
         if (!this.#oauthSession) throw error;
         // Offline or flaky network: the edit stays local and is pushed by the next sync (issue #282)
@@ -1156,7 +1453,7 @@ class AtProtoClient {
     // record is only updated then (see remapTickSubjects), never with a temporary reference
     if (entry.uri && ref.id > 0) {
       try {
-        await this.#putRemoteRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
+        await this.#putLogbookRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
       } catch (error) {
         if (!this.#oauthSession) throw error;
       }
@@ -1180,7 +1477,7 @@ class AtProtoClient {
       changed = true;
       if (entry.uri) {
         try {
-          await this.#putRemoteRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
+          await this.#putLogbookRecord(TICK_COLLECTION, entry.uri, remoteTickRecord(entry));
         } catch (error) {
           if (!this.#oauthSession) throw error;
         }
@@ -1204,7 +1501,7 @@ class AtProtoClient {
    */
   async relinkTick(tick: LocalTickEntry, replacement: OsmElementRef): Promise<LocalTickEntry> {
     if (!this.session) throw new Error("Atmosphere is not configured");
-    if (tick.uri) await this.#deleteRemoteRecord(TICK_COLLECTION, tick.uri);
+    if (tick.uri) await this.#deleteLogbookRecord(TICK_COLLECTION, tick.uri);
     this.ticks = this.ticks.filter((t) => t !== tick);
     this.#persistTicks();
 
@@ -1215,7 +1512,7 @@ class AtProtoClient {
       subject: replacement,
     };
     try {
-      entry.uri = await this.#createRemoteRecord(TICK_COLLECTION, remoteTickRecord(entry));
+      entry.uri = await this.#createLogbookRecord(TICK_COLLECTION, remoteTickRecord(entry));
     } catch (error) {
       // Offline: keep the relinked tick locally, #hydrate pushes pending records once back online.
       if (!this.#oauthSession) throw error;
@@ -1231,7 +1528,7 @@ class AtProtoClient {
     if (!this.session) throw new Error("Atmosphere is not configured");
     if (tick.uri) {
       try {
-        await this.#deleteRemoteRecord(TICK_COLLECTION, tick.uri);
+        await this.#deleteLogbookRecord(TICK_COLLECTION, tick.uri);
       } catch (error) {
         if (!this.#oauthSession) throw error;
         this.#pendingTickDeletes.add(tick.uri);
@@ -1258,7 +1555,7 @@ class AtProtoClient {
     // stale copy would keep showing a rating after the removal (issue #553)
     const stale = this.ratings.filter((r) => sameElementRef(r.subject, rating.subject));
     for (const entry of stale) {
-      if (entry.uri) await this.#deleteRemoteRecord(RATING_COLLECTION, entry.uri);
+      if (entry.uri) await this.#deleteLogbookRecord(RATING_COLLECTION, entry.uri);
     }
     this.ratings = this.ratings.filter((r) => !stale.includes(r));
     this.#persistRatings();
@@ -1592,14 +1889,14 @@ class AtProtoClient {
     this.ratings = [entry, ...this.ratings.filter((r) => !previous.includes(r))];
     this.#persistRatings();
     for (const stale of previous) {
-      if (stale.uri) await this.#deleteRemoteRecord(RATING_COLLECTION, stale.uri);
+      if (stale.uri) await this.#deleteLogbookRecord(RATING_COLLECTION, stale.uri);
     }
     // Optimistic UI (issue #283): the rating applies right away, #uploadPending retries on the
     // next sync when the upload fails (e.g. while offline)
     const local = this.ratings[0]!;
     if (this.session && feature.id > 0) {
       try {
-        local.uri = await this.#createRemoteRecord(RATING_COLLECTION, {
+        local.uri = await this.#createLogbookRecord(RATING_COLLECTION, {
           subject: entry.subject,
           rating: entry.rating,
           createdAt: entry.createdAt,

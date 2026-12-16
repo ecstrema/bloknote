@@ -9,3 +9,6 @@ External schemas needed by the app are vendored here and generated together with
 - `com.atproto.repo.strongRef` — referenced by `org.bloknote.osm.list`.
 - `community.lexicon.rss.subscription` — the shared feed subscription record published with [FeatherReader](https://github.com/justin-stanley/feather-reader), used for RSS feed subscriptions (issues #380, #593).
 - `site.standard.graph.subscription` — [standard.site](https://standard.site) publication subscriptions, detected and cleaned up beside the community ones (issue #593).
+
+`org.bloknote.private.logbook` is a **space type declaration** (`"type": "space"`, issue #313), not a record schema: it declares the private space that holds the ticks and ratings of accounts that opted out of public logging. Resolving it requires the `org.bloknote` lexicon authority to be published (like the other `org.bloknote.*` schemas).
+

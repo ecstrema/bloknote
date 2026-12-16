@@ -6236,3 +6236,31 @@ msgstr ""
 #: src/lib/components/map-links.svelte
 msgid "Navigation starts at the nearest parking."
 msgstr "A navegação começa no estacionamento mais próximo."
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Reconnect your Atmosphere account in the account settings to grant the new permissions."
+msgstr "Reconecte a sua conta Atmosphere nas definições da conta para conceder as novas permissões."
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Privacy"
+msgstr "Privacidade"
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Your ticks and star ratings are public by default: anyone can read them in your Atmosphere repository, and other climbing apps can build on them. You can move them to a private space of your own instead, where only you and the apps you authorize can read them."
+msgstr "As suas escaladas e classificações com estrelas são públicas por predefinição: qualquer pessoa as pode ler no seu repositório Atmosphere, e outras apps de escalada podem construir sobre elas. Pode movê-las para um espaço privado seu, onde só você e as apps que autorizar as podem ler."
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Moving your logbook records..."
+msgstr "A mover os registos do seu caderno..."
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Your ticks and ratings are private."
+msgstr "As suas escaladas e classificações são privadas."
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Make them public"
+msgstr "Torná-las públicas"
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Make them private"
+msgstr "Torná-las privadas"
