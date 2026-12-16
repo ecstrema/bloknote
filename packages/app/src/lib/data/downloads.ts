@@ -140,9 +140,11 @@ export async function offlineImageUrls(): Promise<Set<string>> {
 }
 
 /** Wikimedia asks heavy clients to stay well under ~200 requests per second (API guidelines):
- *  at most 10 image downloads started per second, across all the parallel workers (issue #600) */
-const CONCURRENCY = 4;
-const MAX_PER_SECOND = 10;
+ *  at most 5 image downloads started per second, across all the parallel workers (issue #600).
+ *  Bulk downloads of thousands of images at a higher rate get throttled and fail in batches
+ *  (issue #613) */
+const CONCURRENCY = 2;
+const MAX_PER_SECOND = 5;
 /** Start times of the last second, shared by the workers */
 const started: number[] = [];
 

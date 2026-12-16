@@ -5272,3 +5272,7 @@ msgstr[1] "Download # images"
 #: src/routes/about/+page.svelte
 msgid "Nothing is stored on this device yet: the app fills this as you browse and download data."
 msgstr "Nothing is stored on this device yet: the app fills this as you browse and download data."
+
+#: src/routes/about/+page.svelte
+msgid "Continents hold too many images to download at once: pick a country or a region instead."
+msgstr "Continents hold too many images to download at once: pick a country or a region instead."

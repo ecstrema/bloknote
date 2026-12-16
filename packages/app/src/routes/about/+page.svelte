@@ -224,6 +224,11 @@
     if (slug) void selectPlace(slug);
   });
 
+  /** Continents are the first-generation slugs without a parent ("europe", "north-america") */
+  function isContinent(slug: string): boolean {
+    return !slug.includes("/");
+  }
+
   async function searchPlaces() {
     if (!localDb.ready || !query.trim()) return;
     searching = true;
@@ -237,8 +242,10 @@
     );
     await search.next();
     search.cancel();
-    const elements = await localDb.getElements(slugs.slice(0, 30));
-    results = slugs.slice(0, 30).map((slug) => ({
+    // Continents cannot be downloaded (issue #613): keep them out of the picker
+    const places = slugs.filter((slug) => !isContinent(slug)).slice(0, 30);
+    const elements = await localDb.getElements(places);
+    results = places.map((slug) => ({
       slug,
       name: getLocalizedName(elements[slug] as OsmFeature) || slug.split("/").at(-1) || slug,
     }));
@@ -259,6 +266,13 @@
       selectedName = getLocalizedName(elements[slug] as OsmFeature) || slug;
     } catch {
       selectedName = slug;
+    }
+    // Continents hold too many images to download: Wikimedia throttles bulk fetching, and the
+    // downloads failed in batches (issue #613). They are kept out of the search results; this
+    // only guards the deep links (?images=europe).
+    if (isContinent(slug)) {
+      counting = false;
+      return;
     }
     const collected = await collectSubtreeImages(slug);
     // A newer selection may have started while this one was counted: only it may update the panel
@@ -507,6 +521,11 @@
           <p class="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
             <span aria-hidden="true" class="icon-[lucide--loader-circle] inline size-3.5 animate-spin"></span>
             Counting the images of the whole subtree…
+          </p>
+        {:else if selectedSlug && isContinent(selectedSlug)}
+          <p class="mt-1 text-sm text-muted-foreground">
+            Continents hold too many images to download at once: pick a country
+            or a region instead.
           </p>
         {:else if images.length === 0}
           <p class="mt-1 text-sm text-muted-foreground">This place has no Commons images to download.</p>
