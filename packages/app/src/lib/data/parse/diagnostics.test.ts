@@ -484,7 +484,7 @@ describe("getFeatureDiagnostics", () => {
 
   it("flags route count tags on areas and offers to create the routes (issue #605)", () => {
     const area = { type: "relation", id: 2, tags: { climbing: "area", "climbing:sport": "4", "climbing:multipitch": "2" } };
-    const diagnostic = getFeatureDiagnostics(area as OsmFeature, [], undefined).find(
+    const diagnostic = getFeatureDiagnostics(area as unknown as OsmFeature, [], undefined).find(
       (d) => d.id === "area:summary-tags",
     );
 

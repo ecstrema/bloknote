@@ -257,7 +257,7 @@
           fixError = `Could not load "${targetSlug}" to create the routes in it.`;
           return;
         }
-        const coordinates = getCoordinates(parentFeature);
+        const coordinates = getCoordinates(parentFeature as OsmFeature);
         for (let i = 0; i < count; i++) {
           const newSlug = appState.createRoute(
             parent,

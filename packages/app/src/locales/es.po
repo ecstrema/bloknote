@@ -1454,9 +1454,11 @@ msgid "This removes the selected items from the tree and marks them for deletion
 msgstr "Esto elimina los elementos seleccionados del árbol y los marca para su eliminación en tu conjunto de cambios pendiente de OpenStreetMap."
 
 #. 0: targetSlug
+#. 0: targetSlug
 #. 0: relationSlug
 #. 0: relationSlug
 #. 0: targetSlug
+#: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/diagnostics-panel.svelte
@@ -2505,12 +2507,12 @@ msgstr "Lo entiendo"
 #. 0: tick.name
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "No location is known for \"{0}\". Open the place that should hold it and use \"Add route\" on the map instead."
-msgstr "No se conoce ninguna ubicación para \\"{0}\\". Abre el lugar que deba contenerla y usa \\"Añadir vía\\" en el mapa."
+msgstr "No se conoce ninguna ubicación para \\\"{0}\\\". Abre el lugar que deba contenerla y usa \\\"Añadir vía\\\" en el mapa."
 
 #. 0: tick.name
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "<0/> Add \"{0}\" to OpenStreetMap"
-msgstr "<0/> Añadir \\"{0}\\" a OpenStreetMap"
+msgstr "<0/> Añadir \\\"{0}\\\" a OpenStreetMap"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "<0/> Matching the location in the map data..."
@@ -3941,10 +3943,8 @@ msgstr "Tiempo"
 msgid "Past weather <0/>"
 msgstr "Tiempo pasado <0/>"
 
-#. 0: hour.probability ?? 0; 1: Math.round(hour.wind)
-#: src/lib/components/weather-widget.svelte
-msgid "{0}% · {1} km/h"
-msgstr "{0} % · {1} km/h"
+#~ msgid "{0}% · {1} km/h"
+#~ msgstr "{0} % · {1} km/h"
 
 #~ msgid "Forecasts by Open-Meteo"
 #~ msgstr ""
@@ -4607,7 +4607,7 @@ msgstr "<0/> m"
 #. 0: tick.name
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Log in with your OpenStreetMap account to create the route for \"{0}\" as a pending change you can undo and push."
-msgstr "Inicia sesión con tu cuenta de OpenStreetMap para crear la vía \\"{0}\\" como un cambio pendiente que puedes deshacer y enviar."
+msgstr "Inicia sesión con tu cuenta de OpenStreetMap para crear la vía \\\"{0}\\\" como un cambio pendiente que puedes deshacer y enviar."
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "Adding a route to OpenStreetMap requires an OSM account: the change is pushed as a regular OSM edit, credited to your account."
@@ -4939,7 +4939,7 @@ msgstr "Aún no en OSM"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "These routes are not on OpenStreetMap yet. You can add them with the \"Add to OSM\" button on each log."
-msgstr "Estas vías aún no están en OpenStreetMap. Puedes añadirlas con el botón \\"Añadir a OSM\\" de cada registro."
+msgstr "Estas vías aún no están en OpenStreetMap. Puedes añadirlas con el botón \\\"Añadir a OSM\\\" de cada registro."
 
 #. 0: label
 #: src/routes/settings/logbook/user-stats-panel.svelte
@@ -5158,7 +5158,7 @@ msgstr "Nueva lista de guardados"
 
 #: src/lib/components/bookmark-button.svelte
 msgid "Group climbs in a named list, like \"Summer vacation 2027\"."
-msgstr "Agrupa escaladas en una lista con nombre, como \\"Vacaciones de verano 2027\\"."
+msgstr "Agrupa escaladas en una lista con nombre, como \\\"Vacaciones de verano 2027\\\"."
 
 #: src/lib/components/bookmark-button.svelte
 msgid "List name"
@@ -5997,9 +5997,8 @@ msgstr "{0} fallaron"
 msgid "Images available offline"
 msgstr "Imágenes disponibles sin conexión"
 
-#: src/routes/settings/downloads/+page.svelte
-msgid "Pick a region or crag to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
-msgstr "Elige una región o un crag para almacenar en caché las imágenes de Wikimedia Commons de todas sus escaladas. Las imágenes descargadas se guardan en el dispositivo y se muestran incluso sin conexión."
+#~ msgid "Pick a region or crag to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
+#~ msgstr "Elige una región o un crag para almacenar en caché las imágenes de Wikimedia Commons de todas sus escaladas. Las imágenes descargadas se guardan en el dispositivo y se muestran incluso sin conexión."
 
 #: src/routes/settings/downloads/+page.svelte
 msgid "What Bloknote keeps on this device: the app itself with the cached map tiles, the downloaded climbing dataset, and the images made available offline. The free space is the browser's own estimate of what it will still let this site store."
@@ -6426,10 +6425,9 @@ msgctxt "The length of a climbing route, or the height of a boulder, in meters"
 msgid "Length"
 msgstr "Longitud"
 
-#: src/lib/components/editable/editable-length.svelte
-msgctxt "The length of a climbing route, or the height of a boulder, in meters"
-msgid "m"
-msgstr "m"
+#~ msgctxt "The length of a climbing route, or the height of a boulder, in meters"
+#~ msgid "m"
+#~ msgstr "m"
 
 #: src/lib/components/editable/editable-length.svelte
 #: src/lib/components/editable/editable-length.svelte
@@ -6472,3 +6470,37 @@ msgstr "Registrado"
 msgctxt "Filter: climbs I rated"
 msgid "Rated"
 msgstr "Valorado"
+
+#. 0: targetSlug
+#: src/lib/components/diagnostics-panel.svelte
+msgid "Could not load \"{0}\" to create the routes in it."
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+#: src/routes/settings/+page.svelte
+msgid "Units"
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "Units used to display temperatures and heights. The heights you enter in feet are still written in metres to OpenStreetMap."
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "Metric (m, °C)"
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "Imperial (ft, °F)"
+msgstr ""
+
+#: src/routes/settings/downloads/+page.svelte
+msgid "Map tiles"
+msgstr ""
+
+#: src/routes/settings/downloads/+page.svelte
+msgid "<0/> Computing the storage usage…"
+msgstr ""
+
+#: src/routes/settings/downloads/+page.svelte
+msgid "Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
+msgstr ""
