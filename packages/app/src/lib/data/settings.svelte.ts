@@ -3,6 +3,15 @@ import { isMapProviderDefaultEnabled, MAP_PROVIDERS, type MapProvider } from "./
 
 const STORAGE_KEY = "bloknote:low-data";
 const MAP_PROVIDERS_STORAGE_KEY = "bloknote:map-providers";
+const UNITS_STORAGE_KEY = "bloknote:units";
+
+export type Units = "metric" | "imperial";
+
+/** Imperial is opt-in: absence of the stored preference means metric (issue #609) */
+function initialUnits(): Units {
+  if (!browser) return "metric";
+  return localStorage.getItem(UNITS_STORAGE_KEY) === "imperial" ? "imperial" : "metric";
+}
 
 function initialValue(): boolean {
   if (!browser) return false;
@@ -35,6 +44,23 @@ class Settings {
   /** When enabled, the whole dataset is never downloaded automatically: pages fetch only what they show. */
   #lowData = $state(initialValue());
   #mapProviderOverrides = $state<Record<string, boolean>>(initialMapProviderOverrides());
+  /** Units of the temperatures and heights shown to the user (issue #609): the OSM values stay metric */
+  #units = $state<Units>(initialUnits());
+
+  get units(): Units {
+    return this.#units;
+  }
+
+  get imperial(): boolean {
+    return this.#units === "imperial";
+  }
+
+  set units(value: Units) {
+    this.#units = value;
+    if (!browser) return;
+    if (value === "metric") localStorage.removeItem(UNITS_STORAGE_KEY);
+    else localStorage.setItem(UNITS_STORAGE_KEY, value);
+  }
 
   get lowData() {
     return this.#lowData;

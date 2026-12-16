@@ -236,6 +236,25 @@
   </section>
 
   <section
+    class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
+  >
+    <div>
+      <h2 class="font-medium">Units</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Units used to display temperatures and heights. The heights you enter in feet are still
+        written in metres to OpenStreetMap.
+      </p>
+    </div>
+    <Select
+      aria-label="Units"
+      bind:value={() => settings.units, (units) => (settings.units = units as "metric" | "imperial")}
+    >
+      <option value="metric">Metric (m, °C)</option>
+      <option value="imperial">Imperial (ft, °F)</option>
+    </Select>
+  </section>
+
+  <section
     class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,24rem)] sm:items-start"
   >
     <div>

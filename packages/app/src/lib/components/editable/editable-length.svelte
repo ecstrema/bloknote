@@ -3,6 +3,7 @@
   import { isMultipitchRoute, parseClimbingLength } from "@bloknote/osm-climbing";
   import { extractRouteStyle } from "@bloknote/osm-climbing";
   import { cn } from "#lib/utils.js";
+  import { settings } from "#lib/data/settings.svelte.js";
   import type { OsmFeature } from "osm-api";
   import EditableTextarea from "./editable-textarea.svelte";
   import { Button } from "#components/ui/button/index.js";
@@ -20,7 +21,14 @@
   const rawLength = $derived(feature.tags?.["climbing:length"]);
   const parsedLength = $derived(parseClimbingLength(rawLength));
   const length = $derived(parsedLength?.meters);
-  const formatted = $derived(length === undefined ? "" : `${length}`);
+  // In imperial mode the field shows feet (issue #609): the OSM tag keeps the metres
+  const formatted = $derived(
+    length === undefined
+      ? ""
+      : settings.imperial
+        ? String(Number((length / 0.3048).toFixed(1)))
+        : `${length}`,
+  );
   const isBoulder = $derived(extractRouteStyle(feature.tags ?? {}) === "boulder");
   const isMultipitch = $derived(isMultipitchRoute(feature.tags));
 
@@ -28,11 +36,27 @@
   let focused = $state(false);
   let invalid = $state(false);
   const inputValue = $derived(focused ? draft : formatted);
-  const hasValidNumber = $derived(!invalid && /^\d+(?:[.,]\d+)?$/.test(inputValue.trim()));
+  const hasValidNumber = $derived(
+    !invalid && /^\d+(?:[.,]\d+)?\s*(?:'|ft|feet|foot|m)?$/i.test(inputValue.trim()),
+  );
 
-  /** Applies the length live. Accepts a number of metres, or an empty value to remove the length. */
+  /**
+   * Applies the length live. Accepts a number of metres, or an empty value to remove the length.
+   * In imperial mode the number is feet (issue #609): the OSM tag is still written in metres.
+   */
   function setLength(input: string) {
     const value = input.trim().replace(",", ".");
+    if (settings.imperial) {
+      const match = value.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet|foot)?$/i);
+      invalid = !!value && !match;
+      if (invalid || !match) {
+        if (!value) appState.setTag(featureSlug, "climbing:length", undefined);
+        return;
+      }
+      const meters = Math.round(Number(match[1]) * 0.3048 * 100) / 100;
+      appState.setTag(featureSlug, "climbing:length", `${meters}`);
+      return;
+    }
     const match = value.match(/^(\d+(?:\.\d+)?)\s*m?$/);
 
     invalid = !!value && !match;
@@ -71,7 +95,7 @@
         }}
       />
       {#if hasValidNumber}
-        <span>m</span>
+        <span>{settings.imperial ? "ft" : "m"}</span>
       {/if}
       {#if length !== undefined && length > 30 && !isMultipitch}
         <span

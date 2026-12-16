@@ -1,12 +1,17 @@
 <script lang="ts">
   import { building } from "$app/env";
   import Loader from "./ui/loader.svelte";
+  import { settings } from "#lib/data/settings.svelte.js";
   import {
     loadWeather,
     weatherCondition,
     type Coordinates,
     type LoadedWeather,
   } from "#lib/data/network/weather.js";
+
+  /** Temperatures and wind speeds in the user's units (issue #609): the API returns metric values */
+  const temperature = (celsius: number) => Math.round(settings.imperial ? celsius * 1.8 + 32 : celsius);
+  const speed = (kmh: number) => Math.round(settings.imperial ? kmh / 1.609344 : kmh);
 
   let {
     coordinates,
@@ -137,7 +142,7 @@
       <span class="flex shrink-0 items-center gap-1.5">
         {@render weatherIcon(condition.icon, condition.label)}
         <span>{dateLabel(day.date).split(",")[0]}</span>
-        <span class="font-medium">{Math.round(day.max)}°</span>
+        <span class="font-medium">{temperature(day.max)}°</span>
       </span>
     {/each}
     <span class="icon-[lucide--chevron-down] ms-auto size-3.5 shrink-0" aria-hidden="true"></span>
@@ -147,6 +152,7 @@
   <section class="flex flex-col gap-2 rounded-md border p-3.5" aria-label="Weather forecast">
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="text-sm font-semibold">Weather</h2>
+      <span class="text-xs text-muted-foreground">{settings.imperial ? "°F" : "°C"}</span>
       {#if weather.cached}
         <span class="text-xs text-muted-foreground">{fetchedLabel(weather.fetchedAt)}</span>
       {/if}
@@ -185,7 +191,7 @@
             <span class="font-medium">{dateLabel(day.date)}</span>
             <span class="flex items-center gap-1.5" title={condition.label}>
               {@render weatherIcon(condition.icon, condition.label)}
-              <span>{Math.round(day.max)}° <span class="text-muted-foreground">{Math.round(day.min)}°</span></span>
+              <span>{temperature(day.max)}° <span class="text-muted-foreground">{temperature(day.min)}°</span></span>
             </span>
             <span class="flex items-center gap-1 text-xs text-muted-foreground">
               <span class="icon-[lucide--droplets] size-3.5" aria-hidden="true"></span>
@@ -204,8 +210,8 @@
                 <div class="flex min-w-14 flex-col items-center gap-1 text-xs">
                   <span class="text-muted-foreground">{hour.time}</span>
                   {@render weatherIcon(hourlyCondition.icon, hourlyCondition.label)}
-                  <span class="font-medium">{Math.round(hour.temperature)}°</span>
-                  <span class="text-[11px] text-muted-foreground">{hour.probability ?? 0}% · {Math.round(hour.wind)} km/h</span>
+                  <span class="font-medium">{temperature(hour.temperature)}°</span>
+                  <span class="text-[11px] text-muted-foreground">{hour.probability ?? 0}% · {speed(hour.wind)} {settings.imperial ? "mph" : "km/h"}</span>
                 </div>
               {/each}
             </div>
