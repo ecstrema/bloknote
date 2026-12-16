@@ -349,7 +349,7 @@
   <section class="flex flex-col gap-4 border-t py-6">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 class="font-medium">My climbing stats</h2>
+        <h2 class="font-medium">Your climbing stats</h2>
         <p class="mt-1 text-sm text-muted-foreground">
           {stats.totalTicks} logs ({stats.totalSends} sends,
           <button

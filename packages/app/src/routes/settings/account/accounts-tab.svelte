@@ -26,9 +26,13 @@
   let copyingAvatar = $state(false);
 
   const osmUserUrl = $derived(
-    osmUsername ? `https://www.openstreetmap.org/user/${encodeURIComponent(osmUsername)}` : undefined,
+    osmUsername
+      ? `https://www.openstreetmap.org/user/${encodeURIComponent(osmUsername)}`
+      : undefined,
   );
-  const osmChangesetsUrl = $derived(osmUserUrl ? `${osmUserUrl}/history` : undefined);
+  const osmChangesetsUrl = $derived(
+    osmUserUrl ? `${osmUserUrl}/history` : undefined,
+  );
   const commonsUserUrl = $derived(
     commonsUsername
       ? `https://commons.wikimedia.org/wiki/Special:Redirect/user/${encodeURIComponent(commonsUsername)}`
@@ -46,7 +50,9 @@
   const missingLanguageNames = $derived(
     missingBskyLanguages.map((code) => {
       try {
-        return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+        return (
+          new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code
+        );
       } catch {
         return code;
       }
@@ -149,32 +155,57 @@
   );
 </script>
 
-<section class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start">
+<section
+  class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start"
+>
   <div>
     <h2 class="font-medium">OpenStreetMap</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Stores the shared climbing directory—routes, sectors, crags, gyms, grades, and tags. Sign in to add, edit,
-      reorganize, or fix climbing data and publish your changesets.
+      Stores the shared climbing directory—routes, sectors, crags, gyms, grades,
+      and tags. Sign in to add, edit, reorganize, or fix climbing data and
+      publish your changesets.
     </p>
     {#if osmUserUrl}
       <p class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
         {#if osmAvatar}
-          <img src={osmAvatar} alt="" class="size-5 rounded-full object-cover" referrerpolicy="no-referrer" />
+          <img
+            src={osmAvatar}
+            alt=""
+            class="size-5 rounded-full object-cover"
+            referrerpolicy="no-referrer"
+          />
         {/if}
         <span>
-          Connected as <span class="font-medium text-foreground">{osmUsername}</span> ·
-          <a class="text-primary hover:underline" href={osmUserUrl} target="_blank" rel="noopener noreferrer">
-            my page</a
-          >
+          Connected as <span class="font-medium text-foreground">
+            {osmUsername}
+          </span>
           ·
-          <a class="text-primary hover:underline" href={osmChangesetsUrl} target="_blank" rel="noopener noreferrer">
-            latest changesets</a
+          <a
+            class="text-primary hover:underline"
+            href={osmUserUrl}
+            target="_blank"
+            rel="noopener noreferrer"
           >
+            Profile
+          </a>
+          ·
+          <a
+            class="text-primary hover:underline"
+            href={osmChangesetsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Changesets
+          </a>
         </span>
       </p>
     {/if}
   </div>
-  <Button onclick={toggleOsmLogin} disabled={osmLoggedIn === undefined} variant="outline">
+  <Button
+    onclick={toggleOsmLogin}
+    disabled={osmLoggedIn === undefined}
+    variant="outline"
+  >
     {#if osmLoggedIn === undefined}
       Checking login status...
     {:else if osmLoggedIn}
@@ -185,36 +216,53 @@
   </Button>
 </section>
 
-<section class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start">
+<section
+  class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start"
+>
   <div>
     <h2 class="font-medium">Atmosphere</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Stores my personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and
-      bookmarked climbs—in my own data repository, separate from OpenStreetMap.
+      Stores your personal climbing activity on Atmosphere—logbook entries and
+      ascents, comments, star ratings, and bookmarked climbs—in your own data
+      repository, separate from OpenStreetMap.
     </p>
     {#if atproto.session}
       {@const avatar = atproto.avatar ?? osmAvatar}
       <p class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
         {#if avatar}
-          <img src={avatar} alt="" class="size-5 rounded-full object-cover" referrerpolicy="no-referrer" />
+          <img
+            src={avatar}
+            alt=""
+            class="size-5 rounded-full object-cover"
+            referrerpolicy="no-referrer"
+          />
         {/if}
         <span>
-          Connected as <span class="font-medium text-foreground">{atproto.session.handle ?? atproto.session.did}</span>
-          · records are stored in my Atmosphere repository (PDS) ·
+          Connected as <span class="font-medium text-foreground">
+            {atproto.session.handle ?? atproto.session.did}
+          </span>
+          · records are stored in your Atmosphere repository (PDS) ·
           <a
             class="text-primary hover:underline"
             href={`https://pds.ls/at://${atproto.session.did}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            browse my data on pds.ls</a
-          >
+            browse your data on pds.ls
+          </a>
         </span>
       </p>
       {#if !atproto.avatar && osmAvatar}
         <p class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-          <Button variant="outline" size="sm" onclick={copyOsmAvatar} disabled={copyingAvatar}>
-            {copyingAvatar ? "Copying your avatar..." : "Copy your OSM avatar to Bluesky"}
+          <Button
+            variant="outline"
+            size="sm"
+            onclick={copyOsmAvatar}
+            disabled={copyingAvatar}
+          >
+            {copyingAvatar
+              ? "Copying your avatar..."
+              : "Copy your OSM avatar to Bluesky"}
           </Button>
         </p>
       {/if}
@@ -223,10 +271,16 @@
       {/if}
       {#if missingLanguageNames.length > 0}
         <p class="mt-2 text-xs text-muted-foreground">
-          Your Bluesky profile prefers {missingLanguageNames.join(", ")}, which Bloknote does not offer yet.
-          <a class="text-primary hover:underline" href={translationRequestUrl} target="_blank" rel="noopener noreferrer">
-            Request this translation</a
+          Your Bluesky profile prefers {missingLanguageNames.join(", ")}, which
+          Bloknote does not offer yet.
+          <a
+            class="text-primary hover:underline"
+            href={translationRequestUrl}
+            target="_blank"
+            rel="noopener noreferrer"
           >
+            Request this translation
+          </a>
         </p>
       {/if}
     {/if}
@@ -235,32 +289,49 @@
     {/if}
   </div>
   {#if atproto.session}
-    <Button variant="outline" onclick={disconnectAtProto}>Disconnect Atmosphere</Button>
+    <Button variant="outline" onclick={disconnectAtProto}>
+      Disconnect Atmosphere
+    </Button>
   {:else}
     <AtprotoLogin />
   {/if}
 </section>
 
-<section class="grid gap-4 border-y py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center">
+<section
+  class="grid gap-4 border-y py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-center"
+>
   <div>
     <h2 class="font-medium">Wikimedia Commons</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Hosts freely licensed topo photos and crag images linked from OpenStreetMap climbing features. Sign in to upload
-      new photos and attach them as topos.
+      Hosts freely licensed topo photos and crag images linked from
+      OpenStreetMap climbing features. Sign in to upload new photos and attach
+      them as topos.
     </p>
     {#if commonsLoggedIn && commonsUsername}
       <p class="mt-2 text-xs text-muted-foreground">
-        Connected as <span class="font-medium text-foreground">{commonsUsername}</span> ·
-        <a class="text-primary hover:underline" href={commonsUserUrl} target="_blank" rel="noopener noreferrer">
-          my page</a
+        Connected as <span class="font-medium text-foreground">
+          {commonsUsername}
+        </span>
+        ·
+        <a
+          class="text-primary hover:underline"
+          href={commonsUserUrl}
+          target="_blank"
+          rel="noopener noreferrer"
         >
+          your page
+        </a>
       </p>
     {/if}
     {#if commonsError}
       <p class="mt-2 text-xs text-destructive">{commonsError}</p>
     {/if}
   </div>
-  <Button onclick={toggleCommonsLogin} disabled={commonsLoggedIn === undefined} variant="outline">
+  <Button
+    onclick={toggleCommonsLogin}
+    disabled={commonsLoggedIn === undefined}
+    variant="outline"
+  >
     {#if commonsLoggedIn === undefined}
       Checking login status...
     {:else if commonsLoggedIn}

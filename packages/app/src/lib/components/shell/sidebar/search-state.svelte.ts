@@ -147,12 +147,12 @@ class SearchState {
     for (const premade of this.premades) {
       const label =
         premade === "ticked"
-          ? "Logged by me"
+          ? "Logged by you"
           : premade === "bookmarked"
-            ? "Bookmarked by me"
+            ? "Bookmarked by you"
             : premade === "commented"
-              ? "Commented by me"
-              : "Rated by me";
+              ? "Commented by you"
+              : "Rated by you";
       filters.push({
         id: `mine:${premade}`,
         label,

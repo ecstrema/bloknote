@@ -36,7 +36,7 @@
       <Dialog.Title>Log in</Dialog.Title>
       <Dialog.Description>
         {loginPrompt.provider === "atproto"
-          ? "My climbs, ratings and bookmarks live on my own Atmosphere identity: the data moves with me across apps."
+          ? "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
           : "Edits are saved to OpenStreetMap, a free shared database that works across tons of apps and websites. Improve the climbing data once and every climber benefits."}
       </Dialog.Description>
     </Dialog.Header>
@@ -51,13 +51,17 @@
             class="underline underline-offset-2 hover:text-foreground"
             href="https://bsky.app/"
             target="_blank"
-            rel="noreferrer">Create one on Bluesky</a
+            rel="noreferrer"
           >
+            Create one on Bluesky
+          </a>
           or use any other Atmosphere provider.
         </p>
       </div>
     {:else if sharedOsmUser.loggedIn}
-      <p class="text-sm text-muted-foreground">You are already logged in with OpenStreetMap.</p>
+      <p class="text-sm text-muted-foreground">
+        You are already logged in with OpenStreetMap.
+      </p>
     {:else}
       <div class="flex flex-col gap-3">
         <Button
@@ -66,7 +70,8 @@
             sharedOsmUser.login();
           }}
         >
-          <span aria-hidden="true" class="icon-[lucide--log-in] shrink-0 size-4"></span>
+          <span aria-hidden="true" class="icon-[lucide--log-in] shrink-0 size-4"
+          ></span>
           Log in with OpenStreetMap
         </Button>
         <!-- Signup link below the login (issue #433) -->
@@ -76,8 +81,10 @@
             class="underline underline-offset-2 hover:text-foreground"
             href="https://www.openstreetmap.org/user/new"
             target="_blank"
-            rel="noreferrer">Create one on openstreetmap.org</a
-          >.
+            rel="noreferrer"
+          >
+            Create one on openstreetmap.org
+          </a>.
         </p>
       </div>
     {/if}

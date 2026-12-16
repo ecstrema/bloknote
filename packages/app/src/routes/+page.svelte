@@ -8,7 +8,12 @@
 
   const GITHUB = "https://github.com/ecstrema/bloknote";
 
-  const features: { icon: string; title: string; text: string; href?: string }[] = [
+  const features: {
+    icon: string;
+    title: string;
+    text: string;
+    href?: string;
+  }[] = [
     {
       icon: "icon-[lucide--zap]",
       title: "Fast everywhere",
@@ -36,7 +41,7 @@
     },
     {
       icon: "icon-[lucide--notebook-pen]",
-      title: "My logs stay mine",
+      title: "Your logs stay yours",
       text: "Log your climbs on your Atmosphere identity: the data moves with you across apps.",
     },
     {
@@ -69,24 +74,44 @@
 
   /** Well mapped areas: many graded routes and images, spread over the continents (issue #289) */
   const places = [
-    { name: "El Chorro · Málaga", slug: "europe/spain/andalucia/malaga/el-chorro" },
-    { name: "Sokoliki · Rudawy Janowickie", slug: "europe/poland/dolnoslaskie/sokoliki" },
-    { name: "Ulassai · Sardinia", slug: "europe/italy/sardegna/ogliastra/ulassai" },
+    {
+      name: "El Chorro · Málaga",
+      slug: "europe/spain/andalucia/malaga/el-chorro",
+    },
+    {
+      name: "Sokoliki · Rudawy Janowickie",
+      slug: "europe/poland/dolnoslaskie/sokoliki",
+    },
+    {
+      name: "Ulassai · Sardinia",
+      slug: "europe/italy/sardegna/ogliastra/ulassai",
+    },
     { name: "Geyikbayırı · Antalya", slug: "asia/turkey/antalya/geyikbayr" },
-    { name: "Rumney · New Hampshire", slug: "americas/north/united-states/new-hampshire/rumney" },
+    {
+      name: "Rumney · New Hampshire",
+      slug: "americas/north/united-states/new-hampshire/rumney",
+    },
     { name: "Wadi Gnai · Egypt", slug: "africa/egypt/south-sinai/wadi-gnai" },
   ];
 </script>
 
 <svelte:head>
   <title>{pageTitle("Bloknote")}</title>
-  <meta name="description" content="Explore climbing routes and areas by region. Open data, offline, no tracking." />
+  <meta
+    name="description"
+    content="Explore climbing routes and areas by region. Open data, offline, no tracking."
+  />
 </svelte:head>
 
 <div class="min-h-screen bg-background text-foreground">
   <header class="border-b">
-    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
-      <a href={resolve("/")} class="inline-flex items-center gap-2 font-semibold tracking-tight">
+    <div
+      class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8"
+    >
+      <a
+        href={resolve("/")}
+        class="inline-flex items-center gap-2 font-semibold tracking-tight"
+      >
         <BloknoteLogo />
         <span>Bloknote</span>
       </a>
@@ -97,7 +122,10 @@
         >
           All routes
         </a>
-        <a href={resolve("/docs")} class="text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <a
+          href={resolve("/docs")}
+          class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
           Docs
         </a>
       </nav>
@@ -106,14 +134,18 @@
 
   <main class="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
     <section class="mb-12 flex max-w-2xl flex-col items-start gap-4">
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">The open climbing directory</h1>
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+        The open climbing directory
+      </h1>
       <p class="text-sm text-muted-foreground sm:text-base">
-        Every crag, sector and route in the world, mapped collaboratively on OpenStreetMap. Explore it, improve it,
-        and keep your logbook on your own identity.
+        Every crag, sector and route in the world, mapped collaboratively on
+        OpenStreetMap. Explore it, improve it, and keep your logbook on your own
+        identity.
       </p>
       <Button size="lg" href={resolve("/world/[...slug]", { slug: "" })}>
         Start exploring
-        <span aria-hidden="true" class="icon-[lucide--arrow-right] size-4"></span>
+        <span aria-hidden="true" class="icon-[lucide--arrow-right] size-4"
+        ></span>
       </Button>
     </section>
 
@@ -123,9 +155,17 @@
         {#each features as feature (feature.title)}
           <li class="flex flex-col gap-1">
             <span class="flex items-center gap-2 text-sm font-medium">
-              <span aria-hidden="true" class={`${feature.icon} size-4 shrink-0 text-primary`}></span>
+              <span
+                aria-hidden="true"
+                class={`${feature.icon} size-4 shrink-0 text-primary`}
+              ></span>
               {#if feature.href}
-                <a href={feature.href} target="_blank" rel="noreferrer" class="underline-offset-2 hover:underline">
+                <a
+                  href={feature.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="underline-offset-2 hover:underline"
+                >
                   {feature.title}
                 </a>
               {:else}
@@ -139,14 +179,18 @@
                   href="https://openclimbing.org"
                   target="_blank"
                   rel="noreferrer"
-                  class="underline underline-offset-2 hover:text-foreground">other</a
+                  class="underline underline-offset-2 hover:text-foreground"
                 >
+                  other
+                </a>
                 <a
                   href="https://github.com/xyz-relativity/ClimbTheWorld-Android"
                   target="_blank"
                   rel="noreferrer"
-                  class="underline underline-offset-2 hover:text-foreground">apps</a
+                  class="underline underline-offset-2 hover:text-foreground"
                 >
+                  apps
+                </a>
                 can reuse everything.
               </p>
             {:else}
@@ -161,8 +205,10 @@
           class="underline underline-offset-2 hover:text-foreground"
           href="https://github.com/ecstrema/bloknote"
           target="_blank"
-          rel="noreferrer">source on GitHub</a
-        >.
+          rel="noreferrer"
+        >
+          source on GitHub
+        </a>.
       </p>
     </section>
 
@@ -175,10 +221,15 @@
             class="flex h-full flex-col gap-1 rounded-md border p-4 transition hover:border-foreground/30"
           >
             <span class="flex items-center gap-2 text-sm font-medium">
-              <span aria-hidden="true" class="icon-[lucide--ruler] size-4 shrink-0 text-primary"></span>
+              <span
+                aria-hidden="true"
+                class="icon-[lucide--ruler] size-4 shrink-0 text-primary"
+              ></span>
               Grade comparison
             </span>
-            <span class="text-sm text-muted-foreground">Convert and compare every grading system in the world.</span>
+            <span class="text-sm text-muted-foreground">
+              Convert and compare every grading system in the world.
+            </span>
           </a>
         </li>
         <li>
@@ -187,10 +238,15 @@
             class="flex h-full flex-col gap-1 rounded-md border p-4 transition hover:border-foreground/30"
           >
             <span class="flex items-center gap-2 text-sm font-medium">
-              <span aria-hidden="true" class="icon-[lucide--map] size-4 shrink-0 text-primary"></span>
+              <span
+                aria-hidden="true"
+                class="icon-[lucide--map] size-4 shrink-0 text-primary"
+              ></span>
               Area separation explorer
             </span>
-            <span class="text-sm text-muted-foreground">How climbing areas are carved out of the world map.</span>
+            <span class="text-sm text-muted-foreground">
+              How climbing areas are carved out of the world map.
+            </span>
           </a>
         </li>
         <li>
@@ -199,10 +255,15 @@
             class="flex h-full flex-col gap-1 rounded-md border p-4 transition hover:border-foreground/30"
           >
             <span class="flex items-center gap-2 text-sm font-medium">
-              <span aria-hidden="true" class="icon-[lucide--book-open] size-4 shrink-0 text-primary"></span>
+              <span
+                aria-hidden="true"
+                class="icon-[lucide--book-open] size-4 shrink-0 text-primary"
+              ></span>
               Docs
             </span>
-            <span class="text-sm text-muted-foreground">How the app works and how to contribute.</span>
+            <span class="text-sm text-muted-foreground">
+              How the app works and how to contribute.
+            </span>
           </a>
         </li>
       </ul>
@@ -218,18 +279,28 @@
               class="flex items-center justify-between rounded-md border p-4 text-sm font-medium transition hover:border-foreground/30"
             >
               {place.name}
-              <span aria-hidden="true" class="icon-[lucide--chevron-right] size-4 shrink-0 text-muted-foreground"></span>
+              <span
+                aria-hidden="true"
+                class="icon-[lucide--chevron-right] size-4 shrink-0 text-muted-foreground"
+              ></span>
             </a>
           </li>
         {/each}
       </ul>
     </section>
 
-    <footer class="mt-14 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-sm text-muted-foreground">
+    <footer
+      class="mt-14 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-sm text-muted-foreground"
+    >
       <div class="flex items-center gap-2">
         <span>Bloknote</span>
         <span aria-hidden="true">·</span>
-        <a href={GITHUB} target="_blank" rel="noreferrer" class="underline underline-offset-2 hover:text-foreground">
+        <a
+          href={GITHUB}
+          target="_blank"
+          rel="noreferrer"
+          class="underline underline-offset-2 hover:text-foreground"
+        >
           GitHub
         </a>
       </div>

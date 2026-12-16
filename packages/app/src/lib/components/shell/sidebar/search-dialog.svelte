@@ -9,14 +9,20 @@
   import { gradeTextToReference } from "#lib/data/db/grade-text.js";
   import { parseTagFilter } from "#lib/data/db/tag-filter.js";
   import type { SearchFilters, TagFilter } from "#lib/data/db/types.js";
-  import { searchState, type PremadeFilterKind } from "./search-state.svelte.js";
+  import {
+    searchState,
+    type PremadeFilterKind,
+  } from "./search-state.svelte.js";
   import WithinPlaceInput from "./within-place-input.svelte";
   import { atproto } from "#lib/data/network/atproto.svelte.js";
   import { untrack } from "svelte";
   import { page } from "$app/state";
   import { CLIMBING_STYLE_OPTIONS } from "@bloknote/osm-climbing";
 
-  let { open = $bindable(false), onShowResults }: { open?: boolean; onShowResults: () => void } = $props();
+  let {
+    open = $bindable(false),
+    onShowResults,
+  }: { open?: boolean; onShowResults: () => void } = $props();
 
   const TYPES = [
     ["route", "Routes"],
@@ -35,14 +41,14 @@
 
   /** The premade "from your logbook" filters the user can toggle (issue #166) */
   const PREMADE_FILTERS = [
-    // @wc-context: Filter: climbs I logged
+    // @wc-context: Filter: climbs you logged
     { kind: "ticked", label: "Logged", icon: "icon-[lucide--check-circle-2]" },
     {
       kind: "bookmarked",
       label: "Bookmarked",
       icon: "icon-[lucide--bookmark]",
     },
-    // @wc-context: Filter: climbs I rated
+    // @wc-context: Filter: climbs you rated
     { kind: "rated", label: "Rated", icon: "icon-[lucide--gauge]" },
     {
       kind: "commented",
@@ -56,7 +62,13 @@
   }[];
 
   let textInput = $state<HTMLInputElement | null>(null);
-  const emptyFilters = (): SearchFilters => ({ text: "", types: [], styles: [], tags: [], within: undefined });
+  const emptyFilters = (): SearchFilters => ({
+    text: "",
+    types: [],
+    styles: [],
+    tags: [],
+    within: undefined,
+  });
   let draftFilters = $state<SearchFilters>(emptyFilters());
   let draftGradeText = $state({ min: "", max: "" });
   let draftPremades = $state<PremadeFilterKind[]>([]);
@@ -103,7 +115,11 @@
       tagRows = [
         ...filters.tags
           .filter((tag) => tag.key !== HAS_IMAGE_TAG)
-          .map((tag) => ({ key: tag.key, op: tag.op ?? "=", value: tag.value })),
+          .map((tag) => ({
+            key: tag.key,
+            op: tag.op ?? "=",
+            value: tag.value,
+          })),
         emptyRow(),
       ];
       // The has-image tag stays part of draftFilters.tags so the draft stays "active" and the
@@ -142,9 +158,12 @@
     const rowTags = tagRows
       .flatMap(rowToFilter)
       .filter((tag): tag is TagFilter => !!tag && tag.key !== HAS_IMAGE_TAG);
-    draftFilters.tags = draftHasImage ? [...rowTags, { key: HAS_IMAGE_TAG, value: "" }] : rowTags;
+    draftFilters.tags = draftHasImage
+      ? [...rowTags, { key: HAS_IMAGE_TAG, value: "" }]
+      : rowTags;
     const last = tagRows[tagRows.length - 1];
-    if (!last || last.key.trim() !== "" || last.value.trim() !== "") tagRows = [...tagRows, emptyRow()];
+    if (!last || last.key.trim() !== "" || last.value.trim() !== "")
+      tagRows = [...tagRows, emptyRow()];
   }
 
   function onTagInput() {
@@ -177,10 +196,12 @@
   });
 
   const minInvalid = $derived(
-    draftGradeText.min.trim() !== "" && gradeTextToReference(draftGradeText.min) === undefined,
+    draftGradeText.min.trim() !== "" &&
+      gradeTextToReference(draftGradeText.min) === undefined,
   );
   const maxInvalid = $derived(
-    draftGradeText.max.trim() !== "" && gradeTextToReference(draftGradeText.max) === undefined,
+    draftGradeText.max.trim() !== "" &&
+      gradeTextToReference(draftGradeText.max) === undefined,
   );
   const styleSummary = $derived(
     draftFilters.styles.length === 0
@@ -205,7 +226,9 @@
   );
 
   function toggle<T extends string>(list: T[], item: T): T[] {
-    return list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
+    return list.includes(item)
+      ? list.filter((i) => i !== item)
+      : [...list, item];
   }
 
   function togglePremade(kind: PremadeFilterKind) {
@@ -222,9 +245,11 @@
 
   /** The typed text (if any) becomes the last segment of the within place path */
   function commitWithin() {
-    for (const segment of withinText.trim().split("/").filter(Boolean)) withinSegments.push(segment);
+    for (const segment of withinText.trim().split("/").filter(Boolean))
+      withinSegments.push(segment);
     withinText = "";
-    draftFilters.within = withinSegments.length > 0 ? withinSegments.join("/") : undefined;
+    draftFilters.within =
+      withinSegments.length > 0 ? withinSegments.join("/") : undefined;
   }
 
   function commitDraft() {
@@ -274,7 +299,9 @@
   <Dialog.Content class="max-h-[85dvh] overflow-y-auto sm:max-w-xl">
     <Dialog.Header>
       <Dialog.Title>Search</Dialog.Title>
-      <Dialog.Description>Find climbs everywhere and filter the sidebar tree.</Dialog.Description>
+      <Dialog.Description>
+        Find climbs everywhere and filter the sidebar tree.
+      </Dialog.Description>
     </Dialog.Header>
 
     <div class="flex flex-col gap-5 text-sm">
@@ -286,13 +313,17 @@
       />
 
       <section class="flex flex-col gap-2">
-        <p class="text-xs font-semibold uppercase text-muted-foreground">From my logbook</p>
+        <p class="text-xs font-semibold uppercase text-muted-foreground">
+          From your logbook
+        </p>
         {#if atproto.configured}
           <div class="flex flex-wrap gap-1.5">
             {#each PREMADE_FILTERS as premade (premade.kind)}
               <Button
                 size="xs"
-                variant={draftPremades.includes(premade.kind) ? "default" : "outline"}
+                variant={draftPremades.includes(premade.kind)
+                  ? "default"
+                  : "outline"}
                 onclick={() => togglePremade(premade.kind)}
               >
                 <!-- @wc-ignore -->
@@ -303,15 +334,22 @@
           </div>
         {:else}
           <p class="text-xs text-muted-foreground">
-            Connect Atmosphere in the settings to search among your logs, bookmarks, ratings and comments.
+            Connect Atmosphere in the settings to search among your logs,
+            bookmarks, ratings and comments.
           </p>
         {/if}
       </section>
 
       <section class="flex flex-col gap-2">
-        <p class="text-xs font-semibold uppercase text-muted-foreground">Attributes</p>
+        <p class="text-xs font-semibold uppercase text-muted-foreground">
+          Attributes
+        </p>
         <div class="flex flex-wrap items-center gap-3">
-          <Button size="xs" variant={hasImage ? "default" : "outline"} onclick={toggleHasImage}>
+          <Button
+            size="xs"
+            variant={hasImage ? "default" : "outline"}
+            onclick={toggleHasImage}
+          >
             <span class="icon-[lucide--image] shrink-0 size-3.5"></span>
             Has image
           </Button>
@@ -329,7 +367,9 @@
       </section>
 
       <section class="flex flex-col gap-2">
-        <p class="text-xs font-semibold uppercase text-muted-foreground">Filters</p>
+        <p class="text-xs font-semibold uppercase text-muted-foreground">
+          Filters
+        </p>
         <div class="flex flex-wrap gap-x-3 gap-y-1">
           {#each TYPES as [type, label] (type)}
             <label class="flex items-center gap-1.5">
@@ -347,16 +387,27 @@
           <DropdownMenu.Root>
             <DropdownMenu.Trigger>
               {#snippet child({ props })}
-                <Button {...props} variant="outline" size="sm" class="justify-between">
+                <Button
+                  {...props}
+                  variant="outline"
+                  size="sm"
+                  class="justify-between"
+                >
                   {styleSummary}
-                  <span class="icon-[lucide--chevron-down] shrink-0 size-4"></span>
+                  <span class="icon-[lucide--chevron-down] shrink-0 size-4"
+                  ></span>
                 </Button>
               {/snippet}
             </DropdownMenu.Trigger>
             <DropdownMenu.Content class="w-48">
               <DropdownMenu.CheckboxGroup bind:value={draftFilters.styles}>
                 {#each STYLES as [style, label] (style)}
-                  <DropdownMenu.CheckboxItem value={style} closeOnSelect={false}>{label}</DropdownMenu.CheckboxItem>
+                  <DropdownMenu.CheckboxItem
+                    value={style}
+                    closeOnSelect={false}
+                  >
+                    {label}
+                  </DropdownMenu.CheckboxItem>
                 {/each}
               </DropdownMenu.CheckboxGroup>
             </DropdownMenu.Content>
@@ -377,7 +428,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <WithinPlaceInput bind:segments={withinSegments} bind:text={withinText} class="min-w-56 flex-1" />
+          <WithinPlaceInput
+            bind:segments={withinSegments}
+            bind:text={withinText}
+            class="min-w-56 flex-1"
+          />
           {#if currentPlaceSlug}
             <Button
               size="sm"
@@ -395,7 +450,11 @@
         </div>
 
         <!-- Tag filter rows (issue #269): no add button, the bottom row is always ready for a new query -->
-        <div class="flex flex-col gap-1.5" role="group" aria-label="Tag filters">
+        <div
+          class="flex flex-col gap-1.5"
+          role="group"
+          aria-label="Tag filters"
+        >
           {#each tagRows as row, i (i)}
             <div class="flex items-center gap-1.5">
               <Input
@@ -439,11 +498,17 @@
       </section>
 
       <section class="flex flex-col gap-2" aria-label="Search results overview">
-        <p class="text-xs font-semibold uppercase text-muted-foreground">Results</p>
+        <p class="text-xs font-semibold uppercase text-muted-foreground">
+          Results
+        </p>
         {#if !draftActive}
-          <p class="text-xs text-muted-foreground">Type a name or pick a filter to search.</p>
+          <p class="text-xs text-muted-foreground">
+            Type a name or pick a filter to search.
+          </p>
         {:else}
-          <p class="text-xs text-muted-foreground">Your changes are ready. Choose Show results to run the search.</p>
+          <p class="text-xs text-muted-foreground">
+            Your changes are ready. Choose Show results to run the search.
+          </p>
         {/if}
       </section>
     </div>
@@ -463,7 +528,8 @@
       </Button>
       {#if !onExplorePage}
         <Button variant="outline" onclick={exploreResults}>
-          <span class="icon-[lucide--chart-column] size-4" aria-hidden="true"></span>
+          <span class="icon-[lucide--chart-column] size-4" aria-hidden="true"
+          ></span>
           Explore
         </Button>
       {/if}

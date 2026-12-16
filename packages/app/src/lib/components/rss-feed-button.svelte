@@ -1,3 +1,19 @@
+<script module lang="ts">
+  /** Availability probe results per feed URL, shared by every page of the session (issue #390) */
+  const availability = new Map<string, Promise<boolean>>();
+
+  function feedAvailability(url: string): Promise<boolean> {
+    let probe = availability.get(url);
+    if (!probe) {
+      probe = fetch(url, { method: "HEAD" })
+        .then((res) => res.ok)
+        .catch(() => false);
+      availability.set(url, probe);
+    }
+    return probe;
+  }
+</script>
+
 <script lang="ts">
   import { browser } from "$app/env";
   import { Button } from "#components/ui/button/index.js";
@@ -9,11 +25,17 @@
   let { slug, class: className }: { slug: string; class?: string } = $props();
 
   // The feed is served next to the page itself (issue #380), not under /api/
-  const pagePath = $derived(resolve("/world/[...slug]", { slug }).replace(/\/$/, ""));
+  const pagePath = $derived(
+    resolve("/world/[...slug]", { slug }).replace(/\/$/, ""),
+  );
   const feedUrl = $derived(`${pagePath}/feed.xml`);
   // Subscription records on the PDS hold absolute URLs: the feed, and the page it belongs to
-  const absolutePageUrl = $derived(browser ? `${location.origin}${pagePath}` : pagePath);
-  const absoluteFeedUrl = $derived(browser ? `${location.origin}${feedUrl}` : feedUrl);
+  const absolutePageUrl = $derived(
+    browser ? `${location.origin}${pagePath}` : pagePath,
+  );
+  const absoluteFeedUrl = $derived(
+    browser ? `${location.origin}${feedUrl}` : feedUrl,
+  );
 
   // The feed only exists for areas with recent edits: probe it before showing the button. The
   // probes are memoized per feed, so navigating between the pages does not refetch them (issue #390)
@@ -40,7 +62,10 @@
       .listFeedSubscriptions()
       .then((entries) => {
         if (!cancelled)
-          subscribed = entries.some((entry) => entry.url === absoluteFeedUrl || entry.url === absolutePageUrl);
+          subscribed = entries.some(
+            (entry) =>
+              entry.url === absoluteFeedUrl || entry.url === absolutePageUrl,
+          );
       })
       .catch(() => {
         if (!cancelled) subscribed = undefined;
@@ -52,7 +77,10 @@
     if (busy || !atproto.configured) return;
     busy = true;
     try {
-      subscribed = await atproto.toggleFeedSubscription(absoluteFeedUrl, absolutePageUrl);
+      subscribed = await atproto.toggleFeedSubscription(
+        absoluteFeedUrl,
+        absolutePageUrl,
+      );
     } catch (error) {
       console.error("Could not update the feed subscription", error);
     } finally {
@@ -68,25 +96,14 @@
   }
 </script>
 
-<script module lang="ts">
-  /** Availability probe results per feed URL, shared by every page of the session (issue #390) */
-  const availability = new Map<string, Promise<boolean>>();
-
-  function feedAvailability(url: string): Promise<boolean> {
-    let probe = availability.get(url);
-    if (!probe) {
-      probe = fetch(url, { method: "HEAD" })
-        .then((res) => res.ok)
-        .catch(() => false);
-      availability.set(url, probe);
-    }
-    return probe;
-  }
-</script>
-
 <svelte:head>
   {#if available}
-    <link rel="alternate" type="application/rss+xml" title="Recent climbing changes" href={feedUrl} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Recent climbing changes"
+      href={feedUrl}
+    />
   {/if}
 </svelte:head>
 
@@ -106,7 +123,7 @@
               ? "You are subscribed: open to unsubscribe or get the feed"
               : "Subscribe to the RSS feed of recently added or edited climbs"}
             aria-label={subscribed
-              ? "Manage my feed subscription"
+              ? "Manage your feed subscription"
               : "Subscribe to the RSS feed of recently added or edited climbs"}
           >
             <span class="icon-[lucide--rss] shrink-0 size-4"></span>
@@ -118,24 +135,61 @@
         <div class="flex flex-col gap-2.5">
           <p class="text-sm font-semibold">RSS feed</p>
           {#if subscribed === undefined}
-            <p class="text-xs text-muted-foreground">Checking your subscription...</p>
+            <p class="text-xs text-muted-foreground">
+              Checking your subscription...
+            </p>
           {:else if subscribed}
             <p class="text-xs text-muted-foreground">
-              You are subscribed: recent climbs and edits of this region appear in my Atmosphere feed.
+              You are subscribed: recent climbs and edits of this region appear
+              in your feed reader, like <a
+                href="https://skyreader.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary hover:underline"
+              >
+                Sky Reader
+              </a>
+              or
+              <a
+                href="https://webnerd.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary hover:underline"
+              >
+                Webnerd Reader
+              </a>.
             </p>
-            <Button size="xs" variant="outline" disabled={busy} onclick={toggleSubscription}>Unsubscribe</Button>
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={busy}
+              onclick={toggleSubscription}
+            >
+              Unsubscribe
+            </Button>
           {:else}
             <p class="text-xs text-muted-foreground">
-              Save the subscription to my Atmosphere repository, or get the feed directly.
+              Save the subscription to your Atmosphere repository, or get the
+              feed directly.
             </p>
-            <Button size="xs" disabled={busy} onclick={toggleSubscription}>Subscribe on Atmosphere</Button>
+            <Button size="xs" disabled={busy} onclick={toggleSubscription}>
+              Subscribe on Atmosphere
+            </Button>
           {/if}
           <div class="flex items-center justify-between gap-2 border-t pt-2">
-            <a href={feedUrl} target="_blank" rel="noopener noreferrer" class="text-xs text-primary hover:underline">
+            <a
+              href={feedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs text-primary hover:underline"
+            >
               Open the feed
             </a>
             <Button size="xs" variant="outline" onclick={copyFeedUrl}>
-              <span aria-hidden="true" class="icon-[lucide--copy] shrink-0 size-3.5"></span>
+              <span
+                aria-hidden="true"
+                class="icon-[lucide--copy] shrink-0 size-3.5"
+              ></span>
               {copied ? "Copied" : "Copy URL"}
             </Button>
           </div>

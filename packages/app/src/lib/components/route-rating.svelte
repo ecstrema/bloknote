@@ -1,9 +1,16 @@
 <script lang="ts">
   import { atproto, sameElementRef } from "#lib/data/network/atproto.svelte.js";
   import { errorMessage } from "#lib/helpers/errors.js";
-  import { fetchOsmSummary, type AggregatorSummary } from "#lib/data/network/aggregator.js";
+  import {
+    fetchOsmSummary,
+    type AggregatorSummary,
+  } from "#lib/data/network/aggregator.js";
   import { loginPrompt } from "#lib/data/login-prompt.svelte.js";
-  import { normalizedRatingToStars, starsToNormalizedRating, type OsmElementRef } from "@bloknote/common";
+  import {
+    normalizedRatingToStars,
+    starsToNormalizedRating,
+    type OsmElementRef,
+  } from "@bloknote/common";
   import type { OsmFeature } from "osm-api";
 
   let {
@@ -11,7 +18,11 @@
     community = false,
     /** Opens the route activity tab when the ascents flag is clicked (issue #525) */
     onshowactivity,
-  }: { feature: OsmFeature; community?: boolean; onshowactivity?: () => void } = $props();
+  }: {
+    feature: OsmFeature;
+    community?: boolean;
+    onshowactivity?: () => void;
+  } = $props();
 
   let busy = $state(false);
   let error = $state<string>();
@@ -20,14 +31,24 @@
   /** Community stats updated in place when the user votes, without re-querying the aggregator.
    *  Tagged with the rated element: navigating between climbs reuses this component, so an
    *  untagged vote would leak into the next climb's stats (issue #584) */
-  let override = $state<{ ref: OsmElementRef; count: number; average: number | null }>();
+  let override = $state<{
+    ref: OsmElementRef;
+    count: number;
+    average: number | null;
+  }>();
 
   const ref = $derived({ type: feature.type, id: feature.id });
-  const rating = $derived(atproto.ratings.find((r) => sameElementRef(r.subject, ref)));
-  const personalStars = $derived(rating ? normalizedRatingToStars(rating.rating, 5) : 0);
+  const rating = $derived(
+    atproto.ratings.find((r) => sameElementRef(r.subject, ref)),
+  );
+  const personalStars = $derived(
+    rating ? normalizedRatingToStars(rating.rating, 5) : 0,
+  );
 
   /** Community stats fetched from the aggregator (issue #479): undefined while loading or offline */
-  const summary = $derived(community ? fetchOsmSummary(feature.type, feature.id) : undefined);
+  const summary = $derived(
+    community ? fetchOsmSummary(feature.type, feature.id) : undefined,
+  );
   /** Also tagged with the element, for the same reuse reason as `override` (issue #584) */
   let summaryData = $state<{ ref: OsmElementRef; data: AggregatorSummary }>();
   $effect(() => {
@@ -45,13 +66,21 @@
     };
   });
 
-  const currentSummary = $derived(summaryData && sameElementRef(summaryData.ref, ref) ? summaryData.data : undefined);
+  const currentSummary = $derived(
+    summaryData && sameElementRef(summaryData.ref, ref)
+      ? summaryData.data
+      : undefined,
+  );
   const stats = $derived(
-    override && sameElementRef(override.ref, ref) ? override : currentSummary?.ratings,
+    override && sameElementRef(override.ref, ref)
+      ? override
+      : currentSummary?.ratings,
   );
   /** The community average in stars, fractional so a bar can show 3.24 stars (issue #498) */
   const averageStars = $derived(
-    stats && stats.count > 0 && stats.average != null ? (stats.average / 120) * 5 : undefined,
+    stats && stats.count > 0 && stats.average != null
+      ? (stats.average / 120) * 5
+      : undefined,
   );
   /** The stars actually filled: the personal rating, or the community average when unrated */
   const filledStars = $derived(rating ? personalStars : (averageStars ?? 0));
@@ -73,18 +102,29 @@
     if (count === 0 || average == null) {
       // No community ratings yet: a vote creates the only one
       override =
-        value === null ? { ref, count: 0, average: null } : { ref, count: 1, average: next };
+        value === null
+          ? { ref, count: 0, average: null }
+          : { ref, count: 1, average: next };
     } else if (previous === null && next !== null) {
-      override = { ref, count: count + 1, average: (average * count + next) / (count + 1) };
+      override = {
+        ref,
+        count: count + 1,
+        average: (average * count + next) / (count + 1),
+      };
     } else if (value === null) {
       const remaining = count - 1;
       override = {
         ref,
         count: remaining,
-        average: remaining === 0 ? null : (average * count - previous!) / remaining,
+        average:
+          remaining === 0 ? null : (average * count - previous!) / remaining,
       };
     } else {
-      override = { ref, count, average: (average * count - previous! + next!) / count };
+      override = {
+        ref,
+        count,
+        average: (average * count - previous! + next!) / count,
+      };
     }
   }
 
@@ -143,8 +183,12 @@
       type="button"
       class="p-0.5 transition-transform group-hover/rating:scale-110"
       class:cursor-pointer={atproto.configured}
-      title={atproto.configured ? `Rate ${star} star${star === 1 ? "" : "s"}` : "Connect Atmosphere to rate"}
-      aria-label={atproto.configured ? `Rate ${star} star${star === 1 ? "" : "s"}` : "Connect Atmosphere to rate"}
+      title={atproto.configured
+        ? `Rate ${star} star${star === 1 ? "" : "s"}`
+        : "Connect Atmosphere to rate"}
+      aria-label={atproto.configured
+        ? `Rate ${star} star${star === 1 ? "" : "s"}`
+        : "Connect Atmosphere to rate"}
       disabled={busy}
       onmouseenter={() => (hover = star)}
       onfocus={() => (hover = star)}
@@ -190,19 +234,22 @@
     <button
       type="button"
       class="hidden shrink-0 self-center text-muted-foreground max-md:block group-hover/rating:block hover:text-destructive"
-      title="Remove my rating"
-      aria-label="Remove my rating"
+      title="Remove your rating"
+      aria-label="Remove your rating"
       disabled={busy}
       onclick={onDeleteRating}
     >
-      <span aria-hidden="true" class="icon-[lucide--x] shrink-0 size-3.5"></span>
+      <span aria-hidden="true" class="icon-[lucide--x] shrink-0 size-3.5"
+      ></span>
     </button>
   {/if}
   {#if stats && averageStars !== undefined}
     <!-- Community average and vote count from the aggregator (issues #479, #498) -->
     <span
       class="ms-1 flex items-center gap-1 text-xs text-muted-foreground"
-      title="{stats.count} rating{stats.count === 1 ? "" : "s"} from the community"
+      title="{stats.count} rating{stats.count === 1
+        ? ''
+        : 's'} from the community"
     >
       <span class="tabular-nums">{averageStars.toFixed(2)}</span>
       <span>from {stats.count} vote{stats.count === 1 ? "" : "s"}</span>
@@ -211,14 +258,18 @@
   {#if currentSummary && currentSummary.ticks.count > 0}
     <!-- How many people logged an ascent (issue #479): clicking it opens the activity tab (issue #525) -->
     {#snippet ascentCount(count: number)}
-      <span aria-hidden="true" class="icon-[lucide--flag] shrink-0 size-3.5"></span>
+      <span aria-hidden="true" class="icon-[lucide--flag] shrink-0 size-3.5"
+      ></span>
       <span class="tabular-nums">{count}</span>
     {/snippet}
     {#if onshowactivity}
       <button
         type="button"
         class="flex cursor-pointer items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
-        title="{currentSummary.ticks.count} logged ascent{currentSummary.ticks.count === 1 ? "" : "s"}"
+        title="{currentSummary.ticks.count} logged ascent{currentSummary.ticks
+          .count === 1
+          ? ''
+          : 's'}"
         onclick={onshowactivity}
       >
         {@render ascentCount(currentSummary.ticks.count)}
@@ -226,7 +277,10 @@
     {:else}
       <span
         class="flex items-center gap-0.5 text-xs text-muted-foreground"
-        title="{currentSummary.ticks.count} logged ascent{currentSummary.ticks.count === 1 ? "" : "s"}"
+        title="{currentSummary.ticks.count} logged ascent{currentSummary.ticks
+          .count === 1
+          ? ''
+          : 's'}"
       >
         {@render ascentCount(currentSummary.ticks.count)}
       </span>

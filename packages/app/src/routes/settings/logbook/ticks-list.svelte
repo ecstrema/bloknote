@@ -480,7 +480,7 @@
         } else {
           bucket(
             "Missing from local data",
-            "Added to my logbook, but referencing map data that is not in my downloaded dataset yet. The data is fully refreshed every few days — come back then to see it placed in the hierarchy.",
+            "Added to your logbook, but referencing map data that is not in your downloaded dataset yet. The data is fully refreshed every few days — come back then to see it placed in the hierarchy.",
             // A data update only helps when the downloaded dataset is actually stale, i.e. a route
             // of the logbook was found upstream but is absent from the local snapshot
             localDb.upstreamChanged,
@@ -722,10 +722,10 @@
   }
 </script>
 
-<section class="flex flex-col gap-3 rounded-md border p-3.5" aria-label="My logs">
+<section class="flex flex-col gap-3 rounded-md border p-3.5" aria-label="Your logs">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="text-sm font-semibold">
-      My logs ({visibleTicks.length}{filter ? ` of ${sortedTicks.length}` : ""})
+      Your logs ({visibleTicks.length}{filter ? ` of ${sortedTicks.length}` : ""})
     </h2>
     <div class="flex items-center gap-2">
       {#if filter}
@@ -924,7 +924,7 @@
           </p>
         {:else}
           <p class="text-xs text-muted-foreground">
-            Missing from my downloaded map data: updating the data will place this log under its crag.
+            Missing from your downloaded map data: updating your data will place this log under its crag.
           </p>
         {/if}
         {#if linked.length > 0}
