@@ -908,9 +908,16 @@
     if (clusterId === hoveredClusterId && clusterPreview) return;
     hoveredClusterId = clusterId;
     const container = map.getContainer();
+    // The preview grows to the left of the hovered chart (issue #599): extending to the right
+    // covered the next tiny chart of the cluster row. When there is no room on the left (chart
+    // close to the left edge), it falls back to the right side.
+    const PREVIEW_WIDTH = 288; // w-72
+    const POPUP_MARGIN = 8;
+    const rightX = Math.min(e.point.x + 16, container.clientWidth - PREVIEW_WIDTH - POPUP_MARGIN);
+    const leftX = e.point.x - 16 - PREVIEW_WIDTH;
     clusterPreview = {
-      x: Math.max(8, Math.min(e.point.x + 16, container.clientWidth - 296)),
-      y: Math.max(8, Math.min(e.point.y - 8, container.clientHeight - 96)),
+      x: Math.max(POPUP_MARGIN, leftX >= POPUP_MARGIN ? leftX : rightX),
+      y: Math.max(POPUP_MARGIN, Math.min(e.point.y - 8, container.clientHeight - 96)),
       counts: clusterPieCounts(feature.properties as Record<string, unknown>),
       stats: undefined,
       slugs: [],
