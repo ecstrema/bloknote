@@ -19,6 +19,8 @@
   } from "#lib/data/downloads.js";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
   import { apiUrl } from "#lib/data/network/api-url.js";
+  import { i18n } from "#lib/i18n.svelte.js";
+  import plural from "../../locales/plural.js";
   import type { OsmFeature } from "osm-api";
   import ColibriIcon from "#components/colibri-icon.svelte";
 
@@ -496,7 +498,11 @@
                 ? "All images downloaded"
                 : busy
                   ? `Downloading ${progress.done}/${progress.total}…`
-                  : `Download ${images.length - availableCount} images`}
+                  : plural(
+                      images.length - availableCount,
+                      ["Download # image", "Download # images"],
+                      i18n.locale,
+                    )}
             </Button>
             {#if failures > 0}
               <span class="text-xs text-destructive">{failures} failed</span>

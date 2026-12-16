@@ -4782,10 +4782,8 @@ msgstr "Alle Bilder heruntergeladen"
 msgid "Downloading {0}/{1}…"
 msgstr "{0}/{1} Bilder werden heruntergeladen…"
 
-#. 0: images.length - availableCount
-#: src/routes/about/+page.svelte
-msgid "Download {0} images"
-msgstr "{0} Bilder herunterladen"
+#~ msgid "Download {0} images"
+#~ msgstr "{0} Bilder herunterladen"
 
 #. 0: failures
 #: src/routes/about/+page.svelte
@@ -5264,3 +5262,9 @@ msgstr ""
 #: src/routes/about/+page.svelte
 msgid "<0/> Counting the images of the whole subtree…"
 msgstr ""
+
+#: src/routes/about/+page.svelte
+msgid "Download # image"
+msgid_plural "Download # images"
+msgstr[0] ""
+msgstr[1] ""
