@@ -1,4 +1,5 @@
 import { AppRouteHandler } from "../../lib/types";
+import type { BasicOsmType } from "@bloknote/common";
 import * as HttpStatusCodes from "../../http-status-codes.ts";
 
 import {
@@ -7,6 +8,7 @@ import {
   OsmRatingsRoute,
   OsmSummaryRoute,
   OsmTicksBatchRoute,
+  OsmTicksQueryRoute,
   OsmTicksRoute,
 } from "./osm.routes";
 
@@ -59,6 +61,24 @@ export const ticksBatch: AppRouteHandler<OsmTicksBatchRoute> = async (c) => {
   );
 
   return c.json(ticks, HttpStatusCodes.OK);
+};
+
+/** The OSM references of `filter[element]`, like `n1637484,w16373838` (issue #608) */
+function parseElementFilter(filter: string): { osm_type: BasicOsmType; osm_id: number }[] {
+  return filter.split(",").map((ref) => {
+    const trimmed = ref.trim();
+    const osm_type: BasicOsmType =
+      trimmed[0]!.toLowerCase() === "n" ? "node" : trimmed[0]!.toLowerCase() === "w" ? "way" : "relation";
+    return { osm_type, osm_id: Number(trimmed.slice(1)) };
+  });
+}
+
+export const ticksQuery: AppRouteHandler<OsmTicksQueryRoute> = async (c) => {
+  const { "filter[element]": filter, cursor, limit } = c.req.valid("query");
+
+  const page = ticksRepository.listBySubjectsPage(parseElementFilter(filter), { cursor, limit });
+
+  return c.json(page, HttpStatusCodes.OK);
 };
 
 export const bookmarks: AppRouteHandler<OsmBookmarksRoute> = async (c) => {

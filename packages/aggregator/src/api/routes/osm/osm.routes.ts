@@ -102,6 +102,53 @@ export const ticksBatch = createRoute({
   },
 });
 
+/** Query schema of the paginated ticks route (issue #608): `filter[element]=n1637484,w16373838` */
+export const TicksQuerySchema = z.object({
+  "filter[element]": z
+    .string()
+    .min(1)
+    .refine(
+      (value) => value.split(",").every((ref) => /^[nwr]\d+$/i.test(ref.trim())),
+      "Every element must be an OSM reference like n1637484, w16373838 or r648383",
+    )
+    .openapi({
+      param: { name: "filter[element]", in: "query", required: true },
+      description: "Comma-separated OSM references to list the ticks of",
+      example: "n1637484,w16373838,n648383",
+    }),
+  cursor: z.string().optional().openapi({
+    param: { name: "cursor", in: "query", required: false },
+    description: "The next_cursor of the previous page",
+  }),
+  limit: z.coerce.number().int().min(1).max(500).default(100).openapi({
+    param: { name: "limit", in: "query", required: false },
+    description: "Page size, at most 500",
+  }),
+});
+
+/** Paginated ticks of several OSM elements at once (issue #608), following the API convention */
+export const ticksQuery = createRoute({
+  method: "get",
+  path: "/ticks",
+  request: {
+    query: TicksQuerySchema,
+  },
+  tags,
+  responses: {
+    [HttpStatusCodes.OK]: jsonContent(
+      z.object({
+        ticks: z.array(selectTicksSchema),
+        next_cursor: z.string().nullable(),
+      }),
+      "One page of the ticks of the specified OSM elements, from the most recent one",
+    ),
+    [HttpStatusCodes.UNPROCESSABLE_ENTITY]: jsonContent(
+      createErrorSchema(TicksQuerySchema),
+      "Invalid query parameters",
+    ),
+  },
+});
+
 export const bookmarks = createRoute({
   method: "get",
   path: "/osm/{osm_type}/{osm_id}/bookmarks",
@@ -144,5 +191,6 @@ export type OsmSummaryRoute = typeof summary;
 export type OsmCommentsRoute = typeof comments;
 export type OsmTicksRoute = typeof ticks;
 export type OsmTicksBatchRoute = typeof ticksBatch;
+export type OsmTicksQueryRoute = typeof ticksQuery;
 export type OsmRatingsRoute = typeof ratings;
 export type OsmBookmarksRoute = typeof bookmarks;

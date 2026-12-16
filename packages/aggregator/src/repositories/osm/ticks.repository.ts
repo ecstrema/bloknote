@@ -1,5 +1,6 @@
 import { AtUriString } from "@atproto/lex";
 import { BasicOsmType, TickRecord, SpaceRecordEntry } from "@bloknote/common";
+import type { SQLQueryBindings } from "bun:sqlite";
 import z from "zod";
 
 import {
@@ -66,14 +67,17 @@ export function remove(uri: AtUriString) {
   removeStatement.run(uri);
 }
 
-export function list(osm_type: BasicOsmType, osm_id: number) {
-  const rows = listStatement.all(osm_type, osm_id) as TickRow[];
-
-  return rows.map(({ ascent_info, location_hint, ...tick }) => ({
+function toTick({ ascent_info, location_hint, ...tick }: TickRow): Tick {
+  return {
     ...tick,
     ascent_info: ascent_info ? JSON.parse(ascent_info) : null,
     location_hint: location_hint ? JSON.parse(location_hint) : null,
-  }));
+  };
+}
+
+export function list(osm_type: BasicOsmType, osm_id: number) {
+  const rows = listStatement.all(osm_type, osm_id) as TickRow[];
+  return rows.map(toTick);
 }
 
 /** At most 500 subjects per batch: one crag holds a few hundred routes at the very most */
@@ -90,9 +94,64 @@ export function listBySubjects(subjects: { osm_type: BasicOsmType; osm_id: numbe
   const rows = db
     .prepare(`SELECT ${selectedColumns} FROM ticks WHERE ${where}`)
     .all(...values) as TickRow[];
-  return rows.map(({ ascent_info, location_hint, ...tick }) => ({
-    ...tick,
-    ascent_info: ascent_info ? JSON.parse(ascent_info) : null,
-    location_hint: location_hint ? JSON.parse(location_hint) : null,
-  }));
+  return rows.map(toTick);
+}
+
+const DEFAULT_PAGE_SIZE = 100;
+const MAX_PAGE_SIZE = 500;
+
+export interface TickPage {
+  ticks: Tick[];
+  next_cursor: string | null;
+}
+
+function encodeCursor(row: TickRow): string {
+  return Buffer.from(JSON.stringify([row.created_at, row.uri]), "utf8").toString("base64url");
+}
+
+function decodeCursor(cursor: string): { created_at: string; uri: string } | undefined {
+  try {
+    const [created_at, uri] = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as [
+      string,
+      string,
+    ];
+    if (typeof created_at !== "string" || typeof uri !== "string") return undefined;
+    return { created_at, uri };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * One page of the ticks of several OSM subjects (issue #608), in the `filter[element]` API
+ * convention: `GET /v1/ticks?filter[element]=n1637484,w16373838`. Ticks are ordered from the most
+ * recent, and `next_cursor` follows the (created_at, uri) of the last returned tick, so a page
+ * break between two ticks sharing the same timestamp cannot skip or repeat one.
+ */
+export function listBySubjectsPage(
+  subjects: { osm_type: BasicOsmType; osm_id: number }[],
+  { cursor, limit = DEFAULT_PAGE_SIZE }: { cursor?: string; limit?: number } = {},
+): TickPage {
+  const usable = subjects.slice(0, MAX_BATCH_SUBJECTS);
+  if (usable.length === 0) return { ticks: [], next_cursor: null };
+  const size = Math.min(Math.max(1, limit), MAX_PAGE_SIZE);
+  const selectedColumns = ["uri", "cid", "author", "created_at", ...additionalColumns].join(", ");
+  const where = usable.map(() => "(osm_type = ? AND osm_id = ?)").join(" OR ");
+  const values: SQLQueryBindings[] = usable.flatMap(({ osm_type, osm_id }) => [osm_type, osm_id]);
+  let sql = `SELECT ${selectedColumns} FROM ticks WHERE (${where})`;
+  // An invalid cursor simply restarts from the first page
+  const decoded = cursor ? decodeCursor(cursor) : undefined;
+  if (decoded) {
+    sql += " AND (created_at < ? OR (created_at = ? AND uri < ?))";
+    values.push(decoded.created_at, decoded.created_at, decoded.uri);
+  }
+  sql += " ORDER BY created_at DESC, uri DESC LIMIT ?";
+  values.push(size + 1);
+  const rows = db.prepare(sql).all(...values) as TickRow[];
+  const hasMore = rows.length > size;
+  const page = hasMore ? rows.slice(0, size) : rows;
+  return {
+    ticks: page.map(toTick),
+    next_cursor: hasMore && page.length > 0 ? encodeCursor(page.at(-1)!) : null,
+  };
 }
