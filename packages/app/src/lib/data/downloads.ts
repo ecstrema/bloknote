@@ -30,9 +30,9 @@ export interface StorageUsage {
 async function cacheBytes(name: string): Promise<number> {
   try {
     const cache = await caches.open(name);
+    const responses = await Promise.all((await cache.keys()).map((request) => cache.match(request)));
     let size = 0;
-    for (const request of await cache.keys()) {
-      const response = await cache.match(request);
+    for (const response of responses) {
       if (!response) continue;
       const length = Number(response.headers.get("content-length"));
       size += Number.isInteger(length) && length > 0 ? length : (await response.blob()).size;
