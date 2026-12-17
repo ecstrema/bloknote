@@ -95,16 +95,28 @@ export function formatDistance(meters: number): string {
  */
 export type NodeHistoryIndex = Map<number, OsmFeature[]>;
 
-/** Resolves the position of a node as of a given time: the latest version created at or before `at` */
+/** Resolves the position of a node as of a given time: the newest version created at or before `at` */
 function nodePositionAt(history: OsmFeature[] | undefined, at: number): { lat: number; lon: number } | undefined {
   if (!history || history.length === 0) return undefined;
+  // One pass instead of a copy+sort per call: the highest version at or before `at` wins, and the
+  // oldest version is the fallback when every version is newer (previous behaviour)
   let best: OsmFeature | undefined;
-  for (const version of [...history].sort((a, b) => a.version - b.version)) {
+  let bestVersion = -Infinity;
+  let oldest: OsmFeature | undefined;
+  let oldestVersion = Infinity;
+  for (const version of history) {
+    if (version.version < oldestVersion) {
+      oldestVersion = version.version;
+      oldest = version;
+    }
     const ts = Date.parse(version.timestamp);
-    if (!Number.isFinite(ts) || ts <= at) best = version;
-    else break;
+    if (!Number.isFinite(ts) || ts > at) continue;
+    if (version.version > bestVersion) {
+      bestVersion = version.version;
+      best = version;
+    }
   }
-  const resolved = best ?? history[0];
+  const resolved = best ?? oldest;
   return resolved?.type === "node" && resolved.lat !== undefined && resolved.lon !== undefined ? resolved : undefined;
 }
 
