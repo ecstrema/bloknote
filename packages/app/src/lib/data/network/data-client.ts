@@ -26,6 +26,9 @@ const WORLD_ROOT: DataJSON = { type: "geographic", name: "world", nameId: 0 };
 class DataClient {
   private autoDownloadStarted = false;
   #localNodes = new Map<string, DataTree>();
+  /** OSM ref (`node-123`) -> slug of the local creations, rebuilt lazily when the nodes change */
+  #localNodesByRef = new Map<string, string>();
+  #localNodesDirty = true;
   /** Listeners notified when local creations appear or disappear: the shared map cache prunes
    * undone creations this way, since nothing reactive connects the plain map to the undo stack */
   #localNodeListeners = new Set<() => void>();
@@ -42,6 +45,7 @@ class DataClient {
 
   registerLocalNode(slug: string, node: DataTree) {
     this.#localNodes.set(slug, node);
+    this.#localNodesDirty = true;
     this.#notifyLocalNodeListeners();
     // Mirror the element into the local database once it is ready: the ticks list can already
     // place it under its parent, before it is pushed to OSM (issue #154). The wait also starts
@@ -53,32 +57,43 @@ class DataClient {
 
   unregisterLocalNode(slug: string) {
     this.#localNodes.delete(slug);
+    this.#localNodesDirty = true;
     this.#notifyLocalNodeListeners();
     void localDb.deleteElement(slug);
   }
 
   /** Re-mirrors every local node into the database: called after a push assigns real OSM ids */
   syncLocalNodesToDb() {
+    // The push remapped the temporary ids of the features in place: the ref index is stale
+    this.#localNodesDirty = true;
     for (const [slug, node] of this.#localNodes) {
       void localDb.upsertElement(slug, node.feature as OsmFeature);
     }
   }
 
-  getLocalSlugByOsmId(id: string): string | undefined {
-    for (const [slug, node] of this.#localNodes) {
-      const feature = node.feature;
-      if (feature.type !== "geographic" && `${feature.type}-${feature.id}` === id) return slug;
+  /** The ref index of the local creations, rebuilt when they changed */
+  #refIndex(): Map<string, string> {
+    if (this.#localNodesDirty) {
+      this.#localNodesByRef = new Map();
+      for (const [slug, node] of this.#localNodes) {
+        const feature = node.feature;
+        if (feature.type !== "geographic") this.#localNodesByRef.set(`${feature.type}-${feature.id}`, slug);
+      }
+      this.#localNodesDirty = false;
     }
+    return this.#localNodesByRef;
+  }
+
+  getLocalSlugByOsmId(id: string): string | undefined {
+    return this.#refIndex().get(id);
   }
 
   /** The locally created element matching an OSM reference like `node-123`, with its slug */
   getLocalNodeByOsmRef(ref: string): { slug: string; feature: OsmFeature } | undefined {
-    for (const [slug, node] of this.#localNodes) {
-      const feature = node.feature;
-      if (feature.type !== "geographic" && `${feature.type}-${feature.id}` === ref) {
-        return { slug, feature: feature as OsmFeature };
-      }
-    }
+    const slug = this.#refIndex().get(ref);
+    if (!slug) return undefined;
+    const node = this.#localNodes.get(slug);
+    return node ? { slug, feature: node.feature as OsmFeature } : undefined;
   }
 
   /** The locally created element with this slug (e.g. to resolve its name before it reaches the database) */
@@ -124,14 +139,7 @@ class DataClient {
   async waitUntilLocalReady(timeoutMs = 60_000): Promise<boolean> {
     if (await this.localReady()) return true;
     if (settings.lowData || localDb.status === "error") return false;
-    const deadline = Date.now() + timeoutMs;
-    while (Date.now() < deadline) {
-      if (localDb.ready) return true;
-      // The cast defeats the narrowing from the check above: the status changes asynchronously
-      if ((localDb.status as string) === "error") return false;
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-    return localDb.ready;
+    return localDb.whenReady(timeoutMs);
   }
 
   private async fetchJson<T>(slug: string, file: ApiFile, customFetch: typeof fetch): Promise<T | undefined> {

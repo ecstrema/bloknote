@@ -342,7 +342,7 @@ class LocalDb {
     // The import runs from the settings pages where the dataset may not be downloaded yet:
     // wait for it instead of silently returning no matches for every tick (issue #225)
     await this.init();
-    if (!(await this.#whenReady(300_000))) return [];
+    if (!(await this.whenReady(300_000))) return [];
     return (await this.send({ type: "matchTicks", queries }, "tickMatches")).data;
   }
 
@@ -350,7 +350,7 @@ class LocalDb {
   async matchAreas(queries: string[]): Promise<{ slug: string; data: DataJSON }[][]> {
     if (queries.length === 0) return [];
     await this.init();
-    if (!(await this.#whenReady())) return [];
+    if (!(await this.whenReady())) return [];
     return (await this.send({ type: "matchAreas", queries }, "areaMatches")).data;
   }
 
@@ -362,7 +362,7 @@ class LocalDb {
   async matchAreaChain(segments: string[]): Promise<({ slug: string; data: DataJSON } | null)[]> {
     if (segments.length === 0) return [];
     await this.init();
-    if (!(await this.#whenReady())) return [];
+    if (!(await this.whenReady())) return [];
     return (await this.send({ type: "matchAreaChain", segments }, "areaChain")).chain;
   }
 
@@ -371,7 +371,7 @@ class LocalDb {
     await this.init();
     // Local creations can happen while the dataset is still downloading: wait instead of
     // silently dropping the element, or the ticks list could never place it
-    if (!(await this.#whenReady())) return;
+    if (!(await this.whenReady())) return;
     await this.send({ type: "upsertElement", slug, feature }, "elementUpserted");
     this.#invalidateSubtreeStats(slug);
     this.#gradeUsage = undefined;
@@ -380,7 +380,7 @@ class LocalDb {
   /** Removes an OSM element from the local working copy (the worker invalidates its stats ancestors). */
   async deleteElement(slug: string): Promise<void> {
     await this.init();
-    if (!(await this.#whenReady())) return;
+    if (!(await this.whenReady())) return;
     await this.send({ type: "deleteElement", slug }, "elementDeleted");
     this.#invalidateSubtreeStats(slug);
     this.#gradeUsage = undefined;
@@ -402,7 +402,7 @@ class LocalDb {
   }
 
   /** Waits shortly for the database to become ready (downloads can take a while) */
-  async #whenReady(timeoutMs = 20_000): Promise<boolean> {
+  async whenReady(timeoutMs = 20_000): Promise<boolean> {
     const deadline = Date.now() + timeoutMs;
     while (!this.ready) {
       if (this.status === "error" || Date.now() > deadline) return false;
