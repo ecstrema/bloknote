@@ -34,7 +34,7 @@
 
   // Hover tooltip (issue #485): follows the pointer via the shared app tooltip (issue #517)
   function showTip(datum: CountDatum, event: PointerEvent) {
-    showChartTooltip(event, datum.label, [`${datum.count} ${label.toLowerCase()}`]);
+    showChartTooltip(event, datum.label, [`${datum.count} ${label.toLowerCase()}`], "Click to filter");
   }
 </script>
 

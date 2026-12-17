@@ -29,11 +29,10 @@
   });
   let width = $state(0);
 
-  // Hover tooltip (issue #485): follows the pointer via the shared app tooltip (issue #517)
+  // Hover tooltip (issue #485): follows the pointer via the shared app tooltip (issue #517).
+  // Clicking filters, so the tooltip says so like the difficulty histograms (issue #614)
   function showTip(datum: CountDatum, event: PointerEvent) {
-    showChartTooltip(event, datum.label, [
-      `${datum.count} logs · ${Math.round((datum.count / total) * 100)}%`,
-    ]);
+    showChartTooltip(event, datum.label, [`${datum.count} logs · ${Math.round((datum.count / total) * 100)}%`], "Click to filter");
   }
 
   /** Minimum segment width that fits the inline "Label · count" label (issue #570) */
@@ -108,6 +107,19 @@
 </div>
 <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
   {#each data as datum (datum.key)}
-    <span><span class="font-medium text-foreground">{datum.count}</span> {datum.label}</span>
+    <!-- The legend entries are the readable "climber type climbs": clicking filters just like
+         the bar segments above, and hovering shows the same shared tooltip (issue #614) -->
+    <button
+      type="button"
+      class="cursor-pointer rounded-sm outline-none underline-offset-2 hover:text-foreground hover:underline focus-visible:underline"
+      aria-pressed={selected === datum.key}
+      aria-label="Filter {datum.label}: {datum.count}"
+      onclick={() => onclick(datum)}
+      onpointerenter={(event) => showTip(datum, event)}
+      onpointermove={(event) => showTip(datum, event)}
+      onpointerleave={hideChartTooltip}
+    >
+      <span class="font-medium text-foreground">{datum.count}</span> {datum.label}
+    </button>
   {/each}
 </div>
