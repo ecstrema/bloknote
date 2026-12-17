@@ -206,19 +206,15 @@ export function positionKey(p: Position) {
   return `${p[0]},${p[1]}`;
 }
 
-/** Whether the segments [a, b] and [c, d] cross, touching excluded */
-function segmentsCross(a: Position, b: Position, c: Position, d: Position) {
+/** Whether the segments [a, b] and [c, d] cross, touching excluded. Shared with the map lasso. */
+export function segmentsCross(a: Position, b: Position, c: Position, d: Position) {
   const orientation = (p: Position, q: Position, r: Position) =>
     Math.sign((q[0]! - p[0]!) * (r[1]! - p[1]!) - (q[1]! - p[1]!) * (r[0]! - p[0]!));
   return orientation(a, b, c) * orientation(a, b, d) < 0 && orientation(c, d, a) * orientation(c, d, b) < 0;
 }
 
 function ringArea(ring: Position[]) {
-  let area = 0;
-  for (let i = 0; i + 1 < ring.length; i++) {
-    area += ring[i]![0]! * ring[i + 1]![1]! - ring[i + 1]![0]! * ring[i]![1]!;
-  }
-  return Math.abs(area) / 2;
+  return Math.abs(signedRingArea(ring));
 }
 
 /** One way to split a boundary: `kept` stays in the region, `part` goes to a new region */
