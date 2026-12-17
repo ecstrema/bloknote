@@ -81,11 +81,13 @@
   });
 
   // Keep the URL in sync with the complete search query so it can be copied and shared.
-  // A replacing shallow goto avoids flooding the history on every keystroke.
+  // A replacing shallow goto avoids flooding the history on every keystroke. Writing back what
+  // was just restored changes nothing: skipping the goto avoids a replaceState during hydration,
+  // which Firefox rejects with NS_ERROR_ILLEGAL_VALUE.
   $effect(() => {
     if (!searchState.restored) return;
     const url = new URL(window.location.href);
-    searchState.writeToUrl(url);
+    if (!searchState.writeToUrl(url)) return;
     void goto(url, { state: history.state, replace: true, shallow: true });
   });
 

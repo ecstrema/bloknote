@@ -433,6 +433,11 @@ export function cliffPopupHtml(props: { ref?: string; name?: string; pending?: b
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const DIMMED_OPACITY = ["case", ["boolean", ["get", "dimmed"], false], 0.2, 1] as any;
 
+/** Text font of every label layer: the only stack the style host (OpenFreeMap) serves. The
+ * MapLibre default stack (Open Sans/Arial Unicode) 404s every glyph range there, and the labels
+ * fall back to locally rendered glyphs. */
+const LABEL_FONT = ["Noto Sans Regular"];
+
 export const TILE_CLIFF_LAYERS: LayerSpecification[] = [
   {
     // Untouched cliff points straight from the region's PMTiles archive (issue #616): the tiles
@@ -491,6 +496,7 @@ export const TILE_CLIFF_LAYERS: LayerSpecification[] = [
     filter: ["==", ["geometry-type"], "LineString"],
     layout: {
       "symbol-placement": "line",
+      "text-font": LABEL_FONT,
       "text-field": ["get", "name"],
       "text-size": 10,
       "text-offset": [0, -0.6],
@@ -530,6 +536,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     filter: ["==", ["get", "elementType"], "sector"],
     layout: {
       // No symbol-placement: point placement puts the name at the polygon centroid (issue #444)
+      "text-font": LABEL_FONT,
       "text-field": ["get", "name"],
       "text-size": 11,
       "text-offset": [0, -0.6],
@@ -559,6 +566,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     source: "climbing-elements",
     filter: ["all", ["==", ["get", "elementType"], "sector"], ["==", ["get", "slug"], ""]],
     layout: {
+      "text-font": LABEL_FONT,
       "text-field": ["get", "name"],
       "text-size": 12,
       "text-offset": [0, -0.6],
@@ -588,6 +596,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     filter: ["all", ["==", ["get", "elementType"], "cliff"], ["==", ["get", "slug"], ""]],
     layout: {
       "symbol-placement": "line",
+      "text-font": LABEL_FONT,
       "text-field": ["get", "name"],
       "text-size": 12,
       "text-offset": [0, -0.6],
@@ -674,6 +683,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     filter: ["all", ["==", ["get", "elementType"], "cliff"], ["==", ["geometry-type"], "LineString"]],
     layout: {
       "symbol-placement": "line",
+      "text-font": LABEL_FONT,
       "text-field": ["get", "name"],
       "text-size": 10,
       "text-offset": [0, -0.6],
@@ -761,6 +771,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     source: "route-clusters",
     filter: ["has", "point_count"],
     layout: {
+      "text-font": LABEL_FONT,
       "text-field": ["get", "point_count_abbreviated"],
       "text-size": 11,
       "text-allow-overlap": true,
@@ -845,6 +856,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
       ["==", ["get", "elementType"], "route"],
     ],
     layout: {
+      "text-font": LABEL_FONT,
       "text-field": ["get", "name"],
       "text-size": 11,
       "text-anchor": "bottom",
@@ -869,6 +881,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     filter: ["==", ["get", "elementType"], "cliff"],
     layout: {
       "symbol-placement": "line",
+      "text-font": LABEL_FONT,
       "text-field": ["get", "name"],
       "text-size": 10,
       "text-offset": [0, -0.6],

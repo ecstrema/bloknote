@@ -66,6 +66,7 @@
     type CliffWayGeometry,
   } from "#lib/data/cliff-ways.svelte.js";
   import { getFallbackCoordinates } from "#lib/data/route-location.js";
+  import { getParentSlugs } from "#lib/helpers/slug.js";
   import {
     findCandidateRegionSlugs,
     loadHierarchyIndex,
@@ -286,6 +287,45 @@
     return slug;
   }
 
+  /** Memoized probes of the regional cliff archives: a HEAD is cheap and repeated on every moveend */
+  const cliffArchiveProbes = new Map<string, Promise<boolean>>();
+
+  /** True when the region holds a cliffs.pmtiles: only the regions holding climbing data got one,
+   * so a fine-grained region often has none (a 404 resolves to false). Offline the HEAD fails and
+   * a plain GET falls back to the service worker cache. */
+  async function cliffArchiveExists(region: string): Promise<boolean> {
+    const url = apiUrl(region, "cliffs.pmtiles");
+    try {
+      if ((await fetch(url, { method: "HEAD" })).ok) return true;
+    } catch {
+      try {
+        return (await fetch(url)).ok;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function cliffArchiveProbe(region: string): Promise<boolean> {
+    let pending = cliffArchiveProbes.get(region);
+    if (!pending) {
+      pending = cliffArchiveExists(region);
+      cliffArchiveProbes.set(region, pending);
+    }
+    return pending;
+  }
+
+  /** Resolves the region whose archive actually exists: the region under the camera can be finer
+   * than the regions holding cliff data, so the ancestors are tried deepest-first, like the
+   * cliffs.json downloads were (issues #55, #616) */
+  async function cliffArchiveRegion(region: string): Promise<string | undefined> {
+    for (const slug of [region, ...getParentSlugs(region).reverse()]) {
+      if (slug && (await cliffArchiveProbe(slug))) return slug;
+    }
+    return undefined;
+  }
+
   /** Points the cliff tile source at the archive of the region under the camera (issue #616):
    * MapLibre then fetches only the tiles of the visited viewports through range requests. The
    * source and its layers are created on the first resolved region — the layers are moved below
@@ -296,7 +336,9 @@
     // selected (issue #536): the region is resolved from the region boundaries
     const region = await regionUnderMapCenter(map);
     if (!region) return;
-    const url = `pmtiles://${apiUrl(region, "cliffs.pmtiles")}`;
+    const archive = await cliffArchiveRegion(region);
+    if (!archive) return;
+    const url = `pmtiles://${apiUrl(archive, "cliffs.pmtiles")}`;
     if (!map.getSource("cliff-tiles")) {
       map.addSource("cliff-tiles", { type: "vector", url });
       for (const layer of TILE_CLIFF_LAYERS) {
@@ -307,10 +349,10 @@
         map.moveLayer(layer, "cliff-points");
       }
       applyCliffTileFilters(map);
-    } else if (cliffTilesRegion !== region) {
+    } else if (cliffTilesRegion !== archive) {
       (map.getSource("cliff-tiles") as { setUrl: (url: string) => void } | undefined)?.setUrl(url);
     }
-    cliffTilesRegion = region;
+    cliffTilesRegion = archive;
   }
 
   /** Refs of the cliffs drawn by the GeoJSON sources (working copies, created and moved points):

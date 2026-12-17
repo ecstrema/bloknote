@@ -277,8 +277,10 @@ class SearchState {
     return true;
   }
 
-  /** Writes the complete search query into the given URL (defaults to the current one) */
-  writeToUrl(url: URL, query: SearchQuery = this) {
+  /** Writes the complete search query into the given URL (defaults to the current one); returns
+   * whether the URL changed */
+  writeToUrl(url: URL, query: SearchQuery = this): boolean {
+    const before = url.href;
     const filters = query.filters;
     const setOrDelete = (key: string, value: string) => {
       if (value) url.searchParams.set(key, value);
@@ -296,6 +298,7 @@ class SearchState {
     setOrDelete("within", filters.within ?? "");
     setOrDelete("ungraded", filters.ungraded ? "1" : "");
     setOrDelete("gyms", filters.gyms ? "1" : "");
+    return url.href !== before;
   }
 
   clear() {
