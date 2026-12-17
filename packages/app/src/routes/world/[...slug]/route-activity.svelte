@@ -12,6 +12,7 @@
     type AggregatorTick,
   } from "#lib/data/network/aggregator.js";
   import { authorName } from "#lib/data/network/author-names.svelte.js";
+  import { formatDate } from "#lib/helpers/format-date.js";
   import { errorMessage } from "#lib/helpers/errors.js";
   import type { LocalRatingEntry } from "#lib/data/network/atproto.svelte.js";
   import type { OsmFeature } from "osm-api";
@@ -162,7 +163,7 @@
           <span class="font-medium text-foreground">{ascent.author}</span>
           <span class="text-xs text-muted-foreground">{ascent.outcome}</span>
           {#if ascent.date}
-            <span class="text-xs text-muted-foreground">{new Date(ascent.date).toLocaleDateString()}</span>
+            <span class="text-xs text-muted-foreground">{formatDate(ascent.date)}</span>
           {/if}
           {#if ascent.pending}
             <PendingSyncBadge />
@@ -183,7 +184,7 @@
         <li class="flex flex-wrap items-center gap-2 rounded bg-muted/40 p-2">
           <span class="font-medium text-foreground">{bookmark.author}</span>
           {#if bookmark.date}
-            <span class="text-xs text-muted-foreground">{new Date(bookmark.date).toLocaleDateString()}</span>
+            <span class="text-xs text-muted-foreground">{formatDate(bookmark.date)}</span>
           {/if}
           {#if bookmark.pending}
             <PendingSyncBadge />
@@ -214,7 +215,7 @@
             {"★".repeat(rating.stars)}{"☆".repeat(5 - rating.stars)}
           </span>
           {#if rating.date}
-            <span class="text-xs text-muted-foreground">{new Date(rating.date).toLocaleDateString()}</span>
+            <span class="text-xs text-muted-foreground">{formatDate(rating.date)}</span>
           {/if}
           {#if rating.pending}
             <PendingSyncBadge />

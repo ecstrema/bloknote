@@ -2,6 +2,7 @@
   import { building } from "$app/env";
   import Loader from "./ui/loader.svelte";
   import { settings } from "#lib/data/settings.svelte.js";
+  import { formatWeekdayDate as dateLabel } from "#lib/helpers/format-date.js";
   import {
     loadWeather,
     weatherCondition,
@@ -65,14 +66,6 @@
       };
     }) ?? [],
   );
-
-  function dateLabel(date: string): string {
-    return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-    });
-  }
 
   function fetchedLabel(fetchedAt: number): string {
     return `Fetched ${new Date(fetchedAt).toLocaleString(undefined, {

@@ -5,6 +5,7 @@
   import { getFeatureHistory } from "osm-api";
   import { getAppState } from "#lib/data/app-state.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
+  import { formatDate } from "#lib/helpers/format-date.js";
   import { collectLoadedOsmNodes } from "#lib/data/parse/diagnostics.js";
   import { loadNodeHistories } from "#lib/data/parse/node-history.js";
   import {
@@ -147,10 +148,6 @@
       cancelled = true;
     };
   });
-
-  function formatDate(ts: number): string {
-    return new Date(ts).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-  }
 
   function entryHref(entrySlug: string, feature: OsmFeature): string {
     return getItemUrl(getParentSlug(entrySlug) ?? "", feature);
