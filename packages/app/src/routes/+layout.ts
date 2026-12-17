@@ -3,12 +3,11 @@
 export const prerender = true;
 
 import { error } from "@sveltejs/kit";
-import { dataClient } from "#lib/data/network/data-client.js";
-import { osmIndexFile, parseOsmPathSegment } from "@bloknote/common";
 import { building } from "$app/env";
 import { loadLocale } from "wuchale/load-utils";
 import { loadRegionNames } from "#lib/data/region-names.js";
 import { worldData } from "#lib/data/world-data.js";
+import { findSlugByOsmId } from "#lib/data/osm-index.js";
 import "../locales/main.loader.svelte.js";
 import type { DataJSONRecord, DataTree } from "#lib/types.js";
 import type { LayoutLoad } from "./$types";
@@ -37,30 +36,7 @@ export const load: LayoutLoad<LayoutLoadType> = async ({ fetch, url, route, para
   }
   const pathSlug = params.slug ?? "";
   const id = building ? null : url.searchParams.get("id");
-  const slug = (await getSlugFromId(id, url, fetch)) ?? pathSlug;
+  const slug = (await findSlugByOsmId(id, fetch, url)) ?? pathSlug;
   return { ...(await worldData(slug, fetch)), slug };
 };
-
-
-async function getSlugFromId(
-  id: string | null,
-  url: URL,
-  fetch: typeof globalThis.fetch,
-): Promise<string | undefined> {
-  if (!id) return undefined;
-  const localSlug = dataClient.getLocalSlugByOsmId(id);
-  if (localSlug) return localSlug;
-
-  const osm = parseOsmPathSegment(id);
-  if (!osm) return undefined;
-  // The api base is the part of the url before the /world prefix (resolve() is relative in loads)
-  const origin = url.pathname.indexOf("/world/");
-  const base = origin === -1 ? "" : url.pathname.slice(0, origin);
-  const response = await fetch(`${url.origin}${base}/api/${osmIndexFile(osm.type, osm.id)}`);
-  if (!response.ok) return undefined;
-  const index: Record<string, string> = await response.json();
-  // Route parts (bottom/top points, split via ferrata segments) are not indexed at all: an OSM
-  // id never resolves to a part, they are shown by the OSM data of their parent route page.
-  return index[osm.id];
-}
 

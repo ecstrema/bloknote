@@ -2,10 +2,10 @@
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
-  import { osmIndexFile, parseOsmPathSegment } from "@bloknote/common";
   import { resolve } from "$app/paths";
   import { Button } from "#components/ui/button/index.js";
   import { dataClient } from "#lib/data/network/data-client.js";
+  import { findSlugByOsmId } from "#lib/data/osm-index.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
   import { getParentSlug } from "#lib/helpers/slug.js";
@@ -28,20 +28,10 @@
     }
   }
 
-  /** Current slug of the OSM feature referenced by a path segment or an `id` query value, if it still exists. */
-  async function findByOsmId(reference: string): Promise<string | undefined> {
-    const osm = parseOsmPathSegment(reference);
-    if (!osm) return undefined;
-    const res = await fetch(`${resolve("/").replace(/\/$/, "")}/api/${osmIndexFile(osm.type, osm.id)}`);
-    if (!res.ok) return undefined;
-    const index: Record<string, string> = await res.json();
-    return index[osm.id];
-  }
-
   // The page itself may have moved: its OSM id is found again. Otherwise walks up until a page exists.
   onMount(async () => {
     const id = page.url.searchParams.get("id");
-    const movedTo = id ? await findByOsmId(id) : undefined;
+    const movedTo = id ? await findSlugByOsmId(id, fetch, page.url) : undefined;
     if (movedTo !== undefined && (await dataClient.getNode(movedTo))) {
       await goto(resolve("/world/[...slug]", { slug: movedTo }), { replace: true });
       return;
