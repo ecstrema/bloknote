@@ -2677,9 +2677,8 @@ msgstr "Convert and compare every grading system in the world."
 msgid "<0/> Area separation explorer"
 msgstr "<0/> Area separation explorer"
 
-#: src/routes/+page.svelte
-msgid "How climbing areas are carved out of the world map."
-msgstr "How climbing areas are carved out of the world map."
+#~ msgid "How climbing areas are carved out of the world map."
+#~ msgstr "How climbing areas are carved out of the world map."
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/routes/+page.svelte
@@ -2784,29 +2783,23 @@ msgstr "Your Bluesky profile prefers {0}, which Bloknote does not offer yet. <0>
 msgid "Comments"
 msgstr "Comments"
 
-#: src/routes/+page.svelte
-msgid "El Chorro · Málaga"
-msgstr "El Chorro · Málaga"
+#~ msgid "El Chorro · Málaga"
+#~ msgstr "El Chorro · Málaga"
 
-#: src/routes/+page.svelte
-msgid "Sokoliki · Rudawy Janowickie"
-msgstr "Sokoliki · Rudawy Janowickie"
+#~ msgid "Sokoliki · Rudawy Janowickie"
+#~ msgstr "Sokoliki · Rudawy Janowickie"
 
-#: src/routes/+page.svelte
-msgid "Ulassai · Sardinia"
-msgstr "Ulassai · Sardinia"
+#~ msgid "Ulassai · Sardinia"
+#~ msgstr "Ulassai · Sardinia"
 
-#: src/routes/+page.svelte
-msgid "Geyikbayırı · Antalya"
-msgstr "Geyikbayırı · Antalya"
+#~ msgid "Geyikbayırı · Antalya"
+#~ msgstr "Geyikbayırı · Antalya"
 
-#: src/routes/+page.svelte
-msgid "Rumney · New Hampshire"
-msgstr "Rumney · New Hampshire"
+#~ msgid "Rumney · New Hampshire"
+#~ msgstr "Rumney · New Hampshire"
 
-#: src/routes/+page.svelte
-msgid "Wadi Gnai · Egypt"
-msgstr "Wadi Gnai · Egypt"
+#~ msgid "Wadi Gnai · Egypt"
+#~ msgstr "Wadi Gnai · Egypt"
 
 #: src/routes/+page.svelte
 msgid "The data is linked back to OSM and Wikimedia Commons, so <0>other</0> <1>apps</1> can reuse everything."
@@ -5276,3 +5269,25 @@ msgstr "Nothing is stored on this device yet: the app fills this as you browse a
 #: src/routes/about/+page.svelte
 msgid "Continents hold too many images to download at once: pick a country or a region instead."
 msgstr "Continents hold too many images to download at once: pick a country or a region instead."
+
+#~ msgid "El Chorro"
+#~ msgstr "El Chorro"
+
+#~ msgid "Sokoliki"
+#~ msgstr "Sokoliki"
+
+#~ msgid "Ulassai"
+#~ msgstr "Ulassai"
+
+#~ msgid "Geyikbayırı"
+#~ msgstr "Geyikbayırı"
+
+#~ msgid "Rumney"
+#~ msgstr "Rumney"
+
+#~ msgid "Wadi Gnai"
+#~ msgstr "Wadi Gnai"
+
+#: src/routes/+page.svelte
+msgid "How we split geographical points into their areas."
+msgstr "How we split geographical points into their areas."

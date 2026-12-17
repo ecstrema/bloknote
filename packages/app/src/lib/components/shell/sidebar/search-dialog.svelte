@@ -161,7 +161,7 @@
     draftFilters.tags = draftHasImage
       ? [...rowTags, { key: HAS_IMAGE_TAG, value: "" }]
       : rowTags;
-    const last = tagRows[tagRows.length - 1];
+    const last = tagRows.at(-1);
     if (!last || last.key.trim() !== "" || last.value.trim() !== "")
       tagRows = [...tagRows, emptyRow()];
   }

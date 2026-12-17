@@ -1,4 +1,5 @@
 import type { Locale } from "#lib/i18n.svelte.js";
+import regionIds from "./region-names/region-ids.js";
 
 const names = new Map<Locale, string[]>();
 const loaders: Record<Locale, () => Promise<{ default: string[] }>> = {
@@ -17,4 +18,9 @@ export async function loadRegionNames(locale: Locale) {
 
 export function regionNames(locale: Locale) {
   return names.get(locale) ?? [];
+}
+
+/** The id (`nameId` in the static API) of the region with this slug, if it exists. */
+export function regionId(slug: string): number | undefined {
+  return regionIds[slug];
 }

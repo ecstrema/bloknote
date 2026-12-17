@@ -33,3 +33,9 @@ export function isRoutePartSlug(slug: string): boolean {
   const lastSegment = slug.slice(slug.lastIndexOf("/") + 1);
   return lastSegment !== "" && /^\d+$/.test(lastSegment);
 }
+
+/** The country region of a world slug: one level deeper under the Americas (continent, sub-continent). */
+export function getCountrySlug(slug: string): string {
+  const segments = slug.split("/");
+  return (segments[0] === "americas" ? segments.slice(0, 3) : segments.slice(0, 2)).join("/");
+}

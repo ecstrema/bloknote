@@ -5,6 +5,11 @@
   import { Select } from "#components/ui/select/index.js";
   import { i18n, locales, localeNames, setLocale } from "#lib/i18n.svelte.js";
   import { pageTitle } from "#lib/page-title.js";
+  import { regionId, regionNames } from "#lib/data/region-names.js";
+  import { getCountrySlug } from "#lib/helpers/slug.js";
+  import type { PageProps } from "./$types";
+
+  let { data }: PageProps = $props();
 
   const GITHUB = "https://github.com/ecstrema/bloknote";
 
@@ -72,27 +77,13 @@
     },
   ];
 
-  /** Well mapped areas: many graded routes and images, spread over the continents (issue #289) */
-  const places = [
-    {
-      name: "El Chorro · Málaga",
-      slug: "europe/spain/andalucia/malaga/el-chorro",
-    },
-    {
-      name: "Sokoliki · Rudawy Janowickie",
-      slug: "europe/poland/dolnoslaskie/sokoliki",
-    },
-    {
-      name: "Ulassai · Sardinia",
-      slug: "europe/italy/sardegna/ogliastra/ulassai",
-    },
-    { name: "Geyikbayırı · Antalya", slug: "asia/turkey/antalya/geyikbayr" },
-    {
-      name: "Rumney · New Hampshire",
-      slug: "americas/north/united-states/new-hampshire/rumney",
-    },
-    { name: "Wadi Gnai · Egypt", slug: "africa/egypt/south-sinai/wadi-gnai" },
-  ];
+  /** The country is derived from the slug and translated; the name comes from the static API
+   * (`data.places`, see +page.ts) and falls back to the country alone when it is unavailable. */
+  const placeLabel = (place: { slug: string; name?: string }) => {
+    const id = regionId(getCountrySlug(place.slug));
+    const country = id === undefined ? undefined : regionNames(i18n.locale)[id];
+    return [place.name, country].filter(Boolean).join(" · ");
+  };
 </script>
 
 <svelte:head>
@@ -245,7 +236,7 @@
               Area separation explorer
             </span>
             <span class="text-sm text-muted-foreground">
-              How climbing areas are carved out of the world map.
+              How we split geographical points into their areas.
             </span>
           </a>
         </li>
@@ -272,13 +263,13 @@
     <section aria-label="Well mapped areas">
       <h2 class="text-lg font-semibold tracking-tight">Well mapped areas</h2>
       <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-        {#each places as place (place.slug)}
+        {#each data.places as place (place.slug)}
           <li>
             <a
               href={resolve("/world/[...slug]", { slug: place.slug })}
               class="flex items-center justify-between rounded-md border p-4 text-sm font-medium transition hover:border-foreground/30"
             >
-              {place.name}
+              {placeLabel(place)}
               <span
                 aria-hidden="true"
                 class="icon-[lucide--chevron-right] size-4 shrink-0 text-muted-foreground"

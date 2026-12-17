@@ -61,12 +61,8 @@ export function commonsTitleFromUrl(value: string): string | undefined {
   const title = normalizeCommonsTitle(input);
   if (/^(file|image):/i.test(title)) return title;
   if (!/^https?:\/\//i.test(input)) return undefined;
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return undefined;
-  }
+  if (!URL.canParse(input)) return undefined;
+  const url = new URL(input);
   const decoded = (segment: string) => {
     try {
       return decodeURIComponent(segment).replaceAll("_", " ");

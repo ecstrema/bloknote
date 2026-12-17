@@ -31,9 +31,9 @@ export function computePulseStats(features: OsmFeature[], now: number = Date.now
   return {
     total: ages.length,
     untimed,
-    lastEditAgeMs: ages.length > 0 ? ages[0] : undefined,
-    oldestEditAgeMs: ages.length > 0 ? ages[ages.length - 1] : undefined,
-    medianAgeMs: ages.length > 0 ? ages[Math.floor(ages.length / 2)] : undefined,
+    lastEditAgeMs: ages.at(0),
+    oldestEditAgeMs: ages.at(-1),
+    medianAgeMs: ages.at(Math.floor(ages.length / 2)),
   };
 }
 

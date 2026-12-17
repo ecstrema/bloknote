@@ -35,11 +35,7 @@ type CommonsToken = { access_token: string; expires_at: number };
 type CommonsFlow = { state: string; verifier: string; returnTo: string; createdAt: number };
 
 function randomValue() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
+  return crypto.getRandomValues(new Uint8Array(32)).toBase64({ alphabet: "base64url", omitPadding: true });
 }
 
 function readToken(): CommonsToken | undefined {
@@ -94,10 +90,7 @@ export async function startCommonsLogin() {
 
   const verifier = randomValue();
   const challengeBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  const challenge = btoa(String.fromCharCode(...new Uint8Array(challengeBytes)))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
+  const challenge = new Uint8Array(challengeBytes).toBase64({ alphabet: "base64url", omitPadding: true });
   const state = randomValue();
 
   writeFlow({ state, verifier, returnTo: window.location.href, createdAt: Date.now() });

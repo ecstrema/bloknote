@@ -4,15 +4,13 @@ export const prerender = true;
 
 import { error } from "@sveltejs/kit";
 import { dataClient } from "#lib/data/network/data-client.js";
-import { dataTreeFromJsonRecord } from "#lib/data/parse/data.js";
-import { getParentSlugs } from "#lib/helpers/slug.js";
 import { osmIndexFile, parseOsmPathSegment } from "@bloknote/common";
 import { building } from "$app/env";
 import { loadLocale } from "wuchale/load-utils";
 import { loadRegionNames } from "#lib/data/region-names.js";
+import { worldData } from "#lib/data/world-data.js";
 import "../locales/main.loader.svelte.js";
 import type { DataJSONRecord, DataTree } from "#lib/types.js";
-import type { DataJSON } from "@bloknote/common";
 import type { LayoutLoad } from "./$types";
 
 export interface LayoutLoadType {
@@ -40,76 +38,9 @@ export const load: LayoutLoad<LayoutLoadType> = async ({ fetch, url, route, para
   const pathSlug = params.slug ?? "";
   const id = building ? null : url.searchParams.get("id");
   const slug = (await getSlugFromId(id, url, fetch)) ?? pathSlug;
-  const data = await worldData(slug, fetch);
-  return { ...data, slug };
+  return { ...(await worldData(slug, fetch)), slug };
 };
 
-/**
- * The world data loading of the map pages, moved from world/[...slug]/+layout.ts when the shell
- * moved into the root layout (issue #497)
- */
-async function worldData(
-  slug: string,
-  ssrFetch: typeof globalThis.fetch,
-): Promise<{ currentItem: DataTree; additionalData: DataJSONRecord }> {
-  const slugs = getParentSlugs(slug);
-  // Pass SvelteKit's fetch to the dataClient for SSR compatibility
-  const fetch = ssrFetch;
-
-  // Start all fetching at the same time
-  const promises = {
-    self: fetchData(slug),
-    children: fetchChildren(slug),
-    parents: getParents(slugs),
-  };
-
-  const self = await promises.self;
-  if (!self) {
-    return error(404, `Could not find item ${slug}`);
-  }
-
-  const result: { currentItem: DataTree; additionalData: DataJSONRecord } = {
-    currentItem: {
-      feature: self,
-    },
-    additionalData: await promises.parents,
-  };
-
-  const children = await promises.children;
-  if (children) {
-    result.currentItem.children = dataTreeFromJsonRecord(children);
-    result.currentItem.childrenFetched = true;
-  }
-
-  return result;
-
-  async function getParents(breadcrumbSlugs: string[]): Promise<DataJSONRecord> {
-    const entries = await Promise.all(
-      breadcrumbSlugs.map(async (slug) => [slug, await fetchData(slug)] as const),
-    );
-    return Object.fromEntries(entries.filter((entry): entry is [string, DataJSON] => entry[1] !== undefined));
-  }
-
-  async function fetchChildren(slug: string): Promise<DataJSONRecord | undefined> {
-    try {
-      // Pass SvelteKit's fetch to the dataClient for SSR compatibility
-      return await dataClient.getChildren(slug, fetch);
-    } catch (e) {
-      console.log(`Failed to fetch children for slug: ${slug}`, e);
-      return undefined;
-    }
-  }
-
-  async function fetchData(slug: string): Promise<DataJSON | undefined> {
-    try {
-      // Pass SvelteKit's fetch to the dataClient for SSR compatibility
-      return await dataClient.getNode(slug, fetch);
-    } catch {
-      console.warn(`Failed to fetch data for slug: ${slug}`);
-      return undefined;
-    }
-  }
-}
 
 async function getSlugFromId(
   id: string | null,

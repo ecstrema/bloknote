@@ -2677,9 +2677,8 @@ msgstr "Konvertiere und vergleiche jedes Gradierungssystem der Welt."
 msgid "<0/> Area separation explorer"
 msgstr "<0/> Gebietsabgrenzungs-Explorer"
 
-#: src/routes/+page.svelte
-msgid "How climbing areas are carved out of the world map."
-msgstr "Wie Klettergebiete aus der Weltkarte herausgeschnitten werden."
+#~ msgid "How climbing areas are carved out of the world map."
+#~ msgstr "Wie Klettergebiete aus der Weltkarte herausgeschnitten werden."
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/routes/+page.svelte
@@ -2784,29 +2783,23 @@ msgstr "Dein Bluesky-Profil bevorzugt {0}, was Bloknote noch nicht anbietet. <0>
 msgid "Comments"
 msgstr "Kommentare"
 
-#: src/routes/+page.svelte
-msgid "El Chorro · Málaga"
-msgstr "El Chorro · Málaga"
+#~ msgid "El Chorro · Málaga"
+#~ msgstr "El Chorro · Málaga"
 
-#: src/routes/+page.svelte
-msgid "Sokoliki · Rudawy Janowickie"
-msgstr "Sokoliki · Rudawy Janowickie"
+#~ msgid "Sokoliki · Rudawy Janowickie"
+#~ msgstr "Sokoliki · Rudawy Janowickie"
 
-#: src/routes/+page.svelte
-msgid "Ulassai · Sardinia"
-msgstr "Ulassai · Sardinien"
+#~ msgid "Ulassai · Sardinia"
+#~ msgstr "Ulassai · Sardinien"
 
-#: src/routes/+page.svelte
-msgid "Geyikbayırı · Antalya"
-msgstr "Geyikbayırı · Antalya"
+#~ msgid "Geyikbayırı · Antalya"
+#~ msgstr "Geyikbayırı · Antalya"
 
-#: src/routes/+page.svelte
-msgid "Rumney · New Hampshire"
-msgstr "Rumney · New Hampshire"
+#~ msgid "Rumney · New Hampshire"
+#~ msgstr "Rumney · New Hampshire"
 
-#: src/routes/+page.svelte
-msgid "Wadi Gnai · Egypt"
-msgstr "Wadi Gnai · Ägypten"
+#~ msgid "Wadi Gnai · Egypt"
+#~ msgstr "Wadi Gnai · Ägypten"
 
 #: src/routes/+page.svelte
 msgid "The data is linked back to OSM and Wikimedia Commons, so <0>other</0> <1>apps</1> can reuse everything."
@@ -5275,4 +5268,26 @@ msgstr ""
 
 #: src/routes/about/+page.svelte
 msgid "Continents hold too many images to download at once: pick a country or a region instead."
+msgstr ""
+
+#~ msgid "El Chorro"
+#~ msgstr ""
+
+#~ msgid "Sokoliki"
+#~ msgstr ""
+
+#~ msgid "Ulassai"
+#~ msgstr ""
+
+#~ msgid "Geyikbayırı"
+#~ msgstr ""
+
+#~ msgid "Rumney"
+#~ msgstr ""
+
+#~ msgid "Wadi Gnai"
+#~ msgstr ""
+
+#: src/routes/+page.svelte
+msgid "How we split geographical points into their areas."
 msgstr ""

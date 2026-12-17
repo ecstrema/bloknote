@@ -47,12 +47,11 @@
       .filter((code, index, all) => all.indexOf(code) === index),
   );
 
+  const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
   const missingLanguageNames = $derived(
     missingBskyLanguages.map((code) => {
       try {
-        return (
-          new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code
-        );
+        return languageNames.of(code) ?? code;
       } catch {
         return code;
       }

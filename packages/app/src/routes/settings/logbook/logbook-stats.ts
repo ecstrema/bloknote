@@ -1,6 +1,6 @@
 import type { TickRecord } from "@bloknote/common";
 import type { Grade } from "#lib/types.js";
-import { gradeKey, tickStyle } from "./logbook-filter.js";
+import { tickStyle } from "./logbook-filter.js";
 
 export interface LogbookTickDatum {
   id: string;
@@ -22,18 +22,6 @@ export interface CountDatum {
   count: number;
 }
 
-export function gradeHistogram(data: LogbookTickDatum[]): (CountDatum & { ref: number })[] {
-  const counts = new Map<string, CountDatum & { ref: number }>();
-  for (const item of data) {
-    if (!item.grade || item.gradeRef === undefined) continue;
-    const key = gradeKey(item.grade);
-    const existing = counts.get(key);
-    if (existing) existing.count++;
-    else counts.set(key, { key, label: item.grade.v, count: 1, ref: item.gradeRef });
-  }
-  return [...counts.values()].sort((a, b) => a.ref - b.ref);
-}
-
 export function ascentCounts(data: LogbookTickDatum[]): CountDatum[] {
   const counts = new Map<string, number>();
   for (const item of data) counts.set(tickStyle(item.tick), (counts.get(tickStyle(item.tick)) ?? 0) + 1);
@@ -50,8 +38,13 @@ export function styleCounts(data: LogbookTickDatum[]): CountDatum[] {
 }
 
 export function weekdayCounts(data: LogbookTickDatum[]): CountDatum[] {
-  const labels = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  const counts = labels.map((label, i) => ({ key: String(i), label, count: 0 }));
+  // Weekday names in the user's language: 2024-01-01 was a Monday
+  const format = new Intl.DateTimeFormat(undefined, { weekday: "long", timeZone: "UTC" });
+  const counts = Array.from({ length: 7 }, (_, i) => ({
+    key: String(i),
+    label: format.format(new Date(Date.UTC(2024, 0, 1 + i))),
+    count: 0,
+  }));
   for (const item of data) {
     if (!item.tick.climbedAt || item.tick.outcome === "attempt") continue;
     const day = (new Date(item.tick.climbedAt).getUTCDay() + 6) % 7;

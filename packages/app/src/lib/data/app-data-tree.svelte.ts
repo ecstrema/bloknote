@@ -32,15 +32,10 @@ export class AppDataTree {
 
     const integrateSelf = (element: DataTree, slug: string, parentSlug?: string) => {
       const actualParentSlug = parentSlug ?? getParentSlug(slug);
-      // This is root, it has no parent
-      if (actualParentSlug === undefined) {
-        console.log(`Parent slug not found for ${slug}. Parent slug: ${actualParentSlug}`);
-        return this.#parentMap.get("")!;
-      }
-
-      const parent = this.#parentMap.get(actualParentSlug);
+      // The root (or an orphaned element whose parent is missing) hangs off the world root
+      const parent = actualParentSlug === undefined ? undefined : this.#parentMap.get(actualParentSlug);
       if (!parent) {
-        console.log(`Parent not found for slug ${slug}. Parent slug: ${actualParentSlug}`);
+        console.warn(`Parent not found for slug ${slug} (parent slug: ${actualParentSlug})`);
         return this.#parentMap.get("")!;
       }
 
@@ -79,10 +74,8 @@ export class AppDataTree {
     const sortedEntries = Object.entries(elements)
       .filter(([slug, _d]) => !this.#parentMap.has(slug)) // only process slugs that are not already in the parentMap: they have already been added
       .map(([childSlug, data]) => {
-        const splitted = childSlug.split("/");
-        const depth = splitted.length;
-        const parentSlug = childSlug.slice(0, -splitted[splitted.length - 1]!.length - 1);
-        return [childSlug, data, depth, parentSlug] as const;
+        const depth = childSlug.split("/").length;
+        return [childSlug, data, depth, getParentSlug(childSlug) ?? ""] as const;
       })
       .sort(([_ka, _va, depthA], [_kb, _vb, depthB]) => depthA - depthB);
 
