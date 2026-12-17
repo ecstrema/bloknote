@@ -455,7 +455,7 @@
   }
 
   /** Editing an existing way needs its current OSM versions: static copies (built from the
-   * cliffs.json download) fetch the way once, the first time it is edited (issue #473) */
+   * cliff tiles) fetch the way once, the first time it is edited (issues #473, #616) */
   async function onCliffWayMove(key: string, nodeId: number, position: { lat: number; lon: number }) {
     if (!(await ensureCliffWayVersioned(key))) {
       console.warn(`Could not fetch the current state of ${key} from the OSM API: the move was not recorded`);

@@ -62,7 +62,6 @@ msgstr "Climbing styles"
 msgid "The path exceeds the 255-character OSM tag limit."
 msgstr "The path exceeds the 255-character OSM tag limit."
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Wikimedia Commons"
 msgstr "Wikimedia Commons"
@@ -285,20 +284,16 @@ msgstr "Data usage"
 msgid "<0/> Low data usage"
 msgstr "<0/> Low data usage"
 
-#: src/routes/settings/account/accounts-tab.svelte
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Checking login status..."
 msgstr "Checking login status..."
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Log out of OpenStreetMap"
 msgstr "Log out of OpenStreetMap"
 
 #: src/lib/components/topo/add-image-dialog.svelte
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Log in with OpenStreetMap"
 msgstr "Log in with OpenStreetMap"
@@ -345,7 +340,6 @@ msgstr "This tag already exists"
 #: src/lib/components/topo/topo-overlay.svelte
 #: src/routes/about/+page.svelte
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
-#: src/routes/settings/downloads/+page.svelte
 #: src/routes/settings/logbook/logbook-bar-chart.svelte
 #: src/routes/settings/logbook/logbook-calendar.svelte
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
@@ -685,7 +679,6 @@ msgstr "Apply"
 msgid "LineString"
 msgstr "LineString"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "OpenStreetMap"
 msgstr "OpenStreetMap"
@@ -861,7 +854,6 @@ msgstr "Grading systems"
 #: src/lib/components/commons-topo.svelte
 #: src/lib/components/commons-topo.svelte
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Images"
 msgstr "Images"
 
@@ -1298,33 +1290,27 @@ msgstr "Profile & settings"
 msgid "{0} | Bloknote"
 msgstr "{0} | Bloknote"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Stores the shared climbing directory—routes, sectors, crags, gyms, grades, and tags. Sign in to add, edit, reorganize, or fix climbing data and publish your changesets."
 msgstr "Stores the shared climbing directory—routes, sectors, crags, gyms, grades, and tags. Sign in to add, edit, reorganize, or fix climbing data and publish your changesets."
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 #: src/routes/settings/logbook/+page.svelte
 msgid "Atmosphere"
 msgstr "Atmosphere"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Disconnect Atmosphere"
 msgstr "Disconnect Atmosphere"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Hosts freely licensed topo photos and crag images linked from OpenStreetMap climbing features. Sign in to upload new photos and attach them as topos."
 msgstr "Hosts freely licensed topo photos and crag images linked from OpenStreetMap climbing features. Sign in to upload new photos and attach them as topos."
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Log out of Wikimedia"
 msgstr "Log out of Wikimedia"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Log in with Wikimedia"
 msgstr "Log in with Wikimedia"
@@ -1464,8 +1450,6 @@ msgstr[1] "# features modified"
 
 #. 0: days
 #. 0: days
-#. 0: days
-#: src/lib/components/about-dialog.svelte
 #: src/routes/+layout.svelte
 #: src/routes/about/+page.svelte
 msgid "{0} days ago"
@@ -2044,7 +2028,6 @@ msgstr "Commented"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Search"
 msgstr "Search"
 
@@ -2293,78 +2276,61 @@ msgstr "(downloading the offline dataset first, {0}{1} {2}%)"
 msgid "<0/> Matching routes in their crags... {0}/{1} <1/>"
 msgstr "<0/> Matching routes in their crags... {0}/{1} <1/>"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "About Bloknote"
 msgstr "About Bloknote"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Full dataset downloaded"
 msgstr "Full dataset downloaded"
 
 #. 0: Math.min(100, Math.round((localDb.loaded / localDb.total) * 100))
-#. 0: Math.min(100, Math.round((localDb.loaded / localDb.total) * 100))
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Downloading… {0}%"
 msgstr "Downloading… {0}%"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Downloading…"
 msgstr "Downloading…"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Local storage unavailable"
 msgstr "Local storage unavailable"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Only the pages you visited are stored"
 msgstr "Only the pages you visited are stored"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Version"
 msgstr "Version"
 
 #. 0: dataAgeLabel(); 1: localDb.dataVersion ?? "none"
-#. 0: dataAgeLabel(); 1: localDb.dataVersion ?? "none"
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "<0>Climbing data</0> from {0} (version {1})"
 msgstr "<0>Climbing data</0> from {0} (version {1})"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Checking…"
 msgstr "Checking…"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Check for updates"
 msgstr "Check for updates"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Reload to update"
 msgstr "Reload to update"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Download new climbing data"
 msgstr "Download new climbing data"
 
 #. 0: checkedLabel
-#. 0: checkedLabel
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Everything is up to date (checked at {0})."
 msgstr "Everything is up to date (checked at {0})."
 
-#: src/lib/components/about-dialog.svelte
 #: src/lib/components/error-dialog.svelte
 msgid "Close"
 msgstr "Close"
@@ -2792,25 +2758,19 @@ msgid "You are offline: uploading to Wikimedia Commons needs a connection."
 msgstr "You are offline: uploading to Wikimedia Commons needs a connection."
 
 #. 0: missingLanguageNames.join(", ")
-#. 0: missingLanguageNames.join(", ")
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Translation request: {0}"
 msgstr "Translation request: {0}"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Copying your avatar..."
 msgstr "Copying your avatar..."
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Copy your OSM avatar to Bluesky"
 msgstr "Copy your OSM avatar to Bluesky"
 
 #. 0: missingLanguageNames.join(", ")
-#. 0: missingLanguageNames.join(", ")
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Your Bluesky profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
 msgstr "Your Bluesky profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
@@ -3333,27 +3293,22 @@ msgstr "Reconnect"
 msgid "You are now on the latest version of Bloknote."
 msgstr "You are now on the latest version of Bloknote."
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Delete all downloaded climbing data? It will be re-downloaded from scratch."
 msgstr "Delete all downloaded climbing data? It will be re-downloaded from scratch."
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Reset the app? Offline caching is disabled and the page reloads from the network."
 msgstr "Reset the app? Offline caching is disabled and the page reloads from the network."
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Clear downloaded data"
 msgstr "Clear downloaded data"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Reset the app"
 msgstr "Reset the app"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "Clearing the data forces a full redownload on the next load. Resetting the app additionally disables offline caching (the service worker) and drops the cached app files."
 msgstr "Clearing the data forces a full redownload on the next load. Resetting the app additionally disables offline caching (the service worker) and drops the cached app files."
@@ -3396,17 +3351,14 @@ msgstr "This deletes the data stored in this browser and redownloads it, which f
 msgid "Try again"
 msgstr "Try again"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "<0/> Star on GitHub"
 msgstr "<0/> Star on GitHub"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "<0/> Report an issue"
 msgstr "<0/> Report an issue"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "<0/> Join the chat"
 msgstr "<0/> Join the chat"
@@ -4037,7 +3989,6 @@ msgstr "{0} {1} on {2}"
 msgid "{0} sends over time"
 msgstr "{0} sends over time"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Connected as <0/> · <1>your page</1>"
 msgstr "Connected as <0/> · <1>your page</1>"
@@ -4576,7 +4527,6 @@ msgstr "No search is active. Set a search or filters to explore the climbing dat
 msgid "<0/> Explore data"
 msgstr "<0/> Explore data"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 #: src/routes/settings/logbook/+page.svelte
 msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
@@ -4751,7 +4701,6 @@ msgstr "Drag the point on the map to move the route."
 msgid "Add area"
 msgstr "Add area"
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
 msgstr "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
@@ -4773,87 +4722,66 @@ msgid "Make images available offline"
 msgstr "Make images available offline"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Bloknote app"
 msgstr "Bloknote app"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Bloknote data"
 msgstr "Bloknote data"
 
 #: src/routes/about/+page.svelte
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Storage usage"
 msgstr "Storage usage"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Storage usage is not available in this browser."
 msgstr "Storage usage is not available in this browser."
 
-#: src/routes/settings/downloads/+page.svelte
-msgid "Search a place…"
-msgstr "Search a place…"
+#~ msgid "Search a place…"
+#~ msgstr "Search a place…"
 
-#: src/routes/settings/downloads/+page.svelte
-msgid "Search a place"
-msgstr "Search a place"
+#~ msgid "Search a place"
+#~ msgstr "Search a place"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "The climbing dataset is not downloaded yet: download it from the sidebar first to pick places here."
 msgstr "The climbing dataset is not downloaded yet: download it from the sidebar first to pick places here."
 
-#: src/routes/settings/downloads/+page.svelte
-msgid "No place matches."
-msgstr "No place matches."
+#~ msgid "No place matches."
+#~ msgstr "No place matches."
 
 #. 0: availableCount; 1: images.length
-#. 0: availableCount; 1: images.length
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "{0} of {1} images already available"
 msgstr "{0} of {1} images already available"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "This place has no Commons images to download."
 msgstr "This place has no Commons images to download."
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "All images downloaded"
 msgstr "All images downloaded"
 
 #. 0: progress.done; 1: progress.total
-#. 0: progress.done; 1: progress.total
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Downloading {0}/{1}…"
 msgstr "Downloading {0}/{1}…"
 
-#. 0: images.length - availableCount
-#: src/routes/settings/downloads/+page.svelte
-msgid "Download {0} images"
-msgstr "Download {0} images"
+#~ msgid "Download {0} images"
+#~ msgstr "Download {0} images"
 
 #. 0: failures
-#. 0: failures
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "{0} failed"
 msgstr "{0} failed"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Images available offline"
 msgstr "Images available offline"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "What Bloknote keeps on this device: the app itself with the cached map tiles, the downloaded climbing dataset, and the images made available offline. The free space is the browser's own estimate of what it will still let this site store."
 msgstr "What Bloknote keeps on this device: the app itself with the cached map tiles, the downloaded climbing dataset, and the images made available offline. The free space is the browser's own estimate of what it will still let this site store."
 
@@ -5179,7 +5107,6 @@ msgid "Pitches"
 msgstr "Pitches"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgctxt "Storage space still available on the device"
 msgid "Free space"
 msgstr "Free space"
@@ -5223,18 +5150,15 @@ msgid "Imperial (ft, °F)"
 msgstr "Imperial (ft, °F)"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "Map tiles"
 msgstr "Map tiles"
 
 #: src/routes/about/+page.svelte
-#: src/routes/settings/downloads/+page.svelte
 msgid "<0/> Computing the storage usage…"
 msgstr "<0/> Computing the storage usage…"
 
-#: src/routes/settings/downloads/+page.svelte
-msgid "Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
-msgstr "Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
+#~ msgid "Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
+#~ msgstr "Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded images are kept on the device and shown even without a connection."
 
 #: src/lib/components/route-rating.svelte
 #: src/lib/components/route-rating.svelte
@@ -5246,12 +5170,10 @@ msgstr "Remove your rating"
 msgid "You are subscribed: recent climbs and edits of this region appear in your feed reader, like <0>Sky Reader</0> or <1>Webnerd Reader</1>."
 msgstr "You are subscribed: recent climbs and edits of this region appear in your feed reader, like <0>Sky Reader</0> or <1>Webnerd Reader</1>."
 
-#: src/routes/settings/account/accounts-tab.svelte
 #: src/routes/settings/accounts-tab.svelte
 msgid "Connected as <0/> · <1>Profile</1> · <2>Changesets</2>"
 msgstr "Connected as <0/> · <1>Profile</1> · <2>Changesets</2>"
 
-#: src/lib/components/about-dialog.svelte
 #: src/routes/about/+page.svelte
 msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
 msgstr "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."

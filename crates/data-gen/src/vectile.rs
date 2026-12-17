@@ -510,8 +510,7 @@ fn encode_geometry(geometry: &[[f64; 2]]) -> String {
 
 /// Builds the `cliffs.pmtiles` archive of one region from its (decimated) cliff points: the same
 /// data as the cliffs.json file, tiled for the viewport-scoped range-request fetching (issue #616)
-pub fn write_region_archive(region: &Path, timestamp: &str, cliffs: &[CliffPoint]) -> Result<usize, String> {
-    let _ = timestamp;
+pub fn write_region_archive(region: &Path, cliffs: &[CliffPoint]) -> Result<usize, String> {
     let mut archive = PmtilesArchive::new(
         serde_json::json!({
             "name": "cliffs",
@@ -687,7 +686,7 @@ mod tests {
         ];
         let out = std::env::temp_dir().join("bloknote-vectile-test");
         std::fs::create_dir_all(&out).unwrap();
-        let size = write_region_archive(&out, "t", &cliffs).expect("archive");
+        let size = write_region_archive(&out, &cliffs).expect("archive");
         let bytes = std::fs::read(out.join("cliffs.pmtiles")).expect("archive file");
         assert!(size > 200, "archive suspiciously small: {size}");
         assert_eq!(size, bytes.len());
@@ -712,7 +711,7 @@ mod tests {
             let data = std::fs::read_to_string(&path).expect("regional cliffs.json");
             let data: crate::types::RegionCliffs = serde_json::from_str(&data).expect("parse");
             let out = std::path::Path::new("../../packages/climbing-data/build/world").join(region);
-            let size = write_region_archive(&out, &data.timestamp, &data.cliffs).expect("archive");
+            let size = write_region_archive(&out, &data.cliffs).expect("archive");
             println!("{region}: {} cliffs -> {} bytes", data.cliffs.len(), size);
         }
     }

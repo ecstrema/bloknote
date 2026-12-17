@@ -6,7 +6,7 @@ import type { OsmUser } from "./network/osm.svelte.js";
 
 /**
  * Cliffs and boulders mapped as OSM ways, drawn and edited on the map (issue #473). Their full
- * geometry with the node ids lives in the static cliffs.json files (issues #246, #473): the app
+ * geometry with the node ids travels in the cliff tile properties (issues #246, #616): the app
  * never downloads cliffs from the OSM API — the ways are only fetched there when an edit needs
  * their current versions, and for the changeset upload itself.
  */
@@ -17,7 +17,7 @@ export interface CliffWayGeometry {
   /** The nodes of the way, carrying lat/lon and the version needed for edits */
   nodes: OsmNode[];
   /**
-   * True when the copy was built from the static cliffs.json: it carries the geometry and the
+   * True when the copy was built from the static cliff tiles: it carries the geometry and the
    * node ids but no OSM versions, so an edit first fetches the way from the OSM API.
    */
   static?: boolean;
@@ -103,9 +103,9 @@ export function unregisterCreatedCliffWay(entry: CliffWayGeometry): void {
 }
 
 /**
- * Registers a working copy of a cliff way from the static cliffs.json data (issue #473): the
- * geometry and the node ids come from the downloaded file, so the way is drawn and selectable
- * offline. The copy carries no OSM versions: {@link ensureCliffWayVersioned} fetches them from
+ * Registers a working copy of a cliff way from the cliff tile properties (issues #473, #616): the
+ * geometry and the node ids travel in the tiles, so the way is drawn and selectable offline. The
+ * copy carries no OSM versions: {@link ensureCliffWayVersioned} fetches them from
  * the OSM API the first time the way is edited.
  */
 export function registerStaticCliffWay(key: string, point: CliffPoint): void {
@@ -179,7 +179,7 @@ export function fetchCliffWayGeometry(wayId: number): Promise<CliffWayGeometry |
 
 /**
  * Makes sure the working copy of a cliff way carries the current OSM versions, which an edit
- * needs: static copies (built from the cliffs.json download) fetch the way from the OSM API once,
+ * needs: static copies (built from the cliff tiles) fetch the way from the OSM API once,
  * the first time it is edited. Created ways and already fetched ones resolve immediately.
  */
 export async function ensureCliffWayVersioned(key: string): Promise<boolean> {

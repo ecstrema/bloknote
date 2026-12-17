@@ -1,42 +1,15 @@
 import type { RegionCliffs } from "@bloknote/common";
 import { getFeature, type OsmNode } from "osm-api";
 import type { OsmUser } from "./network/osm.svelte.js";
-import { apiUrl } from "./network/api-url.js";
-import { getParentSlugs } from "#lib/helpers/slug.js";
 import { SvelteMap } from "svelte/reactivity";
 
 /**
- * Cliffs of the mapped regions (issue #55). They are generated on the build and downloaded on
- * demand by the map at high zoom. They never reach the data tree or the sidebar: they only live
- * on the map, as a background the user can edit.
+ * Pending cliff edits and cliff points created on the map (issue #55). The untouched cliffs
+ * themselves come from the PMTiles vector tiles (issue #616): only the pending local edits live
+ * here. They never reach the data tree or the sidebar: they only live on the map, as a background
+ * the user can edit.
  */
 export type CliffPoint = RegionCliffs["cliffs"][number];
-
-const cache = new Map<string, Promise<RegionCliffs | undefined>>();
-
-/** Fetches the cliffs.json of one region from the static API, memoized (a 404 resolves to undefined) */
-function fetchRegionCliffs(region: string): Promise<RegionCliffs | undefined> {
-  let pending = cache.get(region);
-  if (!pending) {
-    pending = fetch(apiUrl(region, "cliffs.json"))
-      .then((res) => (res.ok ? res.json() : undefined))
-      .catch(() => undefined);
-    cache.set(region, pending);
-  }
-  return pending;
-}
-
-/**
- * Fetches the cliffs of the region containing `slug`. The cliffs file only exists at the region
- * directories holding climbing data, so the geographic ancestors are tried deepest first.
- */
-export async function getRegionCliffs(slug: string): Promise<RegionCliffs | undefined> {
-  for (const region of getParentSlugs(slug).reverse()) {
-    const cliffs = await fetchRegionCliffs(region);
-    if (cliffs) return cliffs;
-  }
-  return undefined;
-}
 
 /** Cliff nodes created on the map but not uploaded to OSM yet, by cliff slug (`cliff/n<temp id>`) */
 export const createdCliffs = new SvelteMap<string, OsmNode>();
@@ -85,13 +58,6 @@ export async function moveCliffNode(
   osmUser.markAsDirty(initial, slug, final);
 }
 
-/** Current position of a cliff point, taking the pending moves into account */
-export function cliffPosition(point: CliffPoint): { lon: number; lat: number } {
-  const pending = movedCliffs.get(`cliff/${point.id}`);
-  if (pending) return { lon: pending.final.lon, lat: pending.final.lat };
-  return { lon: point.lon, lat: point.lat };
-}
-
 /** True when the cliff node has pending local edits or was created locally */
 export function cliffIsPending(ref: string): boolean {
   return createdCliffs.has(`cliff/${ref}`) || movedCliffs.has(`cliff/${ref}`);
@@ -123,9 +89,8 @@ export function revertCliffNodeChange(osmUser: OsmUser, slug: string): void {
   else if (change.final) osmUser.markAsDirty(change.final, slug, undefined);
 }
 
-/** Clears the module caches and pending edits (tests only) */
+/** Clears the pending edits (tests only) */
 export function resetCliffsForTests() {
-  cache.clear();
   createdCliffs.clear();
   movedCliffs.clear();
   cliffEdits.revision++;
