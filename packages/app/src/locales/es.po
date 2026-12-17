@@ -167,12 +167,12 @@ msgstr "FeatureCollection"
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
-#: src/lib/components/location-map.svelte
 msgid "Feature"
 msgstr "Feature"
 
 #: src/lib/components/geo-heatmap.svelte
 #: src/lib/components/geo-heatmap.svelte
+#: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
@@ -674,6 +674,7 @@ msgstr "Borrar selección"
 msgid "Apply"
 msgstr "Aplicar"
 
+#: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
@@ -4281,9 +4282,8 @@ msgstr "Punto {0}"
 msgid "Points: {0} → {1}"
 msgstr "Puntos: {0} → {1}"
 
-#: src/lib/components/location-map.svelte
-msgid "Click or drag to add a point here"
-msgstr "Haz clic o arrastra para añadir un punto aquí"
+#~ msgid "Click or drag to add a point here"
+#~ msgstr "Haz clic o arrastra para añadir un punto aquí"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Unnamed cliff"
@@ -4631,9 +4631,8 @@ msgstr "Volver a la página de inicio"
 msgid "{0}. Add routes or sectors to them or to their parent sector, or move them inside an existing area — "
 msgstr "{0}. Añade vías o sectores a ellos o a su sector parent, o muévelos dentro de una zona existente — "
 
-#: src/lib/components/location-map.svelte
-msgid "Drag to move, click to select the node, right-click to remove"
-msgstr "Arrastra para mover, haz clic para seleccionar el nodo, clic derecho para eliminar"
+#~ msgid "Drag to move, click to select the node, right-click to remove"
+#~ msgstr "Arrastra para mover, haz clic para seleccionar el nodo, clic derecho para eliminar"
 
 #: src/lib/components/location-map.svelte
 msgid "Zoom in until the cliffs of the region are shown"
@@ -4737,9 +4736,8 @@ msgstr "Sin vías con nombre"
 msgid "Looking for scales for other styles?"
 msgstr "¿Buscas escalas para otros estilos?"
 
-#: src/lib/components/location-map.svelte
-msgid "Loading cliffs..."
-msgstr "Cargando paredes..."
+#~ msgid "Loading cliffs..."
+#~ msgstr "Cargando paredes..."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Removed from the list"

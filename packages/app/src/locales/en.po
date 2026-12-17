@@ -167,12 +167,12 @@ msgstr "FeatureCollection"
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
-#: src/lib/components/location-map.svelte
 msgid "Feature"
 msgstr "Feature"
 
 #: src/lib/components/geo-heatmap.svelte
 #: src/lib/components/geo-heatmap.svelte
+#: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
@@ -674,6 +674,7 @@ msgstr "Clear selection"
 msgid "Apply"
 msgstr "Apply"
 
+#: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
@@ -4274,9 +4275,8 @@ msgstr "{0} point"
 msgid "Points: {0} → {1}"
 msgstr "Points: {0} → {1}"
 
-#: src/lib/components/location-map.svelte
-msgid "Click or drag to add a point here"
-msgstr "Click or drag to add a point here"
+#~ msgid "Click or drag to add a point here"
+#~ msgstr "Click or drag to add a point here"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Unnamed cliff"
@@ -4624,9 +4624,8 @@ msgstr "Go back to the home page"
 msgid "{0}. Add routes or sectors to them or to their parent sector, or move them inside an existing area — "
 msgstr "{0}. Add routes or sectors to them or to their parent sector, or move them inside an existing area — "
 
-#: src/lib/components/location-map.svelte
-msgid "Drag to move, click to select the node, right-click to remove"
-msgstr "Drag to move, click to select the node, right-click to remove"
+#~ msgid "Drag to move, click to select the node, right-click to remove"
+#~ msgstr "Drag to move, click to select the node, right-click to remove"
 
 #: src/lib/components/location-map.svelte
 msgid "Zoom in until the cliffs of the region are shown"
@@ -4728,9 +4727,8 @@ msgstr "No named routes"
 msgid "Looking for scales for other styles?"
 msgstr "Looking for scales for other styles?"
 
-#: src/lib/components/location-map.svelte
-msgid "Loading cliffs..."
-msgstr "Loading cliffs..."
+#~ msgid "Loading cliffs..."
+#~ msgstr "Loading cliffs..."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Removed from the list"

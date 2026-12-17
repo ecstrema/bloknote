@@ -107,6 +107,12 @@ self.addEventListener("fetch", (event) => {
     const file = url.pathname.split("/").at(-1) ?? "";
     if (file === "download.json" || file === "download.ndjson" || file === "data-version.json") return;
     if (url.pathname.includes("/api/edit-map")) return; // the edit-map tool is online-only (issue #176)
+    // The cliff tile archives are whole files fetched through range requests (issue #616): the
+    // archive is cached whole, and the ranges are answered from the cached copy offline
+    if (file.endsWith(".pmtiles")) {
+      event.respondWith(handlePmtilesArchive(event.request, url.pathname));
+      return;
+    }
     event.respondWith(handleApiFile(event.request, url.pathname));
     return;
   }
@@ -199,6 +205,45 @@ async function handleApiFile(request: Request, pathname: string): Promise<Respon
     const cached = await cache.match(pathname);
     return cached ?? new Response(undefined, { status: 504, statusText: "api file fetch failed" });
   }
+}
+
+// The cliff tile archives (issue #616): PMTiles fetches them through range requests, so the
+// archive is cached whole on the first visit and every range is answered from the cached copy —
+// online and offline alike, which also keeps the responses consistent (the client pins the etag).
+async function handlePmtilesArchive(request: Request, pathname: string): Promise<Response> {
+  const cache = await caches.open(API_CACHE);
+  let full = await cache.match(pathname);
+  if (!full) {
+    try {
+      // Without a Range header: the plain GET stores the whole archive
+      const res = await safeFetch(new Request(pathname));
+      if (res.ok) {
+        await cache.put(pathname, res.clone());
+        full = res;
+      }
+    } catch {
+      // Offline and not cached yet: the cliffs simply stay hidden until a visit online
+    }
+  }
+  if (!full) return new Response(undefined, { status: 504, statusText: "archive fetch failed" });
+  const range = request.headers.get("range");
+  if (!range) return full.clone();
+  const buffer = await full.arrayBuffer();
+  const match = /bytes=(\d+)-(\d*)/.exec(range);
+  const start = match ? Number(match[1]) : 0;
+  const end = Math.min(match && match[2] ? Number(match[2]) : buffer.byteLength - 1, buffer.byteLength - 1);
+  if (start >= buffer.byteLength || start > end) {
+    return new Response(undefined, { status: 416, statusText: "range not satisfiable" });
+  }
+  const slice = buffer.slice(start, end + 1);
+  return new Response(slice, {
+    status: 206,
+    headers: {
+      "content-range": `bytes ${start}-${end}/${buffer.byteLength}`,
+      "content-length": String(end - start + 1),
+      ...(full.headers.get("etag") ? { etag: full.headers.get("etag")! } : {}),
+    },
+  });
 }
 
 // Content-hashed bundles never change: answered from the cache, downloaded only once

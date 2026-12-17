@@ -28,7 +28,8 @@ Overpass API (sport=climbing) + OSM replication diffs (issue #416)
     |-- world/download.json  (flat record of every feature, keyed by slug)
     |-- world/data-version.json (date-based version number (YYYYMMDD) and generation timestamp, used for client change detection and data age display)
     |-- world/diagnostics.json (generation diagnostics (issue #420): places outside every region, duplicate paths and roots without coordinates; read by the /diagnostics page of the app, which re-queries every impacted place from OSM on open)
-    |-- world/.../<region>/cliffs.json (natural=cliff points of the region; cliff ways carry their decimated line geometry so the map draws them as lines, thinned to a per-region coordinate budget; only written in regions holding climbing data; downloaded by the app at zoom 18+ on a selected crag, issue #55)
+    |-- world/.../<region>/cliffs.json (natural=cliff points of the region; cliff ways carry their decimated line geometry so the map draws them as lines, thinned to a per-region coordinate budget; only written in regions holding climbing data; superseded by cliffs.pmtiles for the map, kept as the editable-geometry reference, issue #55)
+    |-- world/.../<region>/cliffs.pmtiles (the same cliff data tiled into a PMTiles vector archive at zoom 14: the map fetches only the tiles of its viewport through HTTP range requests, and the tile properties carry the node ids and the exact decimated geometry so cliff ways stay editable from the tiles alone; written by the hand-rolled encoder in vectile.rs, issue #616)
     `-- osm-index/node-*.json   (sharded OSM node index for live OSM lookups; route parts are not indexed: an OSM id never resolves to a part)
 ```
 

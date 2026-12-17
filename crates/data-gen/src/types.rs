@@ -3,7 +3,7 @@
 //! byte-identically through generation.
 
 use std::collections::BTreeMap;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 pub type Obj = Map<String, Value>;
@@ -117,7 +117,7 @@ pub struct GeographicFolderElement {
 }
 
 /// One cliff of a region cliffs.json file (types.ts CliffPoint).
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct CliffPoint {
     pub id: String,
     pub lon: f64,
@@ -133,7 +133,7 @@ pub struct CliffPoint {
 }
 
 /// Content of the cliffs.json file of a region (types.ts RegionCliffs).
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub struct RegionCliffs {
     pub timestamp: String,
     pub cliffs: Vec<CliffPoint>,

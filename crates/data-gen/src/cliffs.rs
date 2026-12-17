@@ -612,6 +612,11 @@ pub fn write_cliff_files(scan: CliffScan, out_api_directory: &Path) -> Result<()
         }
         let json = serde_json::to_string(&data).expect("cliffs.json serialization failed");
         let _ = std::fs::write(&target, json);
+        // The tiled archive of the same data: the map fetches only the tiles of its viewport
+        // through range requests instead of the whole JSON (issue #616)
+        if let Err(error) = crate::vectile::write_region_archive(target.parent().unwrap(), &scan.timestamp, &data.cliffs) {
+            println!("warning: could not write the cliff tiles of {region}: {error}");
+        }
         written += 1;
     }
     println!("cliffs: {regions_with_cliffs} regions with cliffs, {written} files written, {} outside of every region", scan.outside);

@@ -24,6 +24,7 @@ const API_FILES = new Set([
   "data.json",
   "children.json",
   "cliffs.json",
+  "cliffs.pmtiles",
   "download.json",
   "download.ndjson",
   "data-version.json",
@@ -82,7 +83,32 @@ function climbingApi(): Plugin {
         const file = normalize(join(WORLD_DIR, pathname.slice(API_PREFIX.length)));
         if (!file.startsWith(WORLD_DIR) || !existsSync(file) || !statSync(file).isFile()) return next();
 
-        res.setHeader("content-type", basename(pathname).endsWith(".xml") ? "application/rss+xml" : "application/json");
+        // The cliff tile archives are fetched through range requests (issue #616): slice the
+        // response like the static host does, so the client-side PMTiles reader works in dev too
+        if (basename(pathname).endsWith(".pmtiles")) {
+          const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? "");
+          const size = statSync(file).size;
+          if (range) {
+            const start = Number(range[1]);
+            const end = Math.min(range[2] ? Number(range[2]) : size - 1, size - 1);
+            if (start >= size || start > end) {
+              res.writeHead(416, { "content-range": `bytes */${size}` });
+              res.end();
+              return;
+            }
+            res.writeHead(206, {
+              "content-range": `bytes ${start}-${end}/${size}`,
+              "content-length": String(end - start + 1),
+              "accept-ranges": "bytes",
+            });
+            createReadStream(file, { start, end }).pipe(res);
+            return;
+          }
+          res.setHeader("accept-ranges", "bytes");
+          res.setHeader("content-length", String(size));
+        } else {
+          res.setHeader("content-type", basename(pathname).endsWith(".xml") ? "application/rss+xml" : "application/json");
+        }
         createReadStream(file).pipe(res);
       });
     },

@@ -26,6 +26,7 @@ mod static_api;
 mod tests;
 mod types;
 mod util;
+mod vectile;
 mod world_points;
 
 use std::path::{Path, PathBuf};

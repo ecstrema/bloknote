@@ -28,7 +28,10 @@
     "layerchart": "catalog:",
     "marked": "catalog:",
     "opening_hours": "catalog:",
-    "osm-api": "catalog:"
+    "osm-api": "catalog:",
+    "pmtiles": "^4.5.0",
+    "terra-draw": "^1.41.0",
+    "terra-draw-maplibre-gl-adapter": "^1.5.0"
   },
   "devDependencies": {
     "@bloknote/common": "workspace:*",

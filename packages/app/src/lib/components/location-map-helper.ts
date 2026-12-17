@@ -43,9 +43,11 @@ export function sentCheckImage(dashed: boolean): { width: number; height: number
 /**
  * Cliffs (issue #55) are only downloaded and drawn when the user zooms deep into the region of
  * the selected crag: there are too many of them to show worldwide. Two zoom levels of margin
- * before they disappear keep the surroundings visible while editing (issue #536).
+ * before they disappear keep the surroundings visible while editing (issue #536). The cliffs
+ * travel as PMTiles vector tiles (issue #616): the tiles are fetched at zoom 14+ through range
+ * requests, and the map overzooms above.
  */
-export const CLIFFS_MIN_ZOOM = 16;
+export const CLIFFS_MIN_ZOOM = 14;
 
 /** Whether a feature is drawn as a clustered point marker (routes, empty areas/sectors, gyms) */
 export function isClusteredElement(feature: MapElementFeature): boolean {
@@ -86,6 +88,25 @@ export function deepestCommonParent(slugs: string[]): string | undefined {
     while (segments.length > 0 && !segments.every((segment, index) => segment === parts[index])) segments.pop();
   }
   return segments.length > 0 ? segments.join("/") : undefined;
+}
+
+/** Parses the "lon,lat;lon,lat;…" geometry of a cliff way tile property (issue #616) */
+export function parseCliffTileGeometry(value: string | undefined): [number, number][] | undefined {
+  if (!value) return undefined;
+  const coordinates = value.split(";").map((pair) => {
+    const [lon, lat] = pair.split(",");
+    return [Number(lon), Number(lat)] as [number, number];
+  });
+  const valid =
+    coordinates.length > 1 && coordinates.every(([lon, lat]) => Number.isFinite(lon) && Number.isFinite(lat));
+  return valid ? coordinates : undefined;
+}
+
+/** Parses the "id,id,…" node ids of a cliff way tile property (issue #616) */
+export function parseCliffTileNodes(value: string | undefined): number[] | undefined {
+  if (!value) return undefined;
+  const ids = value.split(",").map(Number).filter((id) => Number.isInteger(id) && id !== 0);
+  return ids.length > 1 ? ids : undefined;
 }
 
 export function featureToMapElement(
@@ -214,6 +235,10 @@ export const ELEMENT_TYPE_LAYERS: Record<string, string[]> = {
     "cliff-labels",
     "cliff-areas",
     "cliff-edit-nodes",
+    "cliff-tile-points",
+    "cliff-tile-ways",
+    "cliff-tile-ways-detached",
+    "cliff-tile-way-labels",
   ],
   sector: ["sectors-fill", "sectors-label"],
 };
@@ -407,6 +432,79 @@ export function cliffPopupHtml(props: { ref?: string; name?: string; pending?: b
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const DIMMED_OPACITY = ["case", ["boolean", ["get", "dimmed"], false], 0.2, 1] as any;
+
+export const TILE_CLIFF_LAYERS: LayerSpecification[] = [
+  {
+    // Untouched cliff points straight from the region's PMTiles archive (issue #616): the tiles
+    // carry the OSM state at the data build, pending edits are drawn by the GeoJSON sources above
+    id: "cliff-tile-points",
+    type: "circle",
+    source: "cliff-tiles",
+    "source-layer": "cliffs",
+    minzoom: CLIFFS_MIN_ZOOM,
+    filter: ["all", ["==", ["geometry-type"], "Point"], ["!", ["has", "nodes"]]],
+    paint: {
+      "circle-radius": 5,
+      "circle-color": "#78350f",
+      "circle-stroke-color": "#ffffff",
+      "circle-stroke-width": 1.5,
+    },
+  },
+  {
+    // Untouched cliff ways of the region archive, drawn as lines (issue #246). Attached ways (the
+    // members of a climbing area of the open place) draw solid; the filter is maintained at
+    // runtime together with the pending-edit hiding (issue #572)
+    id: "cliff-tile-ways",
+    type: "line",
+    source: "cliff-tiles",
+    "source-layer": "cliffs",
+    minzoom: CLIFFS_MIN_ZOOM,
+    filter: ["all", ["==", ["geometry-type"], "LineString"], ["!=", ["get", "detached"], true]],
+    paint: {
+      "line-color": "#78350f",
+      "line-width": 2.5,
+      "line-opacity": DIMMED_OPACITY,
+    },
+  },
+  {
+    // Cliff ways that are no member of a climbing area of the open place: dashed (issue #572)
+    id: "cliff-tile-ways-detached",
+    type: "line",
+    source: "cliff-tiles",
+    "source-layer": "cliffs",
+    minzoom: CLIFFS_MIN_ZOOM,
+    filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "detached"], true]],
+    paint: {
+      "line-color": "#78350f",
+      "line-width": 2.5,
+      "line-dasharray": [2, 2],
+      "line-opacity": DIMMED_OPACITY,
+    },
+  },
+  {
+    // Names of the untouched cliff ways, placed along the line (issue #246)
+    id: "cliff-tile-way-labels",
+    type: "symbol",
+    source: "cliff-tiles",
+    "source-layer": "cliffs",
+    minzoom: 15,
+    filter: ["==", ["geometry-type"], "LineString"],
+    layout: {
+      "symbol-placement": "line",
+      "text-field": ["get", "name"],
+      "text-size": 10,
+      "text-offset": [0, -0.6],
+      "text-optional": true,
+      "text-allow-overlap": false,
+    },
+    paint: {
+      "text-color": "#78350f",
+      "text-halo-color": "#ffffff",
+      "text-halo-width": 1.5,
+      "text-opacity": DIMMED_OPACITY,
+    },
+  },
+]
 
 export const CLIMBING_LAYERS: LayerSpecification[] = [
   {
