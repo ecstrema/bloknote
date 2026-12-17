@@ -251,6 +251,8 @@
     }));
     searching = false;
     searched = true;
+    // A single match is unambiguous: select it without a click (issue #613)
+    if (results.length === 1) void selectPlace(results[0]!.slug);
   }
 
   async function selectPlace(slug: string) {
@@ -467,14 +469,14 @@
   <section class="border-t py-6">
     <h2 class="font-medium">Images available offline</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Pick a region to cache the Wikimedia Commons images of all its climbs. Downloaded
-      images are kept on the device and shown even without a connection.
+      Search for a country or a region to cache the Wikimedia Commons images of all its
+      climbs. Downloaded images are kept on the device and shown even without a connection.
     </p>
 
     <div class="mt-4 flex max-w-md items-center gap-2">
       <Input
-        placeholder="Search a place…"
-        aria-label="Search a place"
+        placeholder="Search a country or region…"
+        aria-label="Search a country or region"
         bind:value={query}
         onkeydown={(event) => {
           if (event.key === "Enter") void searchPlaces();
@@ -487,7 +489,7 @@
         The climbing dataset is not downloaded yet: download it from the sidebar first to pick places here.
       </p>
     {:else if searched && results.length === 0}
-      <p class="mt-2 text-sm text-muted-foreground">No place matches.</p>
+      <p class="mt-2 text-sm text-muted-foreground">No country or region matches.</p>
     {/if}
     {#if results.length > 0}
       <ul class="mt-3 flex max-w-md flex-col gap-1">
