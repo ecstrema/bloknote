@@ -35,6 +35,7 @@
     applyElementTypeVisibility,
     cliffPopupHtml,
     clusterPieCounts,
+    deepestCommonParent,
     featureToMapElement,
     formatPopupHtml,
     isClusteredElement,
@@ -877,19 +878,8 @@
     previewHideTimer = setTimeout(() => hideClusterPreview(), 300);
   }
 
-  /** Deepest common ancestor of the slugs: the place all the clustered elements live in */
-  function deepestCommonParent(slugs: string[]): string | undefined {
-    const segments = slugs[0]!.split("/");
-    for (const slug of slugs.slice(1)) {
-      const parts = slug.split("/");
-      while (segments.length > 0 && !segments.every((segment, index) => segment === parts[index])) segments.pop();
-    }
-    segments.pop();
-    return segments.length > 0 ? segments.join("/") : undefined;
-  }
-
   /** Clicking the preview navigates to the corresponding element, or to the deepest parent of
-   * all the clustered elements when there is no single one (issue #532) */
+   * all the clustered elements when there is no single one (issue #532, #615) */
   function openClusterTarget() {
     const slugs = clusterPreview?.slugs ?? [];
     hideClusterPreview();

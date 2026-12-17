@@ -78,6 +78,16 @@ export function orderedWayCoordinates(
   return (way.nodes ?? []).flatMap((id) => (nodes.has(id) ? [nodes.get(id)!] : []));
 }
 
+/** Deepest common ancestor of the slugs: the place all the clustered elements live in */
+export function deepestCommonParent(slugs: string[]): string | undefined {
+  const segments = slugs[0]!.split("/");
+  for (const slug of slugs.slice(1)) {
+    const parts = slug.split("/");
+    while (segments.length > 0 && !segments.every((segment, index) => segment === parts[index])) segments.pop();
+  }
+  return segments.length > 0 ? segments.join("/") : undefined;
+}
+
 export function featureToMapElement(
   slug: string,
   feature: OsmFeature,

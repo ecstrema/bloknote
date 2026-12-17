@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CLIMBING_LAYERS,
+  deepestCommonParent,
   featureToMapElement,
   orderedWayCoordinates,
   partitionMapElements,
@@ -10,6 +11,28 @@ import type { OsmFeature } from "osm-api";
 import type { MapElementFeature } from "#lib/data/db/types.js";
 
 describe("location-map-helper", () => {
+  it("finds the deepest common parent of clustered slugs (issue #615)", () => {
+    // All the clustered elements of one sector: the sector itself is the target, not its parent
+    expect(
+      deepestCommonParent([
+        "europe/spain/andalucia/malaga/el-chorro/escaleras/serena/la-trifulca",
+        "europe/spain/andalucia/malaga/el-chorro/escaleras/serena/cervecita-fresquita",
+        "europe/spain/andalucia/malaga/el-chorro/escaleras/el-rinconcito-yeye/spanish-bomba",
+      ]),
+    ).toBe("europe/spain/andalucia/malaga/el-chorro/escaleras");
+    // Elements spanning two sectors of the same crag meet at the crag
+    expect(
+      deepestCommonParent([
+        "europe/spain/andalucia/malaga/el-chorro/escaleras/serena/la-trifulca",
+        "europe/spain/andalucia/malaga/el-chorro/desplomilandia/el-cable/una-ruta",
+      ]),
+    ).toBe("europe/spain/andalucia/malaga/el-chorro");
+    // A single slug is itself (the caller handles this case, but the helper agrees)
+    expect(deepestCommonParent(["europe/spain/andalucia/malaga/el-chorro"])).toBe(
+      "europe/spain/andalucia/malaga/el-chorro",
+    );
+  });
+
   it("converts cliff feature to map element with cliff path styling", () => {
     const cliffNode = {
       type: "node",
