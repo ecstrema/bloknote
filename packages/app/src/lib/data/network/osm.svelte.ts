@@ -87,15 +87,16 @@ export function orderCreatedForDiffUpload(features: OsmFeature[]): OsmFeature[] 
       }));
 
   const result: OsmFeature[] = [];
-  const pending = [...features];
+  let pending = [...features];
   while (pending.length > 0) {
     // One pass emits every element whose references are satisfied, then repeats for the rest
     const ready = pending.filter((f) => !blocked(f));
     if (ready.length === 0) break;
+    const readySet = new Set(ready);
+    pending = pending.filter((f) => !readySet.has(f));
     for (const feature of ready) {
       result.push(feature);
       emitted.add(identifier(feature));
-      pending.splice(pending.indexOf(feature), 1);
     }
   }
   return [...result, ...pending];
@@ -168,7 +169,6 @@ export class OsmUser {
   changes: FeatureChanges = new SvelteMap();
 
   // TODO: we might want to stage some changes so the user can choose which changes to submit at a time.
-  // #stagedChanges: Set<OsmIdentifier> = new SvelteSet();
 
   submitting: false | UploadProgress = $state(false);
   /** Reactive revision incremented after local database mirrors finish, so derived data refreshes after edits. */
@@ -178,8 +178,6 @@ export class OsmUser {
   refreshedFeatureStates: Record<OsmIdentifier, RefreshedFeature | "pending"> = $state({});
 
   constructor() {
-    // In theory, we would need to clean up the effect when the component is destroyed, but since this is a singleton it will live for the lifetime of the app, so we don't need to clean it up. If we ever make this a non-singleton, we should add a cleanup function here.
-    // const cleanup = $effect,root(() => {
     $effect.root(() => {
       this.loggedIn = isLoggedIn();
 
@@ -192,20 +190,6 @@ export class OsmUser {
           if (event.key === PENDING_EDITS_KEY) this.#restorePersistedChanges();
         });
       }
-
-      // // See note on beforeunload on mdn: https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event#usage_notes
-      // // > In Firefox, beforeunload is not compatible with the back/forward cache (bfcache):
-      // // > that is, Firefox will not place pages in the bfcache if they have beforeunload listeners, and this is bad for performance.
-      // // Should we just add a beforeunload in chrome?
-      // // Actually, it looks like the right answer is another event, called visibilityChange, which should be used to save the current edits
-      //     const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
-      //       if (this.hasChanges() || this.submitting) {
-      //         event.preventDefault();
-      //         event.returnValue = "";
-      //       }
-      //     };
-      //     window.addEventListener("beforeunload", warnBeforeLeaving);
-      //     return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
     });
   }
 
@@ -475,7 +459,6 @@ export class OsmUser {
     const { changeset, mapIdToCreatedFeature, mapIdToModifiedFeature } = this.#buildOsmChangeset(only);
 
     try {
-      console.log("Submitting changeset to OSM", changeset);
       const result = await uploadChangeset(
         {
           comment: comment || "Edit from Bloknote",
