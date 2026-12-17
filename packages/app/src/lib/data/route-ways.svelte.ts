@@ -76,6 +76,9 @@ async function getNodes(ids: number[]): Promise<OsmNode[]> {
 /** Way nodes dragged to a new position, pending upload with the next changeset, by node id */
 export const movedWayNodes = new SvelteMap<number, { initial: OsmNode; final: OsmNode }>();
 
+/** Bumped on every pending move: the map effects redraw the way sources from this */
+export const routeWayEdits = $state({ revision: 0 });
+
 /**
  * Records a move of a route way node as a pending OSM edit (issue #375): it flows through the
  * regular changeset submission, like the cliff node moves (issue #55).
@@ -89,5 +92,6 @@ export function moveWayNode(
   const initial = pending?.initial ?? node;
   const final = { ...(pending?.final ?? node), lat: position.lat, lon: position.lon };
   movedWayNodes.set(node.id, { initial, final });
+  routeWayEdits.revision++;
   osmUser.markAsDirty(initial, `way-node/n${node.id}`, final);
 }

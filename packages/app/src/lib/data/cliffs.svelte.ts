@@ -45,6 +45,12 @@ export const createdCliffs = new SvelteMap<string, OsmNode>();
 export const movedCliffs = new SvelteMap<string, { initial: OsmNode; final: OsmNode }>();
 
 /**
+ * Bumped on every change of the pending cliff edits: the map effects redraw from this, since
+ * SvelteMap values are not deeply reactive and the pending nodes mutate in place.
+ */
+export const cliffEdits = $state({ revision: 0 });
+
+/**
  * Records a move of a cliff node as a pending OSM edit. The current node is fetched from the OSM
  * API (the static cliffs files carry no version), then marked dirty under a `cliff/` slug: the
  * pending edit then flows through the regular changeset submission.
@@ -61,6 +67,7 @@ export async function moveCliffNode(
   if (pending) {
     const final = { ...pending.final, lat: position.lat, lon: position.lon };
     movedCliffs.set(slug, { ...pending, final });
+    cliffEdits.revision++;
     osmUser.markAsDirty(pending.initial, slug, final);
     return;
   }
@@ -74,6 +81,7 @@ export async function moveCliffNode(
   if (!initial) return;
   const final = { ...initial, lat: position.lat, lon: position.lon };
   movedCliffs.set(slug, { initial, final });
+  cliffEdits.revision++;
   osmUser.markAsDirty(initial, slug, final);
 }
 
@@ -98,12 +106,14 @@ export function revertCliffNodeChange(osmUser: OsmUser, slug: string): void {
   const created = createdCliffs.get(slug);
   if (created) {
     createdCliffs.delete(slug);
+    cliffEdits.revision++;
     osmUser.markAsDirty(created, slug, undefined);
     return;
   }
   const moved = movedCliffs.get(slug);
   if (moved) {
     movedCliffs.delete(slug);
+    cliffEdits.revision++;
     osmUser.markAsDirty(moved.final, slug, moved.initial);
     return;
   }
@@ -118,4 +128,5 @@ export function resetCliffsForTests() {
   cache.clear();
   createdCliffs.clear();
   movedCliffs.clear();
+  cliffEdits.revision++;
 }

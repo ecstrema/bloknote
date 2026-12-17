@@ -32,6 +32,12 @@ export const editedCliffWays = new SvelteMap<string, CliffWayGeometry>();
 /** Cliff way nodes dragged to a new position, pending upload with the next changeset, by node id */
 export const movedCliffWayNodes = new SvelteMap<number, { initial: OsmNode; final: OsmNode }>();
 
+/**
+ * Bumped on every change of the working copies and pending way-node moves: the map effects redraw
+ * from this, since SvelteMap values are not deeply reactive and the copies mutate in place.
+ */
+export const cliffWayEdits = $state({ revision: 0 });
+
 /** Node id -> slug of the created way holding it, so its changes can be reverted as a group */
 const createdWayByNodeId = new Map<number, string>();
 
@@ -77,6 +83,7 @@ export function cliffWayId(key: string): number | undefined {
 export function registerCreatedCliffWay(entry: CliffWayGeometry): string {
   const key = cliffWayKey(entry.way);
   createdCliffWays.set(key, entry);
+  cliffWayEdits.revision++;
   for (const node of entry.nodes) {
     // Only the locally created nodes belong to this way's revert group: a way split from an
     // existing one also references nodes that already exist in OSM (issue #536)
@@ -89,6 +96,7 @@ export function registerCreatedCliffWay(entry: CliffWayGeometry): string {
 export function unregisterCreatedCliffWay(entry: CliffWayGeometry): void {
   const key = cliffWayKey(entry.way);
   createdCliffWays.delete(key);
+  cliffWayEdits.revision++;
   for (const node of entry.nodes) {
     if (createdWayByNodeId.get(node.id) === key) createdWayByNodeId.delete(node.id);
   }
@@ -131,6 +139,7 @@ export function registerStaticCliffWay(key: string, point: CliffPoint): void {
   // The static geometry is the revert baseline: it matches the OSM state of the last data build
   initialCliffWays.set(key, { way: { ...way, nodes: [...way.nodes] }, nodes: nodes.map((node) => ({ ...node })) });
   editedCliffWays.set(key, { way, nodes, static: true });
+  cliffWayEdits.revision++;
 }
 
 /** Fetches a cliff way with its full node geometry from the OSM API, memoized per way */
@@ -154,6 +163,7 @@ export function fetchCliffWayGeometry(wayId: number): Promise<CliffWayGeometry |
           }
           // A static copy is upgraded in place: it gains the current OSM versions
           editedCliffWays.set(key, { way, nodes: ordered });
+          cliffWayEdits.revision++;
         }
         return editedCliffWays.get(key);
       } catch {
@@ -209,6 +219,7 @@ export function moveCliffWayNode(osmUser: OsmUser, key: string, node: OsmNode, p
     // Node of a locally created way: the pending creation itself carries the new position
     node.lat = position.lat;
     node.lon = position.lon;
+    cliffWayEdits.revision++;
     osmUser.markAsDirty(undefined, cliffNodeKey(key, node.id), node);
     return;
   }
@@ -216,6 +227,7 @@ export function moveCliffWayNode(osmUser: OsmUser, key: string, node: OsmNode, p
   const initial = pending?.initial ?? node;
   const final = { ...(pending?.final ?? node), lat: position.lat, lon: position.lon };
   movedCliffWayNodes.set(node.id, { initial, final });
+  cliffWayEdits.revision++;
   osmUser.markAsDirty(initial, cliffNodeKey(key, node.id), final);
 }
 
@@ -247,6 +259,7 @@ export function insertCliffWayPoint(
   const at = Math.max(0, Math.min(index, entry.way.nodes.length));
   entry.way.nodes = [...entry.way.nodes.slice(0, at), node.id, ...entry.way.nodes.slice(at)];
   entry.nodes = [...entry.nodes, node];
+  cliffWayEdits.revision++;
   osmUser.markAsDirty(undefined, cliffNodeKey(key, node.id), node);
   const initialWay = createdCliffWays.has(key) ? undefined : initialCliffWays.get(key)?.way;
   osmUser.markAsDirty(initialWay, key, entry.way);
@@ -269,6 +282,7 @@ export function deleteCliffWayPoint(osmUser: OsmUser, key: string, nodeId: numbe
   entry.way.nodes = closed ? [...ids, ids[0]!] : ids;
   const removed = entry.nodes.find((node) => node.id === nodeId);
   entry.nodes = entry.nodes.filter((node) => node.id !== nodeId);
+  cliffWayEdits.revision++;
   if (removed && removed.id < 0) {
     // Cancel the pending creation of a locally added point, like the whole-way revert does
     const nodeChange = osmUser.changes.get(cliffNodeKey(key, removed.id));
@@ -312,6 +326,7 @@ export function revertCliffWayChange(osmUser: OsmUser, key: string): void {
     const pending = movedCliffWayNodes.get(nodeId);
     if (pending) {
       movedCliffWayNodes.delete(nodeId);
+      cliffWayEdits.revision++;
       osmUser.markAsDirty(pending.final, cliffNodeKey(key, nodeId), pending.initial);
     }
   }
@@ -320,6 +335,7 @@ export function revertCliffWayChange(osmUser: OsmUser, key: string): void {
   if (entry && initial) {
     entry.way.nodes = [...initial.way.nodes];
     entry.nodes = initial.nodes.map((node) => ({ ...node }));
+    cliffWayEdits.revision++;
     if (osmUser.changes.has(key)) osmUser.markAsDirty(initial.way, key, entry.way);
   } else if (way && osmUser.changes.has(key)) {
     const final = change?.final ?? way;
@@ -369,6 +385,7 @@ export function splitCliffWayAtNode(osmUser: OsmUser, key: string, nodeId: numbe
     nodes: [duplicate, ...entry.nodes.filter((node) => secondIds.includes(node.id) && node.id !== duplicate.id)],
   };
   entry.nodes = entry.nodes.filter((node) => !secondIds.includes(node.id) || node.id === nodeId);
+  cliffWayEdits.revision++;
 
   const newKey = registerCreatedCliffWay(newEntry);
   for (const node of movedCreatedNodes) {
@@ -431,6 +448,7 @@ export function changeCliffWayKind(osmUser: OsmUser, key: string, kind: CliffWay
     }
   }
   const initialWay = createdCliffWays.has(newKey) ? undefined : initialCliffWays.get(newKey)?.way;
+  cliffWayEdits.revision++;
   osmUser.markAsDirty(initialWay, newKey, way);
   return newKey;
 }
@@ -443,6 +461,7 @@ export function resetCliffWaysForTests() {
   createdWayByNodeId.clear();
   geometryCache.clear();
   initialCliffWays.clear();
+  cliffWayEdits.revision++;
 }
 
 
