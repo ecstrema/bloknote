@@ -88,11 +88,13 @@
 
   const maxTotal = $derived(statTotalMax());
 
-  /** Logarithmic width share (issue #682): a 10x bigger child gets a visibly wider bar, not 10x wider */
+  /** Logarithmic width share (issue #682): a 10x bigger child gets a visibly wider bar, not 10x wider.
+   * Pure log(total)/log(max) without a +1 shift, so the difference between bars stays pronounced
+   * (a count of 10 is exactly half the width of 100, a third of 1000). */
   const logWidthShare = $derived.by(() => {
     const total = bars?.total ?? 0;
     if (total === 0 || maxTotal <= 0) return 100;
-    return Math.max((Math.log10(1 + total) / Math.log10(1 + maxTotal)) * 100, 4);
+    return Math.max((Math.log(total) / Math.log(maxTotal)) * 100, 4);
   });
 
   // Fixed shared axis (issue #502): grades are aggregated into the same reference-rank bands for
