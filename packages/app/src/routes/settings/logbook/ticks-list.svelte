@@ -422,6 +422,11 @@
     /** Full slug path; absent for the invisible root and the unlinked bucket */
     slug?: string;
     name: string;
+    /**
+     * Slugs of every place whose name composes this node's name: merged single-chain rows
+     * concatenate several names, and all of them need their resolution (issue #669)
+     */
+    pathSlugs?: string[];
     /** Shown under the summary, explaining what the node groups (the unlinked bucket) */
     description?: string;
     /** Shows the "Update data" action under the description (the unlinked bucket) */
@@ -440,7 +445,13 @@
     let current = node;
     while (current.slug && current.ticks.length === 0 && current.children.length === 1 && current.children[0]!.slug) {
       const child = current.children[0]!;
-      current = { ...child, name: `${current.name} / ${child.name}` };
+      const currentSlug = current.slug;
+      const childSlug = child.slug;
+      current = {
+        ...child,
+        name: `${current.name} / ${child.name}`,
+        pathSlugs: [...(current.pathSlugs ?? [currentSlug!]), ...(child.pathSlugs ?? [childSlug!])],
+      };
     }
     return { ...current, children: current.children.map(mergeSingles) };
   }
@@ -536,6 +547,11 @@
     if (sort !== "places" || !localDb.ready) return;
     const slugs = new Set<string>();
     const walk = (node: PlaceNode) => {
+      // A merged row composes several place names: every slug along its chain needs its
+      // resolution, not only the deepest one (issue #669)
+      for (const slug of node.pathSlugs ?? []) {
+        if (placeNames[slug] === undefined) slugs.add(slug);
+      }
       if (node.slug && placeNames[node.slug] === undefined) slugs.add(node.slug);
       node.children.forEach(walk);
     };
@@ -946,19 +962,17 @@
       </div>
 
       {#if !tick.subject}
-        <p class="text-xs text-muted-foreground">
-          Not on OpenStreetMap{tick.locationHint?.length ? ` · ${tick.locationHint.join(" > ")}` : ""}
-        </p>
-
-        {#if linked.length > 0}
-          {@render osmRelink()}
-        {:else}
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span>Not on OpenStreetMap{tick.locationHint?.length ? ` · ${tick.locationHint.join(" > ")}` : ""}</span>
+          {#if linked.length === 0}
             <Button size="xs" variant="outline" onclick={() => (addOsmTick = tick)}>
               <span class="icon-[lucide--map-pin-plus] shrink-0 size-4"></span>
               Add to OSM
             </Button>
-          </div>
+          {/if}
+        </div>
+        {#if linked.length > 0}
+          {@render osmRelink()}
         {/if}
       {:else if !info?.slug}
         {#if info?.deleted}

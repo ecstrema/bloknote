@@ -5567,3 +5567,7 @@ msgstr ""
 #: src/lib/components/diagnostics-panel.svelte
 msgid "Could not load the route way to apply this fix."
 msgstr ""
+
+#: src/routes/settings/logbook/+page.svelte
+msgid "Loading your logbook"
+msgstr ""

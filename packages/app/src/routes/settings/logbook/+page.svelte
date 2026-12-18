@@ -7,6 +7,7 @@
   import TicksList from "./ticks-list.svelte";
   import RemoteLogbook from "./remote-logbook.svelte";
   import LogbookUserSearch from "./logbook-user-search.svelte";
+  import Loader from "#components/ui/loader.svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import {
@@ -49,7 +50,13 @@
 {#if remoteDid}
   <RemoteLogbook did={remoteDid} />
 {:else}
-  {#if !atproto.configured}
+  {#if atproto.initializing && atproto.session}
+    <!-- The session is restoring: a locally cached session may still connect, so showing the login
+         form here would flash "not logged in" for logged-in users while the ticks hydrate (issue #668) -->
+    <section class="flex justify-center border-t py-10" aria-label="Loading your logbook">
+      <Loader class="h-24" />
+    </section>
+  {:else if !atproto.configured}
     <!-- Not connected (issue #263): the same Atmosphere login form as the account page. The
          locally cached logs still show below: the session restore can hang or fail after an app
          update (issue #548), and the logs must not disappear behind the login form. -->
