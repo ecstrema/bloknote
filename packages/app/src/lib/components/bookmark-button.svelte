@@ -4,6 +4,7 @@
   import { Button } from "#components/ui/button/index.js";
   import * as Dialog from "#components/ui/dialog/index.js";
   import * as Popover from "#components/ui/popover/index.js";
+  import { Checkbox } from "#components/ui/checkbox/index.js";
   import Input from "#components/ui/input/input.svelte";
   import { atproto } from "#lib/data/network/atproto.svelte.js";
   import { loginPrompt } from "#lib/data/login-prompt.svelte.js";
@@ -126,19 +127,28 @@
           <p class="text-xs text-destructive">{error}</p>
         {/if}
 
-        <!-- Named bookmark lists (issue #382): pick which ones include this climb. A bookmark is
-             standalone by default: the empty state says it is in no list yet (issue #489) -->
+        <!-- Named bookmark lists (issue #382): pick which ones include this climb, with a visible
+             checkbox per list (issue #667). Items are referenced by OSM id: each list record embeds
+             {type, id} refs, not the record ids of the ticks. The plain bookmark itself acts as the
+             "default" list: a climb is ticked there whenever it is bookmarked. -->
         <div class="flex flex-col">
+          <label
+            class={`flex w-full items-center gap-2 rounded px-1 py-0.5 text-start text-sm hover:bg-muted/50 ${busy ? "pointer-events-none opacity-50" : ""}`}
+          >
+            <Checkbox checked={starred} disabled={busy} onCheckedChange={() => void toggleStar()} />
+            <span class="min-w-0 truncate">Default</span>
+          </label>
           {#each atproto.lists as list (list.uri ?? list.createdAt ?? list.name)}
-            <button
-              type="button"
-              class="flex w-full items-center gap-2 rounded px-1 py-0.5 text-start text-sm hover:bg-muted/50"
-              disabled={busy || !list.uri}
-              onclick={() => list.uri && void toggleList(list.uri, !listContains(list))}
+            <label
+              class={`flex w-full items-center gap-2 rounded px-1 py-0.5 text-start text-sm hover:bg-muted/50 ${busy || !list.uri ? "pointer-events-none opacity-50" : ""}`}
             >
-              <span class="icon-[lucide--check] shrink-0 size-3.5" class:invisible={!listContains(list)}></span>
+              <Checkbox
+                checked={listContains(list)}
+                disabled={busy || !list.uri}
+                onCheckedChange={(checked) => list.uri && void toggleList(list.uri, checked)}
+              />
               <span class="min-w-0 truncate">{list.name}</span>
-            </button>
+            </label>
           {/each}
           {#if !atproto.lists.some((l) => listContains(l))}
             <p class="px-1 py-0.5 text-xs text-muted-foreground">Not part of a list yet.</p>
