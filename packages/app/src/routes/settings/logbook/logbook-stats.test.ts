@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LogbookTickDatum } from "./logbook-stats.js";
 import {
   calendarDays,
+  calendarYears,
   distanceStats,
   longestStreak,
   sendPoints,
@@ -18,14 +19,23 @@ function datum(id: number, date: string, options: Partial<LogbookTickDatum> = {}
 }
 
 describe("logbook stats", () => {
-  it("computes calendar days and weekday counts", () => {
+  it("computes calendar days per year and weekday counts (issue #674)", () => {
     const data = [datum(1, "2026-12-01"), datum(2, "2026-12-01"), datum(3, "2026-12-02")];
-    const calendar = calendarDays(data, new Date("2026-12-02T00:00:00Z"));
-    // The window spans the earliest log to today, aligned on whole weeks (issue #627)
-    expect(calendar.at(-1)).toMatchObject({ key: "2026-12-02", count: 1 });
-    expect(calendar[0]!.key).toBe("2026-11-30");
-    expect(calendar).toHaveLength(3);
+    const calendar = calendarDays(data, 2026);
+    // One year at a time: the whole calendar year, aligned on whole weeks (Mondays). January 1st
+    // 2026 is a Thursday, so the grid starts on Dec 29th 2025, and the last week is partial.
+    expect(calendar[0]!.key).toBe("2025-12-29");
+    expect(calendar.at(-1)!.key).toBe("2026-12-31");
+    expect(calendar).toHaveLength(368);
+    expect(calendar.find((day) => day.key === "2026-12-01")).toMatchObject({ count: 2 });
+    expect(calendar.find((day) => day.key === "2026-12-02")).toMatchObject({ count: 1 });
     expect(weekdayCounts(data)[1]?.count).toBe(2);
+  });
+
+  it("offers every logged year plus the current one, newest first (issue #674)", () => {
+    const data = [datum(1, "2024-07-14"), datum(2, "2026-12-01")];
+    expect(calendarYears(data, new Date("2026-12-02T00:00:00Z"))).toEqual([2026, 2024]);
+    expect(calendarYears([], new Date("2026-12-02T00:00:00Z"))).toEqual([2026]);
   });
 
   it("counts distance for sends and unique routes without lengths", () => {

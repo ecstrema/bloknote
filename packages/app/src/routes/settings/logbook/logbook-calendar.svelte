@@ -2,8 +2,9 @@
   import { Chart, Layer, Line, Rect, Text } from "layerchart/svg";
   import { scaleBand } from "d3-scale";
   import type { LogbookTickDatum } from "./logbook-stats.js";
-  import { ascentColor, calendarDays } from "./logbook-stats.js";
+  import { ascentColor, calendarDays, calendarYears } from "./logbook-stats.js";
   import { hideChartTooltip, showChartTooltip } from "#components/charts/chart-tooltip-shared.svelte.js";
+  import { Select } from "#components/ui/select/index.js";
 
   let {
     data,
@@ -22,34 +23,41 @@
   } = $props();
 
   // -------------------------------------------------------------------------------------------
-  // All years, scrolled instead of squished (issue #627): the cells keep a fixed size and the
-  // chart scrolls horizontally, so the viewport never shrinks the squares. The day count stays
-  // bounded by the logbook itself.
+  // One year at a time (issue #674): a year select picks the calendar year to show, defaulting
+  // to the latest year with logs, so the cells keep a fixed readable size. The day count stays
+  // bounded by the year itself.
   // -------------------------------------------------------------------------------------------
   const CELL = 13;
   const GAP = 3;
   const STEP = CELL + GAP;
-  /** Space above the grid for the month separator labels (issue #627) */
+  /** Space above the grid for the month separator labels */
   const LABEL_SPACE = 26;
 
-  const days = $derived(calendarDays(data, new Date()));
+  const years = $derived(calendarYears(data));
+  /** The picked year, falling back to the latest one with logs (the current year always exists) */
+  let pickedYear = $state<string>();
+  const year = $derived.by(() => {
+    const picked = pickedYear !== undefined ? Number(pickedYear) : undefined;
+    if (picked !== undefined && years.includes(picked)) return picked;
+    return years[0] ?? new Date().getUTCFullYear();
+  });
+
+  const days = $derived(calendarDays(data, year));
   const max = $derived(Math.max(1, ...days.map((day) => day.count)));
   const weeks = $derived([...new Set(days.map((day) => day.week))]);
   const chartWidth = $derived(weeks.length * STEP + 6);
   const chartHeight = $derived(LABEL_SPACE + 7 * STEP + 8);
 
-  /** The month separators: the week holding each month's first day, with a zigzag label (issue #627) */
+  /** The month separators: the week holding each month's first day, with its name on top */
   const monthMarks = $derived.by(() => {
     const format = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
-    const marks: { week: number; label: string; index: number }[] = [];
+    const marks: { week: number; label: string }[] = [];
     const seen = new Set<string>();
     for (const day of days) {
       const monthKey = day.key.slice(0, 7);
       if (seen.has(monthKey)) continue;
       seen.add(monthKey);
-      const label =
-        day.key.slice(5, 7) === "01" ? day.key.slice(0, 4) : format.format(new Date(`${day.key}T00:00:00Z`));
-      marks.push({ week: day.week, label, index: marks.length });
+      marks.push({ week: day.week, label: format.format(new Date(`${day.key}T00:00:00Z`)) });
     }
     return marks;
   });
@@ -147,9 +155,14 @@
         </span>
       {/each}
     {:else}
-      Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year.
+      Darker squares mean more logs. Drag to select a date range.
     {/if}
   </p>
+  <Select aria-label="Activity year" class="h-7 w-auto shrink-0 text-xs" bind:value={pickedYear}>
+    {#each years as option (option)}
+      <option value={String(option)}>{option}</option>
+    {/each}
+  </Select>
 </div>
 <div class="w-full overflow-x-auto pb-1" use:clearHoverOnLeave>
   {#if days.length > 0}
@@ -166,10 +179,9 @@
       padding={{ top: 4, right: 6, bottom: 4, left: 0 }}
     >
     {#snippet children({ context })}
-      <Layer role="img" aria-label="Climbing activity over every logged year">
-        {#each monthMarks as mark (mark.index)}
-          <!-- Month separators with the month indicated at the top of the line, alternating
-               between two label rows so neighbouring labels never collide (issue #627) -->
+      <Layer role="img" aria-label="Climbing activity in {year}">
+        {#each monthMarks as mark (mark.week)}
+          <!-- Month separators with the month name at the top of the line -->
           <Line
             x1={context.xScale(mark.week)}
             x2={context.xScale(mark.week)}
@@ -180,7 +192,7 @@
           />
           <Text
             x={(context.xScale(mark.week) ?? 0) + 1}
-            y={mark.index % 2 === 0 ? LABEL_SPACE - 8 : LABEL_SPACE - 19}
+            y={LABEL_SPACE - 8}
             font-size={9}
             fill="var(--color-muted-foreground)"
           >

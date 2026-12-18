@@ -92,24 +92,32 @@ export function sendPoints(data: LogbookTickDatum[]): SendPoint[] {
   return points.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function calendarDays(data: LogbookTickDatum[], now = new Date()) {
+/** Years offered by the activity chart's year select (issue #674): every year with logs, plus
+ * the current one, newest first */
+export function calendarYears(data: LogbookTickDatum[], now = new Date()): number[] {
+  const years = new Set<number>([now.getUTCFullYear()]);
+  for (const item of data) {
+    const day = item.tick.climbedAt?.slice(0, 10);
+    if (day) years.add(Number(day.slice(0, 4)));
+  }
+  return [...years].sort((a, b) => b - a);
+}
+
+export function calendarDays(data: LogbookTickDatum[], year: number) {
   // Ascent style of every tick per day: the calendar shows the breakdown of the hovered day (issue #506)
   const byDay = new Map<string, string[]>();
   // Route names per day, for the hover tooltip (issue #569)
   const namesByDay = new Map<string, string[]>();
-  let earliest: string | undefined;
   for (const item of data) {
     const day = item.tick.climbedAt?.slice(0, 10);
     if (!day) continue;
-    earliest = earliest && earliest < day ? earliest : day;
     byDay.set(day, [...(byDay.get(day) ?? []), tickStyle(item.tick)]);
     if (item.name) namesByDay.set(day, [...(namesByDay.get(day) ?? []), item.name]);
   }
-  // All years are shown by default (issue #627): the window spans the earliest log to today,
-  // aligned on whole weeks (Mondays). Without any dated log, only the last year is shown.
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const start = earliest ? new Date(`${earliest}T00:00:00Z`) : new Date(end.getTime() - 364 * 86_400_000);
+  // One year at a time (issue #674): the whole calendar year, aligned on whole weeks (Mondays)
+  const start = new Date(Date.UTC(year, 0, 1));
   start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const end = new Date(Date.UTC(year, 11, 31));
   const total = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
   return Array.from({ length: total }, (_, i) => {
     const date = new Date(start);
