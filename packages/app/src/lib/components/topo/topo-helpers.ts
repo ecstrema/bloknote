@@ -95,6 +95,25 @@ export function commonsImageKey(value: string): string {
   return normalizeCommonsTitle(value).toLowerCase();
 }
 
+/** Google photo links cannot be displayed in the topo viewer: they are not direct image files
+ * and are frequently unreachable. They are flagged as invalid instead of silently failing
+ * (issue #639). */
+export function isGoogleImageUrl(title: string): boolean {
+  if (!/^https?:\/\//i.test(title)) return false;
+  try {
+    const host = new URL(title).hostname.toLowerCase();
+    return (
+      host === "google.com" ||
+      host === "goo.gl" ||
+      host.endsWith(".google.com") ||
+      host.endsWith(".googleusercontent.com") ||
+      host.endsWith(".gstatic.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function getImagesFromTags(tags: Tags | undefined): CommonsImage[] {
   if (!tags) return [];
   return Object.entries(tags)

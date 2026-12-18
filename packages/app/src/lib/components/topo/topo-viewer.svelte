@@ -12,6 +12,7 @@
     findMatchingImageTag,
     findNextImageTagKey,
     formatPath,
+    isGoogleImageUrl,
     parsePath,
     type CommonsImage,
     type ResolvedImage,
@@ -204,6 +205,19 @@
       stepImage(1);
     }
   }
+
+  // Invalid images (issue #639): Google links can never render here, and any image that fails to
+  // load is flagged as unreachable instead of disappearing silently.
+  let imageLoadFailed = $state(false);
+  $effect(() => {
+    void imageData?.src;
+    imageLoadFailed = false;
+  });
+  const invalidImage = $derived(
+    image && (imageLoadFailed || (!image.drawable && isGoogleImageUrl(image.title)))
+      ? { google: !imageLoadFailed && isGoogleImageUrl(image.title) }
+      : undefined,
+  );
 
   /** Navigates to the page of a clicked path in the background, keeping the viewer open (issue #167) */
   function openRoutePage(slug: string) {
@@ -480,37 +494,68 @@
           onpointerup={endPan}
           onpointercancel={endPan}
         >
-          <img
-            src={imageData.src}
-            alt={featureName}
-            class="block h-full w-full select-none"
-            onload={(event) => {
-              const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
-              if (naturalWidth && naturalHeight) ratio = naturalWidth / naturalHeight;
-            }}
-          />
-          {#if ratio}
-            <TopoOverlay
-              {ratio}
-              paths={displayedPaths}
-              {strokeScale}
-              {pathOpacity}
-              onpathclick={selectPath}
-              onpathenter={(slug) => (hoveredRouteSlug = slug)}
-              onpathleave={() => (hoveredRouteSlug = undefined)}
-              highlightedSlug={hoveredRouteSlug}
+          {#if invalidImage}
+            <div
+              class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-6 text-center text-sm text-amber-800 dark:text-amber-200"
+              role="alert"
+            >
+              <span class="icon-[lucide--triangle-alert] size-6" aria-hidden="true"></span>
+              <p class="font-medium">This image is invalid.</p>
+              <p class="max-w-md text-muted-foreground">
+                {#if invalidImage.google}
+                  It is a Google link, which cannot be displayed here. Replace it with a
+                  Wikimedia Commons file.
+                {:else}
+                  It could not be loaded — it may not exist anymore or is not reachable. Replace it
+                  with a Wikimedia Commons file.
+                {/if}
+              </p>
+              {#if imageData.page}
+                <a
+                  href={imageData.page}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="text-xs underline underline-offset-2"
+                  title="Open the linked page"
+                >
+                  Open the linked page
+                </a>
+              {/if}
+            </div>
+          {:else}
+            <img
+              src={imageData.src}
+              alt={featureName}
+              class="block h-full w-full select-none"
+              onload={(event) => {
+                const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
+                if (naturalWidth && naturalHeight) ratio = naturalWidth / naturalHeight;
+              }}
+              onerror={() => (imageLoadFailed = true)}
             />
-          {/if}
-          {#if editingRouteSlug && ratio}
-            <button
-              type="button"
-              class="absolute inset-0 h-full w-full cursor-crosshair touch-none bg-transparent p-0"
-              aria-label="Tap or drag to add or move route points"
-              onpointerdown={startPointDrag}
-              onpointermove={movePoint}
-              onpointerup={finishPointDrag}
-              onpointercancel={finishPointDrag}
-            ></button>
+            {#if ratio}
+              <TopoOverlay
+                {ratio}
+                paths={displayedPaths}
+                {strokeScale}
+                {pathOpacity}
+                onpathclick={selectPath}
+                onpathenter={(slug) => (hoveredRouteSlug = slug)}
+                onpathleave={() => (hoveredRouteSlug = undefined)}
+                highlightedSlug={hoveredRouteSlug}
+              />
+            {/if}
+            {#if editingRouteSlug && ratio}
+              <button
+                type="button"
+                class="absolute inset-0 h-full w-full cursor-crosshair touch-none bg-transparent p-0"
+                aria-label="Tap or drag to add or move route points"
+                onpointerdown={startPointDrag}
+                onpointermove={movePoint}
+                onpointerup={finishPointDrag}
+                onpointercancel={finishPointDrag}
+              ></button>
+            {/if}
           {/if}
         </div>
       </div>
@@ -608,7 +653,9 @@
               ? `Drawing: ${editingRoute?.name}. Tap on the image to add points, drag points to adjust.`
               : "Drag a route onto the image to place its start, or tap a route to draw its path:"}
           </p>
-          <div class="flex flex-wrap gap-1.5">
+          <!-- Many routes must not blow the dialog up on mobile: the list scrolls on its own
+               while the image stays visible (issue #638) -->
+          <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto" aria-label="Routes of this image">
             {#each treeRoutes as route (route.slug)}
               {@const isEditing = editingRouteSlug === route.slug}
               {@const hasPath = overlayPaths.some((p) => p.slug === route.slug && p.points.length > 0)}

@@ -145,6 +145,20 @@ impl ReverseGeolocator {
         }
     }
 
+    /// Every region path of the hierarchy, as ["world", ...] segments, including the regions no
+    /// climb ever geolocated into: the static API keeps them in the tree so routes can be added
+    /// to them from the app (issue #636).
+    pub fn region_paths(&self) -> Vec<Vec<String>> {
+        self.region_ids
+            .keys()
+            .map(|path| {
+                let mut full = vec!["world".to_string()];
+                full.extend(path.split('/').map(str::to_string));
+                full
+            })
+            .collect()
+    }
+
     /// Finds the deepest matching directory for a coordinate, as ["world", ...] segments.
     pub fn geolocate(&self, lon: f64, lat: f64) -> Option<Vec<String>> {
         let mut path = vec!["world".to_string()];

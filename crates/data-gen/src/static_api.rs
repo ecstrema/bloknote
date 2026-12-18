@@ -469,6 +469,14 @@ pub fn write_static_api(options: &StaticApiOptions, elements: &Elements, cliff_g
         );
     }
 
+    // Every geographic region of the boundary data appears in the tree, even the ones without any
+    // areas or routes under them, so people can add routes there directly from the tree (issue #636)
+    for path in geolocator.region_paths() {
+        std::fs::create_dir_all(options.out_api_directory.join(path.join("/")))
+            .expect("failed to create region directory");
+        geographic_tree.add_path(&path);
+    }
+
     // Add info to the geographicTree api endpoints by iterating through it.
     for (name, child_tree) in &geographic_tree.children {
         write_children_data_to_geo_tree(&options.out_api_directory.join(name), child_tree, &geolocator);

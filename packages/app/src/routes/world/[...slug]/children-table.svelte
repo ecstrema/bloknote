@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
-  import { extractRouteStyle, getGrade, isProjectRoute, ROUTE_STYLE_LABELS } from "@bloknote/osm-climbing";
+  import { extractRouteStyle, getGrade, isProjectRoute, isViaFerrata, ROUTE_STYLE_LABELS } from "@bloknote/osm-climbing";
   import { getAreaKindLabel } from "#lib/data/parse/diagnostics.js";
   import { isIceRoute, isTradRoute } from "@bloknote/osm-climbing";
   import TradCamIcon from "#components/trad-cam-icon.svelte";
@@ -59,6 +59,13 @@
 
   const areaSlugs = $derived([...(allChildren?.geographic ?? []), ...(allChildren?.area ?? [])]);
   const routeSlugs = $derived(allChildren?.route ?? []);
+  // Via ferratas are routes for the tree, but they get their own table (issue #637)
+  const viaFerrataSlugs = $derived(
+    routeSlugs.filter((slug) => isViaFerrata((itemChildren[slug]!.feature as OsmFeature).tags || {})),
+  );
+  const pureRouteSlugs = $derived(
+    routeSlugs.filter((slug) => !isViaFerrata((itemChildren[slug]!.feature as OsmFeature).tags || {})),
+  );
   const gymSlugs = $derived(allChildren?.gym ?? []);
   const otherSlugs = $derived(allChildren?.other ?? []);
 
@@ -81,8 +88,10 @@
   const hasChildren = $derived(
     areaSlugs.length > 0 || routeSlugs.length > 0 || gymSlugs.length > 0 || otherSlugs.length > 0,
   );
+  // The mixed-contents warning is about real routes sitting next to sectors: an area holding only
+  // via ferratas beside its sectors is fine (issue #637)
   const mixedContents = $derived(
-    item.feature.type !== "geographic" && (allChildren?.area.length ?? 0) > 0 && routeSlugs.length > 0,
+    item.feature.type !== "geographic" && (allChildren?.area.length ?? 0) > 0 && pureRouteSlugs.length > 0,
   );
 
   function openRow(slug: string) {
@@ -158,11 +167,11 @@
   </Table.Root>
 {/if}
 
-{#if routeSlugs.length > 0}
+{#if pureRouteSlugs.length > 0}
   <h2 class="text-lg font-semibold">Routes</h2>
   <Table.Root>
     <Table.Body>
-      {#each capped(routeSlugs) as slug (slug)}
+      {#each capped(pureRouteSlugs) as slug (slug)}
         {#if visible(slug)}
         {const child = $derived(itemChildren[slug]!)}
         {const routeTags = $derived((child.feature as OsmFeature).tags || {})}
@@ -200,6 +209,50 @@
                 <span class="text-xs text-muted-foreground">
                   {ROUTE_STYLE_LABELS[routeStyle] ?? routeStyle}
                 </span>
+              {/if}
+            </span>
+          </Table.Cell>
+          <Table.Cell class="w-32">
+            <RouteRating feature={child.feature as OsmFeature} />
+          </Table.Cell>
+          <Table.Cell class="w-10 text-center">
+            <TickButton feature={child.feature as OsmFeature} side="left" />
+          </Table.Cell>
+        </Table.Row>
+        {/if}
+      {/each}
+    </Table.Body>
+  </Table.Root>
+{/if}
+
+{#if viaFerrataSlugs.length > 0}
+  <!-- Via ferratas in their own table, not mixed with the routes (issue #637) -->
+  <h2 class="text-lg font-semibold">Via ferratas</h2>
+  <Table.Root>
+    <Table.Body>
+      {#each capped(viaFerrataSlugs) as slug (slug)}
+        {#if visible(slug)}
+        {const child = $derived(itemChildren[slug]!)}
+        {const routeTags = $derived((child.feature as OsmFeature).tags || {})}
+        {const grade = $derived(getGrade(routeTags))}
+        <Table.Row
+          class="cursor-pointer even:bg-muted/30"
+          tabindex={0}
+          role="link"
+          onclick={(event) => clickRow(slug, event)}
+          onkeydown={(event) => keyRow(slug, event)}
+        >
+          <Table.Cell>
+            <a href={resolve("/world/[...slug]", { slug })} class="font-medium">
+              {getLocalizedName(child.feature) || "No Name"}
+            </a>
+          </Table.Cell>
+          <Table.Cell>
+            <span class="inline-flex items-center gap-1">
+              {#if grade}
+                <HolyGrade class="text-xs font-semibold" grade={grade.v} />
+              {:else if !isProjectRoute(routeTags)}
+                <span class="icon-[lucide--circle-question-mark] shrink-0 size-5 text-destructive"></span>
               {/if}
             </span>
           </Table.Cell>
