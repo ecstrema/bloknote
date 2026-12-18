@@ -347,6 +347,7 @@ msgstr "This tag already exists"
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 #: src/routes/settings/logbook/logbook-user-search.svelte
+#: src/routes/settings/logbook/user-stats-panel.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Enter"
 msgstr "Enter"
@@ -1545,13 +1546,11 @@ msgstr "Redirecting..."
 msgid "Continue"
 msgstr "Continue"
 
-#: src/routes/settings/+page.svelte
-msgid "Report a translation issue"
-msgstr "Report a translation issue"
+#~ msgid "Report a translation issue"
+#~ msgstr "Report a translation issue"
 
-#: src/routes/settings/+page.svelte
-msgid "Request another language"
-msgstr "Request another language"
+#~ msgid "Request another language"
+#~ msgstr "Request another language"
 
 #: src/routes/settings/logbook/tick-length.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
@@ -3503,9 +3502,8 @@ msgstr "Review"
 msgid "Done"
 msgstr "Done"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Show the climbs by length"
-msgstr "Show the climbs by length"
+#~ msgid "Show the climbs by length"
+#~ msgstr "Show the climbs by length"
 
 #: src/routes/settings/logbook/tick-length.svelte
 msgid "<0/> m"
@@ -3773,8 +3771,9 @@ msgstr "Polygon"
 #~ msgid "One year forward"
 #~ msgstr "One year forward"
 
-#~ msgid "Darker squares mean more logs. Drag to select a date range."
-#~ msgstr "Darker squares mean more logs. Drag to select a date range."
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Darker squares mean more logs. Drag to select a date range."
+msgstr "Darker squares mean more logs. Drag to select a date range."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Other"
@@ -4402,11 +4401,10 @@ msgstr "Show the bookmarked climbs"
 msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
 msgstr "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Rated climbs"
-msgstr "Rated climbs"
+#~ msgid "Rated climbs"
+#~ msgstr "Rated climbs"
 
-#. 0: ratingStats.unrated
+#. 0: unratedCount
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} climbs without a rating"
 msgstr "{0} climbs without a rating"
@@ -5506,13 +5504,11 @@ msgstr "<0/> Clear the filter"
 msgid "Filter your logs"
 msgstr "Filter your logs"
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
-msgstr "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
+#~ msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
+#~ msgstr "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Climbing activity over every logged year"
-msgstr "Climbing activity over every logged year"
+#~ msgid "Climbing activity over every logged year"
+#~ msgstr "Climbing activity over every logged year"
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "<0/> Back to your logbook"
@@ -5571,3 +5567,36 @@ msgstr "Could not load the route way to apply this fix."
 #: src/routes/settings/logbook/+page.svelte
 msgid "Loading your logbook"
 msgstr "Loading your logbook"
+
+#: src/routes/settings/+page.svelte
+msgid "Report translation issue"
+msgstr "Report translation issue"
+
+#: src/routes/settings/+page.svelte
+msgid "Request new language"
+msgstr "Request new language"
+
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Activity year"
+msgstr "Activity year"
+
+#. 0: year
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Climbing activity in {0}"
+msgstr "Climbing activity in {0}"
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the climbs with a length and order the list by length"
+msgstr "Filter the climbs with a length and order the list by length"
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs without a length"
+msgstr "Filter the list for climbs without a length"
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Stars"
+msgstr "Stars"
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs with a star rating"
+msgstr "Filter the list for climbs with a star rating"

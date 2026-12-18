@@ -347,6 +347,7 @@ msgstr "Ce tag existe déjà"
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 #: src/routes/settings/logbook/logbook-user-search.svelte
+#: src/routes/settings/logbook/user-stats-panel.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Enter"
 msgstr "Enter"
@@ -1546,13 +1547,11 @@ msgstr "Redirection..."
 msgid "Continue"
 msgstr "Continuer"
 
-#: src/routes/settings/+page.svelte
-msgid "Report a translation issue"
-msgstr "Signaler un problème de traduction"
+#~ msgid "Report a translation issue"
+#~ msgstr "Signaler un problème de traduction"
 
-#: src/routes/settings/+page.svelte
-msgid "Request another language"
-msgstr "Demander une autre langue"
+#~ msgid "Request another language"
+#~ msgstr "Demander une autre langue"
 
 #: src/routes/settings/logbook/tick-length.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
@@ -3510,9 +3509,8 @@ msgstr "Vérifier"
 msgid "Done"
 msgstr "Terminé"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Show the climbs by length"
-msgstr "Afficher les escalades par longueur"
+#~ msgid "Show the climbs by length"
+#~ msgstr "Afficher les escalades par longueur"
 
 #: src/routes/settings/logbook/tick-length.svelte
 msgid "<0/> m"
@@ -3780,8 +3778,9 @@ msgstr "Polygon"
 #~ msgid "One year forward"
 #~ msgstr "Un an en avant"
 
-#~ msgid "Darker squares mean more logs. Drag to select a date range."
-#~ msgstr "Les cases plus sombres signifient plus de logs. Glissez pour choisir une plage de dates."
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Darker squares mean more logs. Drag to select a date range."
+msgstr "Les cases plus sombres signifient plus de logs. Glissez pour choisir une plage de dates."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Other"
@@ -4409,11 +4408,10 @@ msgstr "Afficher les escalades en favori"
 msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
 msgstr "{0} logs ({1} réussites, <0>{0} tentatives</0>) · {2} voies · <1>{0} séances</1> · <2>{0} en favori</2> · {3} commentaires · {4} notes"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Rated climbs"
-msgstr "Escalades notées"
+#~ msgid "Rated climbs"
+#~ msgstr "Escalades notées"
 
-#. 0: ratingStats.unrated
+#. 0: unratedCount
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} climbs without a rating"
 msgstr "{0} escalades sans note"
@@ -5518,13 +5516,11 @@ msgstr ""
 msgid "Filter your logs"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
-msgstr ""
+#~ msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
+#~ msgstr ""
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Climbing activity over every logged year"
-msgstr ""
+#~ msgid "Climbing activity over every logged year"
+#~ msgstr ""
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "<0/> Back to your logbook"
@@ -5582,4 +5578,37 @@ msgstr ""
 
 #: src/routes/settings/logbook/+page.svelte
 msgid "Loading your logbook"
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "Report translation issue"
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "Request new language"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Activity year"
+msgstr ""
+
+#. 0: year
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Climbing activity in {0}"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the climbs with a length and order the list by length"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs without a length"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Stars"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs with a star rating"
 msgstr ""

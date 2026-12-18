@@ -347,6 +347,7 @@ msgstr "Dieser Tag existiert bereits"
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 #: src/routes/settings/logbook/logbook-user-search.svelte
+#: src/routes/settings/logbook/user-stats-panel.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Enter"
 msgstr "Enter"
@@ -1545,13 +1546,11 @@ msgstr "Weiterleitung..."
 msgid "Continue"
 msgstr "Weiter"
 
-#: src/routes/settings/+page.svelte
-msgid "Report a translation issue"
-msgstr "Übersetzungsfehler melden"
+#~ msgid "Report a translation issue"
+#~ msgstr "Übersetzungsfehler melden"
 
-#: src/routes/settings/+page.svelte
-msgid "Request another language"
-msgstr "Andere Sprache anfordern"
+#~ msgid "Request another language"
+#~ msgstr "Andere Sprache anfordern"
 
 #: src/routes/settings/logbook/tick-length.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
@@ -3503,9 +3502,8 @@ msgstr "Prüfen"
 msgid "Done"
 msgstr "Fertig"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Show the climbs by length"
-msgstr "Touren nach Länge zeigen"
+#~ msgid "Show the climbs by length"
+#~ msgstr "Touren nach Länge zeigen"
 
 #: src/routes/settings/logbook/tick-length.svelte
 msgid "<0/> m"
@@ -3773,8 +3771,9 @@ msgstr "Polygon"
 #~ msgid "One year forward"
 #~ msgstr "Ein Jahr vor"
 
-#~ msgid "Darker squares mean more logs. Drag to select a date range."
-#~ msgstr "Dunklere Quadrate bedeuten mehr Logs. Ziehe, um einen Zeitraum zu wählen."
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Darker squares mean more logs. Drag to select a date range."
+msgstr "Dunklere Quadrate bedeuten mehr Logs. Ziehe, um einen Zeitraum zu wählen."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Other"
@@ -4402,11 +4401,10 @@ msgstr "Mit Lesezeichen versehene Touren zeigen"
 msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
 msgstr "{0} Logs ({1} Begehungen, <0>{0} Versuche</0>) · {2} Routen · <1>{0} Sitzungen</1> · <2>{0} mit Lesezeichen</2> · {3} Kommentare · {4} Bewertungen"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Rated climbs"
-msgstr "Bewertete Touren"
+#~ msgid "Rated climbs"
+#~ msgstr "Bewertete Touren"
 
-#. 0: ratingStats.unrated
+#. 0: unratedCount
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} climbs without a rating"
 msgstr "{0} Touren ohne Bewertung"
@@ -5506,13 +5504,11 @@ msgstr ""
 msgid "Filter your logs"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
-msgstr ""
+#~ msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
+#~ msgstr ""
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Climbing activity over every logged year"
-msgstr ""
+#~ msgid "Climbing activity over every logged year"
+#~ msgstr ""
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "<0/> Back to your logbook"
@@ -5570,4 +5566,37 @@ msgstr ""
 
 #: src/routes/settings/logbook/+page.svelte
 msgid "Loading your logbook"
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "Report translation issue"
+msgstr ""
+
+#: src/routes/settings/+page.svelte
+msgid "Request new language"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Activity year"
+msgstr ""
+
+#. 0: year
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Climbing activity in {0}"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the climbs with a length and order the list by length"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs without a length"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Stars"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs with a star rating"
 msgstr ""
