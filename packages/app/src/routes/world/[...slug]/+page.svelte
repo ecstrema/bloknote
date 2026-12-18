@@ -765,7 +765,20 @@
   <Tabs.Content value="osm" class="flex flex-col gap-4">
     {#if item.feature.type !== "geographic"}
       <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <span>{item.feature.type}/{item.feature.id}</span>
+        <!-- The element reference is itself the link to OSM (issue #663) -->
+        {#if item.feature.id > 0}
+          <a
+            href={`https://www.openstreetmap.org/${item.feature.type}/${item.feature.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2 hover:text-primary"
+          >
+            {item.feature.type}/{item.feature.id}
+            <span aria-hidden="true" class="icon-[lucide--external-link] size-3.5"></span>
+          </a>
+        {:else}
+          <span>{item.feature.type}/{item.feature.id}</span>
+        {/if}
         {#if coordinates}
           <span>{coordinates.lat}, {coordinates.lon}</span>
           <Button type="button" variant="ghost" size="icon-xs" title="Copy coordinates" onclick={copyCoordinates}>
@@ -776,17 +789,6 @@
             {/if}
             <span class="sr-only">Copy coordinates</span>
           </Button>
-        {/if}
-        {#if item.feature.id > 0}
-          <a
-            href={`https://www.openstreetmap.org/${item.feature.type}/${item.feature.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
-          >
-            View on OpenStreetMap
-            <span aria-hidden="true" class="icon-[lucide--external-link] shrink-0 size-3.5"></span>
-          </a>
         {/if}
       </div>
       <EditableTags feature={item.feature} featureSlug={itemSlug} />

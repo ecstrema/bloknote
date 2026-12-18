@@ -1458,6 +1458,10 @@
         "cliff-tile-ways-detached",
       ];
 
+      // The tile cliff layers only exist once the camera reached the cliff zoom: querying missing
+      // layers throws (issue #662)
+      const cliffHitLayers = () => CLIFF_HIT_LAYERS.filter((layer) => map.getLayer(layer));
+
       map.on("mousemove", (e) => {
         if (activePlacementMode || activeDrawMode || heatmapSelecting) {
           map.getCanvas().style.cursor = "crosshair";
@@ -1465,9 +1469,10 @@
           return;
         }
         // Cliff points and ways of the selected crag (issues #55, #246) hover like the other elements
-        const cliffFeature = cliffLayerEnabled
-          ? map.queryRenderedFeatures(e.point, { layers: CLIFF_HIT_LAYERS })[0]
-          : undefined;
+        const cliffFeature =
+          cliffLayerEnabled && cliffHitLayers().length > 0
+            ? map.queryRenderedFeatures(e.point, { layers: cliffHitLayers() })[0]
+            : undefined;
         // Dimmed features (excluded by the active search filters) are non-interactive: no popup (issue #219)
         const features = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
         const feature = cliffFeature ?? features.find((f) => !f.properties?.dimmed);
@@ -1584,9 +1589,10 @@
           return;
         }
         // Clicking a cliff point or way shows its popup, or selects it for editing (issues #55, #246, #473)
-        const cliffHit = cliffLayerEnabled
-          ? map.queryRenderedFeatures(e.point, { layers: CLIFF_HIT_LAYERS })[0]
-          : undefined;
+        const cliffHit =
+          cliffLayerEnabled && cliffHitLayers().length > 0
+            ? map.queryRenderedFeatures(e.point, { layers: cliffHitLayers() })[0]
+            : undefined;
         // Clicking a cliff way node selects that node: the toolbar then offers to split the way
         // there or to delete the node (issue #536). The generic cliff branch below would reset
         // the node selection, so the node layer is handled on its own.

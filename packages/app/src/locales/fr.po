@@ -334,7 +334,6 @@ msgstr "Ce tag existe déjà"
 
 #: src/lib/components/charts/grade-histogram.svelte
 #: src/lib/components/cluster-chart-preview.svelte
-#: src/lib/components/editable/editable-tags.svelte
 #: src/lib/components/editable/editable-textarea.svelte
 #: src/lib/components/opening-hours.svelte
 #: src/lib/components/shell/sidebar/app-sidebar-node.svelte
@@ -382,9 +381,8 @@ msgstr "Tags invalides"
 msgid "Known tags"
 msgstr "Tags connus"
 
-#: src/lib/components/editable/editable-tags.svelte
-msgid "<0/> New tag"
-msgstr "<0/> Nouveau tag"
+#~ msgid "<0/> New tag"
+#~ msgstr "<0/> Nouveau tag"
 
 #: src/lib/components/editable/editable-tags.svelte
 msgid "OpenStreetMap Data"
@@ -399,7 +397,6 @@ msgstr "Supprimer le tag {0}"
 msgid "Key"
 msgstr "Clé"
 
-#: src/lib/components/editable/editable-tags.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/map-add-dialog.svelte
 #: src/lib/components/topo/add-image-dialog.svelte
@@ -407,7 +404,6 @@ msgid "Add"
 msgstr "Ajouter"
 
 #: src/lib/components/cliff-parent-picker.svelte
-#: src/lib/components/editable/editable-tags.svelte
 #: src/lib/components/map-add-dialog.svelte
 #: src/lib/components/map-add-dialog.svelte
 #: src/lib/components/shell/osm-changes.svelte
@@ -828,9 +824,8 @@ msgstr "Tags obsolètes"
 msgid "No OpenStreetMap tags."
 msgstr "Aucun tag OpenStreetMap."
 
-#: src/routes/world/[...slug]/+page.svelte
-msgid "View on OpenStreetMap <0/>"
-msgstr "Voir sur OpenStreetMap <0/>"
+#~ msgid "View on OpenStreetMap <0/>"
+#~ msgstr "Voir sur OpenStreetMap <0/>"
 
 #. 0: DAYS[day]
 #: src/lib/components/opening-hours.svelte

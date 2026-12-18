@@ -45,24 +45,27 @@
     return { deprecatedTags, knownTags, invalidTags, unknownTags };
   });
 
-  let newTag = $state<{ key: string; value: string } | undefined>();
-  const newKey = $derived(newTag?.key.trim() ?? "");
+  // The last table row is always an empty draft row: filling it creates the tag (issue #664)
+  let newTag = $state({ key: "", value: "" });
+  const newKey = $derived(newTag.key.trim());
   const newKeyError = $derived(
     newKey.length > 255 ? "Keys are limited to 255 characters" : newKey in tags ? "This tag already exists" : undefined,
   );
 
   function addTag() {
-    if (!newTag || !newKey || newKeyError) return;
+    if (!newKey || !newTag.value || newKeyError) return;
     appState.setTag(featureSlug, newKey as TagKey, newTag.value);
-    newTag = undefined;
+    newTag = { key: "", value: "" };
+  }
+
+  // Enter already blurs the single-line inputs, so committing on blur covers both Enter and plain clicks away
+  function onNewTagBlur() {
+    addTag();
   }
 
   function onNewTagKeydown(event: KeyboardEvent) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      addTag();
-    } else if (event.key === "Escape") {
-      newTag = undefined;
+    if (event.key === "Escape") {
+      newTag = { key: "", value: "" };
     }
   }
 
@@ -94,17 +97,6 @@
     </Table.Body>
   </Table.Root>
 
-  {#if appState.osmUser.loggedIn && !newTag}
-    <Button
-      variant="outline"
-      size="xs"
-      class="self-start font-normal"
-      onclick={() => (newTag = { key: "", value: "" })}
-    >
-      <span class="icon-[lucide--plus] shrink-0 size-4"></span>
-      New tag
-    </Button>
-  {/if}
 {:else}
   <p class="text-sm text-muted-foreground">No OpenStreetMap tags.</p>
 {/if}
@@ -148,39 +140,32 @@
 {/snippet}
 
 {#snippet showNewTag()}
-  {#if newTag}
-    <Table.Row>
-      <Table.Cell class="align-top">
-        <!-- svelte-ignore a11y_autofocus -->
-        <EditableTextarea
-          singleLine
-          class={inputClass}
-          placeholder="Key"
-          maxlength={255}
-          autofocus
-          bind:value={newTag.key}
-          onkeydown={onNewTagKeydown}
-        />
-        {#if newKeyError}
-          <p class="mt-1 text-xs text-destructive">{newKeyError}</p>
-        {/if}
-      </Table.Cell>
-      <Table.Cell class="align-top">
-        <EditableTextarea
-          singleLine
-          class={inputClass}
-          placeholder="Value"
-          maxlength={255}
-          bind:value={newTag.value}
-          onkeydown={onNewTagKeydown}
-        />
-      </Table.Cell>
-      <Table.Cell class="align-top">
-        <div class="flex gap-1">
-          <Button size="xs" disabled={!newKey || !!newKeyError} onclick={addTag}>Add</Button>
-          <Button size="xs" variant="ghost" onclick={() => (newTag = undefined)}>Cancel</Button>
-        </div>
-      </Table.Cell>
-    </Table.Row>
-  {/if}
+  <Table.Row>
+    <Table.Cell class="align-top">
+      <EditableTextarea
+        singleLine
+        class={inputClass}
+        placeholder="Key"
+        maxlength={255}
+        bind:value={newTag.key}
+        onkeydown={onNewTagKeydown}
+        onblur={onNewTagBlur}
+      />
+      {#if newKeyError}
+        <p class="mt-1 text-xs text-destructive">{newKeyError}</p>
+      {/if}
+    </Table.Cell>
+    <Table.Cell class="align-top">
+      <EditableTextarea
+        singleLine
+        class={inputClass}
+        placeholder="Value"
+        maxlength={255}
+        bind:value={newTag.value}
+        onkeydown={onNewTagKeydown}
+        onblur={onNewTagBlur}
+      />
+    </Table.Cell>
+    <Table.Cell></Table.Cell>
+  </Table.Row>
 {/snippet}
