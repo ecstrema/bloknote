@@ -142,38 +142,45 @@
   }
 </script>
 
+{#snippet letterboxedImage(image: CommonsImage, imageData: ResolvedImage | undefined, hoverZoom: boolean)}
+  {@const ratio = ratios[image.normalizedTitle]}
+  {#if imageData && !failedImages[image.normalizedTitle]}
+    <!-- Letterboxed instead of cropped so the traces overlay stays aligned with the image (issue #686) -->
+    <div
+      class={hoverZoom ? "relative h-full transition group-hover:scale-[1.02]" : "relative h-full"}
+      style:aspect-ratio={ratio}
+    >
+      <img
+        src={imageData.src}
+        alt={feature.tags?.name ?? "Climbing image"}
+        class="block h-full w-auto select-none"
+        onload={(event) => {
+          const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
+          if (naturalWidth && naturalHeight) ratios[image.normalizedTitle] = naturalWidth / naturalHeight;
+        }}
+        onerror={() => (failedImages[image.normalizedTitle] = true)}
+      />
+      {#if ratio}
+        <TopoOverlay {ratio} paths={overlayPathsFor(image)} compact />
+      {/if}
+    </div>
+  {:else if loadingCategories[image.key]}
+    <span class="px-3 text-xs text-muted-foreground">Loading…</span>
+  {:else}
+    <span class="px-3 text-xs text-muted-foreground">Image unavailable</span>
+  {/if}
+{/snippet}
+
 {#snippet imageButton(image: CommonsImage)}
   {@const imageData = directCommonsImage(image, resolvedCategories)}
-  {@const ratio = ratios[image.normalizedTitle]}
-  {@const paths = ratio ? overlayPathsFor(image) : []}
   <button
     type="button"
     class="group relative flex h-40 shrink-0 snap-start items-center justify-center overflow-hidden text-left transition sm:h-44"
-    style:aspect-ratio={ratio ?? 4 / 3}
+    style:aspect-ratio={ratios[image.normalizedTitle] ?? 4 / 3}
     aria-label="Expand image"
     onclick={() => (expandedImage = image)}
   >
-    {#if imageData && !failedImages[image.normalizedTitle]}
-      <div class="relative h-full" style:aspect-ratio={ratio}>
-        <img
-          src={imageData.src}
-          alt={feature.tags?.name ?? "Climbing image"}
-          class="block h-full w-auto select-none"
-          onload={(event) => {
-            const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
-            if (naturalWidth && naturalHeight) ratios[image.normalizedTitle] = naturalWidth / naturalHeight;
-          }}
-          onerror={() => (failedImages[image.normalizedTitle] = true)}
-        />
-        {#if ratio}
-          <TopoOverlay {ratio} {paths} compact />
-        {/if}
-      </div>
-    {:else if loadingCategories[image.key]}
-      <span class="px-3 text-xs text-muted-foreground">Loading…</span>
-    {:else}
-      <span class="px-3 text-xs text-muted-foreground">Image unavailable</span>
-    {/if}
+    {@render letterboxedImage(image, imageData, false)}
   </button>
 {/snippet}
 
@@ -181,33 +188,13 @@
   {@const image = embeddedImage}
   {#if image}
     {@const imageData = directCommonsImage(image, resolvedCategories)}
-    {@const ratio = ratios[image.normalizedTitle]}
     <button
       type="button"
       class="group relative flex aspect-square w-full items-center justify-center overflow-hidden bg-muted text-left"
       aria-label={plural(carouselImages.length, ["Show image", "Show # images"], i18n.locale)}
       onclick={() => (expandedImage = image)}
     >
-      {#if imageData && !failedImages[image.normalizedTitle]}
-        <!-- Letterboxed instead of cropped so the traces overlay stays aligned with the image (issue #686) -->
-        <div class="relative h-full transition group-hover:scale-[1.02]" style:aspect-ratio={ratio}>
-          <img
-            src={imageData.src}
-            alt={feature.tags?.name ?? "Climbing image"}
-            class="block h-full w-auto select-none"
-            onload={(event) => {
-              const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
-              if (naturalWidth && naturalHeight) ratios[image.normalizedTitle] = naturalWidth / naturalHeight;
-            }}
-            onerror={() => (failedImages[image.normalizedTitle] = true)}
-          />
-          {#if ratio}
-            <TopoOverlay {ratio} paths={overlayPathsFor(image)} compact />
-          {/if}
-        </div>
-      {:else}
-        <span class="text-xs text-muted-foreground">Image unavailable</span>
-      {/if}
+      {@render letterboxedImage(image, imageData, true)}
       <span
         class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium opacity-0 shadow transition group-hover:opacity-100 group-focus-visible:opacity-100"
       >
@@ -260,7 +247,6 @@
   featureName={feature.tags?.name ?? ""}
   canRemoveOwnImage={expandedImage ? ownImages.some((img) => img.key === expandedImage?.key) : false}
   {treeRoutes}
-  overlayPaths={expandedImage ? overlayPathsFor(expandedImage) : []}
   images={carouselImages}
   thumbSrc={(image) => directCommonsImage(image, resolvedCategories)?.src}
   pathsFor={overlayPathsFor}

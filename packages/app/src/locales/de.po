@@ -862,7 +862,6 @@ msgid "Expand image"
 msgstr "Bild vergrößern"
 
 #: src/lib/components/commons-topo.svelte
-#: src/lib/components/commons-topo.svelte
 msgid "Climbing image"
 msgstr "Kletterbild"
 
@@ -872,7 +871,6 @@ msgstr "Kletterbild"
 msgid "Loading…"
 msgstr "Lädt…"
 
-#: src/lib/components/commons-topo.svelte
 #: src/lib/components/commons-topo.svelte
 msgid "Image unavailable"
 msgstr "Bild nicht verfügbar"

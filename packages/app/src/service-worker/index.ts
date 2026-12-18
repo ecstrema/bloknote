@@ -15,20 +15,38 @@ const API_CACHE = "api-v1";
 const COMMONS_IMAGES_CACHE = "commons-images-v1";
 const COMMONS_IMAGES_LIMIT = 500;
 const COMMONS_PRUNE_EVERY = 25;
-let commonsImagePuts = 0;
 
 // Every cache grows with usage (issue #657): map tiles with browsing, the static-API files with
 // the pages visited, the cliff tile archives with the regions opened. Each cache prunes its
 // oldest entries first once it exceeds its cap, like the Commons images.
 const MAP_TILES_LIMIT = 8000;
 const MAP_TILES_PRUNE_EVERY = 250;
-let mapTilePuts = 0;
 const API_FILES_LIMIT = 600;
 const API_PRUNE_EVERY = 25;
-let apiFilePuts = 0;
 const PMTILES_ARCHIVE_LIMIT = 12;
 
 const isPmtilesArchive = (request: Request) => new URL(request.url).pathname.endsWith(".pmtiles");
+
+/**
+ * Throttled FIFO pruner: only every `every` calls actually lists and prunes the cache, dropping
+ * the oldest entries (only those matching `filter` when given) until `limit` * 0.8 remain.
+ */
+function fifoPruner(
+  cacheName: string,
+  limit: number,
+  every: number,
+  filter?: (request: Request) => boolean,
+): () => Promise<void> {
+  let puts = 0;
+  return () => {
+    if (++puts % every !== 0) return Promise.resolve();
+    return pruneCacheFifo(cacheName, limit, filter);
+  };
+}
+
+const pruneCommonsImages = fifoPruner(COMMONS_IMAGES_CACHE, COMMONS_IMAGES_LIMIT, COMMONS_PRUNE_EVERY);
+const pruneMapTiles = fifoPruner(MAP_TILES_CACHE, MAP_TILES_LIMIT, MAP_TILES_PRUNE_EVERY);
+const pruneApiFiles = fifoPruner(API_CACHE, API_FILES_LIMIT, API_PRUNE_EVERY, (request) => !isPmtilesArchive(request));
 
 const KEPT_CACHES = new Set([APP_CACHE, MAP_TILES_CACHE, API_CACHE, COMMONS_IMAGES_CACHE]);
 const IMMUTABLE_PATH = `${resolve("/").replace(/\/$/, "")}/_app/immutable/`;
@@ -173,7 +191,7 @@ async function handleMapTile(request: Request): Promise<Response> {
       void pruneMapTiles();
     }
     return res;
-  } catch (err) {
+  } catch {
     if (cached) return cached;
     // Report a normal HTTP error instead of throwing inside respondWith, so the
     // browser logs maplibre's standard tile failure rather than a service worker error.
@@ -309,21 +327,6 @@ async function pruneCacheFifo(cacheName: string, limit: number, filter?: (reques
   for (const request of selected.slice(0, selected.length - keep)) {
     await cache.delete(request);
   }
-}
-
-async function pruneCommonsImages() {
-  if (++commonsImagePuts % COMMONS_PRUNE_EVERY !== 0) return;
-  await pruneCacheFifo(COMMONS_IMAGES_CACHE, COMMONS_IMAGES_LIMIT);
-}
-
-async function pruneMapTiles() {
-  if (++mapTilePuts % MAP_TILES_PRUNE_EVERY !== 0) return;
-  await pruneCacheFifo(MAP_TILES_CACHE, MAP_TILES_LIMIT);
-}
-
-async function pruneApiFiles() {
-  if (++apiFilePuts % API_PRUNE_EVERY !== 0) return;
-  await pruneCacheFifo(API_CACHE, API_FILES_LIMIT, (request) => !isPmtilesArchive(request));
 }
 
 /** if we're offline, fetch can return a value that is not a Response instead of throwing - and we can't pass this non-Response to respondWith, so we throw here */

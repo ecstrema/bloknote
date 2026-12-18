@@ -31,7 +31,6 @@
     featureName,
     canRemoveOwnImage = false,
     treeRoutes = [],
-    overlayPaths = [],
     images = [],
     onaddimage,
     thumbSrc,
@@ -44,14 +43,14 @@
     featureName: string;
     canRemoveOwnImage?: boolean;
     treeRoutes: TreeRouteInfo[];
-    overlayPaths: RouteOverlayPath[];
     /** All the images of the feature, for the prev/next navigation (issue #167) */
     images?: CommonsImage[];
     /** Opens the add-image dialog: the last item of the navigation is "Add image" (issue #167) */
     onaddimage?: () => void;
     /** Resolves the full-size src of an image, for the carousel thumbnails (issue #446) */
     thumbSrc?: (image: CommonsImage) => string | undefined;
-    /** Resolves the traces (route paths) of any image, drawn on the carousel thumbnails (issue #685) */
+    /** Resolves the traces (route paths) of any image: drawn on the expanded image and on the
+     * carousel thumbnails alike, so the two always agree (issue #685) */
     pathsFor?: (image: CommonsImage) => RouteOverlayPath[];
   } = $props();
 
@@ -369,11 +368,14 @@
     selectedPoint = selectedPoint === undefined ? 0 : (selectedPoint + delta + draftPoints.length) % draftPoints.length;
   }
 
+  /** The traces of the displayed image, resolved with the same `pathsFor` as the thumbnails */
+  const imagePaths = $derived(image ? (pathsFor?.(image) ?? []) : []);
+
   const displayedPaths = $derived.by((): RouteOverlayPath[] => {
     if (!ratio) return [];
     // The other routes keep their active flag: the path of the current route is highlighted
     // with the map color scheme while the viewer is open (issue #167)
-    const base = overlayPaths.filter((p) => p.slug !== editingRouteSlug);
+    const base = imagePaths.filter((p) => p.slug !== editingRouteSlug);
     if (editingRouteSlug) {
       base.push({
         slug: editingRouteSlug,
@@ -381,7 +383,7 @@
         points: draftPoints,
         active: true,
         selectedPoint,
-        color: overlayPaths.find((path) => path.slug === editingRouteSlug)?.color ?? topoPathColor(editingRouteSlug),
+        color: imagePaths.find((path) => path.slug === editingRouteSlug)?.color ?? topoPathColor(editingRouteSlug),
       });
     }
     return base;
@@ -676,9 +678,9 @@
             <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto sm:max-h-72" aria-label="Routes of this image">
             {#each treeRoutes as route (route.slug)}
               {@const isEditing = editingRouteSlug === route.slug}
-              {@const hasPath = overlayPaths.some((p) => p.slug === route.slug && p.points.length > 0)}
+              {@const hasPath = imagePaths.some((p) => p.slug === route.slug && p.points.length > 0)}
               {@const pathColor =
-                overlayPaths.find((path) => path.slug === route.slug)?.color ?? topoPathColor(route.slug)}
+                imagePaths.find((path) => path.slug === route.slug)?.color ?? topoPathColor(route.slug)}
               <Button
                 size="xs"
                 variant={isEditing ? "default" : hasPath ? "secondary" : "outline"}

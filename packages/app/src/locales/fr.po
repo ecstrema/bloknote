@@ -862,7 +862,6 @@ msgid "Expand image"
 msgstr "Agrandir l'image"
 
 #: src/lib/components/commons-topo.svelte
-#: src/lib/components/commons-topo.svelte
 msgid "Climbing image"
 msgstr "Image d'escalade"
 
@@ -872,7 +871,6 @@ msgstr "Image d'escalade"
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: src/lib/components/commons-topo.svelte
 #: src/lib/components/commons-topo.svelte
 msgid "Image unavailable"
 msgstr "Image indisponible"
