@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
-import type { OsmNode, OsmWay } from "osm-api";
+import type { OsmNode } from "osm-api";
 import { OsmUser } from "./network/osm.svelte.js";
 import {
   cliffWayCoordinates,
@@ -22,34 +22,18 @@ import {
   UndoableCliffWayNodeMove,
   UndoableCliffWayPointDelete,
   UndoableCliffWayPointInsert,
+  UndoableCliffWayRevert,
   unregisterCreatedCliffWay,
 } from "./cliff-ways.svelte.js";
 import { UndoableCliffWayCreate } from "./undo/actions.js";
 import { UndoManager } from "./undo/undo-stack.js";
+import { makeNode, makeWay } from "./test-factories.js";
 import { getFeatures } from "osm-api";
 
 vi.mock("osm-api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("osm-api")>();
   return { ...actual, getFeatures: vi.fn() };
 });
-
-function makeNode(id: number, lat: number, lon: number): OsmNode {
-  return { type: "node", id, version: 1, lat, lon, changeset: 1, timestamp: "", uid: 1, user: "tester", tags: {} };
-}
-
-function makeWay(id: number, nodes: OsmNode[], tags: Record<string, string> = { natural: "cliff" }): OsmWay {
-  return {
-    type: "way",
-    id,
-    version: 1,
-    nodes: nodes.map((node) => node.id),
-    changeset: 1,
-    timestamp: "",
-    uid: 1,
-    user: "tester",
-    tags,
-  };
-}
 
 const a = makeNode(1, 48.4, 2.6);
 const b = makeNode(2, 48.41, 2.61);
@@ -299,6 +283,56 @@ describe("edited cliff ways", () => {
     expect(cliffWayKey(way)).toBe("cliff/w50");
     revertCliffWayChange(osmUser, "cliff/w50");
     expect(createdCliffWays.has("cliff/w50")).toBe(false);
+  });
+
+  // Trashing a pending change flows through the undo stack like every other edit (issue #678)
+  it("undoes and redoes the whole-way revert from the pending-edits dialog", async () => {
+    mockWayFetch();
+    const osmUser = new OsmUser();
+    const entry = (await fetchCliffWayGeometry(50))!;
+    const undoStack = new UndoManager();
+    undoStack.do(new UndoableCliffWayNodeMove(osmUser, "cliff/w50", b, { lat: 48.5, lon: 2.7 }));
+    undoStack.do(new UndoableCliffWayPointInsert(osmUser, "cliff/w50", 1, { lat: 48.405, lon: 2.605 }));
+    expect(osmUser.changes.size).toBe(3);
+
+    undoStack.do(new UndoableCliffWayRevert(osmUser, "cliff/w50"));
+    expect(osmUser.changes.size).toBe(0);
+    expect(entry.way.nodes).toEqual([1, 2, 3]);
+    expect(cliffWayCoordinates(entry)[1]).toEqual([2.61, 48.41]);
+
+    // Undoing the trash brings the edited geometry and the pending changes back
+    undoStack.undo();
+    expect(entry.way.nodes).toHaveLength(4);
+    expect(cliffWayCoordinates(entry)[2]).toEqual([2.7, 48.5]);
+    expect(osmUser.changes.has("cliff/n2")).toBe(true);
+    expect(osmUser.changes.has("cliff/w50")).toBe(true);
+
+    undoStack.redo();
+    expect(osmUser.changes.size).toBe(0);
+    expect(entry.way.nodes).toEqual([1, 2, 3]);
+  });
+
+  it("undoes trashing a created cliff way", () => {
+    const osmUser = new OsmUser();
+    const undoStack = new UndoManager();
+    const action = new UndoableCliffWayCreate(osmUser, "cliff", [
+      { lat: 48.4, lon: 2.6 },
+      { lat: 48.41, lon: 2.61 },
+    ]);
+    undoStack.do(action);
+    const key = action.key;
+
+    undoStack.do(new UndoableCliffWayRevert(osmUser, key));
+    expect(createdCliffWays.has(key)).toBe(false);
+    expect(osmUser.changes.size).toBe(0);
+
+    undoStack.undo();
+    expect(createdCliffWays.has(key)).toBe(true);
+    expect(osmUser.changes.has(key)).toBe(true);
+
+    undoStack.redo();
+    expect(createdCliffWays.has(key)).toBe(false);
+    expect(osmUser.changes.size).toBe(0);
   });
 
   it("registers a static working copy from the cliffs.json data and upgrades it on edit", async () => {

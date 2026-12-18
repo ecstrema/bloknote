@@ -7,34 +7,14 @@ import { OsmUser } from "./network/osm.svelte.js";
 import { getFeatureDiagnostics } from "./parse/diagnostics.js";
 import { registerCreatedCliffWay, resetCliffWaysForTests } from "./cliff-ways.svelte.js";
 import { snapshot } from "#lib/helpers/svelte.svelte.js";
+import { makeNode, makeRelation as makeRelationFeature } from "./test-factories.js";
 
 function makeRoute(id: number, name: string): OsmNode {
-  return {
-    type: "node",
-    id,
-    version: 1,
-    lat: 48.4,
-    lon: 2.6,
-    changeset: 1,
-    timestamp: "2026-01-01T00:00:00Z",
-    uid: 1,
-    user: "tester",
-    tags: { sport: "climbing", climbing: "route_bottom", name },
-  };
+  return makeNode(id, 48.4, 2.6, { sport: "climbing", climbing: "route_bottom", name });
 }
 
 function makeRelation(id: number, name: string, members: OsmRelation["members"] = []): OsmRelation {
-  return {
-    type: "relation",
-    id,
-    version: 1,
-    changeset: 1,
-    timestamp: "2026-01-01T00:00:00Z",
-    uid: 1,
-    user: "tester",
-    members,
-    tags: { sport: "climbing", climbing: "area", name },
-  };
+  return makeRelationFeature(id, members, { sport: "climbing", climbing: "area", name });
 }
 
 function makeState() {

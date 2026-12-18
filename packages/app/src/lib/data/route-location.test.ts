@@ -1,43 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { DataTree } from "#lib/types.js";
-import type { OsmNode, OsmRelation } from "osm-api";
+import type { OsmNode } from "osm-api";
 import { getDefaultRouteCoordinates, NEXT_TO_NODE_OFFSET } from "./route-location.js";
+import { makeNode as makeNodeFeature, makeRelation as makeRelationFeature } from "./test-factories.js";
 
 function makeNode(id: number, lat: number, lon: number): DataTree<OsmNode> {
   return {
-    feature: {
-      type: "node",
-      id,
-      version: 1,
-      lat,
-      lon,
-      changeset: 1,
-      timestamp: "",
-      uid: 1,
-      user: "",
-      tags: { sport: "climbing", climbing: "route_bottom" },
-    },
+    feature: makeNodeFeature(id, lat, lon, { sport: "climbing", climbing: "route_bottom" }),
   };
 }
 
-function makeRelation(
-  id: number,
-  children: Record<string, DataTree> = {},
-  center?: { lat: number; lon: number },
-): DataTree {
-  const feature = {
-    type: "relation",
-    id,
-    version: 1,
-    members: [],
-    changeset: 1,
-    timestamp: "",
-    uid: 1,
-    user: "",
-    tags: { sport: "climbing", climbing: "crag" },
-    ...(center ? { center } : {}),
-  } as OsmRelation & { center?: { lat: number; lon: number } };
-
+function makeRelation(id: number, children: Record<string, DataTree> = {}, center?: { lat: number; lon: number }): DataTree {
+  const feature = makeRelationFeature(id, [], { sport: "climbing", climbing: "crag" }, center ? { center } : {});
   return { feature, children };
 }
 
