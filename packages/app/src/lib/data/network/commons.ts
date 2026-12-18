@@ -185,7 +185,7 @@ export class CommonsApiError extends Error {
  * with an `error.code`/`error.info`, but CORS-relevant rejections are plain text with a non-JSON
  * status, which used to crash the JSON parsing and show a cryptic message (issue #271).
  */
-export async function parseCommonsResponse(response: Response): Promise<CommonsApiError> {
+async function parseCommonsResponse(response: Response): Promise<CommonsApiError> {
   const text = await response.text().catch(() => "");
   let code = String(response.status);
   let message = "";

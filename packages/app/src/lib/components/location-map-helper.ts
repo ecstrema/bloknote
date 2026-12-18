@@ -222,7 +222,7 @@ export function featureToMapElement(
  * Non-selection layers per elementType, used by the legend visibility toggles (issue #173).
  * Selection highlights stay visible regardless of the toggles.
  */
-export const ELEMENT_TYPE_LAYERS: Record<string, string[]> = {
+const ELEMENT_TYPE_LAYERS: Record<string, string[]> = {
   route: ["routes", "route-labels", "clusters", "cluster-count"],
   area: ["areas"],
   gym: ["gyms"],

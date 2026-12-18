@@ -56,7 +56,7 @@ function getChildrenCenter(item: DataTree): Coordinates | undefined {
   return { lat: latSum / count, lon: lonSum / count };
 }
 
-export function placeNextToNode(coords: Coordinates): Coordinates {
+function placeNextToNode(coords: Coordinates): Coordinates {
   const lon =
     coords.lon + NEXT_TO_NODE_OFFSET <= 180 ? coords.lon + NEXT_TO_NODE_OFFSET : coords.lon - NEXT_TO_NODE_OFFSET;
   return { lat: coords.lat, lon };

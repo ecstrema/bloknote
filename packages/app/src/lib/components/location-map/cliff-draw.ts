@@ -28,10 +28,6 @@ let featureId: string | undefined;
 let drawn: [number, number][] = [];
 
 /** True while a cliff way is loaded into Terra Draw */
-export function cliffDrawActive(): boolean {
-  return featureId !== undefined;
-}
-
 /** Reports the vertex change of one store update: a drag moves a vertex, a midpoint drag inserts one */
 function reportChange(key: string, callbacks: CliffDrawCallbacks): void {
   const feature = draw!.getSnapshotFeature(featureId!);

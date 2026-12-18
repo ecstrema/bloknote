@@ -12,7 +12,7 @@ import type { Coordinates } from "@bloknote/common";
 import { registerCreatedCliffWay, unregisterCreatedCliffWay } from "../cliff-ways.svelte.js";
 
 /** An undoable action can be done and undone. */
-export class OsmUndoable {
+class OsmUndoable {
   osmUser: OsmUser;
   constructor(osmUser: OsmUser) {
     this.osmUser = osmUser;
@@ -163,7 +163,7 @@ export function createTempOsmId(): number {
 }
 
 /** Add a node to the parent DataTree. Extended by {@link UndoableRouteCreate} and {@link UndoableAreaCreate} */
-export class UndoableNodeCreate extends OsmUndoable implements Undoable {
+class UndoableNodeCreate extends OsmUndoable implements Undoable {
   tree: AppDataTree;
   parent: DataTree;
   parentSlug: string;

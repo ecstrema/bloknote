@@ -57,7 +57,7 @@ export function cliffWayKey(way: OsmWay): string {
 }
 
 /** Slug of a cliff point change, prefixed like its way so the pairs stay together in the changes list */
-export function cliffNodeKey(key: string, nodeId: number): string {
+function cliffNodeKey(key: string, nodeId: number): string {
   return `${key.split("/")[0]}/n${nodeId}`;
 }
 
@@ -192,7 +192,7 @@ export async function ensureCliffWayVersioned(key: string): Promise<boolean> {
 }
 
 /** Current position of a cliff way node: the pending moves win over OSM */
-export function cliffWayNodePosition(node: OsmNode): [number, number] {
+function cliffWayNodePosition(node: OsmNode): [number, number] {
   const moved = movedCliffWayNodes.get(node.id);
   return moved ? [moved.final.lon, moved.final.lat] : [node.lon, node.lat];
 }

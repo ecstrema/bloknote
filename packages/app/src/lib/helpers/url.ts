@@ -12,7 +12,7 @@ export function getBrowserUrl(): URL {
 
 /** The production instance that serves the built app (issue #270): printed QR codes and the
  * dev-only prod-link button point here, since the dev server is never reachable from paper. */
-export const PRODUCTION_ORIGIN = "https://ecstrema.github.io";
+const PRODUCTION_ORIGIN = "https://ecstrema.github.io";
 
 /** The production URL of an app path (already base-prefixed, like `resolve()` returns) */
 export function productionUrl(path: string): string {

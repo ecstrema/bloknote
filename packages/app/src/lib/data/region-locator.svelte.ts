@@ -138,7 +138,7 @@ export async function resolvePlacementRegion(
  * Ensures `regionSlug` and all its geographic ancestor nodes exist in `appState.tree`,
  * synthesizing missing geographic folders from `hierarchy-index.json` when a region had no prior climbs.
  */
-export async function ensureRegionLoaded(
+async function ensureRegionLoaded(
   appState: AppState,
   regionSlug: string,
   indexRoot: IndexNode,

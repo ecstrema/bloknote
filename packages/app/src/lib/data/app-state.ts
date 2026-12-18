@@ -45,7 +45,7 @@ export interface Breadcrumbs {
  * changes survive navigation between the world section and the settings pages (issue #203).
  */
 export const sharedOsmUser = new OsmUser();
-export const sharedUndoStack = new UndoManager();
+const sharedUndoStack = new UndoManager();
 
 export class AppState {
   tree: AppDataTree;
