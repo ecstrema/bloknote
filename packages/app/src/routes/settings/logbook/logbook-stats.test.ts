@@ -36,8 +36,16 @@ describe("logbook stats", () => {
     expect(distanceStats(data)).toEqual({ meters: 20, missingRoutes: 1 });
   });
 
-  it("finds the longest consecutive climbing streak", () => {
-    expect(longestStreak([datum(1, "2026-01-01"), datum(2, "2026-01-02"), datum(3, "2026-01-04")])).toBe(2);
+  it("finds the longest consecutive climbing streak with its range (issue #620)", () => {
+    const data = [
+      datum(1, "2026-01-01"),
+      datum(2, "2026-01-02"),
+      datum(3, "2026-01-04"),
+      datum(4, "2026-01-05"),
+      datum(5, "2026-01-06"),
+    ];
+    expect(longestStreak(data)).toEqual({ days: 3, start: "2026-01-04", end: "2026-01-06" });
+    expect(longestStreak([])).toEqual({ days: 0 });
   });
 
   it("places every send at its own date, not bucketed per period (issue #454)", () => {
@@ -80,5 +88,12 @@ describe("logbook filters", () => {
         filter,
       ),
     ).toBe(true);
+  });
+
+  it("matches the climbs without an OSM match (issue #620)", () => {
+    const filter = { kind: "unmatched", value: "1" } as const;
+    expect(parseLogbookFilter(serializeLogbookFilter(filter))).toEqual(filter);
+    expect(matchesLogbookFilter({ subject: undefined } as never, {}, filter)).toBe(true);
+    expect(matchesLogbookFilter(datum(1, "2026-01-10").tick, {}, filter)).toBe(false);
   });
 });

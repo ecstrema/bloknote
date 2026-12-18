@@ -1,7 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { atproto, UndoableListDelete, UndoableListItemRemove, type LocalListEntry } from "#lib/data/network/atproto.svelte.js";
-  import { getAppState } from "#lib/data/app-state.js";
+  import { atproto } from "#lib/data/network/atproto.svelte.js";
   import { computeUserStats, type ClimbingGradeRef, type OsmElementRef } from "@bloknote/common";
   import PendingSyncBadge from "#lib/components/pending-sync-badge.svelte";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
@@ -26,6 +25,7 @@
   import type { ScaleId } from "@bloknote/holy-grade";
   import type { MapElementFeature } from "#lib/data/db/types.js";
   import { gradingScales } from "#lib/data/grading-scales.svelte.js";
+  import { getCountrySlug } from "#lib/helpers/slug.js";
   import { goto } from "$app/navigation";
   import { Button } from "#components/ui/button/index.js";
   import { showToast } from "#components/toasts.svelte.js";
@@ -65,28 +65,6 @@
     onlength: () => void;
   } = $props();
 
-  const appState = getAppState();
-
-  /** Deletes a list with an undo toast and ctrl+z support (issue #489) */
-  function deleteListWithUndo(list: LocalListEntry) {
-    appState.undoStack.do(new UndoableListDelete(list));
-    showToast("List deleted", {
-      detail: `${list.name} can be restored.`,
-      timeout: 6000,
-      actions: [{ label: "Restore", onclick: () => appState.undoStack.undo() }],
-    });
-  }
-
-  /** Removes a climb from a list with an undo toast and ctrl+z support (issue #573) */
-  function removeListItemWithUndo(list: LocalListEntry, item: LocalListEntry["items"][number]) {
-    appState.undoStack.do(new UndoableListItemRemove(list, item));
-    showToast("Removed from the list", {
-      detail: `${resolvedRefs[`${item.type}-${item.id}`]?.name ?? `${item.type}/${item.id}`} can be restored.`,
-      timeout: 6000,
-      actions: [{ label: "Restore", onclick: () => appState.undoStack.undo() }],
-    });
-  }
-
   type ResolvedRef = {
     slug: string;
     name?: string;
@@ -104,10 +82,9 @@
   const osmTicks = $derived(atproto.ticks.filter((t) => t.subject));
 
   const osmRefs = $derived([
-    ...new Set([
-      ...[...osmTicks, ...atproto.stars].map((entry) => `${entry.subject!.type}-${entry.subject!.id}`),
-      ...atproto.lists.flatMap((list) => list.items.map((item) => `${item.type}-${item.id}`)),
-    ]),
+    ...new Set(
+      [...[...osmTicks, ...atproto.stars].map((entry) => `${entry.subject!.type}-${entry.subject!.id}`)],
+    ),
   ]);
 
   $effect(() => {
@@ -135,17 +112,6 @@
   });
 
   const refKey = (subject: OsmElementRef) => `${subject.type}-${subject.id}`;
-
-  /** Inline rename of a bookmark list (issue #382): the uri of the list being renamed */
-  let editingListUri = $state<string>();
-  let editName = $state("");
-
-  function commitRename(list: (typeof atproto.lists)[number]) {
-    const name = editName.trim();
-    if (editingListUri !== list.uri) return;
-    editingListUri = undefined;
-    if (name && name !== list.name) void atproto.updateList(list, { name });
-  }
 
   /** Grade of a tick's route in the display scale, resolved against the local database */
   function gradeLookup(subject: OsmElementRef): ClimbingGradeRef | undefined {
@@ -217,6 +183,19 @@
   const distance = $derived(distanceStats(filteredData));
   const streak = $derived(longestStreak(filteredData));
   const mappedTicks = $derived(heatPoints(filteredData).length);
+
+  /** Distinct countries climbed (issue #620): the country region of every resolved route's slug */
+  const countryCount = $derived.by(() => {
+    const countries = new Set<string>();
+    for (const tick of osmTicks) {
+      const slug = resolvedRefs[refKey(tick.subject!)]?.slug;
+      if (slug) countries.add(getCountrySlug(slug));
+    }
+    return countries.size;
+  });
+
+  /** Climbs not matched to any OSM element (issue #620): the subject-less ticks */
+  const unmatchedCount = $derived(atproto.ticks.filter((t) => !t.subject).length);
 
   /** Ascended routes with and without a star rating (issue #514) */
   const ratingStats = $derived.by(() => {
@@ -386,7 +365,7 @@
       {/if}
     </div>
 
-    {#snippet metric(label: string, value: string, detail: string, onclick?: () => void, title?: string)}
+    {#snippet metric(label: string, value: string, detail: string, onclick?: () => void, title?: string, detailOnclick?: () => void, detailTitle?: string)}
       <div class="rounded-md border p-3">
         <p class="text-xs text-muted-foreground">{label}</p>
         {#if onclick}
@@ -401,15 +380,44 @@
         {:else}
           <p class="mt-1 text-xl font-semibold">{value}</p>
         {/if}
-        <p class="text-[11px] text-muted-foreground">{detail}</p>
+        {#if detailOnclick}
+          <button
+            type="button"
+            class="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            title={detailTitle}
+            onclick={detailOnclick}
+          >
+            {detail}
+          </button>
+        {:else}
+          <p class="text-[11px] text-muted-foreground">{detail}</p>
+        {/if}
       </div>
     {/snippet}
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {@render metric("Distance climbed", `${(distance.meters / 1000).toFixed(distance.meters >= 10_000 ? 0 : 1)} km`, `${distance.missingRoutes} routes without a length`, onlength)}
       {@render metric("Rated climbs", String(ratingStats.rated), `${ratingStats.unrated} climbs without a rating`, () => pick({ kind: "unrated", value: "1" }), "Filter the list for climbs without a star rating")}
-      {@render metric("Longest streak", `${streak} days`, "Consecutive climbing days")}
-      {@render metric("Mapped sends", String(mappedTicks), "Unique climbed locations")}
+      {@render metric(
+        "Longest streak",
+        `${streak.days} days`,
+        "Consecutive climbing days",
+        // Clicking filters by the streak's days (issue #620): the whole range, and the activity
+        // chart highlights the selected range
+        streak.days > 1 && streak.start && streak.end
+          ? () => pick({ kind: "range", value: `${streak.start}/${streak.end}` })
+          : undefined,
+        "Filter the list by the streak's days",
+      )}
+      {@render metric(
+        "Countries climbed",
+        String(countryCount),
+        unmatchedCount > 0 ? `${unmatchedCount} climbs not matched to OSM` : "From the mapped climbs",
+        undefined,
+        undefined,
+        unmatchedCount > 0 ? () => pick({ kind: "unmatched", value: "1" }) : undefined,
+        "Filter the list for climbs without an OSM match",
+      )}
     </div>
 
     <div class="grid min-w-0 gap-3 lg:grid-cols-2">
@@ -544,81 +552,6 @@
             </li>
           {/each}
         </ul>
-      </div>
-    {/if}
-
-    {#if atproto.lists.length > 0}
-      <div>
-        <h3 class="text-xs font-semibold uppercase text-muted-foreground">Bookmark lists</h3>
-        <div class="mt-1.5 grid gap-3 sm:grid-cols-2">
-          {#each atproto.lists as list (list.uri ?? list.createdAt ?? list.name)}
-            <div class="rounded-md border p-2.5">
-              <div class="flex items-center justify-between gap-2">
-                {#if editingListUri === list.uri}
-                  <input
-                    bind:value={editName}
-                    class="w-full rounded border bg-transparent px-1 py-0.5 text-sm outline-hidden focus:border-primary"
-                    onkeydown={(e) => {
-                      if (e.key === "Enter") commitRename(list);
-                      else if (e.key === "Escape") editingListUri = undefined;
-                    }}
-                    onblur={() => commitRename(list)}
-                  />
-                {:else}
-                  <button
-                    class="truncate text-sm font-medium hover:underline"
-                    title="Rename list"
-                    onclick={() => {
-                      editingListUri = list.uri;
-                      editName = list.name;
-                    }}
-                  >
-                    {list.name}
-                  </button>
-                {/if}
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  title="Delete list"
-                  aria-label="Delete list"
-                  onclick={() => deleteListWithUndo(list)}
-                >
-                  <span class="icon-[lucide--trash-2] size-3.5"></span>
-                </Button>
-              </div>
-              {#if list.description}
-                <p class="mt-0.5 text-xs text-muted-foreground">{list.description}</p>
-              {/if}
-              {#if list.items.length > 0}
-                <ul class="mt-1.5 flex flex-wrap gap-2 text-sm">
-                  {#each list.items as item (item.type + "-" + item.id)}
-                    <li class="inline-flex items-center gap-0.5 rounded border pe-1">
-                      <a
-                        href={refHref(item.type, item.id)}
-                        class="rounded px-2 py-0.5 text-xs hover:bg-muted"
-                      >
-                        {resolvedRefs[`${item.type}-${item.id}`]?.name ?? `${item.type}/${item.id}`}
-                      </a>
-                      <button
-                        type="button"
-                        class="rounded p-0.5 text-muted-foreground hover:text-destructive"
-                        title="Remove from the list"
-                        aria-label="Remove {resolvedRefs[`${item.type}-${item.id}`]?.name ?? `${item.type}/${item.id}`} from the list"
-                        onclick={() => removeListItemWithUndo(list, item)}
-                      >
-                        <span class="icon-[lucide--x] size-3"></span>
-                      </button>
-                    </li>
-                  {/each}
-                </ul>
-              {:else}
-                <p class="mt-1 text-xs text-muted-foreground">
-                  Empty list. Add climbs with the list button next to the bookmark.
-                </p>
-              {/if}
-            </div>
-          {/each}
-        </div>
       </div>
     {/if}
   </section>

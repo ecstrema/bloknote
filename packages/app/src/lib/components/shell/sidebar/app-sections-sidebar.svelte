@@ -2,16 +2,26 @@
   /**
    * The shell sidebar for the non-map pages (issues #497, #499, #500, #613): the Logbook and
    * Settings entries, then the Docs entry (its children only show while browsing the docs), then
-   * the About page. A back entry leads to the map (issue #590).
+   * the About page. A back entry leads to the map (issue #590) — to the last visited world page,
+   * not the world root (issue #634).
    */
+  import { onMount } from "svelte";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import * as Sidebar from "#components/ui/sidebar/index.js";
   import { DOC_SECTIONS, type DocSectionId } from "#lib/data/docs-sections.js";
+  import { getSettingsReturnPath } from "#lib/data/settings-return.js";
   import BloknoteLogo from "#components/bloknote-logo.svelte";
 
   const pathname = $derived(page.url.pathname);
   const inDocs = $derived(pathname.startsWith(resolve("/docs")));
+
+  /** The last world page visited before the sections, falling back to the world root */
+  let backHref = $state(resolve("world"));
+  onMount(() => {
+    // The stored path is always a path of this app, so the Routes-typed href accepts the cast
+    backHref = (getSettingsReturnPath() ?? backHref) as typeof backHref;
+  });
 
   const docIcons: Record<DocSectionId, string> = {
     "how-it-works": "icon-[lucide--info]",
@@ -42,7 +52,7 @@
              below the sections (issue #504) -->
         <Sidebar.Menu class="gap-1">
           <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("world")}>
+            <Sidebar.MenuButton size="lg" href={backHref}>
               <span class="icon-[lucide--arrow-left] shrink-0 size-4"></span>
               Back to the map
             </Sidebar.MenuButton>
@@ -54,6 +64,12 @@
             <Sidebar.MenuButton size="lg" href={resolve("/settings/logbook")} isActive={isActive(resolve("/settings/logbook"), false)}>
               <span class="icon-[lucide--notebook-pen] shrink-0 size-4"></span>
               Logbook
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton size="lg" href={resolve("/settings/lists")} isActive={isActive(resolve("/settings/lists"), false)}>
+              <span class="icon-[lucide--list] shrink-0 size-4"></span>
+              Lists
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <Sidebar.MenuItem>

@@ -341,11 +341,11 @@ msgstr "Ce tag existe déjà"
 #: src/lib/components/topo/topo-overlay.svelte
 #: src/routes/about/+page.svelte
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
+#: src/routes/settings/lists/+page.svelte
 #: src/routes/settings/logbook/logbook-bar-chart.svelte
 #: src/routes/settings/logbook/logbook-calendar.svelte
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
-#: src/routes/settings/logbook/user-stats-panel.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Enter"
 msgstr "Enter"
@@ -353,7 +353,7 @@ msgstr "Enter"
 #: src/lib/components/editable/editable-tags.svelte
 #: src/lib/components/shell/sidebar/app-sidebar-node.svelte
 #: src/lib/components/shell/sidebar/within-place-input.svelte
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Escape"
 msgstr "Escape"
@@ -1295,6 +1295,7 @@ msgid "Stores the shared climbing directory—routes, sectors, crags, gyms, grad
 msgstr "Stocke le répertoire d'escalade partagé — voies, secteurs, crags, salles, cotations et tags. Connectez-vous pour ajouter, modifier, réorganiser ou corriger les données d'escalade et publier vos groupes de modifications."
 
 #: src/routes/settings/accounts-tab.svelte
+#: src/routes/settings/logbook/+page.svelte
 #: src/routes/settings/logbook/+page.svelte
 msgid "Atmosphere"
 msgstr "Atmosphere"
@@ -2402,10 +2403,8 @@ msgstr "Mettre la date à aujourd'hui"
 msgid "Date"
 msgstr "Date"
 
-#: src/lib/components/tick-button.svelte
-#: src/lib/components/tick-button.svelte
-msgid "Remove the date"
-msgstr "Supprimer la date"
+#~ msgid "Remove the date"
+#~ msgstr "Supprimer la date"
 
 #: src/lib/components/tick-button.svelte
 msgid "Ascent note"
@@ -3033,7 +3032,7 @@ msgstr "{0} voies sans longueur"
 msgid "Longest streak"
 msgstr "Plus longue série"
 
-#. 0: streak
+#. 0: streak.days
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} days"
 msgstr "{0} jours"
@@ -3042,13 +3041,11 @@ msgstr "{0} jours"
 msgid "Consecutive climbing days"
 msgstr "Jours d'escalade consécutifs"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Mapped sends"
-msgstr "Réussites cartographiées"
+#~ msgid "Mapped sends"
+#~ msgstr "Réussites cartographiées"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Unique climbed locations"
-msgstr "Lieux grimpés uniques"
+#~ msgid "Unique climbed locations"
+#~ msgstr "Lieux grimpés uniques"
 
 #: src/lib/components/mini-sector-stats.svelte
 msgid "Climbs by difficulty"
@@ -4008,7 +4005,7 @@ msgstr "Impossible de mettre à jour la liste"
 msgid "Could not create the list"
 msgstr "Impossible de créer la liste"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "Bookmark lists"
 msgstr "Listes de favoris"
 
@@ -4028,16 +4025,16 @@ msgstr "Nom de la liste"
 msgid "Create list"
 msgstr "Créer la liste"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "Rename list"
 msgstr "Renommer la liste"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "Delete list"
 msgstr "Supprimer la liste"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "Empty list. Add climbs with the list button next to the bookmark."
 msgstr "Liste vide. Ajoutez des escalades avec le bouton de liste à côté du favori."
 
@@ -4371,19 +4368,19 @@ msgstr "Comparaison des cotations"
 msgid "<0/> Bloknote"
 msgstr "<0/> Bloknote"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "List deleted"
 msgstr "Liste supprimée"
 
 #. 0: list.name
 #. 0: resolvedRefs[`${item.type}-${item.id}`]?.name ?? `${item.type}/${item.id}`
-#: src/routes/settings/logbook/user-stats-panel.svelte
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "{0} can be restored."
 msgstr "{0} peut être restauré."
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "Restore"
 msgstr "Restaurer"
 
@@ -4535,6 +4532,7 @@ msgid "<0/> Explore data"
 msgstr "<0/> Explorer les données"
 
 #: src/routes/settings/accounts-tab.svelte
+#: src/routes/settings/logbook/+page.svelte
 #: src/routes/settings/logbook/+page.svelte
 msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
 msgstr "Stocke votre activité d'escalade personnelle sur Atmosphere — entrées de carnet et ascensions, commentaires, notes en étoile et escalades en favori — dans votre propre dépôt de données, séparé d'OpenStreetMap."
@@ -4689,16 +4687,16 @@ msgstr "Vous cherchez des systèmes pour d'autres styles ?"
 #~ msgid "Loading cliffs..."
 #~ msgstr "Chargement des falaises..."
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "Removed from the list"
 msgstr "Retiré de la liste"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#: src/routes/settings/lists/+page.svelte
 msgid "Remove from the list"
 msgstr "Retirer de la liste"
 
-#. 0: resolvedRefs[`${item.type}-${item.id}`]?.name ?? `${item.type}/${item.id}`
-#: src/routes/settings/logbook/user-stats-panel.svelte
+#. 0: resolvedRefs[refKey(item)]?.name ?? `${item.type}/${item.id}`
+#: src/routes/settings/lists/+page.svelte
 msgid "Remove {0} from the list"
 msgstr "Retirer {0} de la liste"
 
@@ -5341,4 +5339,46 @@ msgstr ""
 #. 0: disciplineLabel(discipline.type)
 #: src/routes/print/+page.svelte
 msgid "Difficulties · {0}"
+msgstr ""
+
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
+msgid "<0/> Lists"
+msgstr ""
+
+#: src/lib/components/shell/app-shell.svelte
+#: src/routes/settings/lists/+page.svelte
+msgid "Lists"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "No date"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list by the streak's days"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Countries climbed"
+msgstr ""
+
+#. 0: unmatchedCount
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "{0} climbs not matched to OSM"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "From the mapped climbs"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs without an OSM match"
+msgstr ""
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
+msgstr ""
+
+#: src/routes/settings/lists/+page.svelte
+msgid "No lists yet. Create one from any climb page with the list button next to the bookmark."
 msgstr ""

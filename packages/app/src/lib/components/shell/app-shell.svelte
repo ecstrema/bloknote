@@ -39,6 +39,7 @@
   const sectionName = $derived.by(() => {
     const id = page.route?.id ?? "";
     if (id === "/settings/logbook") return "Logbook";
+    if (id === "/settings/lists") return "Lists";
     if (id === "/settings") return "Settings";
     if (id === "/about") return "About";
     if (id === "/docs/[section]") {
@@ -55,7 +56,7 @@
   // the last page visited outside of the settings is remembered, so the back button always goes
   // there instead of walking back through the settings history. It sits in the top bar (issue
   // #501), where it cannot be mistaken for the button closing the sidebar.
-  const RETURN_STORAGE_KEY = "bloknote:settings-return";
+  import { getSettingsReturnPath, storeSettingsReturnPath } from "#lib/data/settings-return.js";
   let hasPreviousPage = $state(false);
   onMount(() => {
     hasPreviousPage = window.history.length > 1;
@@ -63,21 +64,11 @@
   afterNavigate((navigation) => {
     const from = navigation.from?.url;
     if (from && !from.pathname.startsWith(resolve("/settings"))) {
-      try {
-        sessionStorage.setItem(RETURN_STORAGE_KEY, from.pathname + from.search);
-      } catch {
-        // Session storage unavailable: the back button falls back to the map
-      }
+      storeSettingsReturnPath(from.pathname + from.search);
     }
   });
   function goBack() {
-    let target: string | null = null;
-    try {
-      target = sessionStorage.getItem(RETURN_STORAGE_KEY);
-    } catch {
-      // Session storage unavailable: fall back to the map
-    }
-    void goto(target ?? resolve("world"));
+    void goto(getSettingsReturnPath() ?? resolve("world"));
   }
 </script>
 

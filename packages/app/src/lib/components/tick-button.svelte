@@ -257,21 +257,8 @@
                 ? new Date(entry.climbedAt).toLocaleDateString()
                 : "Date"}
             </Button>
-            {#if entry.climbedAt}
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                disabled={busy}
-                title="Remove the date"
-                aria-label="Remove the date"
-                onclick={() => void update(entry, { climbedAt: null })}
-              >
-                <span
-                  aria-hidden="true"
-                  class="icon-[lucide--x] shrink-0 size-3.5"
-                ></span>
-              </Button>
-            {/if}
+            <!-- No separate remove-date button (issue #625): clearing the date input (its reset
+                 action, available on mobile too) removes it just the same -->
           </div>
 
           <Input

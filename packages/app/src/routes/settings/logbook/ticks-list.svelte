@@ -563,9 +563,10 @@
     scheduleSave(tick);
   }
 
+  /** Sets the date of a tick; an empty value removes it, like the date picker's reset (issue #625) */
   function setDate(tick: LocalTickEntry, value: string) {
-    if (!value) return;
-    tick.climbedAt = new Date(`${value}T12:00:00Z`).toISOString();
+    if (value) tick.climbedAt = new Date(`${value}T12:00:00Z`).toISOString();
+    else delete tick.climbedAt;
     scheduleSave(tick);
   }
 
@@ -855,13 +856,25 @@
               <option value="bailed">Bailed</option>
             </optgroup>
           </Select>
-          <Input
-            type="date"
-            class="w-auto text-xs"
-            value={tick.climbedAt?.slice(0, 10) ?? ""}
-            aria-label="Ascent date of {labelFor(tick)}"
-            onchange={(e) => setDate(tick, (e.target as HTMLInputElement).value)}
-          />
+          <span class="relative inline-flex items-center">
+            <Input
+              type="date"
+              class={`w-auto text-xs ${tick.climbedAt ? "" : "text-transparent"}`}
+              value={tick.climbedAt?.slice(0, 10) ?? ""}
+              aria-label="Ascent date of {labelFor(tick)}"
+              onchange={(e) => setDate(tick, (e.target as HTMLInputElement).value)}
+            />
+            <!-- Placeholder for the dateless logs (issue #628): the native date input shows an
+                 opaque format hint, so the input text is hidden and the placeholder overlays it -->
+            {#if !tick.climbedAt}
+              <span
+                class="pointer-events-none absolute inset-y-0 start-2.5 flex items-center text-xs text-muted-foreground"
+                aria-hidden="true"
+              >
+                No date
+              </span>
+            {/if}
+          </span>
           <Button
             size="icon-xs"
             variant="ghost"

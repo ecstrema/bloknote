@@ -135,19 +135,33 @@ export function distanceStats(data: LogbookTickDatum[]): { meters: number; missi
   return { meters, missingRoutes: missing.size };
 }
 
-export function longestStreak(data: LogbookTickDatum[]): number {
+/** The longest streak of consecutive climbing days, with its first and last day (issue #620):
+ * the range is what clicking the stat filters by, and what the activity chart highlights. */
+export function longestStreak(data: LogbookTickDatum[]): { days: number; start?: string; end?: string } {
   const dates = [...new Set(data.flatMap((item) => (item.tick.climbedAt ? [item.tick.climbedAt.slice(0, 10)] : [])))]
     .sort();
   let longest = 0;
   let current = 0;
   let previous: number | undefined;
+  let bestStart: string | undefined;
+  let bestEnd: string | undefined;
+  let currentStart: string | undefined;
   for (const date of dates) {
     const value = Date.parse(`${date}T00:00:00Z`);
-    current = previous !== undefined && value - previous === 86_400_000 ? current + 1 : 1;
-    longest = Math.max(longest, current);
+    if (previous !== undefined && value - previous === 86_400_000) {
+      current += 1;
+    } else {
+      current = 1;
+      currentStart = date;
+    }
+    if (current > longest) {
+      longest = current;
+      bestStart = currentStart;
+      bestEnd = date;
+    }
     previous = value;
   }
-  return longest;
+  return { days: longest, ...(longest > 0 ? { start: bestStart, end: bestEnd } : {}) };
 }
 
 export function heatPoints(data: LogbookTickDatum[]) {

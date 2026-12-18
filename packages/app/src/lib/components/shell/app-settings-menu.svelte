@@ -1,11 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { Button } from "#components/ui/button/index.js";
-  import { atproto } from "#lib/data/network/atproto.svelte.js";
 
-  // The Logbook is the first tab (issue #613): it opens when the user is connected to Atmosphere,
-  // otherwise the Settings page does.
-  const href = $derived(atproto.configured ? resolve("/settings/logbook") : resolve("/settings"));
+  // The profile icon always opens the Settings page (issue #623); the Logbook and Lists have
+  // their own entries in the sections sidebar.
+  const href = $derived(resolve("/settings"));
 </script>
 
 <Button {href} variant="outline" size="icon-lg" aria-label="Profile & settings">

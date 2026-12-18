@@ -12,7 +12,8 @@ export type LogbookFilterKind =
   | "day"
   | "range"
   | "area"
-  | "unrated";
+  | "unrated"
+  | "unmatched";
 
 /** Order of the ticks list; "length" is opened by clicking the climbed-distance stat (issue #398) */
 export type LogbookSortMode = "places" | "recent" | "name" | "grade" | "length";
@@ -45,6 +46,7 @@ const kinds = new Set<LogbookFilterKind>([
   "range",
   "area",
   "unrated",
+  "unmatched",
 ]);
 
 export function gradeKey(grade: Grade): string {
@@ -94,6 +96,7 @@ const FILTER_PARAM_KEYS = [
   "ascent",
   "outcome",
   "unrated",
+  "unmatched",
   "label",
 ];
 
@@ -144,6 +147,9 @@ export function writeLogbookFilterToParams(filter: LogbookFilter | undefined, ur
     case "unrated":
       url.searchParams.set("unrated", "1");
       break;
+    case "unmatched":
+      url.searchParams.set("unmatched", "1");
+      break;
   }
 }
 
@@ -175,6 +181,7 @@ export function readLogbookFilterFromParams(params: Pick<URLSearchParams, "get">
   const outcome = params.get("outcome");
   if (outcome) return { kind: "outcome", value: outcome };
   if (params.get("unrated")) return { kind: "unrated", value: "1" };
+  if (params.get("unmatched")) return { kind: "unmatched", value: "1" };
   return parseLogbookFilter(params.get("tickFilter"));
 }
 
@@ -219,6 +226,8 @@ export function matchesLogbookFilter(
       return (tick.outcome ?? "send") === filter.value;
     case "unrated":
       return meta.rated !== true;
+    case "unmatched":
+      return !tick.subject;
     case "style":
       return (meta.style ?? "unknown") === filter.value;
     case "day":
@@ -253,6 +262,7 @@ export function logbookFilterLabel(filter: LogbookFilter): string {
   if (filter.kind === "area") return "Map selection";
   if (filter.kind === "outcome") return filter.value === "attempt" ? "Attempts" : "Sends";
   if (filter.kind === "unrated") return "No star rating";
+  if (filter.kind === "unmatched") return "Not matched to OSM";
   if (filter.kind === "weekday") {
     return ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][
       Number(filter.value)
