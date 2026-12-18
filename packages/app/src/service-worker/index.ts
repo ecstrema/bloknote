@@ -17,6 +17,19 @@ const COMMONS_IMAGES_LIMIT = 500;
 const COMMONS_PRUNE_EVERY = 25;
 let commonsImagePuts = 0;
 
+// Every cache grows with usage (issue #657): map tiles with browsing, the static-API files with
+// the pages visited, the cliff tile archives with the regions opened. Each cache prunes its
+// oldest entries first once it exceeds its cap, like the Commons images.
+const MAP_TILES_LIMIT = 8000;
+const MAP_TILES_PRUNE_EVERY = 250;
+let mapTilePuts = 0;
+const API_FILES_LIMIT = 600;
+const API_PRUNE_EVERY = 25;
+let apiFilePuts = 0;
+const PMTILES_ARCHIVE_LIMIT = 12;
+
+const isPmtilesArchive = (request: Request) => new URL(request.url).pathname.endsWith(".pmtiles");
+
 const KEPT_CACHES = new Set([APP_CACHE, MAP_TILES_CACHE, API_CACHE, COMMONS_IMAGES_CACHE]);
 const IMMUTABLE_PATH = `${resolve("/").replace(/\/$/, "")}/_app/immutable/`;
 const CLIENT_METADATA_PATH = `${resolve("/").replace(/\/$/, "")}/client-metadata.json`;
@@ -67,6 +80,12 @@ self.addEventListener("activate", (event) => {
         }
       }
     }
+    // Shrink the caches that grew beyond their caps with previous versions (issue #657)
+    await Promise.all([
+      pruneCacheFifo(MAP_TILES_CACHE, MAP_TILES_LIMIT),
+      pruneCacheFifo(API_CACHE, API_FILES_LIMIT, (request) => !isPmtilesArchive(request)),
+      pruneCacheFifo(API_CACHE, PMTILES_ARCHIVE_LIMIT, isPmtilesArchive),
+    ]);
   }
 
   event.waitUntil(deleteOldCaches());
@@ -151,6 +170,7 @@ async function handleMapTile(request: Request): Promise<Response> {
     const res = await safeFetch(request);
     if (res.status === 200 && !res.headers.get("cache-control")?.includes("no-store")) {
       cache.put(request, res.clone());
+      void pruneMapTiles();
     }
     return res;
   } catch (err) {
@@ -199,7 +219,10 @@ async function handleApiFile(request: Request, pathname: string): Promise<Respon
   const cache = await caches.open(API_CACHE);
   try {
     const res = await safeFetch(request);
-    if (res.ok) cache.put(pathname, res.clone());
+    if (res.ok) {
+      cache.put(pathname, res.clone());
+      void pruneApiFiles();
+    }
     return res;
   } catch {
     const cached = await cache.match(pathname);
@@ -219,6 +242,8 @@ async function handlePmtilesArchive(request: Request, pathname: string): Promise
       const res = await safeFetch(new Request(pathname));
       if (res.ok) {
         await cache.put(pathname, res.clone());
+        // A new archive can push the older ones past the cap: they are several megabytes each
+        void pruneCacheFifo(API_CACHE, PMTILES_ARCHIVE_LIMIT, isPmtilesArchive);
         full = res;
       }
     } catch {
@@ -273,17 +298,32 @@ async function handleCommonsImage(request: Request): Promise<Response> {
   }
 }
 
-/** FIFO pruning: drops the oldest downloads until the cache holds 80% of the limit */
+/** FIFO pruning: drops the oldest entries (only those matching `filter` when given) until `limit` * 0.8 remain */
+async function pruneCacheFifo(cacheName: string, limit: number, filter?: (request: Request) => boolean) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  const selected = filter ? keys.filter(filter) : keys;
+  const keep = Math.floor(limit * 0.8);
+  if (selected.length <= keep) return;
+  // Keys are ordered by insertion time: the first ones are the oldest downloads
+  for (const request of selected.slice(0, selected.length - keep)) {
+    await cache.delete(request);
+  }
+}
+
 async function pruneCommonsImages() {
   if (++commonsImagePuts % COMMONS_PRUNE_EVERY !== 0) return;
-  const cache = await caches.open(COMMONS_IMAGES_CACHE);
-  const keys = await cache.keys();
-  const keep = Math.floor(COMMONS_IMAGES_LIMIT * 0.8);
-  if (keys.length <= keep) return;
-  // Keys are ordered by insertion time: the first ones are the oldest downloads
-  for (const req of keys.slice(0, keys.length - keep)) {
-    await cache.delete(req);
-  }
+  await pruneCacheFifo(COMMONS_IMAGES_CACHE, COMMONS_IMAGES_LIMIT);
+}
+
+async function pruneMapTiles() {
+  if (++mapTilePuts % MAP_TILES_PRUNE_EVERY !== 0) return;
+  await pruneCacheFifo(MAP_TILES_CACHE, MAP_TILES_LIMIT);
+}
+
+async function pruneApiFiles() {
+  if (++apiFilePuts % API_PRUNE_EVERY !== 0) return;
+  await pruneCacheFifo(API_CACHE, API_FILES_LIMIT, (request) => !isPmtilesArchive(request));
 }
 
 /** if we're offline, fetch can return a value that is not a Response instead of throwing - and we can't pass this non-Response to respondWith, so we throw here */
