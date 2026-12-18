@@ -701,15 +701,15 @@
           <ContextMenu.Root>
             <ContextMenu.Trigger>
               {#snippet child({ props })}
-                <!-- A transform instead of a margin: the offset changes on every scroll event, and a
-                     layout-affecting property would turn it into a scroll-linked positioning effect
-                     that breaks Firefox's asynchronous panning -->
+                <!-- A negative margin, not a transform: the container must grow by the offset so the
+                     deeper rows really gain that room (their truncation point moves right). A
+                     translateX would only shift the box, leaving the text clipped at the old width. -->
                 <div
                   {...props}
                   role="tree"
                   tabindex="-1"
-                  style:transform="translateX(-{unindentPx}px)"
-                  class="transition-transform duration-200 ease-out"
+                  style:margin-left="-{unindentPx}px"
+                  class="transition-[margin-left] duration-200 ease-out"
                   onkeydown={handleTreeKeydown}
                   oncontextmenu={(e) =>
                     handleTreeContextMenu(e, props.oncontextmenu as ((ev: MouseEvent) => void) | undefined)}
