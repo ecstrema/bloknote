@@ -17,6 +17,7 @@ import type {
   ViewportBbox,
 } from "./types";
 import { createDbTransport, type DbTransport } from "./db-transport";
+import { invalidateStatBars } from "#lib/data/stat-bars-cache.js";
 
 export type LocalDbStatus = "unknown" | "empty" | "downloading" | "ready" | "error";
 
@@ -289,6 +290,8 @@ class LocalDb {
     for (const cached of this.#subtreeStats.keys()) {
       if (slug === cached || slug.startsWith(`${cached}/`)) this.#subtreeStats.delete(cached);
     }
+    // The persisted bars of the areas table cover the same subtree (issue #635)
+    invalidateStatBars(slug);
   }
 
   /** Fetches the raw elements for the given slugs, used by the search results overview (issue #166) */

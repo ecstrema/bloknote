@@ -2214,7 +2214,9 @@ msgstr "Verlauf des Elements"
 msgid "History of this item"
 msgstr "Verlauf dieses Elements"
 
+#. 0: s.id
 #. 0: scale.name
+#: src/lib/components/editable/editable-grade-value.svelte
 #: src/routes/settings/+page.svelte
 msgid "About the {0} scale"
 msgstr "Über die Skala {0}"
@@ -3145,7 +3147,7 @@ msgstr "{0}-Übersicht"
 msgid "<0/> Show on map"
 msgstr "<0/> Auf der Karte zeigen"
 
-#. 0: stats?.total ?? 0
+#. 0: bars?.total ?? 0
 #: src/lib/components/mini-sector-stats.svelte
 msgid "{0} climbs by difficulty"
 msgstr "{0} Touren nach Schwierigkeit"
@@ -5338,6 +5340,22 @@ msgstr ""
 msgid "Lists"
 msgstr ""
 
+#: src/lib/components/mini-sector-stats.svelte
+msgid "No routes"
+msgstr ""
+
+#: src/lib/components/mini-sector-stats.svelte
+msgid "Computing the climbing statistics"
+msgstr ""
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
+msgstr ""
+
+#: src/routes/settings/lists/+page.svelte
+msgid "No lists yet. Create one from any climb page with the list button next to the bookmark."
+msgstr ""
+
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "No date"
 msgstr ""
@@ -5361,12 +5379,4 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Filter the list for climbs without an OSM match"
-msgstr ""
-
-#: src/routes/settings/lists/+page.svelte
-msgid "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr ""
-
-#: src/routes/settings/lists/+page.svelte
-msgid "No lists yet. Create one from any climb page with the list button next to the bookmark."
 msgstr ""

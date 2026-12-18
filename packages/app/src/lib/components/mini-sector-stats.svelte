@@ -3,6 +3,8 @@
   import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
   import { getColorFromReference } from "#lib/data/network/grade.js";
   import type { SectorStats } from "@bloknote/osm-climbing";
+  import { registerStatTotal, statTotalMax } from "./mini-sector-stats-shared.svelte.js";
+  import { statBarsCache, storeStatBars, type CachedStatBars } from "#lib/data/stat-bars-cache.js";
 
   let {
     slug,
@@ -23,8 +25,12 @@
   $effect(() => {
     if (providedStats) return;
     const target = slug;
+    const currentVersion = localDb.ready ? localDb.dataVersion : undefined;
     fetchedStats = localDb.cachedSubtreeStats(target)?.stats;
     if (!localDb.ready) return;
+    // A persisted bar stands in for the whole subtree walk after a reload (issue #635); the walk
+    // only runs again once the dataset version changed and the in-memory cache is empty
+    if (currentVersion && statBarsCache(currentVersion, target)) return;
     let cancelled = false;
     localDb
       .getSubtreeStats(target)
@@ -39,6 +45,49 @@
 
   const stats = $derived(providedStats ?? fetchedStats);
 
+  // -------------------------------------------------------------------------------------------
+  // Relative sizing, computing state and persistence (issue #635): the bar is sized against the
+  // biggest children count on the page, shows that it is still being computed, and is restored
+  // from a persistent cache on reload instead of recomputing the whole subtree walk.
+  // -------------------------------------------------------------------------------------------
+
+  const version = $derived(localDb.ready ? localDb.dataVersion : undefined);
+
+  /** Bands and total from full stats */
+  function barsFromStats(s: SectorStats): CachedStatBars {
+    const bands = new Array<number>(BAND_COUNT).fill(0);
+    for (const discipline of s.disciplines) {
+      for (const style of discipline.styles) {
+        for (const [rank, count] of Object.entries(style.grades)) {
+          const band = Math.floor(Number(rank) / BAND_SIZE);
+          if (band >= 0 && band < BAND_COUNT) bands[band] = (bands[band] ?? 0) + count;
+        }
+      }
+    }
+    return { total: s.total, bands };
+  }
+
+  const cachedBars = $derived.by(() => {
+    if (providedStats || stats || !version || !localDb.ready) return undefined;
+    return statBarsCache(version, slug);
+  });
+
+  const bars = $derived(providedStats ? barsFromStats(providedStats) : stats ? barsFromStats(stats) : cachedBars);
+
+  $effect(() => {
+    const current = bars;
+    const currentVersion = version;
+    if (!current || !currentVersion || providedStats) return;
+    storeStatBars(currentVersion, slug, current);
+  });
+
+  $effect(() => {
+    registerStatTotal(slug, bars?.total ?? 0);
+    return () => registerStatTotal(slug, 0);
+  });
+
+  const maxTotal = $derived(statTotalMax());
+
   // Fixed shared axis (issue #502): grades are aggregated into the same reference-rank bands for
   // every chart, so all bars have the same width and position from row to row. The axis spans
   // 0..120, covering every route and boulder scale (DIFFICULTY_RANGE max, with headroom).
@@ -52,17 +101,9 @@
   const scale = $derived(getDefaultGradingScales(slug).route);
 
   const segments = $derived.by(() => {
-    const counts = new Array<number>(BAND_COUNT).fill(0);
-    for (const discipline of stats?.disciplines ?? []) {
-      for (const style of discipline.styles) {
-        for (const [rank, count] of Object.entries(style.grades)) {
-          const band = Math.floor(Number(rank) / BAND_SIZE);
-          if (band >= 0 && band < BAND_COUNT) counts[band] = (counts[band] ?? 0) + count;
-        }
-      }
-    }
-    const total = counts.reduce((sum, count) => sum + count, 0);
-    return counts
+    const total = bars?.total ?? 0;
+    if (total === 0) return [];
+    return (bars?.bands ?? [])
       .map((count, band) => ({
         count,
         share: count / total,
@@ -72,13 +113,31 @@
   });
 </script>
 
-{#if segments.length > 0}
-  <div class="flex items-center gap-1.5" role="group" aria-label="Climbs by difficulty" {onmouseenter} {onmouseleave}>
-    <div class="flex h-2.5 w-24 overflow-hidden rounded-xs" role="img" aria-label="{stats?.total ?? 0} climbs by difficulty">
-      {#each segments as segment (segment.reference)}
-        <div style:width="{segment.share * 100}%" style:background-color={getColorFromReference(segment.reference, scale)}></div>
-      {/each}
+{#if providedStats || stats || cachedBars}
+  {#if (bars?.total ?? 0) === 0}
+    <span class="text-xs text-muted-foreground">No routes</span>
+  {:else}
+    <div class="flex items-center gap-1.5" role="group" aria-label="Climbs by difficulty" {onmouseenter} {onmouseleave}>
+      <div class="flex h-2.5 w-24 overflow-hidden rounded-xs bg-muted/40" role="img" aria-label="{bars?.total ?? 0} climbs by difficulty">
+        <!-- The bar spans the width proportional to the children count, relative to the biggest
+             one computed on the page (issue #635) -->
+        <div
+          class="flex h-full overflow-hidden rounded-xs"
+          style:width="{maxTotal > 0 ? Math.max(((bars?.total ?? 0) / maxTotal) * 100, 4) : 100}%"
+        >
+          {#each segments as segment (segment.reference)}
+            <div style:width="{segment.share * 100}%" style:background-color={getColorFromReference(segment.reference, scale)}></div>
+          {/each}
+        </div>
+      </div>
+      <span class="text-xs tabular-nums text-muted-foreground">{bars?.total ?? 0}</span>
     </div>
-    <span class="text-xs tabular-nums text-muted-foreground">{stats?.total ?? 0}</span>
+  {/if}
+{:else}
+  <!-- Still being computed (issue #635): a pulsing placeholder instead of an empty cell -->
+  <div class="flex items-center gap-1.5" aria-label="Computing the climbing statistics">
+    <div class="h-2.5 w-24 animate-pulse rounded-xs bg-muted"></div>
+    <span class="text-xs tabular-nums text-muted-foreground">…</span>
   </div>
 {/if}
+

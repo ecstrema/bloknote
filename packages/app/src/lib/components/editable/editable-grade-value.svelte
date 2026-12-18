@@ -40,6 +40,8 @@
    * list follows, since the related scales are derived from them */
   let choosingStyle = $state(false);
   let draftScaleId = $state<ScaleId>();
+  /** Scale whose description is shown under the grading systems list (issue #633) */
+  let describedScaleId = $state<ScaleId>();
 
   const tags = $derived(feature.tags || {});
   const relatedScales = $derived(getRelatedGradeScales(tags, grade?.v.scale));
@@ -326,16 +328,33 @@
             aria-label="Grading systems"
           >
             {#each pickerScales as s (s.id)}
-              <Button
-                variant={s.id === activeScale.id ? "secondary" : "ghost"}
-                size="xs"
-                class="w-full justify-start"
-                onclick={() => changeGradingScale(s.id)}
-              >
-                {s.id}
-              </Button>
+              <div class="flex w-full items-center gap-0.5">
+                <Button
+                  variant={s.id === activeScale.id ? "secondary" : "ghost"}
+                  size="xs"
+                  class="flex-1 justify-start"
+                  onclick={() => changeGradingScale(s.id)}
+                >
+                  {s.id}
+                </Button>
+                <!-- The (i) next to the scale name, with the system's description (issue #633) -->
+                <button
+                  type="button"
+                  class="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                  aria-label={`About the ${s.id} scale`}
+                  aria-expanded={describedScaleId === s.id}
+                  onclick={() => (describedScaleId = describedScaleId === s.id ? undefined : s.id)}
+                >
+                  <span class="icon-[lucide--info] size-3.5"></span>
+                </button>
+              </div>
             {/each}
           </div>
+          {#if describedScaleId}
+            <p class="px-1 text-[11px] text-muted-foreground">
+              {getScale(describedScaleId)?.description}
+            </p>
+          {/if}
         {/if}
 
         {#if choosingStyle}

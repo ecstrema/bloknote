@@ -2214,7 +2214,9 @@ msgstr "Item history"
 msgid "History of this item"
 msgstr "History of this item"
 
+#. 0: s.id
 #. 0: scale.name
+#: src/lib/components/editable/editable-grade-value.svelte
 #: src/routes/settings/+page.svelte
 msgid "About the {0} scale"
 msgstr "About the {0} scale"
@@ -3145,7 +3147,7 @@ msgstr "{0} overview"
 msgid "<0/> Show on map"
 msgstr "<0/> Show on map"
 
-#. 0: stats?.total ?? 0
+#. 0: bars?.total ?? 0
 #: src/lib/components/mini-sector-stats.svelte
 msgid "{0} climbs by difficulty"
 msgstr "{0} climbs by difficulty"
@@ -5338,6 +5340,22 @@ msgstr "<0/> Lists"
 msgid "Lists"
 msgstr "Lists"
 
+#: src/lib/components/mini-sector-stats.svelte
+msgid "No routes"
+msgstr "No routes"
+
+#: src/lib/components/mini-sector-stats.svelte
+msgid "Computing the climbing statistics"
+msgstr "Computing the climbing statistics"
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
+msgstr "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
+
+#: src/routes/settings/lists/+page.svelte
+msgid "No lists yet. Create one from any climb page with the list button next to the bookmark."
+msgstr "No lists yet. Create one from any climb page with the list button next to the bookmark."
+
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "No date"
 msgstr "No date"
@@ -5362,11 +5380,3 @@ msgstr "From the mapped climbs"
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Filter the list for climbs without an OSM match"
 msgstr "Filter the list for climbs without an OSM match"
-
-#: src/routes/settings/lists/+page.svelte
-msgid "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
-
-#: src/routes/settings/lists/+page.svelte
-msgid "No lists yet. Create one from any climb page with the list button next to the bookmark."
-msgstr "No lists yet. Create one from any climb page with the list button next to the bookmark."

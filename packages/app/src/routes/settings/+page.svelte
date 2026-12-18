@@ -136,22 +136,25 @@
               </Table.Cell>
               <Table.Cell class="py-1 whitespace-normal">
                 <span class="flex flex-col">
-                  <span>{scale.name}</span>
+                  <!-- The (i) sits on the name's line, also on mobile (issue #633) -->
+                  <span class="flex items-center gap-1">
+                    {scale.name}
+                    <Popover.Root>
+                      <Popover.Trigger
+                        aria-label={`About the ${scale.name} scale`}
+                        class="inline-flex items-center rounded-sm text-muted-foreground hover:text-foreground sm:hidden"
+                      >
+                        <span class="icon-[lucide--info] size-3.5"></span>
+                      </Popover.Trigger>
+                      <Popover.Content class="w-64 text-sm" side="top">
+                        {@render scaleInfoCard(scaleInfo(scale))}
+                      </Popover.Content>
+                    </Popover.Root>
+                  </span>
                   {#if scale.usedIn}<span class="text-xs text-muted-foreground">
                       {scale.usedIn}
                     </span>{/if}
                 </span>
-                <Popover.Root>
-                  <Popover.Trigger
-                    aria-label={`About the ${scale.name} scale`}
-                    class="ml-1 inline-flex items-center rounded-sm align-middle text-muted-foreground hover:text-foreground sm:hidden"
-                  >
-                    <span class="icon-[lucide--info] size-3.5"></span>
-                  </Popover.Trigger>
-                  <Popover.Content class="w-64 text-sm" side="top">
-                    {@render scaleInfoCard(scaleInfo(scale))}
-                  </Popover.Content>
-                </Popover.Root>
               </Table.Cell>
             </Table.Row>
           {/each}
