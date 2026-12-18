@@ -5559,3 +5559,11 @@ msgstr "Parking attached to {0} for navigation."
 #: src/lib/components/map-links.svelte
 msgid "Navigation starts at the parking attached to this place."
 msgstr "Navigation starts at the parking attached to this place."
+
+#: src/lib/components/bookmark-button.svelte
+msgid "Default"
+msgstr "Default"
+
+#: src/lib/components/diagnostics-panel.svelte
+msgid "Could not load the route way to apply this fix."
+msgstr "Could not load the route way to apply this fix."
