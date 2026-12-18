@@ -130,6 +130,36 @@ fn ignores_deletions_of_unknown_or_newer_elements() {
 }
 
 #[test]
+fn shares_identical_refetch_queries_and_retries_the_failures() {
+    // The memo is process-global: unique query names keep the test independent of the others
+    let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    let fetches = std::cell::Cell::new(0u32);
+    let fail = std::cell::Cell::new(false);
+    let fetch = || -> Result<Obj, String> {
+        fetches.set(fetches.get() + 1);
+        if fail.get() {
+            Err("overpass down".to_string())
+        } else {
+            Ok(json!({ "elements": [] }).as_object().cloned().unwrap())
+        }
+    };
+    // Identical queries of one build run share one response: the ~200 zone caches of a split
+    // download must not each run their own Overpass query (issue #687)
+    let query = format!("[out:json];memo-hit-{unique};");
+    let first = crate::replication::memoized_refetch(&query, fetch).unwrap();
+    let second = crate::replication::memoized_refetch(&query, fetch).unwrap();
+    assert_eq!(first, second);
+    assert_eq!(fetches.get(), 1);
+    // A failed fetch is not memoized: the next caller retries
+    let query = format!("[out:json];memo-fail-{unique};");
+    fail.set(true);
+    assert!(crate::replication::memoized_refetch(&query, fetch).is_err());
+    fail.set(false);
+    assert!(crate::replication::memoized_refetch(&query, fetch).is_ok());
+    assert_eq!(fetches.get(), 3);
+}
+
+#[test]
 fn escapes_xml_special_characters() {
     assert_eq!(escape_xml("A & B < \"C\" > 'D'"), "A &amp; B &lt; &quot;C&quot; &gt; &apos;D&apos;");
 }
