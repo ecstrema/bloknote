@@ -10,7 +10,6 @@
   import { resolve } from "$app/paths";
   import EditableTag from "#components/editable/editable-tag.svelte";
   import { classifyClimbStyle } from "@bloknote/osm-climbing";
-  import { cn } from "#lib/utils.js";
 
   let {
     feature,
@@ -44,10 +43,10 @@
 </script>
 
 <section class="overflow-hidden rounded-md border" aria-label="{route ? 'Route' : 'Area'} overview">
-  <!-- Routes: compact image next to the description and bolts on mobile (issue #410), like the
-       desktop layout. Areas keep the full-width image on top. -->
-  <div class={cn("grid", route && "grid-cols-[7rem_minmax(0,1fr)]", "sm:grid-cols-[12rem_minmax(0,1fr)_auto]")}>
-    <div class={cn(route ? "border-r" : "border-b sm:border-b-0 sm:border-r")}>
+  <!-- Compact image next to the information on mobile, for routes (issue #410) and areas alike:
+       a full-width square image took up the whole phone screen (issue #653) -->
+  <div class="grid grid-cols-[7rem_minmax(0,1fr)] sm:grid-cols-[12rem_minmax(0,1fr)_auto]">
+    <div class="border-r">
       <CommonsTopo {feature} {featureSlug} embedded />
     </div>
 
@@ -96,12 +95,7 @@
       {/if}
     </div>
 
-    <div
-      class={cn(
-        "border-t p-3.5 sm:border-t-0 sm:border-l",
-        route && "col-span-2 sm:col-span-1",
-      )}
-    >
+    <div class="col-span-2 border-t p-3.5 sm:col-span-1 sm:border-t-0 sm:border-l">
       {#if coordinates}
         <MapLinks {coordinates} name={tags.name} {feature} {onshowmap} />
       {/if}
