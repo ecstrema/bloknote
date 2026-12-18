@@ -64,8 +64,15 @@
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <Sidebar.Separator />
-          <!-- The Logbook is the first tab (issue #613): it opens by default when the user is
-               connected to Atmosphere, otherwise the Settings page does (see the profile button) -->
+          <!-- Settings first (issue #676), then the Logbook (issue #613), which opens by default
+               when the user is connected to Atmosphere, otherwise the Settings page does (see the
+               profile button) -->
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton size="lg" href={resolve("/settings")} isActive={isActive(resolve("/settings"), true)}>
+              <span class="icon-[lucide--settings] shrink-0 size-4"></span>
+              Settings
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
           <Sidebar.MenuItem>
             <Sidebar.MenuButton size="lg" href={resolve("/settings/logbook")} isActive={isActive(resolve("/settings/logbook"), false)}>
               <span class="icon-[lucide--notebook-pen] shrink-0 size-4"></span>
@@ -76,12 +83,6 @@
             <Sidebar.MenuButton size="lg" href={resolve("/settings/lists")} isActive={isActive(resolve("/settings/lists"), false)}>
               <span class="icon-[lucide--list] shrink-0 size-4"></span>
               Lists
-            </Sidebar.MenuButton>
-          </Sidebar.MenuItem>
-          <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/settings")} isActive={isActive(resolve("/settings"), true)}>
-              <span class="icon-[lucide--settings] shrink-0 size-4"></span>
-              Settings
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <Sidebar.Separator />
