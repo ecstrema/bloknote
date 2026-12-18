@@ -1,12 +1,13 @@
 name: Deploy to GitHub Pages
 
 on:
+  # Releases only (issue #650): rebuilding and redeploying the data every day is too much, so the
+  # site and its static API are refreshed only when a `v*` release is tagged (issue #597) or the
+  # workflow is run manually. Keep a tag cadence of a few weeks at most: the raw caches are kept
+  # current with the OSM replication diffs, which are only available for the last 31 days — beyond
+  # that, run this workflow manually with the `redownload` input to bootstrap the caches again.
   push:
-    branches: ["main"]
-  schedule:
-    # Once a day is enough: Overpass mirrors are not synchronized, so fetching more often
-    # only increases the chance of publishing older data (issue #149).
-    - cron: "0 3 * * *"
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       redownload:
@@ -28,8 +29,6 @@ jobs:
     env:
       VITE_OVERPASS_CH_API_KEY: ${{ secrets.VITE_OVERPASS_CH_API_KEY }}
       OVERPASS_CH_API_KEY: ${{ secrets.OVERPASS_CH_API_KEY }}
-    outputs:
-      should_deploy: ${{ steps.check_data.outputs.should_deploy }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -113,26 +112,7 @@ jobs:
       - name: Generate the static API from the caches
         run: cargo run --release --manifest-path crates/data-gen/Cargo.toml -- --no-update
 
-      - name: Check if data changed
-        id: check_data
-        run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          NEW_VER=$(bun -e "console.log(JSON.parse(await Bun.file('packages/climbing-data/build/world/data-version.json').text()).version)")
-          LIVE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/api/world/data-version.json"
-          LIVE_VER=$(curl -fsSL "$LIVE_URL" | bun -e "console.log(JSON.parse(await Bun.stdin.text()).version)" 2>/dev/null || echo "")
-          echo "New data version: $NEW_VER"
-          echo "Live data version: $LIVE_VER"
-          if [ "$NEW_VER" != "$LIVE_VER" ]; then
-            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Run checks and tests
-        if: steps.check_data.outputs.should_deploy == 'true'
         run: |
           bun run check
           cd packages/app && bun run test --run
@@ -140,11 +120,9 @@ jobs:
           cd ../common && bun test
 
       - name: Build static site
-        if: steps.check_data.outputs.should_deploy == 'true'
         run: bun run build
 
       - name: Verify deployment contents
-        if: steps.check_data.outputs.should_deploy == 'true'
         run: |
           test -s packages/app/build/world.html
           test -s packages/app/build/grade-comparison.html
@@ -163,7 +141,6 @@ jobs:
           fi
 
       - name: Check static site size
-        if: steps.check_data.outputs.should_deploy == 'true'
         run: |
           SITE_BYTES=$(du -sb packages/app/build | cut -f1)
           SITE_HUMAN=$(numfmt --to=iec --suffix=B "$SITE_BYTES")
@@ -180,7 +157,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Artifacts
-        if: steps.check_data.outputs.should_deploy == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           # this should match the `pages` option in your adapter-static options
@@ -188,7 +164,6 @@ jobs:
 
   deploy:
     needs: build_site
-    if: needs.build_site.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
 
     permissions:
