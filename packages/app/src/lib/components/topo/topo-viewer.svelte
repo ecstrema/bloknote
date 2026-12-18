@@ -35,6 +35,7 @@
     images = [],
     onaddimage,
     thumbSrc,
+    pathsFor,
   }: {
     image: CommonsImage | undefined;
     imageData: ResolvedImage | undefined;
@@ -50,6 +51,8 @@
     onaddimage?: () => void;
     /** Resolves the full-size src of an image, for the carousel thumbnails (issue #446) */
     thumbSrc?: (image: CommonsImage) => string | undefined;
+    /** Resolves the traces (route paths) of any image, drawn on the carousel thumbnails (issue #685) */
+    pathsFor?: (image: CommonsImage) => RouteOverlayPath[];
   } = $props();
 
   const appState = getAppState();
@@ -61,6 +64,8 @@
   let editError = $state("");
   let hoveredRouteSlug = $state<string>();
   let showAddPlaceholder = $state(false);
+  /** Aspect ratios of the carousel thumbnails, to align their traces overlay (issue #685) */
+  let thumbRatios = $state<Record<string, number>>({});
 
   /**
    * Display settings of the paths (issue #167), persisted to localStorage so the user does not
@@ -458,6 +463,67 @@
       </div>
     </Dialog.Header>
 
+    {#if !showAddPlaceholder && image && imageData && appState.osmUser.loggedIn && editingRouteSlug}
+      <!-- The route editing toolbar sits at the top, centered: right under the top bar on mobile
+           and above the image on desktop (issue #685) -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 rounded-md border bg-muted/30 p-2">
+        <Button size="sm" onclick={saveEdit}
+          ><span class="icon-[lucide--check] shrink-0 size-4"></span> Save path</Button
+        >
+        <Button size="sm" variant="outline" onclick={undoLastPoint} disabled={draftPoints.length === 0}>
+          <span class="icon-[lucide--undo-2] shrink-0 size-4"></span> Undo
+        </Button>
+        <Button
+          size="icon-sm"
+          variant="outline"
+          title="Previous point"
+          onclick={() => stepPoint(-1)}
+          disabled={draftPoints.length < 2}
+        >
+          <span class="icon-[lucide--chevron-left] shrink-0 size-4"></span>
+        </Button>
+        <Button
+          size="icon-sm"
+          variant="outline"
+          title="Next point"
+          onclick={() => stepPoint(1)}
+          disabled={draftPoints.length < 2}
+        >
+          <span class="icon-[lucide--chevron-right] shrink-0 size-4"></span>
+        </Button>
+        <Button size="sm" variant="outline" onclick={removeSelectedPoint} disabled={selectedPoint === undefined}>
+          <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove point
+        </Button>
+        <Select
+          class="h-8 w-auto px-2 text-xs"
+          value={selectedPoint === undefined ? "" : draftPoints[selectedPoint]?.marker}
+          onchange={setSelectedMarker}
+          disabled={selectedPoint === undefined}
+          aria-label="Point marker"
+        >
+          <option value="">No marker</option>
+          <!-- Bolts (B) and anchors (A) are implied: they are not offered anymore (issue #167) -->
+          <option value="P">Piton</option>
+          <option value="S">Fixed sling</option>
+          <option value="U">Unfinished</option>
+        </Select>
+        <Button
+          size="sm"
+          variant={isSelectedDotted ? "secondary" : "outline"}
+          disabled={selectedPoint === undefined || selectedPoint === draftPoints.length - 1}
+          onclick={toggleSelectedDotted}
+        >
+          Dotted
+        </Button>
+        <Button size="icon-sm" variant="ghost" title="Cancel" onclick={resetEditing}
+          ><span class="icon-[lucide--x] shrink-0 size-4"></span></Button
+        >
+      </div>
+      {#if editError}
+        <p class="text-sm text-destructive">{editError}</p>
+      {/if}
+    {/if}
+
     {#if showAddPlaceholder}
       <div class="flex min-h-80 flex-col items-center justify-center gap-3 rounded-md border border-dashed bg-muted/30 p-6 text-center">
         <span class="icon-[lucide--image-plus] size-10 text-muted-foreground" aria-hidden="true"></span>
@@ -470,192 +536,144 @@
         {/if}
       </div>
     {:else if image && imageData}
-      <div
-        class="relative flex w-full items-center justify-center overflow-hidden rounded-md bg-muted/40"
-        ondragover={(e) => {
-          if (appState.osmUser.loggedIn) e.preventDefault();
-        }}
-        ondrop={handleImageDrop}
-        onwheel={onWheelZoom}
-        role="region"
-        aria-label="Expanded image"
-      >
-        <div
-          class="relative w-full transition-[transform] duration-75"
-          class:cursor-grab={!editingRouteSlug && zoom > 1 && !panningFrom}
-          class:cursor-grabbing={!!panningFrom}
-          style:aspect-ratio={ratio}
-          style:max-width={ratio ? `calc(65vh * ${ratio})` : undefined}
-          style:transform={`translate(${pan.x}px, ${pan.y}px) scale(${zoom})`}
-          role="application"
-          aria-label="Image viewport, scroll to zoom, drag to pan"
-          onpointerdown={startPan}
-          onpointermove={movePan}
-          onpointerup={endPan}
-          onpointercancel={endPan}
-        >
-          {#if invalidImage}
+      <!-- The image stays on the left, and the routes of the area are listed to the right (issue #685) -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div class="flex min-w-0 flex-1 flex-col gap-3">
+          <div
+            class="relative flex w-full items-center justify-center overflow-hidden rounded-md bg-muted/40"
+            ondragover={(e) => {
+              if (appState.osmUser.loggedIn) e.preventDefault();
+            }}
+            ondrop={handleImageDrop}
+            onwheel={onWheelZoom}
+            role="region"
+            aria-label="Expanded image"
+          >
             <div
-              class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-6 text-center text-sm text-amber-800 dark:text-amber-200"
-              role="alert"
+              class="relative w-full transition-[transform] duration-75"
+              class:cursor-grab={!editingRouteSlug && zoom > 1 && !panningFrom}
+              class:cursor-grabbing={!!panningFrom}
+              style:aspect-ratio={ratio}
+              style:max-width={ratio ? `calc(65vh * ${ratio})` : undefined}
+              style:transform={`translate(${pan.x}px, ${pan.y}px) scale(${zoom})`}
+              role="application"
+              aria-label="Image viewport, scroll to zoom, drag to pan"
+              onpointerdown={startPan}
+              onpointermove={movePan}
+              onpointerup={endPan}
+              onpointercancel={endPan}
             >
-              <span class="icon-[lucide--triangle-alert] size-6" aria-hidden="true"></span>
-              <p class="font-medium">This image is invalid.</p>
-              <p class="max-w-md text-muted-foreground">
-                {#if invalidImage.google}
-                  It is a Google link, which cannot be displayed here. Replace it with a
-                  Wikimedia Commons file.
-                {:else}
-                  It could not be loaded — it may not exist anymore or is not reachable. Replace it
-                  with a Wikimedia Commons file.
-                {/if}
-              </p>
-              {#if imageData.page}
-                <a
-                  href={imageData.page}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="text-xs underline underline-offset-2"
-                  title="Open the linked page"
+              {#if invalidImage}
+                <div
+                  class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-6 text-center text-sm text-amber-800 dark:text-amber-200"
+                  role="alert"
                 >
-                  Open the linked page
-                </a>
+                  <span class="icon-[lucide--triangle-alert] size-6" aria-hidden="true"></span>
+                  <p class="font-medium">This image is invalid.</p>
+                  <p class="max-w-md text-muted-foreground">
+                    {#if invalidImage.google}
+                      It is a Google link, which cannot be displayed here. Replace it with a
+                      Wikimedia Commons file.
+                    {:else}
+                      It could not be loaded — it may not exist anymore or is not reachable. Replace it
+                      with a Wikimedia Commons file.
+                    {/if}
+                  </p>
+                  {#if imageData.page}
+                    <a
+                      href={imageData.page}
+                      target="_blank"
+                      rel="noreferrer"
+                      class="text-xs underline underline-offset-2"
+                      title="Open the linked page"
+                    >
+                      Open the linked page
+                    </a>
+                  {/if}
+                </div>
+              {:else}
+                <!-- Keyed on the src: a new image starts from a blank element instead of stretching
+                     the previous image across the whole area while it loads (issue #685) -->
+                {#key imageData.src}
+                  <img
+                    src={imageData.src}
+                    alt={featureName}
+                    class="block h-full w-full select-none"
+                    onload={(event) => {
+                      const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
+                      if (naturalWidth && naturalHeight) ratio = naturalWidth / naturalHeight;
+                    }}
+                    onerror={() => (imageLoadFailed = true)}
+                  />
+                {/key}
+                {#if ratio}
+                  <TopoOverlay
+                    {ratio}
+                    paths={displayedPaths}
+                    {strokeScale}
+                    {pathOpacity}
+                    onpathclick={selectPath}
+                    onpathenter={(slug) => (hoveredRouteSlug = slug)}
+                    onpathleave={() => (hoveredRouteSlug = undefined)}
+                    highlightedSlug={hoveredRouteSlug}
+                  />
+                {/if}
+                {#if editingRouteSlug && ratio}
+                  <button
+                    type="button"
+                    class="absolute inset-0 h-full w-full cursor-crosshair touch-none bg-transparent p-0"
+                    aria-label="Tap or drag to add or move route points"
+                    onpointerdown={startPointDrag}
+                    onpointermove={movePoint}
+                    onpointerup={finishPointDrag}
+                    onpointercancel={finishPointDrag}
+                  ></button>
+                {/if}
               {/if}
             </div>
-          {:else}
-            <img
-              src={imageData.src}
-              alt={featureName}
-              class="block h-full w-full select-none"
-              onload={(event) => {
-                const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
-                if (naturalWidth && naturalHeight) ratio = naturalWidth / naturalHeight;
-              }}
-              onerror={() => (imageLoadFailed = true)}
-            />
-            {#if ratio}
-              <TopoOverlay
-                {ratio}
-                paths={displayedPaths}
-                {strokeScale}
-                {pathOpacity}
-                onpathclick={selectPath}
-                onpathenter={(slug) => (hoveredRouteSlug = slug)}
-                onpathleave={() => (hoveredRouteSlug = undefined)}
-                highlightedSlug={hoveredRouteSlug}
-              />
-            {/if}
-            {#if editingRouteSlug && ratio}
-              <button
-                type="button"
-                class="absolute inset-0 h-full w-full cursor-crosshair touch-none bg-transparent p-0"
-                aria-label="Tap or drag to add or move route points"
-                onpointerdown={startPointDrag}
-                onpointermove={movePoint}
-                onpointerup={finishPointDrag}
-                onpointercancel={finishPointDrag}
-              ></button>
-            {/if}
-          {/if}
-        </div>
-      </div>
+          </div>
 
-      {#if displayedPaths.length > 0}
-        <!-- Thickness and transparency of the drawn paths (issue #167) -->
-        <div class="flex items-center gap-4 text-xs text-muted-foreground">
-          <label class="flex items-center gap-1.5">
-            Thickness
-            <input type="range" min="0.5" max="3" step="0.1" bind:value={strokeScale} class="w-24 accent-primary" />
-          </label>
-          <label class="flex items-center gap-1.5">
-            Opacity
-            <input type="range" min="0.2" max="1" step="0.05" bind:value={pathOpacity} class="w-24 accent-primary" />
-          </label>
-          {#if zoom > 1}
-            <Button size="xs" variant="ghost" onclick={resetView}>Reset zoom</Button>
+          {#if displayedPaths.length > 0}
+            <!-- Thickness and transparency of the drawn paths (issue #167) -->
+            <div class="flex items-center gap-4 text-xs text-muted-foreground">
+              <label class="flex items-center gap-1.5">
+                Thickness
+                <input type="range" min="0.5" max="3" step="0.1" bind:value={strokeScale} class="w-24 accent-primary" />
+              </label>
+              <label class="flex items-center gap-1.5">
+                Opacity
+                <input type="range" min="0.2" max="1" step="0.05" bind:value={pathOpacity} class="w-24 accent-primary" />
+              </label>
+              {#if zoom > 1}
+                <Button size="xs" variant="ghost" onclick={resetView}>Reset zoom</Button>
+              {/if}
+            </div>
           {/if}
-        </div>
-      {/if}
 
-      {#if appState.osmUser.loggedIn && editingRouteSlug}
-        <div class="flex flex-wrap items-center gap-1.5 rounded-md border bg-muted/30 p-2">
-          <Button size="sm" onclick={saveEdit}
-            ><span class="icon-[lucide--check] shrink-0 size-4"></span> Save path</Button
-          >
-          <Button size="sm" variant="outline" onclick={undoLastPoint} disabled={draftPoints.length === 0}>
-            <span class="icon-[lucide--undo-2] shrink-0 size-4"></span> Undo
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="outline"
-            title="Previous point"
-            onclick={() => stepPoint(-1)}
-            disabled={draftPoints.length < 2}
-          >
-            <span class="icon-[lucide--chevron-left] shrink-0 size-4"></span>
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="outline"
-            title="Next point"
-            onclick={() => stepPoint(1)}
-            disabled={draftPoints.length < 2}
-          >
-            <span class="icon-[lucide--chevron-right] shrink-0 size-4"></span>
-          </Button>
-          <Button size="sm" variant="outline" onclick={removeSelectedPoint} disabled={selectedPoint === undefined}>
-            <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove point
-          </Button>
-          <Select
-            class="h-8 w-auto px-2 text-xs"
-            value={selectedPoint === undefined ? "" : draftPoints[selectedPoint]?.marker}
-            onchange={setSelectedMarker}
-            disabled={selectedPoint === undefined}
-            aria-label="Point marker"
-          >
-            <option value="">No marker</option>
-            <!-- Bolts (B) and anchors (A) are implied: they are not offered anymore (issue #167) -->
-            <option value="P">Piton</option>
-            <option value="S">Fixed sling</option>
-            <option value="U">Unfinished</option>
-          </Select>
-          <Button
-            size="sm"
-            variant={isSelectedDotted ? "secondary" : "outline"}
-            disabled={selectedPoint === undefined || selectedPoint === draftPoints.length - 1}
-            onclick={toggleSelectedDotted}
-          >
-            Dotted
-          </Button>
-          <Button size="icon-sm" variant="ghost" title="Cancel" onclick={resetEditing}
-            ><span class="icon-[lucide--x] shrink-0 size-4"></span></Button
-          >
-        </div>
-        {#if editError}
-          <p class="text-sm text-destructive">{editError}</p>
-        {/if}
-      {:else if appState.osmUser.loggedIn}
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          {#if canRemoveOwnImage}
-            <Button size="sm" variant="ghost" class="text-destructive hover:text-destructive" onclick={removeOwnImage}>
-              <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove image
-            </Button>
+          {#if appState.osmUser.loggedIn && canRemoveOwnImage}
+            <div>
+              <Button size="sm" variant="ghost" class="text-destructive hover:text-destructive" onclick={removeOwnImage}>
+                <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove image
+              </Button>
+            </div>
+          {/if}
+          {#if editError && !editingRouteSlug}
+            <p class="text-sm text-destructive">{editError}</p>
           {/if}
         </div>
-      {/if}
-      {#if editError && !editingRouteSlug}
-        <p class="text-sm text-destructive">{editError}</p>
-      {/if}
-      {#if appState.osmUser.loggedIn && treeRoutes.length > 0}
-        <div class="flex flex-col gap-1.5 border-t pt-2">
-          <p class="text-xs text-muted-foreground">
-            {editingRouteSlug
-              ? `Drawing: ${editingRoute?.name}. Tap on the image to add points, drag points to adjust.`
-              : "Drag a route onto the image to place its start, or tap a route to draw its path:"}
-          </p>
-          <!-- Many routes must not blow the dialog up on mobile: the list scrolls on its own
-               while the image stays visible (issue #638) -->
-          <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto" aria-label="Routes of this image">
+
+        {#if appState.osmUser.loggedIn && treeRoutes.length > 0}
+          <div
+            class="flex w-full shrink-0 flex-col gap-1.5 border-t pt-2 sm:w-64 sm:border-t-0 sm:border-s sm:ps-3 sm:pt-0"
+          >
+            <p class="text-xs text-muted-foreground">
+              {editingRouteSlug
+                ? `Drawing: ${editingRoute?.name}. Tap on the image to add points, drag points to adjust.`
+                : "Drag a route onto the image to place its start, or tap a route to draw its path:"}
+            </p>
+            <!-- Many routes must not blow the dialog up on mobile: the list scrolls on its own
+                 while the image stays visible (issue #638) -->
+            <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto sm:max-h-72" aria-label="Routes of this image">
             {#each treeRoutes as route (route.slug)}
               {@const isEditing = editingRouteSlug === route.slug}
               {@const hasPath = overlayPaths.some((p) => p.slug === route.slug && p.points.length > 0)}
@@ -680,32 +698,48 @@
                 {/if}
               </Button>
             {/each}
+            </div>
           </div>
-        </div>
-      {/if}
+        {/if}
+      </div>
 
       {#if images.length > 1 && thumbSrc}
-        <!-- Carousel of the images of the feature, so the user sees there are more (issue #446) -->
-        <div class="flex gap-1.5 overflow-x-auto pb-1" aria-label="Images of this feature">
+        <!-- Carousel of the images of the feature, so the user sees there are more (issue #446).
+             It wraps instead of scrolling: the whole dialog scrolls when space is missing (issue #685) -->
+        <div class="flex flex-wrap gap-1.5" aria-label="Images of this feature">
           {#each images as candidate (candidate.normalizedTitle)}
             {@const src = thumbSrc(candidate)}
             {@const active = image?.normalizedTitle === candidate.normalizedTitle}
+            {@const thumbRatio = thumbRatios[candidate.normalizedTitle]}
+            {@const paths = pathsFor ? pathsFor(candidate) : []}
             <button
               type="button"
               title={candidate.normalizedTitle}
               aria-label={candidate.normalizedTitle}
               aria-current={active ? "true" : undefined}
-              class={`h-16 w-16 shrink-0 overflow-hidden rounded-md border bg-muted/40 transition ${active ? "border-primary ring-2 ring-primary" : "hover:border-foreground/40"}`}
+              class={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted/40 transition ${active ? "border-primary ring-2 ring-primary" : "hover:border-foreground/40"}`}
               onclick={() => selectImage(candidate)}
             >
               {#if src}
-                <img
-                  src={thumbUrl(src)}
-                  alt=""
-                  loading="lazy"
-                  class="h-full w-full object-cover"
-                  onerror={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")}
-                />
+                <!-- Letterboxed so the traces overlay stays aligned with the image (issue #685) -->
+                <div class="relative h-full" style:aspect-ratio={thumbRatio}>
+                  <img
+                    src={thumbUrl(src)}
+                    alt=""
+                    loading="lazy"
+                    class="block h-full w-auto select-none"
+                    onload={(e) => {
+                      const { naturalWidth, naturalHeight } = e.currentTarget as HTMLImageElement;
+                      if (naturalWidth && naturalHeight) {
+                        thumbRatios[candidate.normalizedTitle] = naturalWidth / naturalHeight;
+                      }
+                    }}
+                    onerror={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")}
+                  />
+                  {#if thumbRatio && paths.length > 0}
+                    <TopoOverlay ratio={thumbRatio} {paths} compact />
+                  {/if}
+                </div>
               {/if}
             </button>
           {/each}

@@ -54,6 +54,20 @@
     return result;
   });
 
+  /** The embedded card shows the image with the most traces: it is likely the most informative one (issue #686) */
+  const embeddedImage = $derived.by(() => {
+    let best: CommonsImage | undefined;
+    let bestTraces = -1;
+    for (const image of carouselImages) {
+      const traces = overlayPathsFor(image).length;
+      if (traces > bestTraces) {
+        best = image;
+        bestTraces = traces;
+      }
+    }
+    return best;
+  });
+
   let resolvedCategories = $state<Record<string, ResolvedImage | undefined>>({});
   let loadingCategories = $state<Record<string, boolean>>({});
   let ratios = $state<Record<string, number | undefined>>({});
@@ -164,9 +178,10 @@
 {/snippet}
 
 {#if embedded}
-  {@const image = carouselImages[0]}
+  {@const image = embeddedImage}
   {#if image}
     {@const imageData = directCommonsImage(image, resolvedCategories)}
+    {@const ratio = ratios[image.normalizedTitle]}
     <button
       type="button"
       class="group relative flex aspect-square w-full items-center justify-center overflow-hidden bg-muted text-left"
@@ -174,16 +189,22 @@
       onclick={() => (expandedImage = image)}
     >
       {#if imageData && !failedImages[image.normalizedTitle]}
-        <img
-          src={imageData.src}
-          alt={feature.tags?.name ?? "Climbing image"}
-          class="h-full w-full object-cover transition group-hover:scale-[1.02]"
-          onload={(event) => {
-            const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
-            if (naturalWidth && naturalHeight) ratios[image.normalizedTitle] = naturalWidth / naturalHeight;
-          }}
-          onerror={() => (failedImages[image.normalizedTitle] = true)}
-        />
+        <!-- Letterboxed instead of cropped so the traces overlay stays aligned with the image (issue #686) -->
+        <div class="relative h-full transition group-hover:scale-[1.02]" style:aspect-ratio={ratio}>
+          <img
+            src={imageData.src}
+            alt={feature.tags?.name ?? "Climbing image"}
+            class="block h-full w-auto select-none"
+            onload={(event) => {
+              const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
+              if (naturalWidth && naturalHeight) ratios[image.normalizedTitle] = naturalWidth / naturalHeight;
+            }}
+            onerror={() => (failedImages[image.normalizedTitle] = true)}
+          />
+          {#if ratio}
+            <TopoOverlay {ratio} paths={overlayPathsFor(image)} compact />
+          {/if}
+        </div>
       {:else}
         <span class="text-xs text-muted-foreground">Image unavailable</span>
       {/if}
@@ -242,6 +263,7 @@
   overlayPaths={expandedImage ? overlayPathsFor(expandedImage) : []}
   images={carouselImages}
   thumbSrc={(image) => directCommonsImage(image, resolvedCategories)?.src}
+  pathsFor={overlayPathsFor}
   onaddimage={() => {
     expandedImage = undefined;
     addOpen = true;
