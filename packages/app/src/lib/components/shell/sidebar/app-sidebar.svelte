@@ -3,15 +3,26 @@
   import type { ComponentProps } from "svelte";
   import { onMount } from "svelte";
   import { afterNavigate, goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { gradeTextToReference } from "#lib/data/db/grade-text.js";
   import { featureToType, getName } from "#lib/data/parse/data.js";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
   import { resolve } from "$app/paths";
-  import AppSidebarChildren from "./app-sidebar-children.svelte";
+  import { untrack } from "svelte";
+  import {
+    INDENT_STEP_PX,
+    ROW_HEIGHT,
+    collectSidebarTreeRows,
+    isTreeBranch,
+    sidebarOpenNodes,
+    toggleSidebarNode,
+    type SidebarTreeRow,
+  } from "./tree-rows.svelte.js";
 
   import Input from "#components/ui/input/input.svelte";
   import type { DataTree } from "#lib/types.js";
-  import { restoreSidebarOrders, setSearchFilter, getBrowserUrl, type SearchFilter } from "./utils";
+  import { restoreSidebarOrders, setSearchFilter, getBrowserUrl, addRouteFromSidebar, getItemUrl, getSidebarChildren, type SearchFilter } from "./utils";
+  import AppSidebarNode from "./app-sidebar-node.svelte";
   import SearchDialog from "./search-dialog.svelte";
   import { searchState } from "./search-state.svelte.js";
   import { getAppState } from "#lib/data/app-state.js";
@@ -200,12 +211,83 @@
     },
   });
 
-  const selection = new SidebarSelection(() => {
-    if (!ref) return [];
-    return Array.from(ref.querySelectorAll<HTMLElement>("[data-sidebar-slug]"))
-      .map((el) => el.dataset.sidebarSlug)
-      .filter((s): s is string => !!s);
+  // -------------------------------------------------------------------------------------------
+  // Windowed tree (issue #529): the visible tree is flattened into rows and only the ones
+  // intersecting the scroll viewport (± overscan) are mounted, so opening a whole country or a
+  // big crag mounts a few hundred components at most instead of tens of thousands
+  // -------------------------------------------------------------------------------------------
+  const OVERSCAN_ROWS = 10;
+  /** Rows of the flattened tree, in display order: recomputed from the reactive tree, the shared
+   * open set, the search filter and the active path */
+  const rows = $derived.by(() =>
+    collectSidebarTreeRows(
+      appState.tree.root,
+      searchFilter,
+      appState.breadcrumbs.slugs,
+      !!appState.osmUser.loggedIn,
+    ),
+  );
+  let scrollTop = $state(0);
+  let viewportHeight = $state(0);
+  const windowStart = $derived(Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN_ROWS));
+  const windowEnd = $derived(
+    Math.min(rows.length, Math.ceil((scrollTop + viewportHeight) / ROW_HEIGHT) + OVERSCAN_ROWS),
+  );
+  const windowRows = $derived.by(() =>
+    rows.slice(windowStart, windowEnd).map((row, i) => ({ row, index: windowStart + i })),
+  );
+
+  // Navigating reveals the active path: every ancestor of the current place stays open, and the
+  // current place itself (breadcrumbs.slugs only carries the ancestors)
+  $effect(() => {
+    sidebarOpenNodes.add(page.params.slug ?? "");
+    for (const slug of appState.breadcrumbs.slugs) sidebarOpenNodes.add(slug);
   });
+
+  // Clearing the tree (collapse button, cleared search) closes everything except the active path
+  let seenCollapseVersion = searchFilter.collapseVersion;
+  $effect(() => {
+    const version = searchFilter.collapseVersion;
+    if (version === seenCollapseVersion) return;
+    seenCollapseVersion = version;
+    untrack(() => {
+      sidebarOpenNodes.clear();
+      sidebarOpenNodes.add(page.params.slug ?? "");
+      for (const slug of appState.breadcrumbs.slugs) sidebarOpenNodes.add(slug);
+    });
+  });
+
+  // Opening a folder whose children are not loaded yet fetches them (the recursive renderer did
+  // it per node): fetchChildren itself aborts when the children are already fetched, and partial
+  // children integrated from a visited page still need the full list
+  $effect(() => {
+    for (const row of rows) {
+      if (row.kind !== "node" || !isTreeBranch(row.item)) continue;
+      if (sidebarOpenNodes.has(row.slug) || searchFilter.shouldExpand(row.slug)) {
+        appState.fetchChildren(row.slug);
+      }
+    }
+  });
+
+  // Keep the current place in view when navigating (the recursive renderer scrollIntoView'ed the
+  // mounted row): center its flat row in the viewport
+  $effect(() => {
+    if (!contentRef) return;
+    const slug = page.params.slug ?? "";
+    const index = rows.findIndex((row) => row.kind === "node" && row.slug === slug);
+    if (index === -1) return;
+    const target = Math.max(0, index * ROW_HEIGHT - viewportHeight / 2 + ROW_HEIGHT / 2);
+    if (Math.abs(contentRef.scrollTop - target) > 1) contentRef.scrollTop = target;
+    scrollTop = contentRef.scrollTop;
+  });
+
+  const selection = new SidebarSelection(() =>
+    // The full row order, not just the mounted window: shift-range selection may span rows that
+    // are scrolled out (the recursive renderer read the same order from the DOM)
+    rows
+      .filter((row) => row.kind === "node" && featureToType(row.item.feature) !== "geographic")
+      .map((row) => row.slug),
+  );
   setSidebarSelection(selection);
 
   let bulkDialog = $state<BulkDialogKind>(null);
@@ -277,7 +359,6 @@
   }
 
 
-  const INDENT_STEP_PX = 15;
   let contentRef = $state<HTMLElement | null>(null);
   let unindentPx = $state(0);
   /** Path of the shallowest visible tree row, shown above the list while it is unindented (issue #436) */
@@ -337,15 +418,21 @@
   function handleScroll() {
     // Recomputed on every scroll event so the unindent and the floating path follow the scroll
     // without any added delay (issue #458). Non-scroll changes (opening nodes, resizing) also
-    // recompute via scheduleUnindent.
+    // recompute via scheduleUnindent. The scroll position drives the row window (issue #529).
+    if (contentRef) scrollTop = contentRef.scrollTop;
     scheduleUnindent();
   }
 
   $effect(() => {
     const el = contentRef;
     if (!el) return;
+    scrollTop = el.scrollTop;
+    viewportHeight = el.clientHeight;
     scheduleUnindent();
-    const ro = new ResizeObserver(scheduleUnindent);
+    const ro = new ResizeObserver(() => {
+      viewportHeight = el.clientHeight;
+      scheduleUnindent();
+    });
     ro.observe(el);
     const mo = new MutationObserver(scheduleUnindent);
     mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-tree-open"] });
@@ -359,66 +446,73 @@
     };
   });
 
-  function handleTreeKeydown(event: KeyboardEvent) {
+  /** Brings the flat row at `index` into the mounted window, then focuses its control (issue #529) */
+  function focusRowIndex(index: number) {
     if (!contentRef) return;
+    const clamped = Math.max(0, Math.min(index, rows.length - 1));
+    const top = clamped * ROW_HEIGHT;
+    const bottom = top + ROW_HEIGHT;
+    if (top < scrollTop) contentRef.scrollTop = top;
+    else if (bottom > scrollTop + viewportHeight) contentRef.scrollTop = bottom - viewportHeight;
+    requestAnimationFrame(() => {
+      const wrapper = contentRef?.querySelector<HTMLElement>(`[data-row-index="${clamped}"]`);
+      if (!wrapper) return;
+      wrapper.querySelector<HTMLElement>("a, button, input")?.focus({ preventScroll: true });
+    });
+  }
+
+  // Keyboard navigation works on the flat row list: the target row may be scrolled out of the
+  // mounted window, so it is scrolled in first and focused once it is rendered (issue #529)
+  function handleTreeKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
     // The rename input handles its own caret movement
     if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
     const current = target?.closest<HTMLElement>("[data-tree-depth]");
     if (!current) return;
 
-    const items = Array.from(contentRef.querySelectorAll<HTMLElement>("[data-tree-depth]")).filter(
-      (el) => el.offsetParent !== null,
-    );
-    const index = items.indexOf(current);
+    const slug = current.dataset.treeSlug;
+    const index = rows.findIndex((row) => row.kind === "node" && row.slug === slug);
     if (index === -1) return;
+    const row = rows[index]!;
+    const currentDepth = row.depth;
 
-    const currentDepth = Number(current.dataset.treeDepth ?? 0);
-    const focusItem = (el: HTMLElement | undefined) => {
-      if (!el) return;
-      el.focus();
-      el.scrollIntoView({ block: "nearest" });
+    const focusItem = (i: number) => {
+      if (i < 0 || i >= rows.length) return;
+      event.preventDefault();
+      focusRowIndex(i);
     };
 
     switch (event.key) {
       case "ArrowDown":
-        event.preventDefault();
-        focusItem(items[Math.min(index + 1, items.length - 1)]);
+        focusItem(index + 1);
         break;
       case "ArrowUp":
-        event.preventDefault();
-        focusItem(items[Math.max(index - 1, 0)]);
+        focusItem(index - 1);
         break;
       case "Home":
-        event.preventDefault();
-        focusItem(items[0]);
+        focusItem(0);
         break;
       case "End":
-        event.preventDefault();
-        focusItem(items.at(-1));
+        focusItem(rows.length - 1);
         break;
       case "ArrowRight":
-        if (current.dataset.treeOpen === "false") {
+        if (isTreeBranch(row.item) && !sidebarOpenNodes.has(row.slug)) {
           event.preventDefault();
-          current.dispatchEvent(new CustomEvent("bloknote:tree-toggle", { detail: { open: true } }));
-        } else if (current.dataset.treeOpen === "true") {
-          const next = items[index + 1];
-          if (next && Number(next.dataset.treeDepth ?? 0) > currentDepth) {
-            event.preventDefault();
-            focusItem(next);
-          }
+          sidebarOpenNodes.add(row.slug);
+          // The first child appears right below the opened folder
+          focusRowIndex(index + 1);
+        } else if (rows[index + 1]?.kind === "node" && rows[index + 1]!.depth > currentDepth) {
+          focusItem(index + 1);
         }
         break;
       case "ArrowLeft":
-        if (current.dataset.treeOpen === "true") {
+        if (isTreeBranch(row.item) && sidebarOpenNodes.has(row.slug)) {
           event.preventDefault();
-          current.dispatchEvent(new CustomEvent("bloknote:tree-toggle", { detail: { open: false } }));
+          sidebarOpenNodes.delete(row.slug);
         } else {
           for (let i = index - 1; i >= 0; i--) {
-            const candidate = items[i]!;
-            if (Number(candidate.dataset.treeDepth ?? 0) < currentDepth) {
-              event.preventDefault();
-              focusItem(candidate);
+            if (rows[i]!.kind === "node" && rows[i]!.depth < currentDepth) {
+              focusItem(i);
               break;
             }
           }
@@ -437,6 +531,19 @@
       selection.toggle(targetSlug);
     }
     triggerHandler?.(event);
+  }
+
+  /** The add buttons closing an active-path area block (issue #301), now a pseudo row (issue #529) */
+  function addRowRoute(row: SidebarTreeRow) {
+    addRouteFromSidebar(appState, row.item, row.slug);
+  }
+
+  async function addRowSector(row: SidebarTreeRow) {
+    const newSlug = appState.createArea(row.item, row.slug);
+    const feature = row.item.children?.[newSlug]?.feature;
+    if (feature && feature.type !== "geographic") {
+      void goto(getItemUrl(row.slug, feature), { state: page.state, shallow: true, replace: true });
+    }
   }
 </script>
 
@@ -604,7 +711,46 @@
                   oncontextmenu={(e) =>
                     handleTreeContextMenu(e, props.oncontextmenu as ((ev: MouseEvent) => void) | undefined)}
                 >
-                  <Sidebar.Menu><AppSidebarChildren bind:item={appState.tree.root} slug={""} /></Sidebar.Menu>
+                  <!-- Windowed rows of the flattened tree (issue #529): absolute rows over a
+                       spacer of the full list height, only the viewport ± overscan is mounted -->
+                  <div class="relative w-full" style:height="{rows.length * ROW_HEIGHT}px">
+                    {#each windowRows as { row, index } (row.kind === "node" ? row.slug : `${row.kind}:${row.slug}`)}
+                      <div class="absolute inset-x-0" style:top="{index * ROW_HEIGHT}px" data-row-index={index}>
+                        {#if row.kind === "node"}
+                          <AppSidebarNode {row} />
+                        {:else if row.kind === "addButtons"}
+                          <!-- Aligned with the sibling rows, not indented like a child of the last item (issue #301) -->
+                          <div
+                            class="flex h-6.5 items-center gap-1 px-1.5"
+                            style:padding-left="{row.depth * INDENT_STEP_PX}px"
+                          >
+                            <button
+                              type="button"
+                              class="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-dashed border-border px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+                              onclick={() => addRowRoute(row)}
+                            >
+                              <span aria-hidden="true" class="icon-[lucide--plus] shrink-0 size-3"></span>
+                              Route
+                            </button>
+                            {#if !(row.item.feature.type !== "geographic" && row.item.feature.tags?.climbing === "crag")}
+                              <button
+                                type="button"
+                                class="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-dashed border-border px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+                                onclick={() => addRowSector(row)}
+                              >
+                                <span aria-hidden="true" class="icon-[lucide--plus] shrink-0 size-3"></span>
+                                Sector
+                              </button>
+                            {/if}
+                          </div>
+                        {:else}
+                          <span class="py-2 text-sm text-muted-foreground" style:padding-left="{row.depth * INDENT_STEP_PX + 6}px">
+                            No children
+                          </span>
+                        {/if}
+                      </div>
+                    {/each}
+                  </div>
                 </div>
               {/snippet}
             </ContextMenu.Trigger>

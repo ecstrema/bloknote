@@ -473,7 +473,7 @@ msgstr "OSM n'a pas trouvé {0}. Il a peut-être été supprimé ou n'existe pas
 msgid "No Name"
 msgstr "Sans nom"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "No children"
 msgstr "Aucun élément enfant"
@@ -1803,11 +1803,11 @@ msgstr "Impossible de supprimer la note"
 msgid "Delete comment"
 msgstr "Supprimer le commentaire"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Sector"
 msgstr "<0/> Secteur"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Route"
 msgstr "<0/> Voie"
 
@@ -5533,28 +5533,28 @@ msgstr ""
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "<0/> Back to your logbook"
-msgstr "<0/> Retour à votre carnet"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Could not change the list visibility"
-msgstr "Impossible de changer la visibilité de la liste"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr "Des groupes de voies enregistrées sur votre compte Atmosphere. Les nouvelles listes sont privées — rendez-en une publique avec le bouton globe. Ajoutez des voies à une liste avec le bouton liste à côté du favori d'une voie."
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make private"
-msgstr "Rendre privée"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make public"
-msgstr "Rendre publique"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list private"
-msgstr "Rendre la liste privée"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list public"
-msgstr "Rendre la liste publique"
+msgstr ""

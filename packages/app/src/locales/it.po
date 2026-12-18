@@ -473,7 +473,7 @@ msgstr "OSM non ha trovato {0}. Potrebbe essere stato eliminato o non essere pre
 msgid "No Name"
 msgstr "Senza nome"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "No children"
 msgstr "Nessun elemento figlio"
@@ -1803,11 +1803,11 @@ msgstr "Impossibile eliminare la valutazione"
 msgid "Delete comment"
 msgstr "Elimina commento"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Sector"
 msgstr "<0/> Settore"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Route"
 msgstr "<0/> Via"
 
@@ -5533,28 +5533,28 @@ msgstr ""
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "<0/> Back to your logbook"
-msgstr "<0/> Torna al tuo diario"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Could not change the list visibility"
-msgstr "Impossibile modificare la visibilità della lista"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr "Gruppi di vie salvate sul tuo account Atmosphere. Le nuove liste sono private — rendine una pubblica con il pulsante del globo. Aggiungi vie a una lista con il pulsante lista accanto al preferito di una via."
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make private"
-msgstr "Rendi privata"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make public"
-msgstr "Rendi pubblica"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list private"
-msgstr "Rendi la lista privata"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list public"
-msgstr "Rendi la lista pubblica"
+msgstr ""

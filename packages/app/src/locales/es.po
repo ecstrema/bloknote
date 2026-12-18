@@ -473,7 +473,7 @@ msgstr "OSM no pudo encontrar {0}. Puede haber sido eliminado o no existir en es
 msgid "No Name"
 msgstr "Sin nombre"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "No children"
 msgstr "Sin elementos hijos"
@@ -1803,11 +1803,11 @@ msgstr "No se pudo eliminar la valoración"
 msgid "Delete comment"
 msgstr "Eliminar comentario"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Sector"
 msgstr "<0/> Sector"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Route"
 msgstr "<0/> Vía"
 
@@ -5533,28 +5533,28 @@ msgstr ""
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "<0/> Back to your logbook"
-msgstr "<0/> Volver a tu diario"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Could not change the list visibility"
-msgstr "No se pudo cambiar la visibilidad de la lista"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr "Grupos de vías guardadas en tu cuenta de Atmosphere. Las listas nuevas son privadas — haz pública una con el botón del globo. Añade vías a una lista con el botón de lista junto al guardado de una vía."
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make private"
-msgstr "Hacer privada"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make public"
-msgstr "Hacer pública"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list private"
-msgstr "Hacer la lista privada"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list public"
-msgstr "Hacer la lista pública"
+msgstr ""

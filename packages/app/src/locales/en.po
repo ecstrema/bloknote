@@ -473,7 +473,7 @@ msgstr "OSM could not find {0}. It may have been deleted or is not present on th
 msgid "No Name"
 msgstr "No Name"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "No children"
 msgstr "No children"
@@ -1800,11 +1800,11 @@ msgstr "Could not delete rating"
 msgid "Delete comment"
 msgstr "Delete comment"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Sector"
 msgstr "<0/> Sector"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Route"
 msgstr "<0/> Route"
 

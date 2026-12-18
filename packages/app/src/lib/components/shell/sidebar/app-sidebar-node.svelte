@@ -1,20 +1,16 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import * as Collapsible from "#components/ui/collapsible/index.js";
   import * as Sidebar from "#components/ui/sidebar/index.js";
+  import { useSidebar } from "#components/ui/sidebar/index.js";
   import * as DropdownMenu from "#components/ui/dropdown-menu/index.js";
   import type { DataTree } from "#lib/types.js";
 
   import { featureToType } from "#lib/data/parse/data.js";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
-  import AppSidebarChildren from "./app-sidebar-children.svelte";
   import HolyGrade from "#components/grade/holy-grade.svelte";
-  import { untrack } from "svelte";
-  import { getGrade, isProjectRoute } from "@bloknote/osm-climbing";
-  import { isIceRoute, isTradRoute } from "@bloknote/osm-climbing";
+  import { getGrade, isIceRoute, isProjectRoute, isTradRoute } from "@bloknote/osm-climbing";
   import TradCamIcon from "#components/trad-cam-icon.svelte";
   import type { OsmFeature } from "osm-api";
-  import { navigating, page } from "$app/state";
   import clsx from "clsx";
   import { getAppState } from "#lib/data/app-state.js";
   import {
@@ -28,7 +24,6 @@
     getBrowserUrl,
     getSidebarDraggedSlugs,
     getSidebarDropPosition,
-    getSearchFilter,
     setSidebarDropPosition,
     startSidebarDrag,
     type ReorderableType,
@@ -36,25 +31,29 @@
   } from "./utils";
   import { getParentSlug } from "#lib/helpers/slug.js";
   import { afterNavigate, goto } from "$app/navigation";
+  import { navigating, page } from "$app/state";
   import { getSidebarSelection, sidebarEditMode } from "./selection.svelte";
-  import { useSidebar } from "#components/ui/sidebar/index.js";
   import { sidebarChartPreview } from "./chart-preview.svelte.js";
+  import {
+    INDENT_STEP_PX,
+    isTreeBranch,
+    sidebarOpenNodes,
+    toggleSidebarNode,
+    type SidebarTreeRow,
+  } from "./tree-rows.svelte.js";
 
-  let {
-    slug,
-    item = $bindable(),
-  }: {
-    slug: string;
-    item: DataTree;
-  } = $props();
+  /** One already-positioned row of the windowed tree (issue #529): no children of its own, the
+   * flat row list is computed by the sidebar from the shared open set */
+  let { row }: { row: SidebarTreeRow } = $props();
+  const slug = $derived(row.slug);
+  const item = $derived(row.item);
+  const treeDepth = $derived(row.depth);
 
   const appState = getAppState();
-  const searchFilter = getSearchFilter();
-  const selection = getSidebarSelection();
   const sidebar = useSidebar();
+  const selection = getSidebarSelection();
 
   const breadcrumbSlugs = $derived(appState.breadcrumbs.slugs);
-  const tree = $derived(appState.tree);
 
   const isCurrentPage = $derived(
     (page.params.slug ?? "") === slug ||
@@ -64,41 +63,9 @@
   // Check if this specific node is part of the active path being viewed
   const isActivePath = $derived(isCurrentPage || breadcrumbSlugs.some((s) => s === slug));
 
-  let open = $state(false);
-  $effect(() => {
-    if (isActivePath || isCurrentPage) open = true;
-  });
-
-  // Nodes opened by the search are closed again when it ends, so the full tree isn't rendered at once.
-  let openedBySearch = false;
-  $effect(() => {
-    const expand = searchFilter.current.shouldExpand(slug);
-    untrack(() => {
-      if (expand) {
-        if (!open) {
-          open = true;
-          openedBySearch = true;
-        }
-      } else if (openedBySearch) {
-        openedBySearch = false;
-        if (!isActivePath) open = false;
-      }
-    });
-  });
-
-  $effect(() => {
-    if (open) appState.fetchChildren(slug);
-  });
-
-  let seenCollapseVersion = searchFilter.current.collapseVersion;
-  $effect(() => {
-    const version = searchFilter.current.collapseVersion;
-    if (version === seenCollapseVersion) return;
-    seenCollapseVersion = version;
-    // Clearing a search collapses everything, except the currently selected item and its
-    // ancestors: they should stay revealed (issue #401).
-    if (!isActivePath && !isCurrentPage) open = false;
-  });
+  // Open state lives in the shared set (issue #529): the row list is computed from it, so this
+  // row can unmount with the scroll viewport without losing which folders are open
+  const open = $derived(sidebarOpenNodes.has(slug));
 
   const link = $derived.by(() => {
     return resolve("/world/[...slug]", { slug });
@@ -113,7 +80,6 @@
   const reorderType = $derived<ReorderableType | undefined>(
     itemType === "route" ? "route" : itemType === "area" ? "area" : undefined,
   );
-  const treeDepth = $derived(slug ? slug.split("/").length - 1 : 0);
   // HTML5 drag & drop does not work with touch: on mobile it only hijacks the scroll gesture
   // and long-press, so reordering stays a desktop affordance
   const canDrag = $derived(
@@ -168,10 +134,10 @@
     }
     setSidebarDropPosition(slug, position);
 
-    if (position === "into" && itemType === "area" && !open && !expandTimer) {
+    if (position === "into" && isTreeBranch(item) && !open && !expandTimer) {
       expandTimer = setTimeout(() => {
         expandTimer = undefined;
-        open = true;
+        sidebarOpenNodes.add(slug);
       }, 500);
     } else if (position !== "into") {
       clearExpandTimer();
@@ -185,7 +151,6 @@
     clearExpandTimer();
     clearSidebarDropPosition(slug);
   }
-
   async function onDrop(event: DragEvent) {
     clearExpandTimer();
     const position = getSidebarDropPosition(slug);
@@ -202,7 +167,7 @@
       await appState.fetchChildren(slug);
       const movedSlugs = appState.moveItemsToParent(draggedSlugs, slug);
       if (movedSlugs.length > 0) {
-        open = true;
+        sidebarOpenNodes.add(slug);
         if (draggedSlugs.some((s) => selection?.has(s))) {
           selection?.clear();
         }
@@ -238,28 +203,16 @@
     endSidebarDrag();
   }
 
-  function addRoute() {
-    addRouteFromSidebar(appState, item, slug);
-  }
-
-  async function addArea(climbing: "area" | "crag" = "area") {
-    const newSlug = appState.createArea(item, slug, undefined, climbing);
-    const feature = item.children?.[newSlug]?.feature;
-    if (feature && feature.type !== "geographic") {
-      void goto(getItemUrl(slug, feature), { state: page.state, shallow: true, replace: true });
-    }
-  }
-
   function handleItemClick(event: MouseEvent) {
     if (!selection) return;
     if (itemType === "geographic") {
       if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {
         selection.clear();
         selection.setAnchor(undefined);
-        // Geographic nodes render inside a Collapsible.Trigger, which swallows the anchor's default
-        // navigation on touch devices: navigate explicitly (issue #81).
+        // Not a link: navigate explicitly, or fold the current folder (issue #81)
         event.preventDefault();
-        void goto(link, { state: page.state });
+        if (isCurrentPage) toggleSidebarNode(slug);
+        else void goto(link, { state: page.state });
       }
       return;
     }
@@ -284,10 +237,11 @@
       if (itemType === "route" || itemType === "gym") {
         if (sidebar.isMobile) sidebar.setOpenMobile(false);
       } else {
-        // Folder nodes render inside a Collapsible.Trigger, which swallows the anchor's default
-        // navigation on touch devices: navigate explicitly (issue #81).
         event.preventDefault();
-        void goto(link, { state: page.state });
+        // Clicking the current folder folds it; clicking another one navigates, and the
+        // navigation opens the folder through the shared open set (issue #529)
+        if (isCurrentPage) toggleSidebarNode(slug);
+        else void goto(link, { state: page.state });
       }
     }
   }
@@ -296,27 +250,27 @@
 
   function onTreeToggle(event: Event) {
     const detail = (event as CustomEvent<{ open?: boolean }>).detail;
-    open = detail?.open ?? !open;
+    if (detail?.open) sidebarOpenNodes.add(slug);
+    else sidebarOpenNodes.delete(slug);
   }
 
   $effect(() => {
-    if (!ref || (itemType !== "geographic" && itemType !== "area")) return;
+    if (!ref || !isTreeBranch(item)) return;
     const el = ref;
     el.addEventListener("bloknote:tree-toggle", onTreeToggle);
     return () => el.removeEventListener("bloknote:tree-toggle", onTreeToggle);
   });
+  function addRoute() {
+    addRouteFromSidebar(appState, item, slug);
+  }
 
-  $effect(() => {
-    if (isCurrentPage && ref) {
-      ref.scrollIntoView({ block: "nearest", inline: "nearest" });
-      // Collapsible ancestors animate open, so scroll again once they have settled
-      const timeout = setTimeout(
-        () => ref?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }),
-        300,
-      );
-      return () => clearTimeout(timeout);
+  async function addArea(climbing: "area" | "crag" = "area") {
+    const newSlug = appState.createArea(item, slug, undefined, climbing);
+    const feature = item.children?.[newSlug]?.feature;
+    if (feature && feature.type !== "geographic") {
+      void goto(getItemUrl(slug, feature), { state: page.state, shallow: true, replace: true });
     }
-  });
+  }
 
   let renaming = $state(false);
   let renameValue = $state("");
@@ -374,8 +328,6 @@
   }
 </script>
 
-<!-- The rename input lives outside the link/button row: nesting it inside an <a> or <button>
-     breaks focus, selection and caret movement in several browsers. -->
 {#snippet renameField()}
   <input
     use:focusRenameInput
@@ -391,24 +343,31 @@
     class="min-w-0 flex-1 rounded-sm border border-input bg-background px-1 py-0.5 text-sm outline-none"
   />
 {/snippet}
-
-{#if itemType === "route" || itemType === "gym"}
+<!-- One row of the windowed tree (issue #529): the indentation and the per-level guide lines
+     reproduce what the nested MenuSub lists used to draw -->
+<div
+  bind:this={ref}
+  class="group/menu-item relative flex h-6.5 w-full items-center"
+  style:padding-left="{treeDepth * INDENT_STEP_PX}px"
+  data-tree-slug={slug}
+  data-tree-depth={treeDepth}
+  data-tree-open={isTreeBranch(item) ? open : undefined}
+>
+  {#each Array(treeDepth) as _, level (level)}
+    <span
+      aria-hidden="true"
+      class="absolute top-0 bottom-0 w-px bg-sidebar-border"
+      style:left="{level * INDENT_STEP_PX + 10}px"
+    ></span>
+  {/each}
   {#if renaming}
-    <div
-      bind:this={ref}
-      data-tree-depth={treeDepth}
-      class="flex h-6.5 w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[13px]"
-    >
+    <div class="flex h-6.5 w-full items-center rounded-md px-1.5 py-1 text-left text-[13px]">
       {@render renameField()}
     </div>
-  {:else}
+  {:else if itemType === "route" || itemType === "gym"}
     <Sidebar.MenuButton
-      bind:ref={ref as HTMLButtonElement}
       isActive={isCurrentPage}
       data-sidebar-slug={slug}
-      data-tree-slug={slug}
-      data-tree-depth={treeDepth}
-      data-selected={isSelected || undefined}
       href={link}
       draggable={canDrag}
       onclick={handleItemClick}
@@ -451,125 +410,95 @@
       {/if}
       <span class="truncate">{name || "No name"}</span>
     </Sidebar.MenuButton>
-  {/if}
-{:else}
-  <Collapsible.Root
-    bind:open
-    onmouseenter={() => {
-      interacted = true;
-      if (!sidebar.isMobile && ref) sidebarChartPreview.show(item, slug, ref);
-    }}
-    onmouseleave={() => !sidebar.isMobile && sidebarChartPreview.scheduleClose()}
-    onfocusin={() => (interacted = true)}
-    class="w-full"
-  >
-    {#if renaming}
-      <div
-        bind:this={ref}
-        data-tree-depth={treeDepth}
+  {:else}
+    <div
+      role="presentation"
+      class="relative w-full"
+      onmouseenter={() => {
+        interacted = true;
+        if (!sidebar.isMobile && ref) sidebarChartPreview.show(item, slug, ref);
+      }}
+      onmouseleave={() => !sidebar.isMobile && sidebarChartPreview.scheduleClose()}
+      onfocusin={() => (interacted = true)}
+    >
+      <Sidebar.MenuButton
+        isActive={isCurrentPage}
+        data-sidebar-slug={itemType !== "geographic" ? slug : undefined}
         data-tree-open={open}
-        class="flex h-6.5 w-full items-center rounded-md px-1.5 py-1 text-left text-[13px]"
+        href={link}
+        draggable={canDrag}
+        onclick={handleItemClick}
+        ondblclick={startRename}
+        ondragstart={onDragStart}
+        ondragover={onDragOver}
+        ondragleave={onDragLeave}
+        ondrop={onDrop}
+        ondragend={onDragEnd}
+        class={clsx(
+          // Always reserve the badge / "more" menu slot so the name truncates before the
+          // route count right away, instead of only once the menu action mounts on hover
+          "pr-7",
+          isSelected && "bg-primary/15 text-primary ring-1 ring-inset ring-primary/40",
+          dropPosition === "into" && "bg-primary/15 ring-2 ring-inset ring-primary",
+          dropPosition && "relative",
+        )}
       >
-        {@render renameField()}
-      </div>
-    {:else}
-      <Collapsible.Trigger>
-        {#snippet child({ props })}
-          <Sidebar.MenuItem bind:ref={ref as HTMLLIElement} {...props} class="group/button">
-            <Sidebar.MenuButton
-              bind:ref={ref as HTMLButtonElement}
-              isActive={isCurrentPage}
-              data-sidebar-slug={itemType !== "geographic" ? slug : undefined}
-              data-tree-slug={slug}
-              data-tree-depth={treeDepth}
-              data-tree-open={open}
-              data-selected={isSelected || undefined}
-              href={link}
-              draggable={canDrag}
-              onclick={handleItemClick}
-              ondblclick={startRename}
-              ondragstart={onDragStart}
-              ondragover={onDragOver}
-              ondragleave={onDragLeave}
-              ondrop={onDrop}
-              ondragend={onDragEnd}
-              class={clsx(
-                // Always reserve the badge / "more" menu slot so the name truncates before the
-                // route count right away, instead of only once the menu action mounts on hover
-                "pr-7",
-                isSelected && "bg-primary/15 text-primary ring-1 ring-inset ring-primary/40",
-                dropPosition === "into" && "bg-primary/15 ring-2 ring-inset ring-primary",
-                dropPosition && "relative",
-              )}
-            >
-              {#if dropPosition === "before"}
-                <span class="pointer-events-none absolute inset-x-1 top-0 z-10 h-0.5 bg-primary" aria-hidden="true"
-                ></span>
-              {:else if dropPosition === "after"}
-                <span class="pointer-events-none absolute inset-x-1 bottom-0 z-10 h-0.5 bg-primary" aria-hidden="true"
-                ></span>
-              {/if}
-              <span
-                class={clsx("icon-[lucide--chevron-right] shrink-0 size-4 transition-transform", open && "rotate-90")}
-              ></span>
-              {#if itemType === "geographic"}
-                <span class="icon-[lucide--earth] shrink-0 size-4"></span>
-              {/if}
+        {#if dropPosition === "before"}
+          <span class="pointer-events-none absolute inset-x-1 top-0 z-10 h-0.5 bg-primary" aria-hidden="true"></span>
+        {:else if dropPosition === "after"}
+          <span class="pointer-events-none absolute inset-x-1 bottom-0 z-10 h-0.5 bg-primary" aria-hidden="true"></span>
+        {/if}
+        <span
+          class={clsx("icon-[lucide--chevron-right] shrink-0 size-4 transition-transform", open && "rotate-90")}
+        ></span>
+        {#if itemType === "geographic"}
+          <span class="icon-[lucide--earth] shrink-0 size-4"></span>
+        {/if}
 
-              <span class="truncate grow">{name || "No name"}</span>
-            </Sidebar.MenuButton>
+        <span class="truncate grow">{name || "No name"}</span>
+      </Sidebar.MenuButton>
 
-            {#if interacted || sidebar.isMobile}
-              <!-- Always mounted on mobile: touch hover only registers on the first tap, which
-                   otherwise gets swallowed by the appearing menu instead of selecting (issue #457) -->
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger
-                  onclick={(e) => {
-                    // The action menu lives inside the Collapsible.Trigger; stop the event so
-                    // opening the menu doesn't also collapse or expand the node (issue #174).
-                    e.stopPropagation();
-                  }}
-                >
-                  {#snippet child({ props })}
-                    <Sidebar.MenuAction showOnHover {...props}>
-                      <span class="icon-[lucide--ellipsis] shrink-0 size-4"></span>
-                    </Sidebar.MenuAction>
-                  {/snippet}
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Content side="right" align="start">
-                  {#if appState.osmUser.loggedIn && (itemType === "area" || isLeafRegion)}
-                    {#if item.feature.type !== "geographic" && item.feature.tags?.climbing !== "crag"}
-                      <DropdownMenu.Item onclick={() => addArea()}>Add sector</DropdownMenu.Item>
-                    {/if}
-                    {#if isLeafRegion}
-                      <!-- No crag choice (issue #571): areas holding only routes become crags
-                           automatically, so every new place starts as a plain area -->
-                      <DropdownMenu.Item onclick={() => addArea()}>Add area</DropdownMenu.Item>
-                    {/if}
-                    {#if itemType === "area"}
-                      <DropdownMenu.Item onclick={addRoute}>Add route</DropdownMenu.Item>
-                    {/if}
-                    <DropdownMenu.Separator />
-                  {/if}
-                  <DropdownMenu.Item onclick={() => appState.deleteNodes([slug])}>
-                    Delete {item.feature.type !== "geographic" && item.feature.tags?.climbing === "crag"
-                      ? "crag"
-                      : "area"}
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Root>
+      {#if interacted || sidebar.isMobile}
+        <!-- Always mounted on mobile: touch hover only registers on the first tap, which
+             otherwise gets swallowed by the appearing menu instead of selecting (issue #457) -->
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger
+            onclick={(e) => {
+              // Opening the menu must not also fold the node (issue #174)
+              e.stopPropagation();
+            }}
+          >
+            {#snippet child({ props })}
+              <Sidebar.MenuAction showOnHover {...props}>
+                <span class="icon-[lucide--ellipsis] shrink-0 size-4"></span>
+              </Sidebar.MenuAction>
+            {/snippet}
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content side="right" align="start">
+            {#if appState.osmUser.loggedIn && (itemType === "area" || isLeafRegion)}
+              {#if item.feature.type !== "geographic" && item.feature.tags?.climbing !== "crag"}
+                <DropdownMenu.Item onclick={() => addArea()}>Add sector</DropdownMenu.Item>
+              {/if}
+              {#if isLeafRegion}
+                <!-- No crag choice (issue #571): areas holding only routes become crags
+                     automatically, so every new place starts as a plain area -->
+                <DropdownMenu.Item onclick={() => addArea()}>Add area</DropdownMenu.Item>
+              {/if}
+              {#if itemType === "area"}
+                <DropdownMenu.Item onclick={addRoute}>Add route</DropdownMenu.Item>
+              {/if}
+              <DropdownMenu.Separator />
             {/if}
-          </Sidebar.MenuItem>
-        {/snippet}
-      </Collapsible.Trigger>
-    {/if}
-
-    <Collapsible.Content>
-      {#if open}
-        <Sidebar.MenuSub>
-          <AppSidebarChildren bind:item {slug} />
-        </Sidebar.MenuSub>
+            <DropdownMenu.Item onclick={() => appState.deleteNodes([slug])}>
+              Delete {item.feature.type !== "geographic" && item.feature.tags?.climbing === "crag"
+                ? "crag"
+                : "area"}
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
       {/if}
-    </Collapsible.Content>
-  </Collapsible.Root>
-{/if}
+
+    </div>
+  {/if}
+</div>
+

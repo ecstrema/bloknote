@@ -473,7 +473,7 @@ msgstr "OSM konnte {0} nicht finden. Es wurde möglicherweise gelöscht oder ist
 msgid "No Name"
 msgstr "Kein Name"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "No children"
 msgstr "Keine Unterelemente"
@@ -1800,11 +1800,11 @@ msgstr "Bewertung konnte nicht gelöscht werden"
 msgid "Delete comment"
 msgstr "Kommentar löschen"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Sector"
 msgstr "<0/> Sektor"
 
-#: src/lib/components/shell/sidebar/app-sidebar-children.svelte
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "<0/> Route"
 msgstr "<0/> Route"
 
@@ -5521,28 +5521,28 @@ msgstr ""
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "<0/> Back to your logbook"
-msgstr "<0/> Zurück zu Ihrem Logbuch"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Could not change the list visibility"
-msgstr "Die Sichtbarkeit der Liste konnte nicht geändert werden"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr "Gruppen von Touren, die auf Ihrem Atmosphere-Konto gespeichert sind. Neue Listen sind privat — machen Sie eine mit dem Globus-Symbol öffentlich. Fügen Sie Touren über den Listen-Button neben dem Lesezeichen einer Tour hinzu."
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make private"
-msgstr "Privat machen"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make public"
-msgstr "Öffentlich machen"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list private"
-msgstr "Liste privat machen"
+msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list public"
-msgstr "Liste öffentlich machen"
+msgstr ""
