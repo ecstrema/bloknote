@@ -284,6 +284,24 @@ export class AppState {
   }
 
   /**
+   * Attaches a parking clicked on the base map to an area relation as a `parking` member, so
+   * navigation starts there (issue #651). No-op when the relation already holds it.
+   */
+  attachParkingToPlace(relationSlug: string, member: { type: "node" | "way"; ref: number }): boolean {
+    const relation = this.tree.getReactiveNode(relationSlug);
+    if (!relation || relation.feature.type !== "relation") return false;
+    const relationFeature = relation.feature;
+    if (relationFeature.members.some((m) => m.type === member.type && m.ref === member.ref)) return false;
+    this.undoStack.do(
+      new UndoableRelationMembersSet(this.osmUser, relation as DataTree<OsmRelation>, relationSlug, [
+        ...relationFeature.members,
+        { type: member.type, ref: member.ref, role: "parking" },
+      ]),
+    );
+    return true;
+  }
+
+  /**
    * Moves a cliff way node as a pending OSM edit (issue #617): the change is undoable, and the
    * position updates of one drag amend the top action instead of flooding the undo stack, so
    * Ctrl+Z reverts the whole drag at once (issue #647).

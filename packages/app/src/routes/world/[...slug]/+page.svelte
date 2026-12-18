@@ -20,6 +20,7 @@
   import MapAddDialog from "#lib/components/map-add-dialog.svelte";
   import DiagnosticsPanel from "#lib/components/diagnostics-panel.svelte";
   import { getFeatureDiagnostics, type DiagnosticStatus } from "#lib/data/parse/diagnostics.js";
+  import { showToast } from "#lib/components/toasts.svelte.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import type { DataJSON } from "@bloknote/common";
   import { Button } from "#components/ui/button/index.js";
@@ -454,6 +455,22 @@
     void moveCliffNode(appState.osmUser, ref, position);
   }
 
+  // -------------------------------------------------------------------------------------------
+  // Parking attachment (issue #651): a parking clicked on the base map becomes a `parking`
+  // member of the open place relation, and navigation then starts there
+  // -------------------------------------------------------------------------------------------
+  const attachParkingPlace = $derived.by(() => {
+    if (!appState.osmUser.loggedIn) return undefined;
+    if (item.feature.type !== "relation" || featureToType(item.feature) !== "area") return undefined;
+    return getLocalizedName(item.feature) ?? "this place";
+  });
+
+  function onAttachParking(parking: { type: "node" | "way"; ref: number }) {
+    if (appState.attachParkingToPlace(itemSlug, parking)) {
+      showToast(`Parking attached to ${attachParkingPlace} for navigation.`);
+    }
+  }
+
   /** Editing an existing way needs its current OSM versions: static copies (built from the
    * cliff tiles) fetch the way once, the first time it is edited (issues #473, #616) */
   async function onCliffWayMove(key: string, nodeId: number, position: { lat: number; lon: number }) {
@@ -720,6 +737,8 @@
           oncliffwaypickparent={cliffsEditable ? onCliffWayPickParent : undefined}
           oncliffwaychangekind={cliffsEditable ? onCliffWayChangeKind : undefined}
           oncliffwaysplit={cliffsEditable ? onCliffWaySplit : undefined}
+          attachparkingplace={attachParkingPlace}
+          onattachparking={onAttachParking}
           routeWays={routeWayIds}
           wayEditable={wayNodesEditable}
           onwaynodemove={wayNodesEditable ? onWayNodeMove : undefined}

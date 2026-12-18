@@ -408,8 +408,18 @@ export function formatPopupHtml(props: MapElementFeature["properties"]): string 
   return `<div class="font-semibold text-xs">${title}</div>${badge ? `<div class="text-[11px] opacity-80">${badge}</div>` : ""}`;
 }
 
-function escapeHtmlText(text: string): string {
+export function escapeHtmlText(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+/** The popup of a parking clicked on the base map, offering to attach it to the open place (issue #651) */
+export function parkingPopupHtml(parkingName: string | undefined, place: string): string {
+  const name = parkingName ? escapeHtmlText(parkingName) : "Parking";
+  return (
+    `<div class="font-semibold text-xs">${name}</div>` +
+    `<button type="button" data-attach-parking class="mt-1.5 rounded-md border px-2 py-1 text-xs hover:bg-accent">` +
+    `Attach to ${escapeHtmlText(place)} for navigation</button>`
+  );
 }
 
 /** Popup of a cliff point of the `cliff-points` layer (issue #55) */

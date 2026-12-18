@@ -2,7 +2,7 @@
   import { Button } from "#components/ui/button/index.js";
   import * as Sheet from "#components/ui/sheet/index.js";
   import { MAP_PROVIDERS, type MapCoordinates, type MapProvider } from "#lib/data/map-providers.js";
-  import { findNearestParking } from "#lib/data/network/parking.js";
+  import { findAttachedParking, findNearestParking } from "#lib/data/network/parking.js";
   import { settings } from "#lib/data/settings.svelte.js";
   import { IsMobile } from "#lib/hooks/is-mobile.svelte.js";
   import { featureToTypeOSM } from "@bloknote/osm-climbing";
@@ -26,6 +26,13 @@
   let showMore = $state(false);
   /** The nearest parking around an area, when Overpass finds one: a better navigation target than the area's own center (issue #179) */
   let parkingCoordinates = $state<MapCoordinates>();
+  /** The parking attached to this place as a `parking` relation member (issue #651) */
+  let attachedParking = $state<MapCoordinates>();
+
+  const parkingMember = $derived.by(() => {
+    if (!feature || feature.type !== "relation") return undefined;
+    return feature.members.find((m) => m.role === "parking");
+  });
 
   // Areas navigate to the nearest parking: the dataset holds no parking data, so it is looked up
   // when the drawer opens and cached per feature for the session (issue #179)
@@ -38,7 +45,20 @@
     return () => (cancelled = true);
   });
 
-  const target = $derived(parkingCoordinates ?? coordinates);
+  // A parking attached to the place wins over the nearest one found around it (issue #651)
+  $effect(() => {
+    if (!parkingMember) {
+      attachedParking = undefined;
+      return;
+    }
+    let cancelled = false;
+    findAttachedParking(parkingMember).then((found) => {
+      if (!cancelled && found) attachedParking = found;
+    });
+    return () => (cancelled = true);
+  });
+
+  const target = $derived(attachedParking ?? parkingCoordinates ?? coordinates);
   const enabledProviders = $derived(settings.getEnabledMapProviders(isMobile.current));
   const extraProviders = $derived(
     MAP_PROVIDERS.filter((provider) => !settings.isMapProviderEnabled(provider.id, isMobile.current)),
@@ -78,7 +98,9 @@
         {#if !isMobile.current}
           Some options only open native apps on mobile devices.
         {/if}
-        {#if parkingCoordinates}
+        {#if attachedParking}
+          Navigation starts at the parking attached to this place.
+        {:else if parkingCoordinates}
           Navigation starts at the nearest parking.
         {/if}
       </Sheet.Description>

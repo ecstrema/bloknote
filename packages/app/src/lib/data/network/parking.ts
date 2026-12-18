@@ -1,9 +1,38 @@
 import { tryOverpassInstances } from "@bloknote/common";
 
+import { getCoordinates } from "@bloknote/osm-climbing";
+import { getFeature, type OsmFeature, type OsmFeatureType } from "osm-api";
 import type { MapCoordinates } from "#lib/data/map-providers.js";
 
 /** The nearest parking found per element, cached for the session */
 const parkings = new Map<string, Promise<MapCoordinates | undefined>>();
+
+/** The coordinates of a parking attached to a place as a `parking` relation member, cached (issue #651) */
+const attachedParkings = new Map<string, Promise<MapCoordinates | undefined>>();
+
+/**
+ * Resolves the position of the parking attached to a place as a relation member with the
+ * `parking` role (issue #651): it wins over the Overpass nearest-parking lookup.
+ */
+export function findAttachedParking(member: { type: OsmFeatureType; ref: number }): Promise<MapCoordinates | undefined> {
+  const key = `${member.type}/${member.ref}`;
+  let pending = attachedParkings.get(key);
+  if (!pending) {
+    pending = (async () => {
+      try {
+        const [feature] = await getFeature(member.type, member.ref);
+        if (!feature) return undefined;
+        if (feature.type === "node") return { lat: feature.lat, lon: feature.lon };
+        return getCoordinates(feature as OsmFeature);
+      } catch {
+        // Offline: the feature's own position stays the navigation target
+        return undefined;
+      }
+    })();
+    attachedParkings.set(key, pending);
+  }
+  return pending;
+}
 
 /**
  * The nearest `amenity=parking` around a position, used as the "Open in..." navigation target of

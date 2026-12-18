@@ -40,6 +40,7 @@
     featureToMapElement,
     formatPopupHtml,
     isClusteredElement,
+    parkingPopupHtml,
     partitionMapElements,
     sentCheckImage,
     parseCliffTileGeometry,
@@ -160,6 +161,11 @@
   let currentOnCliffWayPickParent: ((key: string) => void) | undefined;
   let currentOnCliffWayChangeKind: ((key: string) => void) | undefined;
   let currentOnCliffWaySplit: ((key: string, nodeId: number) => void) | undefined;
+  /** Parking attachment (issue #651): the place name offered in the popup, and the record callback */
+  let currentAttachParkingPlace: string | undefined;
+  let currentOnAttachParking:
+    | ((parking: { type: "node" | "way"; ref: number; position: { lat: number; lon: number } }) => void)
+    | undefined;
 
   /** Live in-progress drawing state (cliff line or boulder polygon), synced from the instance */
   let activeDrawMode: "cliff" | "boulder" | null = null;
@@ -1626,6 +1632,33 @@
           }
           return;
         }
+        // Clicking a parking on the base map offers to attach it to the open place, as the
+        // navigation target (issue #651): the vector tiles carry the OSM element id of every
+        // POI, and node parkings are points while way parkings are polygons
+        if (currentAttachParkingPlace && currentOnAttachParking && !activePlacementMode && !activeDrawMode) {
+          const parkingHit = map
+            .queryRenderedFeatures(e.point, { layers: ["poi_r1", "poi_r7", "poi_r20"] })
+            .find((f) => f.properties?.class === "parking" || f.properties?.subclass === "parking");
+          if (parkingHit) {
+            const parkingId = Number(parkingHit.id);
+            if (Number.isInteger(parkingId) && parkingId > 0) {
+              popup.remove();
+              popup
+                .setLngLat(e.lngLat)
+                .setHTML(parkingPopupHtml(parkingHit.properties?.name as string | undefined, currentAttachParkingPlace))
+                .addTo(map);
+              popup.getElement().querySelector("[data-attach-parking]")?.addEventListener("click", () => {
+                popup.remove();
+                currentOnAttachParking?.({
+                  type: parkingHit.geometry.type === "Point" ? "node" : "way",
+                  ref: parkingId,
+                  position: { lat: e.lngLat.lat, lon: e.lngLat.lng },
+                });
+              });
+              return;
+            }
+          }
+        }
         // Clicking outside while editing: a selected node is unselected first, so the whole cliff
         // is selected again; another click outside exits cliff editing (issue #536)
         if (cliffSelection.nodeId !== undefined) {
@@ -1799,6 +1832,8 @@
     routeWays = [],
     wayEditable = false,
     onwaynodemove,
+    attachparkingplace,
+    onattachparking,
   }: {
     currentSlug?: string;
     currentFeature?: OsmFeature | GeographicFolderElement | undefined;
@@ -1849,6 +1884,11 @@
     /** When set, the nodes of the currently open route way can be dragged (issue #375) */
     wayEditable?: boolean;
     onwaynodemove?: (node: OsmNode, position: { lat: number; lon: number }) => void;
+    /** Name of the open place a clicked parking can be attached to; unset when attaching is not
+     * possible (logged out, or the open place is not an area relation) (issue #651) */
+    attachparkingplace?: string;
+    /** Records the attachment of a clicked parking to the open place (issue #651) */
+    onattachparking?: (parking: { type: "node" | "way"; ref: number; position: { lat: number; lon: number } }) => void;
   } = $props();
 
   let host: HTMLDivElement;
@@ -2305,6 +2345,8 @@
     currentOnCliffWayPickParent = oncliffwaypickparent;
     currentOnCliffWayChangeKind = oncliffwaychangekind;
     currentOnCliffWaySplit = oncliffwaysplit;
+    currentAttachParkingPlace = attachparkingplace;
+    currentOnAttachParking = onattachparking;
     if (!cliffsEditable && cliffSelection.key) {
       setSelectedCliff(undefined);
       if (attached && shared?.map) refreshCliffSelection(shared.map);

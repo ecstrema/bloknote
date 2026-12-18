@@ -22,9 +22,5 @@ export const indices = /** @type {Map<import('./data.js').Locale, (n: number) =>
  */
 export default function plural(n, candidates, locale = 'en') {
     const rule = /** @type {(n: number) => number} */ (indices.get(locale))
-    // Locales with more plural categories than the two candidates callers provide (French has
-    // one/many/other) resolved past the end and rendered empty strings (issue #654): fall back
-    // to the last candidate, the plural form
-    const candidate = candidates[rule?.(n)] ?? candidates[candidates.length - 1]
-    return candidate?.replace('#', n.toString())
+    return candidates[rule(n)]?.replace('#', n.toString())
 }
