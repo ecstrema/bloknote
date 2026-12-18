@@ -461,8 +461,7 @@
       console.warn(`Could not fetch the current state of ${key} from the OSM API: the move was not recorded`);
       return;
     }
-    const node = cliffWayEntry(key)?.nodes.find((n) => n.id === nodeId);
-    if (node) moveCliffWayNode(appState.osmUser, key, node, position);
+    appState.moveCliffWayNode(key, nodeId, position);
   }
 
   async function onCliffWayAddPoint(key: string, index: number, position: { lat: number; lon: number }) {
@@ -470,7 +469,7 @@
       console.warn(`Could not fetch the current state of ${key} from the OSM API: the point was not added`);
       return;
     }
-    insertCliffWayPoint(appState.osmUser, key, index, position);
+    appState.insertCliffWayPoint(key, index, position);
   }
 
   async function onCliffWayDeletePoint(key: string, nodeId: number) {

@@ -29,10 +29,13 @@ import { getStaticIdentifier, type BasicOsmType } from "@bloknote/common";
 import { featureToType } from "./parse/data.js";
 import type { RelationMemberRef } from "./parse/diagnostics.js";
 import {
+  cliffWayEntry,
   cliffWayId,
   cliffWayKeyForNode,
-  deleteCliffWayPoint,
   revertCliffWayChange,
+  UndoableCliffWayNodeMove,
+  UndoableCliffWayPointDelete,
+  UndoableCliffWayPointInsert,
 } from "./cliff-ways.svelte.js";
 import { revertCliffNodeChange } from "./cliffs.svelte.js";
 
@@ -275,9 +278,30 @@ export class AppState {
     return action.key;
   }
 
-  /** Removes a point of a cliff or boulder way as a pending OSM edit (issue #473 feedback) */
+  /** Removes a point of a cliff or boulder way as a pending OSM edit, undoable (issue #647) */
   deleteCliffWayPoint(key: string, nodeId: number) {
-    deleteCliffWayPoint(this.osmUser, key, nodeId);
+    this.undoStack.do(new UndoableCliffWayPointDelete(this.osmUser, key, nodeId));
+  }
+
+  /**
+   * Moves a cliff way node as a pending OSM edit (issue #617): the change is undoable, and the
+   * position updates of one drag amend the top action instead of flooding the undo stack, so
+   * Ctrl+Z reverts the whole drag at once (issue #647).
+   */
+  moveCliffWayNode(key: string, nodeId: number, position: Coordinates) {
+    const node = cliffWayEntry(key)?.nodes.find((n) => n.id === nodeId);
+    if (!node) return;
+    const top = this.undoStack.top;
+    if (top instanceof UndoableCliffWayNodeMove && top.matches(key, nodeId)) {
+      top.moveTo(position);
+      return;
+    }
+    this.undoStack.do(new UndoableCliffWayNodeMove(this.osmUser, key, node, position));
+  }
+
+  /** Inserts a point in a cliff way as a pending OSM edit, undoable (issue #647) */
+  insertCliffWayPoint(key: string, index: number, position: Coordinates) {
+    this.undoStack.do(new UndoableCliffWayPointInsert(this.osmUser, key, index, position));
   }
 
   /**

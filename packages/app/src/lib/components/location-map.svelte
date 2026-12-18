@@ -1596,12 +1596,16 @@
           if (cliffEditingEnabled && ref) {
             popup.remove();
             // Clicking a cliff makes it the one being edited; clicking another cliff switches,
-            // and nothing navigates while editing (issue #536)
-            if (cliffSelection.key !== ref) {
+            // and nothing navigates while editing (issue #536). The selection key is always the
+            // full `cliff/<ref>`: the tile features carry the bare ref, and the working-copy
+            // features the full key — normalizing here makes the first click on a tile cliff
+            // select it right away, and switching cliffs unselects the previous one (issue #647)
+            const key = `cliff/${ref}`;
+            if (cliffSelection.key !== key) {
               if (ref.startsWith("w")) {
                 // Register the working copy from the tile properties: the exact decimated
                 // geometry and the node ids travel in the tiles (issues #473, #616)
-                registerStaticCliffWay(`cliff/${ref}`, {
+                registerStaticCliffWay(key, {
                   id: ref,
                   lon: 0,
                   lat: 0,
@@ -1610,7 +1614,7 @@
                   nodes: parseCliffTileNodes(cliffHit.properties?.nodes as string | undefined),
                 });
               }
-              setSelectedCliff(ref);
+              setSelectedCliff(key);
               refreshCliffSelection(map);
             }
             return;

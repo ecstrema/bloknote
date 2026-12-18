@@ -19,6 +19,9 @@ import {
   resetCliffWaysForTests,
   revertCliffWayChange,
   splitCliffWayAtNode,
+  UndoableCliffWayNodeMove,
+  UndoableCliffWayPointDelete,
+  UndoableCliffWayPointInsert,
   unregisterCreatedCliffWay,
 } from "./cliff-ways.svelte.js";
 import { UndoableCliffWayCreate } from "./undo/actions.js";
@@ -190,6 +193,66 @@ describe("edited cliff ways", () => {
     deleteCliffWayPoint(osmUser, "cliff/w50", addedNode.id);
     expect(entry.way.nodes).toEqual([1, 2, 3]);
     expect(osmUser.changes.size).toBe(0);
+  });
+
+  // The undoable edits (issue #647): drags, insertions and deletions flow through the undo stack
+  it("undoes and redoes a node move, with a whole drag amending into one step", async () => {
+    mockWayFetch();
+    const osmUser = new OsmUser();
+    const entry = (await fetchCliffWayGeometry(50))!;
+    const undoStack = new UndoManager();
+
+    // A drag reports several positions: they amend the same undoable
+    const drag = new UndoableCliffWayNodeMove(osmUser, "cliff/w50", b, { lat: 48.5, lon: 2.7 });
+    undoStack.do(drag);
+    drag.moveTo({ lat: 48.6, lon: 2.8 });
+    drag.moveTo({ lat: 48.7, lon: 2.9 });
+    expect(cliffWayCoordinates(entry)[1]).toEqual([2.9, 48.7]);
+
+    undoStack.undo();
+    expect(cliffWayCoordinates(entry)[1]).toEqual([2.61, 48.41]);
+    expect(osmUser.changes.has("cliff/n2")).toBe(false);
+
+    undoStack.redo();
+    expect(cliffWayCoordinates(entry)[1]).toEqual([2.9, 48.7]);
+    expect(osmUser.changes.get("cliff/n2")?.final ? ((osmUser.changes.get("cliff/n2")!.final as OsmNode).lon) : undefined).toBe(2.9);
+  });
+
+  it("undoes and redoes a point insertion", async () => {
+    mockWayFetch();
+    const osmUser = new OsmUser();
+    const entry = (await fetchCliffWayGeometry(50))!;
+    const undoStack = new UndoManager();
+
+    const insert = new UndoableCliffWayPointInsert(osmUser, "cliff/w50", 1, { lat: 48.405, lon: 2.605 });
+    undoStack.do(insert);
+    expect(entry.way.nodes).toHaveLength(4);
+    const addedNode = entry.nodes.find((node) => node.id < 0)!;
+    expect(osmUser.changes.has(`cliff/n${addedNode.id}`)).toBe(true);
+
+    undoStack.undo();
+    expect(entry.way.nodes).toEqual([1, 2, 3]);
+    expect(osmUser.changes.size).toBe(0);
+
+    undoStack.redo();
+    expect(entry.way.nodes).toHaveLength(4);
+    expect(osmUser.changes.has("cliff/w50")).toBe(true);
+  });
+
+  it("undoes a point deletion, restoring the node reference", async () => {
+    mockWayFetch();
+    const osmUser = new OsmUser();
+    const entry = (await fetchCliffWayGeometry(50))!;
+    const undoStack = new UndoManager();
+
+    const del = new UndoableCliffWayPointDelete(osmUser, "cliff/w50", 2);
+    undoStack.do(del);
+    expect(entry.way.nodes).toEqual([1, 3]);
+    expect(osmUser.changes.has("cliff/w50")).toBe(true);
+
+    undoStack.undo();
+    expect(entry.way.nodes).toEqual([1, 2, 3]);
+    expect(osmUser.changes.has("cliff/w50")).toBe(false);
   });
 
   it("keeps a cliff line at two points and a boulder ring at three", async () => {

@@ -16,6 +16,11 @@ export class UndoManager {
     return this.#redoStack.length > 0;
   }
 
+  /** The action on top of the undo stack, so repeated edits can amend it instead of stacking */
+  get top(): Undoable | undefined {
+    return this.#undoStack.at(-1);
+  }
+
   do(undoable: Undoable) {
     undoable.do();
     this.#undoStack.push(undoable);

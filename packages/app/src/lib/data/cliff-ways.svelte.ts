@@ -2,6 +2,7 @@ import { getFeatures, type OsmNode, type OsmWay } from "osm-api";
 import { SvelteMap } from "svelte/reactivity";
 import type { CliffPoint, Coordinates } from "@bloknote/common";
 import { createTempOsmId } from "./undo/actions.js";
+import type { Undoable } from "./undo/types.js";
 import type { OsmUser } from "./network/osm.svelte.js";
 
 /**
@@ -241,9 +242,9 @@ export function insertCliffWayPoint(
   key: string,
   index: number,
   position: Coordinates,
-): void {
+): number | undefined {
   const entry = createdCliffWays.get(key) ?? editedCliffWays.get(key);
-  if (!entry) return;
+  if (!entry) return undefined;
   const node: OsmNode = {
     type: "node",
     id: createTempOsmId(),
@@ -263,6 +264,120 @@ export function insertCliffWayPoint(
   osmUser.markAsDirty(undefined, cliffNodeKey(key, node.id), node);
   const initialWay = createdCliffWays.has(key) ? undefined : initialCliffWays.get(key)?.way;
   osmUser.markAsDirty(initialWay, key, entry.way);
+  return node.id;
+}
+
+// -------------------------------------------------------------------------------------------
+// Undoable cliff way edits (issue #647): the vertex moves, inserted and deleted points flow
+// through the shared undo stack like every other edit, so Ctrl+Z reverts them
+// -------------------------------------------------------------------------------------------
+
+/** One undoable move of a cliff way node: a drag amends the top action instead of flooding the stack */
+export class UndoableCliffWayNodeMove implements Undoable {
+  #osmUser: OsmUser;
+  #key: string;
+  #node: OsmNode;
+  #from: Coordinates;
+  #to: Coordinates;
+
+  constructor(osmUser: OsmUser, key: string, node: OsmNode, position: Coordinates) {
+    this.#osmUser = osmUser;
+    this.#key = key;
+    this.#node = node;
+    this.#to = position;
+    // The position the node had before this undoable chain started: the pending move keeps the
+    // original, and a created node carries it in place
+    const pending = node.id < 0 ? undefined : movedCliffWayNodes.get(node.id);
+    this.#from = pending ? { lat: pending.initial.lat, lon: pending.initial.lon } : { lat: node.lat, lon: node.lon };
+  }
+
+  /** Whether this action already covers the node, so a new position amends it instead of stacking */
+  matches(key: string, nodeId: number): boolean {
+    return this.#key === key && this.#node.id === nodeId;
+  }
+
+  /** Amends the target position of the chain: the whole drag undoes as one step */
+  moveTo(position: Coordinates) {
+    this.#to = position;
+    this.#apply(position);
+  }
+
+  do() {
+    this.#apply(this.#to);
+  }
+
+  undo() {
+    this.#apply(this.#from);
+  }
+
+  #apply(position: Coordinates) {
+    moveCliffWayNode(this.#osmUser, this.#key, this.#node, position);
+  }
+}
+
+/** One undoable point insertion: undoing cancels the locally created node again */
+export class UndoableCliffWayPointInsert implements Undoable {
+  #osmUser: OsmUser;
+  #key: string;
+  #index: number;
+  #position: Coordinates;
+  #createdNodeId: number | undefined;
+
+  constructor(osmUser: OsmUser, key: string, index: number, position: Coordinates) {
+    this.#osmUser = osmUser;
+    this.#key = key;
+    this.#index = index;
+    this.#position = position;
+  }
+
+  do() {
+    this.#createdNodeId = insertCliffWayPoint(this.#osmUser, this.#key, this.#index, this.#position);
+  }
+
+  undo() {
+    if (this.#createdNodeId !== undefined) {
+      deleteCliffWayPoint(this.#osmUser, this.#key, this.#createdNodeId);
+      this.#createdNodeId = undefined;
+    }
+  }
+}
+
+/** One undoable point deletion: undoing restores the node reference and its pending creation */
+export class UndoableCliffWayPointDelete implements Undoable {
+  #osmUser: OsmUser;
+  #key: string;
+  #nodeId: number;
+  #wayNodes: number[] | undefined;
+  #removed: OsmNode | undefined;
+
+  constructor(osmUser: OsmUser, key: string, nodeId: number) {
+    this.#osmUser = osmUser;
+    this.#key = key;
+    this.#nodeId = nodeId;
+  }
+
+  do() {
+    const entry = createdCliffWays.get(this.#key) ?? editedCliffWays.get(this.#key);
+    this.#wayNodes = entry ? [...entry.way.nodes] : undefined;
+    this.#removed = entry?.nodes.find((node) => node.id === this.#nodeId);
+    deleteCliffWayPoint(this.#osmUser, this.#key, this.#nodeId);
+  }
+
+  undo() {
+    const entry = createdCliffWays.get(this.#key) ?? editedCliffWays.get(this.#key);
+    if (!entry || !this.#wayNodes) return;
+    entry.way.nodes = this.#wayNodes;
+    if (this.#removed && !entry.nodes.some((node) => node.id === this.#removed!.id)) {
+      entry.nodes = [...entry.nodes, this.#removed];
+      if (this.#removed.id < 0) {
+        // The pending creation of the locally added point comes back with it
+        this.#osmUser.markAsDirty(undefined, cliffNodeKey(this.#key, this.#removed.id), this.#removed);
+      }
+    }
+    cliffWayEdits.revision++;
+    const initialWay = createdCliffWays.has(this.#key) ? undefined : initialCliffWays.get(this.#key)?.way;
+    this.#osmUser.markAsDirty(initialWay, this.#key, entry.way);
+  }
 }
 
 /**
