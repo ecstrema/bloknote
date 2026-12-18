@@ -13,7 +13,7 @@
   import { getAppState } from "#lib/data/app-state.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import { featureToType } from "#lib/data/parse/data.js";
-  import { getCoordinates, getGrade } from "@bloknote/osm-climbing";
+  import { getCoordinates, getGrade, isProjectRoute } from "@bloknote/osm-climbing";
   import {
     collectSubtreeDiagnostics,
     diagnosticFixesForPlace,
@@ -426,6 +426,25 @@
               <span class="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground capitalize"
                 >{typeLabel}</span
               >
+              <!-- Routes show their grade and style inline, editable right here (issue #641): the
+                patches go through the same applyFix path as the one-click fixes -->
+              {#if featureToType(entry.feature) === "route"}
+                <div class="relative z-20 flex items-center gap-1.5">
+                  <EditableGrade
+                    feature={entry.feature}
+                    featureSlug={entry.slug}
+                    grade={getGrade(entry.feature.tags ?? {})}
+                    gradedProject={isProjectRoute(entry.feature.tags ?? {})}
+                    onpatch={(patch) => applyFix(entry.slug, patch, entry.feature)}
+                  />
+                  <ClimbingStyles
+                    feature={entry.feature}
+                    featureSlug={entry.slug}
+                    editable
+                    onpatch={(patch) => applyFix(entry.slug, patch, entry.feature)}
+                  />
+                </div>
+              {/if}
               {#if entry.slug !== slug}
                 <span class="text-xs text-muted-foreground">{entry.slug}</span>
               {/if}
