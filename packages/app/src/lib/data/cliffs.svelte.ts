@@ -1,7 +1,8 @@
 import type { RegionCliffs } from "@bloknote/common";
-import { getFeature, type OsmNode } from "osm-api";
+import { getFeature, type OsmFeature, type OsmNode } from "osm-api";
 import type { OsmUser } from "./network/osm.svelte.js";
 import { SvelteMap } from "svelte/reactivity";
+import type { Undoable } from "./undo/types.js";
 
 /**
  * Pending cliff edits and cliff points created on the map (issue #55). The untouched cliffs
@@ -87,6 +88,46 @@ export function revertCliffNodeChange(osmUser: OsmUser, slug: string): void {
   if (!change) return;
   if (change.initial) osmUser.markAsDirty(change.final, slug, change.initial);
   else if (change.final) osmUser.markAsDirty(change.final, slug, undefined);
+}
+
+/**
+ * One undoable revert of a standalone cliff point (issue #678): trashing it from the pending-edits
+ * dialog flows through the shared undo stack, so Ctrl+Z brings the point back. The pre-revert
+ * state is captured in the constructor, `do` reverts, undoing restores it.
+ */
+export class UndoableCliffNodeRevert implements Undoable {
+  #osmUser: OsmUser;
+  #slug: string;
+  #created: OsmNode | undefined;
+  #moved: { initial: OsmNode; final: OsmNode } | undefined;
+  #change: { initial: OsmFeature | undefined; final: OsmFeature | undefined } | undefined;
+
+  constructor(osmUser: OsmUser, slug: string) {
+    this.#osmUser = osmUser;
+    this.#slug = slug;
+    this.#created = createdCliffs.get(slug);
+    this.#moved = movedCliffs.get(slug);
+    this.#change = osmUser.changes.get(slug);
+  }
+
+  do() {
+    revertCliffNodeChange(this.#osmUser, this.#slug);
+  }
+
+  undo() {
+    if (this.#created) {
+      createdCliffs.set(this.#slug, this.#created);
+      cliffEdits.revision++;
+      this.#osmUser.markAsDirty(undefined, this.#slug, this.#created);
+    } else if (this.#moved) {
+      movedCliffs.set(this.#slug, this.#moved);
+      cliffEdits.revision++;
+      this.#osmUser.markAsDirty(this.#moved.initial, this.#slug, this.#moved.final);
+    } else if (this.#change) {
+      // markAsDirty re-mirrors the restored entry into the local database and the pending storage
+      this.#osmUser.markAsDirty(this.#change.initial, this.#slug, this.#change.final);
+    }
+  }
 }
 
 /** Clears the pending edits (tests only) */

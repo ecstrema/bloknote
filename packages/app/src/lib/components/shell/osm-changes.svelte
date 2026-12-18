@@ -214,7 +214,7 @@
                   aria-label="Revert changes to {displayName}"
                   onclick={() => appState.resetFeature(slug)}
                 >
-                  <span class="icon-[lucide--delete] shrink-0 size-4"></span>
+                  <span class="icon-[lucide--trash-2] shrink-0 size-4"></span>
                 </Button>
               {:else if NON_REGIONAL_SLUG.test(slug) && !slug.startsWith("way-node/")}
                 <!-- Cliffs and boulders live outside of the data tree: they are reverted as a
@@ -226,7 +226,7 @@
                   aria-label="Revert changes to {displayName}"
                   onclick={() => appState.revertCliffChange(slug)}
                 >
-                  <span class="icon-[lucide--delete] shrink-0 size-4"></span>
+                  <span class="icon-[lucide--trash-2] shrink-0 size-4"></span>
                 </Button>
               {/if}
             </div>

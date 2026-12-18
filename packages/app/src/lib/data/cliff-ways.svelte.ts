@@ -1,9 +1,10 @@
-import { getFeatures, type OsmNode, type OsmWay } from "osm-api";
+import { getFeatures, type OsmFeature, type OsmNode, type OsmWay } from "osm-api";
 import { SvelteMap } from "svelte/reactivity";
 import type { CliffPoint, Coordinates } from "@bloknote/common";
 import { createTempOsmId } from "./undo/actions.js";
 import type { Undoable } from "./undo/types.js";
 import type { OsmUser } from "./network/osm.svelte.js";
+import { snapshot } from "#lib/helpers/svelte.svelte.js";
 
 /**
  * Cliffs and boulders mapped as OSM ways, drawn and edited on the map (issue #473). Their full
@@ -456,6 +457,59 @@ export function revertCliffWayChange(osmUser: OsmUser, key: string): void {
     const final = change?.final ?? way;
     if (change?.initial) osmUser.markAsDirty(final, key, change.initial);
     else osmUser.markAsDirty(final, key, undefined);
+  }
+}
+
+/**
+ * One undoable whole-way revert (issue #678): trashing a cliff or boulder from the pending-edits
+ * dialog flows through the shared undo stack like every other edit, so Ctrl+Z brings the trash
+ * back. The pre-revert state is captured in the constructor, `do` reverts, undoing restores it.
+ */
+export class UndoableCliffWayRevert implements Undoable {
+  #osmUser: OsmUser;
+  #key: string;
+  #created: CliffWayGeometry | undefined;
+  #edited: { wayNodes: number[]; nodes: OsmNode[] } | undefined;
+  #moved: [number, { initial: OsmNode; final: OsmNode }][] = [];
+  #changes: [string, { initial: OsmFeature | undefined; final: OsmFeature | undefined }][] = [];
+
+  constructor(osmUser: OsmUser, key: string) {
+    this.#osmUser = osmUser;
+    this.#key = key;
+    this.#created = createdCliffWays.get(key);
+    const entry = editedCliffWays.get(key);
+    if (entry) this.#edited = { wayNodes: [...entry.way.nodes], nodes: entry.nodes.map((node) => ({ ...node })) };
+    // The change entries the revert will touch: the same lookup as revertCliffWayChange. They are
+    // deep-cloned because the revert mutates the working copies in place, and the pending `final`
+    // features reference them.
+    const change = osmUser.changes.get(key);
+    const way = entry?.way ??
+      (change?.final?.type === "way" ? change.final : change?.initial?.type === "way" ? change.initial : undefined);
+    for (const nodeId of entry?.nodes.map((node) => node.id) ?? way?.nodes ?? []) {
+      const pending = movedCliffWayNodes.get(nodeId);
+      if (pending) this.#moved.push([nodeId, pending]);
+      const nodeKey = cliffNodeKey(key, nodeId);
+      const nodeChange = osmUser.changes.get(nodeKey);
+      if (nodeChange) this.#changes.push([nodeKey, { initial: snapshot(nodeChange.initial), final: snapshot(nodeChange.final) }]);
+    }
+    if (change) this.#changes.push([key, { initial: snapshot(change.initial), final: snapshot(change.final) }]);
+  }
+
+  do() {
+    revertCliffWayChange(this.#osmUser, this.#key);
+  }
+
+  undo() {
+    if (this.#created) registerCreatedCliffWay(this.#created);
+    const entry = editedCliffWays.get(this.#key);
+    if (entry && this.#edited) {
+      entry.way.nodes = [...this.#edited.wayNodes];
+      entry.nodes = this.#edited.nodes.map((node) => ({ ...node }));
+    }
+    for (const [nodeId, pending] of this.#moved) movedCliffWayNodes.set(nodeId, pending);
+    // markAsDirty re-mirrors the restored entries into the local database and the pending storage
+    for (const [slug, change] of this.#changes) this.#osmUser.markAsDirty(change.initial, slug, change.final);
+    cliffWayEdits.revision++;
   }
 }
 

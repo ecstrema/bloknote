@@ -32,12 +32,12 @@ import {
   cliffWayEntry,
   cliffWayId,
   cliffWayKeyForNode,
-  revertCliffWayChange,
   UndoableCliffWayNodeMove,
   UndoableCliffWayPointDelete,
   UndoableCliffWayPointInsert,
+  UndoableCliffWayRevert,
 } from "./cliff-ways.svelte.js";
-import { revertCliffNodeChange } from "./cliffs.svelte.js";
+import { UndoableCliffNodeRevert } from "./cliffs.svelte.js";
 
 export interface Breadcrumbs {
   slugs: string[];
@@ -390,13 +390,14 @@ export class AppState {
    * slugs), which live outside of the data tree and cannot go through resetFeature (issue #473).
    */
   revertCliffChange(slug: string) {
+    // Trashing a pending change flows through the undo stack like every other edit (issue #678)
     if (slug.includes("/w")) {
-      revertCliffWayChange(this.osmUser, slug);
+      this.undoStack.do(new UndoableCliffWayRevert(this.osmUser, slug));
       return;
     }
     const wayKey = cliffWayKeyForNode(Number(slug.slice(slug.indexOf("/n") + 2)));
-    if (wayKey) revertCliffWayChange(this.osmUser, wayKey);
-    else revertCliffNodeChange(this.osmUser, slug);
+    if (wayKey) this.undoStack.do(new UndoableCliffWayRevert(this.osmUser, wayKey));
+    else this.undoStack.do(new UndoableCliffNodeRevert(this.osmUser, slug));
   }
 
   #buildPromoteAreaAction(parent: DataTree, parentSlug: string): UndoablePromoteAreaToRelation | undefined {
