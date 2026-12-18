@@ -296,6 +296,20 @@
         return;
       }
 
+      // Moving route-level tags from a bottom/top point to its parent route way (issue #665): the
+      // way receives the tags, the point loses them
+      if (patch.moveToParentWay) {
+        const { set, remove } = patch.moveToParentWay;
+        const waySlug = getParentSlug(targetSlug);
+        if (!waySlug || !(await ensureNodeLoaded(waySlug))) {
+          fixError = "Could not load the route way to apply this fix.";
+          return;
+        }
+        if (Object.keys(set).length > 0) appState.applyTagPatch(waySlug, { set });
+        appState.applyTagPatch(targetSlug, { remove });
+        return;
+      }
+
       if (!(await ensureNodeLoaded(targetSlug))) {
         fixError = `Could not load "${targetSlug}" to apply this fix.`;
         return;

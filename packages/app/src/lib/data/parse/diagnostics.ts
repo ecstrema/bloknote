@@ -14,7 +14,7 @@ import {
   scaleIdToTag,
   styleFromGradeScale,
 } from "@bloknote/osm-climbing";
-import { findDuplicatedRoutePartNames, isRoutePartOf } from "./route-parts.js";
+import { findDuplicatedRoutePartNames, isRouteBottom, isRoutePartOf } from "./route-parts.js";
 import { getName } from "./data.js";
 import { getParentSlug } from "#lib/helpers/slug.js";
 import { getDefaultGradingScales } from "./region-grading.js";
@@ -26,6 +26,11 @@ export type DiagnosticStatus = "clean" | DiagnosticSeverity;
 export interface DiagnosticPatch {
   set?: Partial<Record<Key, string>>;
   remove?: Key[];
+  /**
+   * Moves route-level tags from a bottom/top point to its parent route way (issue #665): the way
+   * receives `set` and the point loses `remove`. The way is the tree parent of the point.
+   */
+  moveToParentWay?: { set: Partial<Record<Key, string>>; remove: Key[] };
   /**
    * Slugs of relations the diagnosed element must be removed from, as a member (issue #278):
    * used by the "route in multiple sectors" fixes.
@@ -127,6 +132,16 @@ export function diagnosticFixesForPlace(
 }
 
 const GRADE_KEYS: Key[] = ["climbing:grade", ...gradeTags.map(([key]) => key)];
+/**
+ * Route-level tags: the whole route way carries them, its bottom/top points only carry the
+ * geometry and the route_bottom/route_top role (issue #665)
+ */
+const ROUTE_LEVEL_TAG_KEYS: Key[] = [
+  "sport",
+  "climbing:pitches",
+  ...GRADE_KEYS,
+  ...climbingStyles.map(([style]) => `climbing:${style}` as Key),
+];
 const SECONDARY_GRADE_KEYS = new Set<Key>(["climbing:grade:british_adjectival", "climbing:grade:yds_danger"]);
 /** Tags set to their implicit default value: they carry no information and should be removed (issue #233) */
 const REDUNDANT_DEFAULT_TAGS: [Key, string][] = [["deepwater", "no"]];
@@ -306,6 +321,30 @@ export function getFeatureDiagnostics(
         : undefined,
       resolver: "climbing-style",
     });
+  }
+
+  // Route-level tags belong on the parent route way: a bottom/top point carrying them duplicates
+  // the way's tagging, and the fixes move them to the way or drop the duplicates (issue #665)
+  if (routePartOfParent && parent) {
+    const pointLabel = isRouteBottom(feature) ? "bottom" : "top";
+    const misplaced = ROUTE_LEVEL_TAG_KEYS.filter((key) => nonEmpty(tags[key]));
+    if (misplaced.length > 0) {
+      diagnostics.push({
+        id: "route-tags-on-point",
+        severity: "warning",
+        title: `Route tags on the ${pointLabel} point`,
+        description: `This point only carries the position of the ${pointLabel} of the route: the route way "${getName(parent) ?? `way ${parent.id}`}" should hold the route tags like the grade and the style.`,
+        tags: misplaced,
+        fixes: misplaced.map((key) =>
+          nonEmpty(parent.tags?.[key])
+            ? { label: `Remove ${key} (the way already carries it)`, patch: { remove: [key] } satisfies DiagnosticFix["patch"] }
+            : {
+                label: `Move ${key}=${tags[key]} to the way`,
+                patch: { moveToParentWay: { set: { [key]: tags[key]! }, remove: [key] } } satisfies DiagnosticFix["patch"],
+              },
+        ),
+      });
+    }
   }
 
   const gradesByFamily = new Map<string, Key[]>();
@@ -938,7 +977,12 @@ export function collectSubtreeDiagnostics(
     const slash = entrySlug.lastIndexOf("/");
     const parentSlug = slash === -1 ? undefined : entrySlug.slice(0, slash);
     const parent = parentSlug === undefined ? undefined : effectiveBySlug.get(parentSlug);
-    const diagnostics = getFeatureDiagnostics(effective, childrenByParent.get(entrySlug), parent);
+    let diagnostics = getFeatureDiagnostics(effective, childrenByParent.get(entrySlug), parent);
+    // A bottom/top point that belongs to a route way gets its route-level tags from the way: the
+    // missing:* diagnostics computed against the sector are misleading there (issue #665)
+    if (wayContext?.routeWaysByNodeId.get(effective.id)?.length && featureToTypeOSM(effective) === "route") {
+      diagnostics = diagnostics.filter((diagnostic) => !diagnostic.id.startsWith("missing:"));
+    }
     if (wayContext && parent?.type === "relation" && parentSlug !== undefined) {
       const memberNode = routeWayMemberNodeDiagnostic(effective, parent, parentSlug, wayContext);
       if (memberNode) diagnostics.push(memberNode);

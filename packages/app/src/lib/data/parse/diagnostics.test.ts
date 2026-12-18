@@ -791,3 +791,72 @@ describe("collectSubtreeDiagnostics", () => {
     ).toBe("error");
   });
 });
+
+describe("route tags on a bottom/top point (issue #665)", () => {
+  const point = (tags: Record<string, string>): OsmFeature =>
+    ({ type: "node", id: 1, lat: 0, lon: 0, tags }) as unknown as OsmFeature;
+  const way = (tags: Record<string, string> = {}): OsmFeature =>
+    ({
+      type: "way",
+      id: 10,
+      nodes: [1, 2],
+      tags: { sport: "climbing", climbing: "route", name: "Geb", ...tags },
+    }) as unknown as OsmFeature;
+
+  it("warns when the point carries route-level tags and offers to move them to the way", () => {
+    const diags = getFeatureDiagnostics(
+      point({ sport: "climbing", climbing: "route_bottom", "climbing:sport": "yes", "climbing:grade:french": "6a" }),
+      undefined,
+      way(),
+    );
+    const diag = diags.find((d) => d.id === "route-tags-on-point");
+    expect(diag?.severity).toBe("warning");
+    // The way carries sport=climbing already: only the grade and the style are moved
+    const moves = diag!.fixes!.filter((f) => f.patch.moveToParentWay);
+    expect(moves.map((f) => f.patch.moveToParentWay!.set)).toEqual([
+      { "climbing:grade:french": "6a" },
+      { "climbing:sport": "yes" },
+    ]);
+    expect(moves.every((f) => f.patch.moveToParentWay!.remove.length === 1)).toBe(true);
+    expect(diag!.fixes!.some((f) => f.label.includes("already carries"))).toBe(true);
+  });
+
+  it("offers to drop the tags the way already carries", () => {
+    const diags = getFeatureDiagnostics(
+      point({ climbing: "route_top", "climbing:grade:french": "6a" }),
+      undefined,
+      way({ "climbing:grade:french": "6a" }),
+    );
+    const diag = diags.find((d) => d.id === "route-tags-on-point")!;
+    expect(diag.fixes).toEqual([
+      { label: "Remove climbing:grade:french (the way already carries it)", patch: { remove: ["climbing:grade:french"] } },
+    ]);
+  });
+
+  it("stays silent on a clean point of the way", () => {
+    const diags = getFeatureDiagnostics(point({ climbing: "route_bottom", name: "Geb" }), undefined, way());
+    expect(diags.some((d) => d.id === "route-tags-on-point")).toBe(false);
+  });
+
+  it("suppresses the misleading missing:* diagnostics of a way member node", () => {
+    const dbElements = {
+      "world/crag": { type: "relation", id: 10, tags: { sport: "climbing", climbing: "area", name: "Crag" } },
+      "world/crag/sector": { type: "relation", id: 100, tags: { sport: "climbing", climbing: "area", name: "Sector" }, members: [{ type: "node", ref: 1, role: "" }] },
+      "world/crag/sector/point": point({ climbing: "route_bottom" }),
+    } as unknown as Record<string, DataJSON>;
+    const root = { feature: { type: "relation", id: 10, tags: { name: "Crag" } } } as unknown as DataTree;
+
+    // Without the live way context the point is still reported as an unstyled route
+    const offline = collectSubtreeDiagnostics(root, "world/crag", dbElements, () => undefined);
+    const offlinePoint = offline.find((e) => e.slug === "world/crag/sector/point");
+    expect(offlinePoint?.diagnostics.some((d) => d.id === "missing:climbing-style")).toBe(true);
+
+    // With the way context the point belongs to a route way: no missing:* noise (issue #665)
+    const online = collectSubtreeDiagnostics(root, "world/crag", dbElements, () => undefined, {
+      routeWaysByNodeId: new Map([[1, [way() as unknown as OsmWay]]]),
+      nodesByWayId: new Map(),
+    });
+    const onlinePoint = online.find((e) => e.slug === "world/crag/sector/point");
+    expect(onlinePoint?.diagnostics.some((d) => d.id.startsWith("missing:"))).toBe(false);
+  });
+});
