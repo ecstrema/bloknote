@@ -5382,17 +5382,25 @@ msgstr "Groups of climbs saved on your Atmosphere account. Add climbs to a list 
 msgid "No lists yet. Create one from any climb page with the list button next to the bookmark."
 msgstr "No lists yet. Create one from any climb page with the list button next to the bookmark."
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
-msgstr "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
-
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Climbing activity over every logged year"
-msgstr "Climbing activity over every logged year"
-
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "No date"
 msgstr "No date"
+
+#: src/routes/settings/logbook/logbook-user-search.svelte
+msgid "Whose logbook"
+msgstr "Whose logbook"
+
+#: src/routes/settings/logbook/logbook-user-search.svelte
+msgid "Search a logbook by handle"
+msgstr "Search a logbook by handle"
+
+#: src/routes/settings/logbook/logbook-user-search.svelte
+msgid "Your logbook"
+msgstr "Your logbook"
+
+#: src/routes/settings/logbook/logbook-user-search.svelte
+msgid "Find someone else's public logbook — search their Atmosphere handle:"
+msgstr "Find someone else's public logbook — search their Atmosphere handle:"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Filter the list by the streak's days"
@@ -5510,18 +5518,10 @@ msgstr "<0/> Clear the filter"
 msgid "Filter your logs"
 msgstr "Filter your logs"
 
-#: src/routes/settings/logbook/logbook-user-search.svelte
-msgid "Whose logbook"
-msgstr "Whose logbook"
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
+msgstr "Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year."
 
-#: src/routes/settings/logbook/logbook-user-search.svelte
-msgid "Search a logbook by handle"
-msgstr "Search a logbook by handle"
-
-#: src/routes/settings/logbook/logbook-user-search.svelte
-msgid "Your logbook"
-msgstr "Your logbook"
-
-#: src/routes/settings/logbook/logbook-user-search.svelte
-msgid "Find someone else's public logbook — search their Atmosphere handle:"
-msgstr "Find someone else's public logbook — search their Atmosphere handle:"
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Climbing activity over every logged year"
+msgstr "Climbing activity over every logged year"

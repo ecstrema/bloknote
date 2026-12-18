@@ -21,8 +21,34 @@ export const isLocale = (value: string | null | undefined): value is Locale => l
 
 export const i18n = $state<{ locale: Locale }>({ locale: "en" });
 
+/** Sequential id of the latest locale switch: only the newest one may commit (issue #631) */
+let latestSwitch = 0;
+
+/**
+ * Loads a locale with a few retries: a single failed catalog chunk fetch (flaky mobile network)
+ * used to leave that chunk untranslated forever, mixing languages until a reload (issue #631).
+ */
+async function loadWithRetry(load: () => Promise<void>): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await load();
+      return;
+    } catch (cause) {
+      if (attempt >= 2) throw cause;
+      await new Promise((resolve) => setTimeout(resolve, 300 * 2 ** attempt));
+    }
+  }
+}
+
 export async function setLocale(locale: Locale) {
-  await Promise.all([loadLocale(locale), loadRegionNames(locale)]);
+  const switchId = ++latestSwitch;
+  // The account sync and the device preference can race on startup: both load their catalogs,
+  // and only the newest switch is allowed to commit (issue #631)
+  await Promise.all([
+    loadWithRetry(() => loadLocale(locale)),
+    loadWithRetry(() => loadRegionNames(locale)),
+  ]);
+  if (switchId !== latestSwitch) return;
   i18n.locale = locale;
   document.documentElement.lang = locale;
   localStorage.setItem(STORAGE_KEY, locale);
