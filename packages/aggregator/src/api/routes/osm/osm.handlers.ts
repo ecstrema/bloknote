@@ -5,6 +5,7 @@ import * as HttpStatusCodes from "../../http-status-codes.ts";
 import {
   OsmBookmarksRoute,
   OsmCommentsRoute,
+  OsmDidsRoute,
   OsmRatingsRoute,
   OsmSummaryRoute,
   OsmTicksBatchRoute,
@@ -12,6 +13,7 @@ import {
   OsmTicksRoute,
 } from "./osm.routes";
 
+import * as authorsRepository from "../../../repositories/osm/authors.repository.ts";
 import * as commentsRepository from "../../../repositories/osm/comments.repository.ts";
 import * as ticksRepository from "../../../repositories/osm/ticks.repository.ts";
 import * as bookmarksRepository from "../../../repositories/osm/bookmarks.repository.ts";
@@ -95,4 +97,18 @@ export const ratings: AppRouteHandler<OsmRatingsRoute> = async (c) => {
   const ratings = ratingsRepository.list(osm_type, osm_id);
 
   return c.json(ratings, HttpStatusCodes.OK);
+};
+
+/** The subset of the given DIDs that authored at least one Bloknote record (issue #596) */
+export const dids: AppRouteHandler<OsmDidsRoute> = async (c) => {
+  const { dids } = c.req.valid("query");
+
+  const found = authorsRepository.existingAuthors(
+    dids
+      .split(",")
+      .map((did) => did.trim())
+      .filter(Boolean),
+  );
+
+  return c.json({ dids: found }, HttpStatusCodes.OK);
 };
