@@ -11,11 +11,11 @@
   import { displayLogbookGrade } from "./logbook-grade.js";
   import { tickStyle } from "./logbook-filter.js";
   import Loader from "#components/ui/loader.svelte";
-  import { Button } from "#components/ui/button/index.js";
 
   let { did }: { did: string } = $props();
 
   const PUBLIC_XRPC = "https://public.api.bsky.app";
+  const PLC_DIRECTORY = "https://plc.directory";
   const TICK_COLLECTION = "org.bloknote.logbook.tick";
 
   type RemoteTick = TickRecord & { uri: string };
@@ -27,6 +27,41 @@
 
   const name = $derived(profile?.displayName || profile?.handle || did);
 
+  /** Resolves a handle to its DID, passing DIDs through (issue #645) */
+  async function resolveDid(actor: string): Promise<string> {
+    if (actor.startsWith("did:")) return actor;
+    const res = await fetch(`${PUBLIC_XRPC}/xrpc/com.atproto.identity.resolveHandle?handle=${encodeURIComponent(actor)}`);
+    if (!res.ok) throw new Error(`Could not resolve the handle (${res.status})`);
+    const data = (await res.json()) as { did?: string };
+    if (!data.did) throw new Error("The handle did not resolve to a DID");
+    return data.did;
+  }
+
+  /**
+   * Resolves the DID to its data (PDS) server, where the records actually live (issue #645):
+   * `com.atproto.repo.listRecords` is only implemented on the PDS — the public Bluesky AppView
+   * answers 501 for it. DIDs resolve through the PLC directory (did:plc) or the well-known
+   * document (did:web).
+   */
+  async function resolvePds(did: string): Promise<string> {
+    let doc: { service?: { id: string; serviceEndpoint?: string }[] };
+    if (did.startsWith("did:plc:")) {
+      const res = await fetch(`${PLC_DIRECTORY}/${encodeURIComponent(did)}`);
+      if (!res.ok) throw new Error(`Could not resolve the DID (${res.status})`);
+      doc = (await res.json()) as typeof doc;
+    } else if (did.startsWith("did:web:")) {
+      const host = decodeURIComponent(did.slice("did:web:".length)).split(":")[0];
+      const res = await fetch(`https://${host}/.well-known/did.json`);
+      if (!res.ok) throw new Error(`Could not resolve the DID (${res.status})`);
+      doc = (await res.json()) as typeof doc;
+    } else {
+      throw new Error(`Unsupported DID method: ${did}`);
+    }
+    const pds = doc.service?.find((s) => s.id.endsWith("#atproto_pds"))?.serviceEndpoint;
+    if (!pds) throw new Error("The account does not publish a data server");
+    return pds;
+  }
+
   $effect(() => {
     const repo = did;
     let cancelled = false;
@@ -36,18 +71,21 @@
     profile = undefined;
     void (async () => {
       try {
-        // Display name and handle from the public Bluesky profile
+        // Display name and handle from the public Bluesky profile (best effort)
         const profileRes = await fetch(`${PUBLIC_XRPC}/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(repo)}`);
         if (!cancelled && profileRes.ok) {
           const data = (await profileRes.json()) as { displayName?: string; handle?: string };
           profile = { displayName: data.displayName, handle: data.handle };
         }
+        // The actual repo lives on the account's PDS, not on the Bluesky AppView (issue #645)
+        const resolvedDid = await resolveDid(repo);
+        const pds = await resolvePds(resolvedDid);
         // Public ticks, page by page until the repo is exhausted
         const collected: RemoteTick[] = [];
         let cursor: string | undefined;
         do {
-          const url = new URL(`${PUBLIC_XRPC}/xrpc/com.atproto.repo.listRecords`);
-          url.searchParams.set("repo", repo);
+          const url = new URL(`${pds}/xrpc/com.atproto.repo.listRecords`);
+          url.searchParams.set("repo", resolvedDid);
           url.searchParams.set("collection", TICK_COLLECTION);
           url.searchParams.set("limit", "100");
           if (cursor) url.searchParams.set("cursor", cursor);
@@ -109,12 +147,16 @@
 </script>
 
 <section class="flex flex-col gap-4 border-t py-6" aria-label="Remote logbook">
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <div>
-      <h2 class="font-medium">{name}'s logbook</h2>
-      <p class="mt-1 text-sm text-muted-foreground">Read-only view of another climber's public logs ({did}).</p>
-    </div>
-    <Button size="sm" variant="outline" href={resolve("/settings/logbook")}>View your logbook</Button>
+  <div>
+    <a
+      href={resolve("/settings/logbook")}
+      class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+    >
+      <span class="icon-[lucide--arrow-left] size-4"></span>
+      Back to your logbook
+    </a>
+    <h2 class="mt-1 font-medium">{name}'s logbook</h2>
+    <p class="mt-1 text-sm text-muted-foreground">Read-only view of another climber's public logs ({did}).</p>
   </div>
 
   {#if loading}

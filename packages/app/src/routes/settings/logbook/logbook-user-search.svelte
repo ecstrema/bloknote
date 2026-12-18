@@ -14,8 +14,9 @@
   let query = $state("");
   let suggestions = $state<string[]>([]);
 
+  const typed = $derived(query.trim().replace(/^@/, "").toLowerCase());
+
   $effect(() => {
-    const typed = query.trim().replace(/^@/, "").toLowerCase();
     if (typed.length < 3) {
       suggestions = [];
       return;
@@ -28,9 +29,10 @@
         });
         if (!res.ok) return;
         const data = (await res.json()) as { actors?: { handle?: string }[] };
-        suggestions = (data.actors ?? [])
-          .map((actor) => actor.handle ?? "")
-          .filter((handle) => handle && handle.toLowerCase() !== typed);
+        // The exact typed handle stays in the list too: pasting a full handle must offer it
+        // (issue #645)
+        const handles = (data.actors ?? []).map((actor) => actor.handle ?? "");
+        suggestions = [...new Set([...handles, typed])].filter(Boolean);
       } catch {
         // Offline, aborted or service down: keep the suggestions already shown
       }
@@ -43,6 +45,13 @@
 
   function open(handle: string) {
     void goto(`${resolve("/settings/logbook")}?did=${encodeURIComponent(handle)}`);
+  }
+
+  /** Enter opens the typed handle directly, without waiting for the typeahead (issue #645) */
+  function openTyped(event: KeyboardEvent) {
+    if (event.key !== "Enter" || !typed) return;
+    event.preventDefault();
+    open(typed);
   }
 </script>
 
@@ -59,6 +68,7 @@
       autocapitalize="none"
       autocorrect="off"
       spellcheck="false"
+      onkeydown={openTyped}
     />
     {#if suggestions.length > 0}
       <div class="flex flex-wrap gap-1.5">

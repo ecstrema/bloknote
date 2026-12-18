@@ -814,6 +814,26 @@
   {#snippet tickRow(tick: LocalTickEntry)}
     {@const linked = rematch[tick.localId!]?.candidates ?? []}
     {@const info = tick.subject ? resolved[`${tick.subject.type}-${tick.subject.id}`] : undefined}
+    {#snippet osmRelink()}
+      <!-- Shown twice (no subject, or the subject missing from the map data): a snippet keeps the
+           classes in one place -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-muted-foreground">Found in the OSM data:</span>
+        <Select
+          aria-label="Matching OSM route for {labelFor(tick)}"
+          class="w-auto max-w-56"
+          value={linked[0]!.slug}
+          onchange={(e) => onLink(tick, (e.target as HTMLSelectElement).value)}
+        >
+          {#each linked as candidate (candidate.slug)}
+            <option value={candidate.slug}>
+              {candidate.name}{candidate.grade ? ` (${candidate.grade})` : ""}
+            </option>
+          {/each}
+        </Select>
+        <span class="text-muted-foreground">Changing the route links the log to it.</span>
+      </div>
+    {/snippet}
     <li class="flex flex-col gap-1 rounded border p-2 [content-visibility:auto] [contain-intrinsic-size:auto_4.5rem]">
       <div class="flex flex-wrap items-center gap-2">
         {#if tick.subject}
@@ -931,22 +951,7 @@
         </p>
 
         {#if linked.length > 0}
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="text-muted-foreground">Found in the OSM data:</span>
-            <Select
-              aria-label="Matching OSM route for {labelFor(tick)}"
-              class="w-auto max-w-56"
-              value={linked[0]!.slug}
-              onchange={(e) => onLink(tick, (e.target as HTMLSelectElement).value)}
-            >
-              {#each linked as candidate (candidate.slug)}
-                <option value={candidate.slug}>
-                  {candidate.name}{candidate.grade ? ` (${candidate.grade})` : ""}
-                </option>
-              {/each}
-            </Select>
-            <span class="text-muted-foreground">Changing the route links the log to it.</span>
-          </div>
+          {@render osmRelink()}
         {:else}
           <div class="flex flex-wrap items-center gap-2">
             <Button size="xs" variant="outline" onclick={() => (addOsmTick = tick)}>
@@ -967,22 +972,7 @@
           </p>
         {/if}
         {#if linked.length > 0}
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="text-muted-foreground">Found in the OSM data:</span>
-            <Select
-              aria-label="Matching OSM route for {labelFor(tick)}"
-              class="w-auto max-w-56"
-              value={linked[0]!.slug}
-              onchange={(e) => onLink(tick, (e.target as HTMLSelectElement).value)}
-            >
-              {#each linked as candidate (candidate.slug)}
-                <option value={candidate.slug}>
-                  {candidate.name}{candidate.grade ? ` (${candidate.grade})` : ""}
-                </option>
-              {/each}
-            </Select>
-            <span class="text-muted-foreground">Changing the route links the log to it.</span>
-          </div>
+          {@render osmRelink()}
         {/if}
       {/if}
     </li>
