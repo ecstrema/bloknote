@@ -31,7 +31,8 @@
     "osm-api": "catalog:",
     "pmtiles": "^4.5.0",
     "terra-draw": "^1.41.0",
-    "terra-draw-maplibre-gl-adapter": "^1.5.0"
+    "terra-draw-maplibre-gl-adapter": "^1.5.0",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@bloknote/common": "workspace:*",

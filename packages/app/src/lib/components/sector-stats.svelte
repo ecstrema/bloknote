@@ -8,31 +8,27 @@
     type StatStyleKey,
   } from "@bloknote/osm-climbing";
   import GradeHistogram from "./charts/grade-histogram.svelte";
+  import { disciplineLabel, disciplineScale } from "./charts/discipline-meta.svelte.js";
   import Loader from "./ui/loader.svelte";
   import { Button } from "./ui/button/index.js";
   import { getAppState } from "#lib/data/app-state.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
-  import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
   import { sectorChartFilter } from "#lib/data/sector-chart-filter.svelte.js";
-  import { gradingScales } from "#lib/data/grading-scales.svelte.js";
   import { showToast } from "#components/toasts.svelte.js";
-  import type { DataTree } from "#lib/types.js";
   import { errorText } from "#lib/helpers/errors.js";
   import plural from "../../locales/plural.js";
   import { i18n } from "#lib/i18n.svelte.js";
 
   let {
-    item: _item,
     slug,
     compact = false,
   }: {
-    item: DataTree;
     slug: string;
     compact?: boolean;
   } = $props();
 
   const appState = getAppState();
-  const defaults = $derived(getDefaultGradingScales(slug));
+
   let stats = $state.raw<Stats | undefined>();
   let error = $state<string | undefined>();
   let loading = $state(false);
@@ -43,47 +39,24 @@
 
   function selectUngraded() {
     void sectorChartFilter.toggle(
-      { slug, scale: displayScale("route"), ungraded: true },
+      { slug, scale: disciplineScale("route", slug), ungraded: true },
       stats?.ungraded,
       compact,
     );
   }
 
   function selectGyms() {
-    void sectorChartFilter.toggle({ slug, scale: displayScale("route"), gyms: true }, stats?.gyms, compact);
+    void sectorChartFilter.toggle({ slug, scale: disciplineScale("route", slug), gyms: true }, stats?.gyms, compact);
   }
 
-  const disciplineLabels: Record<StatGradeType, string> = {
-    route: "Routes",
-    boulder: "Boulders",
-    ice: "Ice, mixed & dry tooling",
-    aid: "Aid",
-    viaFerrata: "Via ferrata",
-    // No OSM grade tag maps to an alpinism scale, so no alpinism discipline is ever computed
-    alpinism: "Alpinism",
-  };
   const hasCharts = $derived(
     stats?.disciplines.some((discipline) =>
       discipline.styles.some((style) => Object.keys(style.grades).length > 0),
     ) ?? false,
   );
 
-  function displayScale(type: StatGradeType): ScaleId {
-    if (type === "route") {
-      return gradingScales.isKnown(defaults.route) ? defaults.route : (gradingScales.effective("route") as ScaleId);
-    }
-    if (type === "boulder") {
-      return gradingScales.isKnown(defaults.boulder)
-        ? defaults.boulder
-        : (gradingScales.effective("boulder") as ScaleId);
-    }
-    if (type === "ice") return "WI";
-    if (type === "aid") return "Aid";
-    return gradingScales.effective("viaFerrata") as ScaleId;
-  }
-
   function selection(type: StatGradeType, bin: GradeBin, style?: StatStyleKey, count?: number) {
-    void sectorChartFilter.toggle({ slug, gradeType: type, scale: displayScale(type), bin, style }, count, compact);
+    void sectorChartFilter.toggle({ slug, gradeType: type, scale: disciplineScale(type, slug), bin, style }, count, compact);
   }
 
   $effect(() => {
@@ -189,8 +162,8 @@
           <GradeHistogram
             stats={discipline}
             {compact}
-            scale={displayScale(discipline.type)}
-            label={disciplineLabels[discipline.type]}
+            scale={disciplineScale(discipline.type, slug)}
+            label={disciplineLabel(discipline.type)}
             selectedBin={sectorChartFilter.selection?.gradeType === discipline.type
               ? sectorChartFilter.selection.bin?.id
               : undefined}
@@ -199,19 +172,19 @@
               : undefined}
             onselectall={(count) =>
               sectorChartFilter.toggle(
-                { slug, gradeType: discipline.type, scale: displayScale(discipline.type) },
+                { slug, gradeType: discipline.type, scale: disciplineScale(discipline.type, slug) },
                 count,
                 compact,
               )}
             onselectstyle={(style, count) =>
               sectorChartFilter.toggle(
-                { slug, gradeType: discipline.type, scale: displayScale(discipline.type), style },
+                { slug, gradeType: discipline.type, scale: disciplineScale(discipline.type, slug), style },
                 count,
                 compact,
               )}
             onselectungraded={(count) =>
               sectorChartFilter.toggle(
-                { slug, gradeType: discipline.type, scale: displayScale(discipline.type), ungraded: true },
+                { slug, gradeType: discipline.type, scale: disciplineScale(discipline.type, slug), ungraded: true },
                 count,
                 compact,
               )}

@@ -195,6 +195,7 @@ msgstr "Point"
 #: src/routes/explore/+page.svelte
 #: src/routes/print/+page.svelte
 #: src/routes/print/+page.svelte
+#: src/routes/print/+page.svelte
 #: src/routes/settings/logbook/remote-logbook.svelte
 #: src/routes/settings/logbook/remote-logbook.svelte
 #: src/routes/settings/logbook/tick-import.svelte
@@ -225,11 +226,11 @@ msgstr "Boulder"
 msgid "Ice"
 msgstr "Gelo"
 
+#: src/lib/components/charts/discipline-meta.svelte.ts
+#: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/lib/components/map-legend.svelte
-#: src/lib/components/sector-stats.svelte
-#: src/lib/components/sector-stats.svelte
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/+layout.svelte
 #: src/routes/settings/logbook/user-stats-panel.svelte
@@ -551,12 +552,11 @@ msgstr "{0} resultados até agora"
 msgid "Load more results"
 msgstr "Carregar mais resultados"
 
+#: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/lib/components/map-legend.svelte
-#: src/lib/components/sector-stats.svelte
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
-#: src/routes/print/+page.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Routes"
 msgstr "Vias"
@@ -1742,9 +1742,9 @@ msgstr "<0/> Entrar com OpenStreetMap"
 msgid "Logbook"
 msgstr "Diário"
 
+#: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/climbing-styles.svelte
 #: src/lib/components/cluster-chart-preview.svelte
-#: src/lib/components/sector-stats.svelte
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/+layout.svelte
 msgid "Via ferrata"
@@ -1759,6 +1759,7 @@ msgid "Areas / Crags"
 msgstr "Zonas / Crags"
 
 #: src/lib/components/map-legend.svelte
+#: src/routes/print/+page.svelte
 msgid "Sectors"
 msgstr "Setores"
 
@@ -2726,7 +2727,7 @@ msgstr "<0/> Imprimir / guardar como PDF"
 msgid "Nothing to print. Open an area or a sector and click Print there."
 msgstr "Nada para imprimir. Abra uma zona ou um setor e clique em Imprimir aí."
 
-#. 0: routes.length; 1: routes.length === 1 ? "" \\: "s"
+#. 0: totalRoutes; 1: totalRoutes === 1 ? "" \\: "s"
 #: src/routes/print/+page.svelte
 msgid "· {0} route{1}"
 msgstr "· {0} via{1}"
@@ -2736,9 +2737,8 @@ msgstr "· {0} via{1}"
 msgid "{0} <0/> · Printed from bloknote.org"
 msgstr "{0} <0/> · Impresso de bloknote.org"
 
-#: src/routes/print/+page.svelte
-msgid "Difficulties"
-msgstr "Dificuldades"
+#~ msgid "Difficulties"
+#~ msgstr "Dificuldades"
 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "Print this sector"
@@ -2818,13 +2818,13 @@ msgstr "Distribuições de graus, sessões e histórico de edições apresentado
 msgid "Overview of the current search results."
 msgstr "Resumo dos resultados de pesquisa atuais."
 
+#: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/cluster-chart-preview.svelte
-#: src/lib/components/sector-stats.svelte
 msgid "Boulders"
 msgstr "Boulders"
 
+#: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/cluster-chart-preview.svelte
-#: src/lib/components/sector-stats.svelte
 msgid "Ice, mixed & dry tooling"
 msgstr "Gelo, misto & dry tooling"
 
@@ -3050,7 +3050,7 @@ msgstr "Concluídas mapeadas"
 msgid "Unique climbed locations"
 msgstr "Locais escalados únicos"
 
-#: src/routes/world/[...slug]/mini-sector-stats.svelte
+#: src/lib/components/mini-sector-stats.svelte
 msgid "Climbs by difficulty"
 msgstr "Escaladas por dificuldade"
 
@@ -3154,7 +3154,7 @@ msgid "<0/> Show on map"
 msgstr "<0/> Mostrar no mapa"
 
 #. 0: stats?.total ?? 0
-#: src/routes/world/[...slug]/mini-sector-stats.svelte
+#: src/lib/components/mini-sector-stats.svelte
 msgid "{0} climbs by difficulty"
 msgstr "{0} escaladas por dificuldade"
 
@@ -3369,8 +3369,8 @@ msgstr "<0/> Comunicar um problema"
 msgid "<0/> Join the chat"
 msgstr "<0/> Junte-se ao chat"
 
+#: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/cluster-chart-preview.svelte
-#: src/lib/components/sector-stats.svelte
 #: src/routes/grade-comparison/+layout.svelte
 msgid "Alpinism"
 msgstr "Alpinismo"
@@ -5311,4 +5311,34 @@ msgstr ""
 
 #: src/routes/about/+page.svelte
 msgid "No country or region matches."
+msgstr ""
+
+#: src/routes/print/+page.svelte
+msgid "Open this place on bloknote"
+msgstr ""
+
+#: src/routes/print/+page.svelte
+msgid "QR code linking to this place on bloknote"
+msgstr ""
+
+#: src/routes/print/+page.svelte
+msgid "Climbed"
+msgstr ""
+
+#: src/routes/print/+page.svelte
+msgid "Not climbed yet"
+msgstr ""
+
+#. 0: getLocalizedName(feature) ?? "the place"
+#: src/routes/print/+page.svelte
+msgid "Map of {0}"
+msgstr ""
+
+#: src/routes/print/+page.svelte
+msgid "© OpenStreetMap contributors"
+msgstr ""
+
+#. 0: disciplineLabel(discipline.type)
+#: src/routes/print/+page.svelte
+msgid "Difficulties · {0}"
 msgstr ""

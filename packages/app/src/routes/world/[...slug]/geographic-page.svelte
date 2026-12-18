@@ -29,7 +29,7 @@
 {:then { default: SectorStats }}
   <!-- Charts render on idle time: they are heavy and must not delay the first interactions (issue #434) -->
   <IdleDeferred>
-    <SectorStats {item} {slug} />
+    <SectorStats {slug} />
   </IdleDeferred>
 {/await}
 <ChildrenTable bind:item />

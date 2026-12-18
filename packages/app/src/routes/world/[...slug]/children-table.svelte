@@ -11,9 +11,9 @@
   import * as Table from "#components/ui/table/index.js";
   import type { OsmFeature } from "osm-api";
   import { searchState } from "#lib/components/shell/sidebar/search-state.svelte.js";
-  import MiniSectorStats from "./mini-sector-stats.svelte";
+  import MiniSectorStats from "#components/mini-sector-stats.svelte";
   import { sidebarChartPreview } from "#lib/components/shell/sidebar/chart-preview.svelte.js";
-  import { atproto, sameElementRef } from "#lib/data/network/atproto.svelte.js";
+  import { atproto, elementTicked } from "#lib/data/network/atproto.svelte.js";
   import TickButton from "#components/tick-button.svelte";
   import RouteRating from "#components/route-rating.svelte";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
@@ -54,7 +54,7 @@
   });
   const ticked = (slug: string, feature: DataTree["feature"]) =>
     feature.type !== "geographic" &&
-    (atproto.ticks.some((tick) => sameElementRef(tick.subject, { type: feature.type, id: feature.id })) ||
+    (elementTicked({ type: feature.type, id: feature.id }) ||
       tickedSlugs.some((tickedSlug) => tickedSlug.startsWith(`${slug}/`)));
 
   const areaSlugs = $derived([...(allChildren?.geographic ?? []), ...(allChildren?.area ?? [])]);

@@ -6,31 +6,38 @@
 
   let {
     slug,
+    stats: providedStats,
     onmouseenter,
     onmouseleave,
   }: {
     slug: string;
+    /** Precomputed stats (the printed guide computes them from its collected routes, issue #598);
+     * without it the stats are computed from the local database */
+    stats?: SectorStats;
     onmouseenter?: (event: MouseEvent) => void;
     onmouseleave?: (event: MouseEvent) => void;
   } = $props();
 
-  let stats = $state.raw<SectorStats>();
+  let fetchedStats = $state.raw<SectorStats>();
 
   $effect(() => {
+    if (providedStats) return;
     const target = slug;
-    stats = localDb.cachedSubtreeStats(target)?.stats;
+    fetchedStats = localDb.cachedSubtreeStats(target)?.stats;
     if (!localDb.ready) return;
     let cancelled = false;
     localDb
       .getSubtreeStats(target)
       .then((result) => {
-        if (!cancelled) stats = result.stats;
+        if (!cancelled) fetchedStats = result.stats;
       })
       .catch((error: unknown) => console.error("Failed to load mini climbing statistics:", error));
     return () => {
       cancelled = true;
     };
   });
+
+  const stats = $derived(providedStats ?? fetchedStats);
 
   // Fixed shared axis (issue #502): grades are aggregated into the same reference-rank bands for
   // every chart, so all bars have the same width and position from row to row. The axis spans

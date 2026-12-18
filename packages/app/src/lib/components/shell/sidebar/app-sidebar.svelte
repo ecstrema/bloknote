@@ -810,7 +810,7 @@
     {#await import("#lib/components/sector-stats.svelte")}
       <span class="text-xs text-muted-foreground">Loading charts…</span>
     {:then { default: SectorStats }}
-      <SectorStats item={sidebarChartPreview.item} slug={sidebarChartPreview.slug} compact />
+      <SectorStats slug={sidebarChartPreview.slug} compact />
     {/await}
   </div>
 {/if}

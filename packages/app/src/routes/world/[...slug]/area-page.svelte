@@ -26,7 +26,7 @@
 {#await import("#lib/components/sector-stats.svelte")}
   <Loader class="h-24" />
 {:then { default: SectorStats }}
-  <SectorStats {item} {slug} />
+  <SectorStats {slug} />
 {/await}
 
 <ChildrenTable bind:item />

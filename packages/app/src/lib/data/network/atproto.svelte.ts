@@ -232,6 +232,12 @@ export function sameElementRef(a: OsmElementRef | undefined, b: OsmElementRef | 
   return a.type === b.type && a.id === b.id;
 }
 
+/** True when the logbook holds at least one tick of the given element (issues #451, #598).
+ * Reactive: it reads the ticks list, so callers re-render when the ticks change. */
+export function elementTicked(subject: OsmElementRef): boolean {
+  return atproto.ticks.some((tick) => sameElementRef(tick.subject, subject));
+}
+
 /** Whether the list already embeds the given element (issue #382) */
 function listContains(list: { items: OsmElementRef[] }, feature: OsmFeature): boolean {
   const ref: OsmElementRef = { type: feature.type, id: feature.id };
