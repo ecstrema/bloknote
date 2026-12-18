@@ -346,6 +346,7 @@ msgstr "Dieser Tag existiert bereits"
 #: src/routes/settings/logbook/logbook-calendar.svelte
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
+#: src/routes/settings/logbook/logbook-user-search.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Enter"
 msgstr "Enter"
@@ -1301,7 +1302,6 @@ msgstr "Speichert das gemeinsame Kletterverzeichnis — Routen, Sektoren, Crags,
 
 #: src/routes/settings/accounts-tab.svelte
 #: src/routes/settings/logbook/+page.svelte
-#: src/routes/settings/logbook/+page.svelte
 msgid "Atmosphere"
 msgstr "Atmosphere"
 
@@ -1844,9 +1844,7 @@ msgstr "(gekürzt auf {0})"
 
 #. 0: row.tick.routeName
 #. 0: labelFor(tick)
-#. 0: labelFor(tick)
 #: src/routes/settings/logbook/tick-import.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Matching OSM route for {0}"
 msgstr "Passende OSM-Route für {0}"
@@ -1894,7 +1892,6 @@ msgstr "Namenlose Route"
 msgid "Pending sync"
 msgstr "Synchronisierung ausstehend"
 
-#: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Found in the OSM data:"
 msgstr "In den OSM-Daten gefunden:"
@@ -3718,7 +3715,6 @@ msgid "Pick the right route for each log below — changing the route links the 
 msgstr "Wähle die richtige Route für jeden Log unten — eine Routenänderung verknüpft den Log mit ihr."
 
 #: src/routes/settings/logbook/ticks-list.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
 msgid "Changing the route links the log to it."
 msgstr "Eine Routenänderung verknüpft den Log mit ihr."
 
@@ -4437,9 +4433,8 @@ msgstr "Logbuch von {0}"
 msgid "Read-only view of another climber's public logs ({0})."
 msgstr "Schreibgeschützte Ansicht der öffentlichen Logs eines anderen Kletterers ({0})."
 
-#: src/routes/settings/logbook/remote-logbook.svelte
-msgid "View your logbook"
-msgstr "Dein Logbuch ansehen"
+#~ msgid "View your logbook"
+#~ msgstr "Dein Logbuch ansehen"
 
 #: src/routes/settings/logbook/remote-logbook.svelte
 msgid "Could not load this logbook. The account may not exist, or its repository is unavailable."
@@ -4528,7 +4523,6 @@ msgid "<0/> Explore data"
 msgstr "<0/> Daten erkunden"
 
 #: src/routes/settings/accounts-tab.svelte
-#: src/routes/settings/logbook/+page.svelte
 #: src/routes/settings/logbook/+page.svelte
 msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
 msgstr "Speichert deine persönliche Kletteraktivität auf Atmosphere — Logbucheinträge und Begehungen, Kommentare, Sternbewertungen und mit Lesezeichen versehene Touren — in deinem eigenen Daten-Repository, getrennt von OpenStreetMap."
@@ -5374,9 +5368,8 @@ msgstr ""
 msgid "This image is invalid."
 msgstr ""
 
-#: src/routes/settings/lists/+page.svelte
-msgid "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr ""
+#~ msgid "Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button next to the bookmark of a climb."
+#~ msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "No lists yet. Create one from any climb page with the list button next to the bookmark."
@@ -5525,3 +5518,31 @@ msgstr ""
 #: src/routes/settings/logbook/logbook-calendar.svelte
 msgid "Climbing activity over every logged year"
 msgstr ""
+
+#: src/routes/settings/logbook/remote-logbook.svelte
+msgid "<0/> Back to your logbook"
+msgstr "<0/> Zurück zu Ihrem Logbuch"
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Could not change the list visibility"
+msgstr "Die Sichtbarkeit der Liste konnte nicht geändert werden"
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
+msgstr "Gruppen von Touren, die auf Ihrem Atmosphere-Konto gespeichert sind. Neue Listen sind privat — machen Sie eine mit dem Globus-Symbol öffentlich. Fügen Sie Touren über den Listen-Button neben dem Lesezeichen einer Tour hinzu."
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Make private"
+msgstr "Privat machen"
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Make public"
+msgstr "Öffentlich machen"
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Make list private"
+msgstr "Liste privat machen"
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Make list public"
+msgstr "Liste öffentlich machen"

@@ -80,14 +80,25 @@
     editingListUri = undefined;
     if (name && name !== list.name) void atproto.updateList(list, { name });
   }
+
+  /** Moves a list between the private space and the public repository (issue #644) */
+  async function toggleVisibility(list: LocalListEntry) {
+    try {
+      await atproto.setListPublic(list, !atproto.isListPublic(list));
+    } catch (error) {
+      console.error("Could not change the list visibility", error);
+      showToast("Could not change the list visibility", { detail: `${error}` });
+    }
+  }
 </script>
 
 <section class="flex flex-col gap-4 border-t py-6" aria-label="Bookmark lists">
   <div>
     <h2 class="font-medium">Lists</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Groups of climbs saved on your Atmosphere account. Add climbs to a list with the list button
-      next to the bookmark of a climb.
+      Groups of climbs saved on your Atmosphere account. New lists are private — make one public
+      with the globe button. Add climbs to a list with the list button next to the bookmark of a
+      climb.
     </p>
   </div>
 
@@ -111,26 +122,46 @@
                 onblur={() => commitRename(list)}
               />
             {:else}
-              <button
-                class="truncate text-sm font-medium hover:underline"
-                title="Rename list"
-                onclick={() => {
-                  editingListUri = list.uri;
-                  editName = list.name;
-                }}
-              >
-                {list.name}
-              </button>
+              <div class="group flex min-w-0 items-center gap-1">
+                <button
+                  class="truncate text-sm font-medium hover:underline"
+                  title="Rename list"
+                  onclick={() => {
+                    editingListUri = list.uri;
+                    editName = list.name;
+                  }}
+                >
+                  {list.name}
+                </button>
+                <span
+                  class="icon-[lucide--pencil] size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-hidden="true"
+                ></span>
+              </div>
             {/if}
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              title="Delete list"
-              aria-label="Delete list"
-              onclick={() => deleteListWithUndo(list)}
-            >
-              <span class="icon-[lucide--trash-2] size-3.5"></span>
-            </Button>
+            <span class="flex items-center">
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                title={atproto.isListPublic(list) ? "Make private" : "Make public"}
+                aria-label={atproto.isListPublic(list) ? "Make list private" : "Make list public"}
+                onclick={() => toggleVisibility(list)}
+              >
+                <span
+                  class={`size-3.5 ${atproto.isListPublic(list) ? "icon-[lucide--globe]" : "icon-[lucide--lock]"}`}
+                  aria-hidden="true"
+                ></span>
+              </Button>
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                title="Delete list"
+                aria-label="Delete list"
+                onclick={() => deleteListWithUndo(list)}
+              >
+                <span class="icon-[lucide--trash-2] size-3.5"></span>
+              </Button>
+            </span>
           </div>
           {#if list.description}
             <p class="mt-0.5 text-xs text-muted-foreground">{list.description}</p>
