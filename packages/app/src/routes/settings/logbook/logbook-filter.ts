@@ -12,13 +12,16 @@ export type LogbookFilterKind =
   | "day"
   | "range"
   | "area"
+  | "rated"
   | "unrated"
+  | "length"
   | "unmatched";
 
 /** Order of the ticks list; "length" is opened by clicking the climbed-distance stat (issue #398) */
 export type LogbookSortMode = "places" | "recent" | "name" | "grade" | "length";
 export interface LogbookFilter {
   kind: LogbookFilterKind;
+  /** "1" or "0" for the boolean kinds ("rated" is always "1"; "unrated" and "unmatched" too) */
   value: string;
   style?: string;
   /** Pretty label of the selection (e.g. the grade bin "5 · 5c+/6a"), shown in the filter chip (issue #413) */
@@ -32,6 +35,8 @@ export interface TickChartMeta {
   coordinates?: { lat: number; lon: number };
   /** Whether the tick's route carries a star rating; subject-less ticks cannot (issue #514) */
   rated?: boolean;
+  /** Route length in meters, when known (issue #673) */
+  length?: number;
 }
 
 const kinds = new Set<LogbookFilterKind>([
@@ -45,7 +50,9 @@ const kinds = new Set<LogbookFilterKind>([
   "day",
   "range",
   "area",
+  "rated",
   "unrated",
+  "length",
   "unmatched",
 ]);
 
@@ -96,6 +103,8 @@ const FILTER_PARAM_KEYS = [
   "ascent",
   "outcome",
   "unrated",
+  "rated",
+  "length",
   "unmatched",
   "label",
 ];
@@ -147,6 +156,12 @@ export function writeLogbookFilterToParams(filter: LogbookFilter | undefined, ur
     case "unrated":
       url.searchParams.set("unrated", "1");
       break;
+    case "rated":
+      url.searchParams.set("rated", "1");
+      break;
+    case "length":
+      url.searchParams.set("length", filter.value);
+      break;
     case "unmatched":
       url.searchParams.set("unmatched", "1");
       break;
@@ -181,6 +196,9 @@ export function readLogbookFilterFromParams(params: Pick<URLSearchParams, "get">
   const outcome = params.get("outcome");
   if (outcome) return { kind: "outcome", value: outcome };
   if (params.get("unrated")) return { kind: "unrated", value: "1" };
+  if (params.get("rated")) return { kind: "rated", value: "1" };
+  const length = params.get("length");
+  if (length) return { kind: "length", value: length };
   if (params.get("unmatched")) return { kind: "unmatched", value: "1" };
   return parseLogbookFilter(params.get("tickFilter"));
 }
@@ -226,6 +244,10 @@ export function matchesLogbookFilter(
       return (tick.outcome ?? "send") === filter.value;
     case "unrated":
       return meta.rated !== true;
+    case "rated":
+      return meta.rated === true;
+    case "length":
+      return filter.value === "1" ? meta.length !== undefined : meta.length === undefined;
     case "unmatched":
       return !tick.subject;
     case "style":
@@ -261,7 +283,9 @@ export function logbookFilterLabel(filter: LogbookFilter): string {
   if (filter.kind === "range") return filter.value.replace("/", " → ");
   if (filter.kind === "area") return "Map selection";
   if (filter.kind === "outcome") return filter.value === "attempt" ? "Attempts" : "Sends";
+  if (filter.kind === "rated") return "With a rating";
   if (filter.kind === "unrated") return "No star rating";
+  if (filter.kind === "length") return filter.value === "1" ? "With a length" : "Without a length";
   if (filter.kind === "unmatched") return "Not matched to OSM";
   if (filter.kind === "weekday") {
     return ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][

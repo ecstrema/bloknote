@@ -171,7 +171,7 @@
       ? tickData.filter((datum) =>
           matchesLogbookFilter(
             datum.tick,
-            { grade: datum.grade, style: datum.routeStyle, coordinates: datum.coordinates, rated: datum.rated },
+            { grade: datum.grade, style: datum.routeStyle, coordinates: datum.coordinates, rated: datum.rated, length: datum.length },
             filter,
           ),
         )
@@ -197,15 +197,14 @@
   /** Climbs not matched to any OSM element (issue #620): the subject-less ticks */
   const unmatchedCount = $derived(atproto.ticks.filter((t) => !t.subject).length);
 
-  /** Ascended routes with and without a star rating (issue #514) */
-  const ratingStats = $derived.by(() => {
-    const rated = new Set<string>();
+  /** Ascended routes without a star rating (issue #514) */
+  const unratedCount = $derived.by(() => {
     const unrated = new Set<string>();
     for (const datum of filteredData) {
       if (!datum.tick.subject || datum.tick.outcome === "attempt") continue;
-      (datum.rated ? rated : unrated).add(refKey(datum.tick.subject));
+      if (!datum.rated) unrated.add(refKey(datum.tick.subject));
     }
-    return { rated: rated.size, unrated: unrated.size };
+    return unrated.size;
   });
 
   function scrollTo(id: string) {
@@ -366,26 +365,34 @@
     </div>
 
     {#snippet metric(label: string, value: string, detail: string, onclick?: () => void, title?: string, detailOnclick?: () => void, detailTitle?: string)}
-      <div class="rounded-md border p-3">
+      <!-- Clicking the whole card does what it shows (issue #673); the small detail text under does
+           the complementary action, and stops the propagation so it does not trigger the card -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div
+        class="rounded-md border p-3"
+        class:cursor-pointer={!!onclick}
+        role={onclick ? "button" : undefined}
+        tabindex={onclick ? 0 : undefined}
+        title={title}
+        onclick={onclick}
+        onkeydown={(event) => {
+          if (onclick && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            onclick();
+          }
+        }}
+      >
         <p class="text-xs text-muted-foreground">{label}</p>
-        {#if onclick}
-          <button
-            type="button"
-            class="mt-1 text-xl font-semibold underline-offset-2 hover:underline"
-            title={title ?? "Show the climbs by length"}
-            {onclick}
-          >
-            {value}
-          </button>
-        {:else}
-          <p class="mt-1 text-xl font-semibold">{value}</p>
-        {/if}
+        <p class="mt-1 text-xl font-semibold">{value}</p>
         {#if detailOnclick}
           <button
             type="button"
             class="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
             title={detailTitle}
-            onclick={detailOnclick}
+            onclick={(event) => {
+              event.stopPropagation();
+              detailOnclick();
+            }}
           >
             {detail}
           </button>
@@ -396,8 +403,31 @@
     {/snippet}
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {@render metric("Distance climbed", `${(distance.meters / 1000).toFixed(distance.meters >= 10_000 ? 0 : 1)} km`, `${distance.missingRoutes} routes without a length`, onlength)}
-      {@render metric("Rated climbs", String(ratingStats.rated), `${ratingStats.unrated} climbs without a rating`, () => pick({ kind: "unrated", value: "1" }), "Filter the list for climbs without a star rating")}
+      {@render metric(
+        "Distance climbed",
+        `${(distance.meters / 1000).toFixed(distance.meters >= 10_000 ? 0 : 1)} km`,
+        `${distance.missingRoutes} routes without a length`,
+        // Clicking the card filters the climbs with a length and orders the list by length
+        // (issue #673); the detail text filters the climbs without a length instead
+        () => {
+          onlength();
+          pick({ kind: "length", value: "1" });
+        },
+        "Filter the climbs with a length and order the list by length",
+        () => pick({ kind: "length", value: "0" }),
+        "Filter the list for climbs without a length",
+      )}
+      {@render metric(
+        "Stars",
+        String(atproto.ratings.length),
+        `${unratedCount} climbs without a rating`,
+        // The total stars climbed, with the card filtering the rated climbs and the detail text
+        // the unrated ones (issue #673)
+        () => pick({ kind: "rated", value: "1" }),
+        "Filter the list for climbs with a star rating",
+        () => pick({ kind: "unrated", value: "1" }),
+        "Filter the list for climbs without a star rating",
+      )}
       {@render metric(
         "Longest streak",
         `${streak.days} days`,

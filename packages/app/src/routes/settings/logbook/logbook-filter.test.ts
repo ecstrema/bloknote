@@ -37,6 +37,21 @@ describe("matchesLogbookFilter", () => {
     expect(matchesLogbookFilter(tick, { ...meta, coordinates: { lat: 47, lon: 5 } }, filter)).toBe(false);
     expect(matchesLogbookFilter(tick, { ...meta, coordinates: undefined }, filter)).toBe(false);
   });
+
+  it("matches the rated, unrated, and length stat filters (issue #673)", () => {
+    const rated: LogbookFilter = { kind: "rated", value: "1" };
+    expect(matchesLogbookFilter(tick, { ...meta, rated: true }, rated)).toBe(true);
+    expect(matchesLogbookFilter(tick, { ...meta, rated: false }, rated)).toBe(false);
+    const unrated: LogbookFilter = { kind: "unrated", value: "1" };
+    expect(matchesLogbookFilter(tick, { ...meta, rated: false }, unrated)).toBe(true);
+    expect(matchesLogbookFilter(tick, { ...meta, rated: true }, unrated)).toBe(false);
+    const withLength: LogbookFilter = { kind: "length", value: "1" };
+    expect(matchesLogbookFilter(tick, { ...meta, length: 20 }, withLength)).toBe(true);
+    expect(matchesLogbookFilter(tick, meta, withLength)).toBe(false);
+    const withoutLength: LogbookFilter = { kind: "length", value: "0" };
+    expect(matchesLogbookFilter(tick, meta, withoutLength)).toBe(true);
+    expect(matchesLogbookFilter(tick, { ...meta, length: 20 }, withoutLength)).toBe(false);
+  });
 });
 
 describe("logbook filter URL params (issue #407)", () => {
@@ -68,6 +83,9 @@ describe("logbook filter URL params (issue #407)", () => {
     expect(roundtrip({ kind: "period", value: "2026-06" })).toEqual({ kind: "period", value: "2026-06" });
     expect(roundtrip({ kind: "weekday", value: "2" })).toEqual({ kind: "weekday", value: "2" });
     expect(roundtrip({ kind: "ascent", value: "redpoint" })).toEqual({ kind: "ascent", value: "redpoint" });
+    expect(roundtrip({ kind: "rated", value: "1" })).toEqual({ kind: "rated", value: "1" });
+    expect(roundtrip({ kind: "length", value: "1" })).toEqual({ kind: "length", value: "1" });
+    expect(roundtrip({ kind: "length", value: "0" })).toEqual({ kind: "length", value: "0" });
   });
 
   it("clears every filter param when the filter is removed", () => {
