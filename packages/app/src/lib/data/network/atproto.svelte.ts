@@ -340,9 +340,10 @@ function normalizeTick(entry: LocalTickEntry): LocalTickEntry {
 
 function createOAuthClient(): Promise<BrowserOAuthClient> {
   // The OAuth server redirects back to this exact URI: it must stay registered in
-  // static/client-metadata.json. The route redirects to the settings page, where the newly
-  // connected account shows in its Accounts section (issue #613).
-  const redirectUri = `${location.origin}${BASE}/settings/account`;
+  // static/client-metadata.json. The callback params arrive in the URL fragment
+  // (response_mode=fragment) and are read by the client init() when the settings page boots
+  // (issue #632): a redirect route would drop the fragment before the app starts.
+  const redirectUri = `${location.origin}${BASE}/settings?tab=account`;
   // Loopback clients (localhost dev) use the special hardcoded client_id, while
   // the deployed app points to its hosted client-metadata.json
   const clientId = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
