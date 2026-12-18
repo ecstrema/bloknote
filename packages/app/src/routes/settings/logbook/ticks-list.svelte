@@ -260,6 +260,14 @@
           // on OSM yet: link it right away. Ambiguous matches go through the review banner.
           if (candidates.length === 1) {
             if (cancelled) return;
+            // Linking writes to Atmosphere: it needs a configured session, otherwise a reload
+            // whose session restore is still running would surface "Atmosphere is not
+            // configured" as an error (issue #630). The candidate stays in the review banner
+            // until the session is there.
+            if (!atproto.configured) {
+              rematch = { ...rematch, [entry.localId!]: { version, candidates } };
+              continue;
+            }
             await link(entry, candidates[0]!);
           } else {
             rematch = { ...rematch, [entry.localId!]: { version, candidates } };
@@ -302,7 +310,8 @@
           const candidate = sameName[0]!;
           const entry = Object.values(await localDb.getByOsmRefs([`${candidate.type}-${candidate.id}`]))[0];
           if (cancelled) return;
-          if (entry) {
+          // Same session guard as the rematch below: relinking writes to Atmosphere (issue #630)
+          if (entry && atproto.configured) {
             const feature = entry.data as OsmFeature;
             await link(tick, {
               slug: entry.slug,
