@@ -17,10 +17,12 @@
     {/each}
   </div>
   <div class="overflow-hidden py-1">
-    <div class="transition-transform duration-200 ease-out" style:transform="translateX(-{offset}px)">
+    <!-- Same layout as the real sidebar: a negative margin grows the container by the offset, so
+         the rows gain that room (see tree-viewport.svelte) -->
+    <div class="transition-[margin-left] duration-200 ease-out" style:margin-left="-{offset}px">
       {#each visible as row (row.name)}
         <div
-          class="flex items-center gap-1 px-1.5"
+          class="flex items-center gap-1 pr-7 pl-1.5"
           style:height="{ROW_HEIGHT}px"
           style:padding-left="{row.depth * INDENT_STEP_PX}px"
         >

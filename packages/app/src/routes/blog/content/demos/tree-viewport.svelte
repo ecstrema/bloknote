@@ -83,10 +83,15 @@
     style:height="{height}px"
     onscroll={(event) => (scrollTop = (event.currentTarget as HTMLElement).scrollTop)}
   >
-    <div class="w-full transition-transform duration-200 ease-out" style:transform="translateX(-{unindentPx}px)">
+    <!-- Same layout as the real sidebar: the shifted container has no width of its own, so the
+         negative margin grows it by the offset and the deep rows really gain that room (their
+         truncation point moves right) — a translateX would only shift the box. And like
+         Sidebar.MenuButton, every row reserves a badge slot on the right (pr-7), so the ellipsis
+         of a truncated name stays inside the visible area instead of being clipped away. -->
+    <div class="transition-[margin-left] duration-200 ease-out" style:margin-left="-{unindentPx}px">
       {#each rows as row (row.id)}
         <div
-          class="flex items-center gap-1 px-1.5"
+          class="flex items-center gap-1 pr-7 pl-1.5"
           style:height="{ROW_HEIGHT}px"
           style:padding-left="{row.depth * INDENT_STEP_PX}px"
           data-tree-depth={row.depth}
