@@ -5546,3 +5546,7 @@ msgstr ""
 #: src/routes/settings/lists/+page.svelte
 msgid "Make list public"
 msgstr ""
+
+#: src/routes/about/+page.svelte
+msgid "Install the app"
+msgstr ""

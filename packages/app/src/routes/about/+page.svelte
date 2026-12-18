@@ -19,6 +19,7 @@
   } from "#lib/data/downloads.js";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
   import { apiUrl } from "#lib/data/network/api-url.js";
+  import { installPrompt } from "#lib/data/install-prompt.svelte.js";
   import { i18n } from "#lib/i18n.svelte.js";
   import plural from "../../locales/plural.js";
   import type { OsmFeature } from "osm-api";
@@ -347,6 +348,10 @@
       {/if}
       {#if dataUpdate}
         <Button onclick={updateData}>Download new climbing data</Button>
+      {/if}
+      {#if installPrompt.available}
+        <!-- Browsers supporting programmatic installs offer the prompt here (issue #649) -->
+        <Button onclick={() => void installPrompt.install()}>Install the app</Button>
       {/if}
     </div>
     {#if checkedLabel && !appUpdate && !dataUpdate}
