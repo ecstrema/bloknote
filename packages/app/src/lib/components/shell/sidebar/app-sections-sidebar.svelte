@@ -19,8 +19,14 @@
   /** The last world page visited before the sections, falling back to the world root */
   let backHref = $state(resolve("world"));
   onMount(() => {
-    // The stored path is always a path of this app, so the Routes-typed href accepts the cast
-    backHref = (getSettingsReturnPath() ?? backHref) as typeof backHref;
+    // "Back to the map" only ever leads to a world page (issue #675): the stored return path is
+    // kept only when it is one, so a diagnostics page visited on the way cannot hijack the entry
+    const stored = getSettingsReturnPath();
+    const worldRoot = resolve("/world/[...slug]", { slug: "" });
+    if (stored && (stored === worldRoot || stored.startsWith(`${worldRoot}/`) || stored.startsWith(`${worldRoot}?`))) {
+      // The stored path is always a path of this app, so the Routes-typed href accepts the cast
+      backHref = stored as typeof backHref;
+    }
   });
 
   const docIcons: Record<DocSectionId, string> = {
