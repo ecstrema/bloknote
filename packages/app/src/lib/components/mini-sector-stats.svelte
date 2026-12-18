@@ -88,6 +88,13 @@
 
   const maxTotal = $derived(statTotalMax());
 
+  /** Logarithmic width share (issue #682): a 10x bigger child gets a visibly wider bar, not 10x wider */
+  const logWidthShare = $derived.by(() => {
+    const total = bars?.total ?? 0;
+    if (total === 0 || maxTotal <= 0) return 100;
+    return Math.max((Math.log10(1 + total) / Math.log10(1 + maxTotal)) * 100, 4);
+  });
+
   // Fixed shared axis (issue #502): grades are aggregated into the same reference-rank bands for
   // every chart, so all bars have the same width and position from row to row. The axis spans
   // 0..120, covering every route and boulder scale (DIFFICULTY_RANGE max, with headroom).
@@ -120,11 +127,9 @@
     <div class="flex items-center gap-1.5" role="group" aria-label="Climbs by difficulty" {onmouseenter} {onmouseleave}>
       <div class="flex h-2.5 w-24 overflow-hidden rounded-xs bg-muted/40" role="img" aria-label="{bars?.total ?? 0} climbs by difficulty">
         <!-- The bar spans the width proportional to the children count, relative to the biggest
-             one computed on the page (issue #635) -->
-        <div
-          class="flex h-full overflow-hidden rounded-xs"
-          style:width="{maxTotal > 0 ? Math.max(((bars?.total ?? 0) / maxTotal) * 100, 4) : 100}%"
-        >
+             one computed on the page (issue #635), on a logarithmic scale (issue #682): a 10x
+             bigger sector would otherwise dwarf every other bar -->
+        <div class="flex h-full overflow-hidden rounded-xs" style:width="{logWidthShare}%">
           {#each segments as segment (segment.reference)}
             <div style:width="{segment.share * 100}%" style:background-color={getColorFromReference(segment.reference, scale)}></div>
           {/each}
