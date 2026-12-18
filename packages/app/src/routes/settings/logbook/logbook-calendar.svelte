@@ -2,7 +2,7 @@
   import { Chart, Layer, Line, Rect, Text } from "layerchart/svg";
   import { scaleBand } from "d3-scale";
   import type { LogbookTickDatum } from "./logbook-stats.js";
-  import { ascentColor, calendarDays, calendarYears } from "./logbook-stats.js";
+  import { ascentColor, calendarDays, calendarMonthMarks, calendarYears } from "./logbook-stats.js";
   import { hideChartTooltip, showChartTooltip } from "#components/charts/chart-tooltip-shared.svelte.js";
   import { Select } from "#components/ui/select/index.js";
 
@@ -49,18 +49,7 @@
   const chartHeight = $derived(LABEL_SPACE + 7 * STEP + 8);
 
   /** The month separators: the week holding each month's first day, with its name on top */
-  const monthMarks = $derived.by(() => {
-    const format = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
-    const marks: { week: number; label: string }[] = [];
-    const seen = new Set<string>();
-    for (const day of days) {
-      const monthKey = day.key.slice(0, 7);
-      if (seen.has(monthKey)) continue;
-      seen.add(monthKey);
-      marks.push({ week: day.week, label: format.format(new Date(`${day.key}T00:00:00Z`)) });
-    }
-    return marks;
-  });
+  const monthMarks = $derived(calendarMonthMarks(days, year));
 
   /** Route names shown in the hover tooltip, capped to keep the tooltip readable (issue #569) */
   const TOOLTIP_NAMES = 8;

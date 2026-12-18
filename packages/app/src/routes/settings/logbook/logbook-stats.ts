@@ -135,6 +135,24 @@ export function calendarDays(data: LogbookTickDatum[], year: number) {
   });
 }
 
+/** The month separators of the activity chart: the week holding each month's first day, with its
+ * name on top. The grid starts on the Monday before January 1, and those leading days belong to
+ * the previous year — they must not produce a mark, or its week would collide with January's and
+ * the keyed each of the calendar would crash on the duplicate key. */
+export function calendarMonthMarks(days: ReturnType<typeof calendarDays>, year: number) {
+  const format = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
+  const marks: { week: number; label: string }[] = [];
+  const seen = new Set<string>();
+  for (const day of days) {
+    if (!day.key.startsWith(`${year}-`)) continue;
+    const monthKey = day.key.slice(0, 7);
+    if (seen.has(monthKey)) continue;
+    seen.add(monthKey);
+    marks.push({ week: day.week, label: format.format(new Date(`${day.key}T00:00:00Z`)) });
+  }
+  return marks;
+}
+
 export function distanceStats(data: LogbookTickDatum[]): { meters: number; missingRoutes: number } {
   let meters = 0;
   const missing = new Set<string>();

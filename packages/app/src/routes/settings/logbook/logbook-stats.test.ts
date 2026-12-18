@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LogbookTickDatum } from "./logbook-stats.js";
 import {
   calendarDays,
+  calendarMonthMarks,
   calendarYears,
   distanceStats,
   longestStreak,
@@ -36,6 +37,18 @@ describe("logbook stats", () => {
     const data = [datum(1, "2024-07-14"), datum(2, "2026-12-01")];
     expect(calendarYears(data, new Date("2026-12-02T00:00:00Z"))).toEqual([2026, 2024]);
     expect(calendarYears([], new Date("2026-12-02T00:00:00Z"))).toEqual([2026]);
+  });
+
+  it("marks every month of the displayed year exactly once (issue #689)", () => {
+    const data = [datum(1, "2026-11-05")];
+    const calendar = calendarDays(data, 2026);
+    const marks = calendarMonthMarks(calendar, 2026);
+    // January 1st 2026 is a Thursday, so the grid starts with the trailing days of December 2025:
+    // a mark for them would share week 0 with January and crash the keyed each on the duplicate key
+    expect(marks[0]).toMatchObject({ label: "Jan" });
+    expect(marks).toHaveLength(12);
+    const weeks = marks.map((mark) => mark.week);
+    expect(new Set(weeks).size).toBe(weeks.length);
   });
 
   it("counts distance for sends and unique routes without lengths", () => {

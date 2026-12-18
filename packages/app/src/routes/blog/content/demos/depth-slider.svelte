@@ -1,0 +1,37 @@
+<script lang="ts">
+  import { INDENT_STEP_PX, ROW_HEIGHT, SPINE } from "./tree.js";
+
+  /** Depth of the shallowest visible row, as if the list was scrolled that far */
+  let depth = $state(3);
+
+  const visible = $derived(SPINE.slice(depth));
+  const offset = $derived(depth * INDENT_STEP_PX);
+  const path = $derived(["World", ...SPINE.slice(0, depth).map((row) => row.name)]);
+</script>
+
+<div class="not-prose rounded-lg border bg-sidebar">
+  <div class="flex flex-wrap items-center gap-x-1 border-b px-3 py-1.5 text-xs leading-4 text-muted-foreground">
+    {#each path as segment, index (index)}
+      {#if index > 0}<span aria-hidden="true">›</span>{/if}
+      <span>{segment}</span>
+    {/each}
+  </div>
+  <div class="overflow-hidden py-1">
+    <div class="transition-transform duration-200 ease-out" style:transform="translateX(-{offset}px)">
+      {#each visible as row (row.name)}
+        <div
+          class="flex items-center gap-1 px-1.5"
+          style:height="{ROW_HEIGHT}px"
+          style:padding-left="{row.depth * INDENT_STEP_PX}px"
+        >
+          <span class="size-4 shrink-0"></span>
+          <span class="truncate {row.route ? 'text-muted-foreground' : ''}">{row.name}</span>
+        </div>
+      {/each}
+    </div>
+  </div>
+  <div class="flex items-center gap-3 border-t px-3 py-2 text-xs">
+    <input type="range" min="0" max={SPINE.length - 1} bind:value={depth} class="grow accent-primary" aria-label="Depth of the shallowest visible row" />
+    <span class="shrink-0 font-mono text-muted-foreground">{depth} × {INDENT_STEP_PX}px = {offset}px</span>
+  </div>
+</div>
