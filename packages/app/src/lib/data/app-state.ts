@@ -10,6 +10,7 @@ import {
   UndoableFeatureSet,
   UndoableGroup,
   UndoableMove,
+  UndoableNodeCreateRevert,
   UndoableNodeDelete,
   UndoablePromoteAreaToRelation,
   UndoableRelationMembersSet,
@@ -605,6 +606,16 @@ export class AppState {
     const node = this.tree.getReactiveNode(targetSlug);
     const feature = node?.feature;
     if (!feature || feature.type === "geographic") return;
+
+    // A created feature has no initial state to restore: reverting it deletes it outright, and
+    // detaches it from every relation it had been added to, so no impossible change referencing
+    // the dropped creation stays pending (issue #648)
+    if (this.osmUser.changes.get(targetSlug)?.initial === undefined) {
+      this.undoStack.do(new UndoableNodeCreateRevert(this.osmUser, this.tree, node as DataTree<OsmFeature>, targetSlug));
+      const parentSlug = getParentSlug(targetSlug);
+      if (parentSlug !== undefined) this.syncAreaKind(parentSlug);
+      return;
+    }
 
     this.undoStack.do(new UndoableFeatureSet(this.osmUser, node as DataTree<OsmFeature>, targetSlug, undefined));
   }

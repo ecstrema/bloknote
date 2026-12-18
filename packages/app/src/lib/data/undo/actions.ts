@@ -10,6 +10,7 @@ import type { AppDataTree } from "../app-data-tree.svelte.js";
 import { getCoordinates } from "@bloknote/osm-climbing";
 import type { Coordinates } from "@bloknote/common";
 import { registerCreatedCliffWay, unregisterCreatedCliffWay } from "../cliff-ways.svelte.js";
+import { getParentSlug } from "#lib/helpers/slug.js";
 
 /** An undoable action can be done and undone. */
 class OsmUndoable {
@@ -216,12 +217,128 @@ class UndoableNodeCreate extends OsmUndoable implements Undoable {
       this.osmUser.markAsDirty(before, this.parentSlug, feature);
     }
 
+    // The node may also have been added to other relations after its creation (multi-sector
+    // fixes, moving it around): their pending member additions must go too, or the changeset
+    // would reference a node that is no longer being created (issue #648)
+    detachFromPendingRelations(this.osmUser, this.tree, this.item.feature, this.parentSlug);
+
     dataClient.unregisterLocalNode(this.slug);
     this.tree.deleteReactiveNode(this.slug);
     if (this.parent.children) {
       delete this.parent.children[this.slug];
       this.osmUser.markAsDirty(this.item.feature, this.slug, undefined);
     }
+  }
+}
+
+/**
+ * Removes the pending member additions referencing `feature` from every relation change, except
+ * `exceptSlug` (issue #648): a created node that is being undone or reverted must not leave
+ * relations holding a member that points to a node which is no longer being created. Loaded
+ * relations are updated in the tree too, so the UI drops the member immediately.
+ */
+function detachFromPendingRelations(
+  osmUser: OsmUser,
+  tree: AppDataTree,
+  feature: OsmFeature,
+  exceptSlug?: string,
+): { slug: string; members: OsmRelation["members"] }[] {
+  const detached: { slug: string; members: OsmRelation["members"] }[] = [];
+  const holdsMember = (rel: OsmRelation) => rel.members.some((m) => m.type === feature.type && m.ref === feature.id);
+  // Collected first: markAsDirty may delete entries from the map while we iterate it
+  const slugs = [...osmUser.changes.entries()]
+    .filter(([slug, change]) => slug !== exceptSlug && change.final?.type === "relation" && holdsMember(change.final))
+    .map(([slug]) => slug);
+  for (const slug of slugs) {
+    // Loaded relation: remove the member from the reactive feature, like the direct-parent case
+    const treeFeature = tree.getReactiveNode(slug)?.feature;
+    if (treeFeature?.type === "relation" && holdsMember(treeFeature)) {
+      const before = snapshot(treeFeature);
+      detached.push({ slug, members: treeFeature.members });
+      treeFeature.members = treeFeature.members.filter((m) => !(m.type === feature.type && m.ref === feature.id));
+      osmUser.markAsDirty(before, slug, treeFeature);
+      continue;
+    }
+    // Not loaded: the pending change is the only place holding the member
+    const final = osmUser.changes.get(slug)?.final;
+    if (!final || final.type !== "relation" || !holdsMember(final)) continue;
+    detached.push({ slug, members: final.members });
+    osmUser.markAsDirty(final, slug, {
+      ...final,
+      members: final.members.filter((m) => !(m.type === feature.type && m.ref === feature.id)),
+    });
+  }
+  return detached;
+}
+
+/**
+ * The revert of a pending creation from the "push to OSM" review (issue #648): the created feature
+ * never existed upstream, so reverting it deletes it outright — from the tree and from every
+ * relation it had been added to — instead of trying to restore an initial state that does not
+ * exist. The whole pending change entry disappears with it.
+ */
+export class UndoableNodeCreateRevert extends OsmUndoable implements Undoable {
+  #feature: OsmFeature;
+  #detached: { slug: string; members: OsmRelation["members"] }[] = [];
+  #parentSlug: string | undefined;
+  #removedFromParent = false;
+
+  constructor(
+    osmUser: OsmUser,
+    private tree: AppDataTree,
+    private node: DataTree<OsmFeature>,
+    private slug: string,
+  ) {
+    super(osmUser);
+    this.#feature = snapshot(node.feature);
+  }
+
+  do() {
+    this.#detached = detachFromPendingRelations(this.osmUser, this.tree, this.#feature);
+    this.#parentSlug = getParentSlug(this.slug);
+
+    dataClient.unregisterLocalNode(this.slug);
+    this.tree.deleteReactiveNode(this.slug);
+    const parent = this.#parentSlug !== undefined ? this.tree.getReactiveNode(this.#parentSlug) : undefined;
+    if (parent?.children && parent.children[this.slug]) {
+      delete parent.children[this.slug];
+      this.#removedFromParent = true;
+      if (parent.childrenFetched) dataClient.registerLocalNode(this.#parentSlug!, parent);
+    }
+    // Removing the entry entirely: the feature never existed upstream, and a placeholder delete
+    // would make the whole diff fail
+    this.osmUser.markAsDirty(this.#feature, this.slug, undefined);
+  }
+
+  undo() {
+    // Restore the member of every relation it was detached from, then the tree node and its
+    // pending creation change
+    for (const { slug, members } of reversed(this.#detached)) {
+      const relation = this.tree.getReactiveNode(slug);
+      const feature = relation?.feature;
+      if (feature?.type === "relation") {
+        const before = snapshot(feature);
+        feature.members = members;
+        this.osmUser.markAsDirty(before, slug, feature);
+      } else {
+        const change = this.osmUser.changes.get(slug);
+        if (change?.final?.type === "relation") {
+          this.osmUser.markAsDirty(change.final, slug, { ...change.final, members });
+        }
+      }
+    }
+    if (this.#parentSlug !== undefined && this.#removedFromParent) {
+      const parent = this.tree.getReactiveNode(this.#parentSlug);
+      if (parent) {
+        parent.children ??= {};
+        parent.children[this.slug] = this.node;
+        const reactive = parent.children[this.slug]!;
+        this.tree.setReactiveNode(this.slug, reactive);
+        dataClient.registerLocalNode(this.slug, reactive);
+        if (parent.childrenFetched) dataClient.registerLocalNode(this.#parentSlug, parent);
+      }
+    }
+    this.osmUser.markAsDirty(undefined, this.slug, this.#feature);
   }
 }
 

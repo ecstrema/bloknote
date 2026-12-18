@@ -6,6 +6,7 @@ import { UndoManager } from "./undo/undo-stack.svelte.js";
 import { OsmUser } from "./network/osm.svelte.js";
 import { getFeatureDiagnostics } from "./parse/diagnostics.js";
 import { registerCreatedCliffWay, resetCliffWaysForTests } from "./cliff-ways.svelte.js";
+import { snapshot } from "#lib/helpers/svelte.svelte.js";
 
 function makeRoute(id: number, name: string): OsmNode {
   return {
@@ -340,6 +341,59 @@ describe("AppState.createSectorWithItems", () => {
 
     state.undoStack.redo();
     expect(node.tags.opening_hours).toBeUndefined();
+  });
+});
+
+describe("undoing and reverting a created node (issue #648)", () => {
+  it("undoing a creation removes the node from every relation it was added to", () => {
+    const { state, tree, cragNode } = makeState();
+    // A second sector that also receives the new route as a member (e.g. a multi-sector fix)
+    const other = makeRelation(202, "Crag B");
+    const otherSlug = "europe/france/fontainebleau/crag-b";
+    const region = tree.root.children!["europe/france/fontainebleau"]!;
+    region.children![otherSlug] = { feature: other, childrenFetched: true };
+    tree.integrateNodeIntoTree(region.children![otherSlug]!, otherSlug, "europe/france/fontainebleau");
+
+    const cragSlug = "europe/france/fontainebleau/crag-a";
+    state.undoStack.beginGroup();
+    const newSlug = state.createRoute(cragNode, cragSlug)!;
+    state.undoStack.endGroup();
+    const newId = (tree.getReactiveNode(newSlug)!.feature as OsmNode).id;
+
+    // The route is added to the other sector as well
+    state.osmUser.markAsDirty(snapshot(other), otherSlug, {
+      ...other,
+      members: [{ type: "node", ref: newId, role: "" }],
+    });
+    expect(state.osmUser.changes.get(otherSlug)).toBeDefined();
+
+    state.undoStack.undo();
+    expect(tree.getReactiveNode(newSlug)).toBeUndefined();
+    expect(state.osmUser.changes.has(newSlug)).toBe(false);
+    // No relation keeps a member pointing at the dropped creation
+    expect((cragNode.feature as OsmRelation).members.some((m) => m.ref === newId)).toBe(false);
+    expect((other.members as OsmRelation["members"]).some((m) => m.ref === newId)).toBe(false);
+    expect(state.osmUser.changes.has(otherSlug)).toBe(false);
+  });
+
+  it("reverting a created node from the pending edits deletes it and detaches it from relations, with undo", () => {
+    const { state, tree, cragNode } = makeState();
+    const cragSlug = "europe/france/fontainebleau/crag-a";
+    const newSlug = state.createRoute(cragNode, cragSlug)!;
+    const newId = (tree.getReactiveNode(newSlug)!.feature as OsmNode).id;
+    expect(state.osmUser.changes.get(newSlug)?.initial).toBeUndefined();
+
+    state.resetFeature(newSlug);
+    // The creation never existed upstream: the whole pending entry disappears
+    expect(state.osmUser.changes.has(newSlug)).toBe(false);
+    expect(tree.getReactiveNode(newSlug)).toBeUndefined();
+    expect((cragNode.feature as OsmRelation).members.some((m) => m.ref === newId)).toBe(false);
+
+    // Undoing the revert brings everything back
+    state.undoStack.undo();
+    expect(tree.getReactiveNode(newSlug)).toBeDefined();
+    expect(state.osmUser.changes.get(newSlug)?.initial).toBeUndefined();
+    expect((cragNode.feature as OsmRelation).members.some((m) => m.ref === newId)).toBe(true);
   });
 });
 
