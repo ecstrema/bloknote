@@ -26,6 +26,24 @@ const hiddenAuthorSchema = z.object({
   hidden_at: z.iso.datetime(),
 });
 
+/** A pending report of a community comment (issue #688): a snapshot of the comment at reporting
+ * time, so the queue stays readable even when the record is edited or deleted afterwards */
+const commentReportSchema = z.object({
+  id: z.number().int().positive(),
+  uri: z.string(),
+  author: z.string(),
+  text: z.string(),
+  osm_type: z.enum(["node", "way", "relation"]),
+  osm_id: z.number().int().positive(),
+  reporter: z.string().nullable(),
+  reason: z.string().nullable(),
+  created_at: z.iso.datetime(),
+});
+
+const resolveReportSchema = z.object({
+  id: z.number().int().positive(),
+});
+
 export const list = createRoute({
   method: "get",
   path: "/admin/moderation",
@@ -73,6 +91,36 @@ export const unhide = createRoute({
   },
 });
 
+export const listReports = createRoute({
+  method: "get",
+  path: "/admin/moderation/reports",
+  tags,
+  responses: {
+    [HttpStatusCodes.OK]: jsonContent(
+      z.array(commentReportSchema),
+      "The pending comment reports, from the most recent one (issue #688)",
+    ),
+  },
+});
+
+export const resolveReport = createRoute({
+  method: "post",
+  path: "/admin/moderation/reports/resolve",
+  request: {
+    body: jsonContent(resolveReportSchema, "The report to dismiss without action"),
+  },
+  tags,
+  responses: {
+    [HttpStatusCodes.NO_CONTENT]: { description: "The report is resolved" },
+    [HttpStatusCodes.UNPROCESSABLE_ENTITY]: jsonContent(
+      createErrorSchema(resolveReportSchema),
+      "Invalid body",
+    ),
+  },
+});
+
 export type AdminListRoute = typeof list;
 export type AdminHideRoute = typeof hide;
 export type AdminUnhideRoute = typeof unhide;
+export type AdminListReportsRoute = typeof listReports;
+export type AdminResolveReportRoute = typeof resolveReport;

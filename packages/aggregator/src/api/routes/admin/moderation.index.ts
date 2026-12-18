@@ -27,6 +27,8 @@ router.use("/admin/*", adminAuth);
 router
   .openapi(routes.list, handlers.list)
   .openapi(routes.hide, handlers.hide)
-  .openapi(routes.unhide, handlers.unhide);
+  .openapi(routes.unhide, handlers.unhide)
+  .openapi(routes.listReports, handlers.listReports)
+  .openapi(routes.resolveReport, handlers.resolveReport);
 
 export default router;

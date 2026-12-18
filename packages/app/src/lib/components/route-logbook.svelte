@@ -3,8 +3,9 @@
   import { errorMessage } from "#lib/helpers/errors.js";
   import { Button } from "#components/ui/button/index.js";
   import { Textarea } from "#components/ui/textarea/index.js";
+  import * as Dialog from "#components/ui/dialog/index.js";
   import { atproto, sameElementRef } from "#lib/data/network/atproto.svelte.js";
-  import { fetchOsmComments } from "#lib/data/network/aggregator.js";
+  import { fetchOsmComments, reportComment } from "#lib/data/network/aggregator.js";
   import { authorName } from "#lib/data/network/author-names.svelte.js";
   import { loginPrompt } from "#lib/data/login-prompt.svelte.js";
   import PendingSyncBadge from "#lib/components/pending-sync-badge.svelte";
@@ -94,6 +95,35 @@
     } finally {
       busy = false;
     }
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Reporting a community comment to the moderation queue (issue #688): anonymous when not
+  // connected, deduplicated by the aggregator, and one report per comment per person.
+  // -------------------------------------------------------------------------------------------
+
+  /** The community comment being reported, when the report dialog is open */
+  let reportingComment = $state<DisplayComment>();
+  let reportReason = $state("");
+  let reportBusy = $state(false);
+  let reportError = $state("");
+  /** Comments already reported from this client: the button turns into a confirmation */
+  const reportedUris = new SvelteSet<string>();
+
+  function submitReport() {
+    if (!reportingComment?.uri) return;
+    reportBusy = true;
+    reportError = "";
+    reportComment(reportingComment.uri, reportReason, atproto.session?.did)
+      .then((sent) => {
+        if (sent) {
+          reportedUris.add(reportingComment!.uri!);
+          reportingComment = undefined;
+        } else {
+          reportError = "Could not send the report, the moderation service may be unreachable.";
+        }
+      })
+      .finally(() => (reportBusy = false));
   }
 </script>
 
@@ -219,6 +249,26 @@
                     >
                       <span aria-hidden="true" class="icon-[lucide--trash-2] shrink-0 size-3.5"></span>
                     </button>
+                  {:else if comment.uri}
+                    <!-- Report to the moderation queue (issue #688): available to everyone,
+                         connected or not -->
+                    <button
+                      type="button"
+                      class={!atproto.configured ? "ms-auto self-center text-muted-foreground hover:text-foreground" : "self-center text-muted-foreground hover:text-foreground"}
+                      title={reportedUris.has(comment.uri) ? "Already reported" : "Report comment"}
+                      aria-label="Report comment"
+                      disabled={reportedUris.has(comment.uri)}
+                      onclick={() => {
+                        reportingComment = comment;
+                        reportReason = "";
+                        reportError = "";
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        class={`shrink-0 size-3.5 ${reportedUris.has(comment.uri) ? "icon-[lucide--check]" : "icon-[lucide--flag]"}`}
+                      ></span>
+                    </button>
                   {/if}
                 </div>
                 <p class="mt-1 text-sm">{comment.text}</p>
@@ -230,3 +280,33 @@
     </section>
   {/if}
 {/await}
+
+<Dialog.Root
+  open={reportingComment !== undefined}
+  onOpenChange={(next) => {
+    if (!next) reportingComment = undefined;
+  }}
+>
+  <Dialog.Content class="max-w-md">
+    <Dialog.Header>
+      <Dialog.Title>Report comment</Dialog.Title>
+      <Dialog.Description>
+        Tell the moderators why this comment should be reviewed. Reports are anonymous unless you are connected.
+      </Dialog.Description>
+    </Dialog.Header>
+    <div class="flex flex-col gap-2">
+      <p class="rounded bg-muted/40 p-2 text-sm">{reportingComment?.text}</p>
+      <Textarea rows={2} bind:value={reportReason} placeholder="Reason (optional)..." maxlength={500} />
+      {#if reportError}
+        <p class="text-xs text-destructive">{reportError}</p>
+      {/if}
+    </div>
+    <Dialog.Footer>
+      <Button variant="outline" onclick={() => (reportingComment = undefined)}>Cancel</Button>
+      <Button onclick={submitReport} disabled={reportBusy}>
+        <span class="icon-[lucide--flag] shrink-0 size-4"></span>
+        Report
+      </Button>
+    </Dialog.Footer>
+  </Dialog.Content>
+</Dialog.Root>

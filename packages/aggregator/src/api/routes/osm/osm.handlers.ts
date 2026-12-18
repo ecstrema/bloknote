@@ -5,6 +5,7 @@ import * as HttpStatusCodes from "../../http-status-codes.ts";
 import {
   OsmAuthorsRoute,
   OsmBookmarksRoute,
+  OsmCommentReportsRoute,
   OsmCommentsRoute,
   OsmRatingsRoute,
   OsmSummaryRoute,
@@ -15,6 +16,7 @@ import {
 
 import * as authorsRepository from "../../../repositories/osm/authors.repository.ts";
 import * as commentsRepository from "../../../repositories/osm/comments.repository.ts";
+import * as moderationRepository from "../../../repositories/osm/moderation.repository.ts";
 import * as ticksRepository from "../../../repositories/osm/ticks.repository.ts";
 import * as bookmarksRepository from "../../../repositories/osm/bookmarks.repository.ts";
 import * as ratingsRepository from "../../../repositories/osm/ratings.repository.ts";
@@ -111,4 +113,25 @@ export const authors: AppRouteHandler<OsmAuthorsRoute> = async (c) => {
   );
 
   return c.json({ authors: found }, HttpStatusCodes.OK);
+};
+
+/** Stores a report about a community comment (issue #688): the snapshot comes from the indexed
+ * comment itself, so the moderation queue is self-contained */
+export const commentReports: AppRouteHandler<OsmCommentReportsRoute> = async (c) => {
+  const { uri, reason, reporter } = c.req.valid("json");
+
+  const comment = commentsRepository.getByUri(uri);
+  if (!comment) return c.body(null, HttpStatusCodes.NOT_FOUND);
+
+  moderationRepository.createReport({
+    uri,
+    author: comment.author,
+    text: comment.text,
+    osm_type: comment.osm_type,
+    osm_id: comment.osm_id,
+    reporter: reporter ?? null,
+    reason: reason ?? null,
+  });
+
+  return c.body(null, HttpStatusCodes.NO_CONTENT);
 };

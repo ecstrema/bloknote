@@ -54,3 +54,17 @@ export function remove(uri: AtUriString) {
 export function list(osm_type: BasicOsmType, osm_id: number) {
   return listStatement.all(osm_type, osm_id) as Comment[];
 }
+
+const byUriStatement = db.prepare(`
+  SELECT uri, cid, author, text, osm_type, osm_id, created_at
+  FROM comments
+  WHERE uri = ?
+`);
+
+/** The stored comment of an at-uri, with its OSM element: resolves the snapshot stored with a
+ * report (issue #688). Undefined when the comment was never indexed or was deleted. */
+export function getByUri(uri: string) {
+  return byUriStatement.get(uri) as
+    | (Comment & { osm_type: BasicOsmType; osm_id: number })
+    | undefined;
+}

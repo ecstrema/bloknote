@@ -360,7 +360,7 @@
                   }}
                 />
                 {#if ratios[image.normalizedTitle]}
-                  <TopoOverlay ratio={ratios[image.normalizedTitle]!} {paths} pathOpacity={1} />
+                  <TopoOverlay ratio={ratios[image.normalizedTitle]!} {paths} />
                 {/if}
               </div>
             </figure>

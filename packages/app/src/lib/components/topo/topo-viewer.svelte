@@ -1,7 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { goto } from "$app/navigation";
-  import { browser } from "$app/env";
   import HolyGrade from "#components/grade/holy-grade.svelte";
   import { Button } from "#components/ui/button/index.js";
   import * as Dialog from "#components/ui/dialog/index.js";
@@ -66,19 +65,6 @@
   /** Aspect ratios of the carousel thumbnails, to align their traces overlay (issue #685) */
   let thumbRatios = $state<Record<string, number>>({});
 
-  /**
-   * Display settings of the paths (issue #167), persisted to localStorage so the user does not
-   * have to set them again on every image or session.
-   */
-  const STROKE_SCALE_KEY = "bloknote:topo-stroke-scale";
-  const PATH_OPACITY_KEY = "bloknote:topo-path-opacity";
-  let strokeScale = $state(browser ? Number(localStorage.getItem(STROKE_SCALE_KEY)) || 1 : 1);
-  let pathOpacity = $state(browser ? Number(localStorage.getItem(PATH_OPACITY_KEY)) || 1 : 1);
-  $effect(() => {
-    if (!browser) return;
-    localStorage.setItem(STROKE_SCALE_KEY, String(strokeScale));
-    localStorage.setItem(PATH_OPACITY_KEY, String(pathOpacity));
-  });
   /** Zoom and pan of the image, like the map (issue #167) */
   let zoom = $state(1);
   let pan = $state({ x: 0, y: 0 });
@@ -612,8 +598,6 @@
                   <TopoOverlay
                     {ratio}
                     paths={displayedPaths}
-                    {strokeScale}
-                    {pathOpacity}
                     onpathclick={selectPath}
                     onpathenter={(slug) => (hoveredRouteSlug = slug)}
                     onpathleave={() => (hoveredRouteSlug = undefined)}
@@ -635,20 +619,9 @@
             </div>
           </div>
 
-          {#if displayedPaths.length > 0}
-            <!-- Thickness and transparency of the drawn paths (issue #167) -->
-            <div class="flex items-center gap-4 text-xs text-muted-foreground">
-              <label class="flex items-center gap-1.5">
-                Thickness
-                <input type="range" min="0.5" max="3" step="0.1" bind:value={strokeScale} class="w-24 accent-primary" />
-              </label>
-              <label class="flex items-center gap-1.5">
-                Opacity
-                <input type="range" min="0.2" max="1" step="0.05" bind:value={pathOpacity} class="w-24 accent-primary" />
-              </label>
-              {#if zoom > 1}
-                <Button size="xs" variant="ghost" onclick={resetView}>Reset zoom</Button>
-              {/if}
+          {#if displayedPaths.length > 0 && zoom > 1}
+            <div class="text-xs text-muted-foreground">
+              <Button size="xs" variant="ghost" onclick={resetView}>Reset zoom</Button>
             </div>
           {/if}
 

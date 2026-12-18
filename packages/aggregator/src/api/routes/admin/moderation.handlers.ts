@@ -3,7 +3,9 @@ import * as HttpStatusCodes from "../../http-status-codes.ts";
 
 import {
   AdminHideRoute,
+  AdminListReportsRoute,
   AdminListRoute,
+  AdminResolveReportRoute,
   AdminUnhideRoute,
 } from "./moderation.routes";
 
@@ -33,5 +35,14 @@ export const unhide: AppRouteHandler<AdminUnhideRoute> = async (c) => {
   if (uri) moderationRepository.unhideComment(uri);
   else moderationRepository.unhideAuthor(did!);
 
+  return c.body(null, HttpStatusCodes.NO_CONTENT);
+};
+
+export const listReports: AppRouteHandler<AdminListReportsRoute> = async (c) =>
+  c.json(moderationRepository.listPendingReports(), HttpStatusCodes.OK);
+
+export const resolveReport: AppRouteHandler<AdminResolveReportRoute> = async (c) => {
+  const { id } = c.req.valid("json");
+  moderationRepository.resolveReport(id);
   return c.body(null, HttpStatusCodes.NO_CONTENT);
 };

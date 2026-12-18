@@ -5,8 +5,6 @@
     ratio,
     paths,
     compact = false,
-    strokeScale = 1,
-    pathOpacity = 1,
     onpathclick,
     onpathenter,
     onpathleave,
@@ -15,10 +13,6 @@
     ratio: number;
     paths: RouteOverlayPath[];
     compact?: boolean;
-    /** Multiplies the stroke widths, set by the thickness slider of the viewer (issue #167) */
-    strokeScale?: number;
-    /** Overall opacity of the paths, set by the transparency slider of the viewer (issue #167) */
-    pathOpacity?: number;
     /** Navigates to the route page of a clicked path, keeping the viewer open (issue #167) */
     onpathclick?: (slug: string) => void;
     onpathenter?: (slug: string) => void;
@@ -35,7 +29,7 @@
       {@const points = routePath.points}
       {@const strokeColor = routePath.color ?? (routePath.active ? "#e5484d" : "#2563eb")}
       {@const highlighted = highlightedSlug === routePath.slug}
-      {@const opacity = pathOpacity * (highlighted ? 1 : highlightedSlug ? 0.25 : routePath.active ? 1 : 0.85)}
+      {@const opacity = highlighted ? 1 : highlightedSlug ? 0.25 : routePath.active ? 1 : 0.85}
       {#if points.length > 0}
         <g {opacity}>
           {#each points.slice(1) as point, index (`${index}-${point.x}-${point.y}`)}
@@ -46,7 +40,7 @@
               x2={point.x}
               y2={point.y * h}
               stroke="white"
-              stroke-width={compact ? 0.013 : (highlighted ? 0.012 : 0.0065) * strokeScale}
+              stroke-width={compact ? 0.013 : highlighted ? 0.012 : 0.0065}
               stroke-dasharray={previous.dottedAfter ? "0.018 0.012" : undefined}
             />
             <line
@@ -55,7 +49,7 @@
               x2={point.x}
               y2={point.y * h}
               stroke={highlighted ? "#facc15" : strokeColor}
-              stroke-width={compact ? 0.007 : (highlighted ? 0.006 : 0.0032) * strokeScale}
+              stroke-width={compact ? 0.007 : highlighted ? 0.006 : 0.0032}
               stroke-dasharray={previous.dottedAfter ? "0.018 0.012" : undefined}
             />
           {/each}

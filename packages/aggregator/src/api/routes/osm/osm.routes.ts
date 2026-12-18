@@ -227,6 +227,37 @@ export const authors = createRoute({
   },
 });
 
+/** Body of a comment report (issue #688): identifies the comment by its at-uri, with an optional
+ * reason and the reporter DID when the client is logged in */
+const CreateCommentReportSchema = z.object({
+  uri: z.string().min(1).max(500),
+  reason: z.string().trim().max(500).optional(),
+  reporter: z.string().regex(/^did:[a-z0-9]+:\S+$/i).optional(),
+});
+
+/** Stores a report about a community comment for the moderation queue (issue #688). The comment
+ * snapshot is resolved server-side, and duplicates by the same reporter are silently dropped. */
+export const commentReports = createRoute({
+  method: "post",
+  path: "/comment-reports",
+  request: {
+    body: jsonContent(CreateCommentReportSchema, "The comment to report, with an optional reason"),
+  },
+  tags,
+  responses: {
+    [HttpStatusCodes.NO_CONTENT]: {
+      description: "The report is stored (or was already reported by the same person)",
+    },
+    [HttpStatusCodes.NOT_FOUND]: {
+      description: "The comment does not exist (anymore)",
+    },
+    [HttpStatusCodes.UNPROCESSABLE_ENTITY]: jsonContent(
+      createErrorSchema(CreateCommentReportSchema),
+      "Invalid body",
+    ),
+  },
+});
+
 export type OsmSummaryRoute = typeof summary;
 export type OsmCommentsRoute = typeof comments;
 export type OsmTicksRoute = typeof ticks;
@@ -235,3 +266,4 @@ export type OsmTicksQueryRoute = typeof ticksQuery;
 export type OsmRatingsRoute = typeof ratings;
 export type OsmBookmarksRoute = typeof bookmarks;
 export type OsmAuthorsRoute = typeof authors;
+export type OsmCommentReportsRoute = typeof commentReports;

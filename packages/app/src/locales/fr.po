@@ -42,6 +42,7 @@ msgstr "Mettre à jour"
 #: src/routes/+layout.svelte
 #: src/routes/+layout.svelte
 #: src/routes/+layout.svelte
+#: src/routes/admin/+page.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Dismiss"
@@ -407,6 +408,7 @@ msgstr "Ajouter"
 #: src/lib/components/cliff-parent-picker.svelte
 #: src/lib/components/map-add-dialog.svelte
 #: src/lib/components/map-add-dialog.svelte
+#: src/lib/components/route-logbook.svelte
 #: src/lib/components/shell/osm-changes.svelte
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/tick-osm-dialog.svelte
@@ -2525,13 +2527,11 @@ msgstr "Image suivante"
 msgid "Reset zoom"
 msgstr "Réinitialiser le zoom"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Thickness <0/>"
-msgstr "Épaisseur <0/>"
+#~ msgid "Thickness <0/>"
+#~ msgstr "Épaisseur <0/>"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Opacity <0/>"
-msgstr "Opacité <0/>"
+#~ msgid "Opacity <0/>"
+#~ msgstr "Opacité <0/>"
 
 #. 0: routePath.label || "route"
 #: src/lib/components/topo/topo-overlay.svelte
@@ -5615,4 +5615,105 @@ msgstr ""
 
 #: src/routes/settings/accounts-tab.svelte
 msgid "None of your Bluesky follows use Bloknote yet."
+msgstr ""
+
+#: src/lib/components/route-logbook.svelte
+msgid "Could not send the report, the moderation service may be unreachable."
+msgstr ""
+
+#: src/lib/components/route-logbook.svelte
+msgid "Already reported"
+msgstr ""
+
+#: src/lib/components/route-logbook.svelte
+#: src/lib/components/route-logbook.svelte
+#: src/lib/components/route-logbook.svelte
+msgid "Report comment"
+msgstr ""
+
+#: src/lib/components/route-logbook.svelte
+msgid "Tell the moderators why this comment should be reviewed. Reports are anonymous unless you are connected."
+msgstr ""
+
+#: src/lib/components/route-logbook.svelte
+msgid "Reason (optional)..."
+msgstr ""
+
+#: src/lib/components/route-logbook.svelte
+msgid "<0/> Report"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "The moderation service did not answer. It may be unreachable or not configured."
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "Could not reach the moderation service."
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "The action failed."
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "Bloknote - Moderation"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "Admin token"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "Load"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "Nothing to review."
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "· reported by <0/>"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "· anonymous report"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "Hide comment"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "Hide author"
+msgstr ""
+
+#. 0: reports.length
+#: src/routes/admin/+page.svelte
+msgid "Pending reports ({0})"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "None."
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "Unhide"
+msgstr ""
+
+#. 0: moderation.comments.length
+#: src/routes/admin/+page.svelte
+msgid "Hidden comments ({0})"
+msgstr ""
+
+#. 0: moderation.authors.length
+#: src/routes/admin/+page.svelte
+msgid "Hidden authors ({0})"
+msgstr ""
+
+#: src/routes/admin/+page.svelte
+msgid "Comment moderation"
 msgstr ""

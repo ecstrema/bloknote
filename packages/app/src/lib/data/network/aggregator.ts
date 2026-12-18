@@ -130,6 +130,68 @@ export function fetchOsmRatings(type: BasicOsmType, id: number): Promise<Aggrega
   return promise;
 }
 
+/** A pending report of a community comment, as served by the aggregator admin API (issue #688):
+ * a snapshot of the comment at reporting time */
+export interface AggregatorReport {
+  id: number;
+  uri: string;
+  author: string;
+  text: string;
+  osm_type: "node" | "way" | "relation";
+  osm_id: number;
+  reporter: string | null;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface AggregatorModeration {
+  comments: { uri: string; hidden_at: string }[];
+  authors: { did: string; hidden_at: string }[];
+}
+
+/** Either a comment uri or an author did: the moderation endpoints accept exactly one */
+export type ModerationTarget = { uri: string } | { did: string };
+
+/** Sends a report about a community comment to the aggregator (issue #688). Reports may be
+ * anonymous; the same reporter cannot report the same comment twice. Resolves false when the
+ * aggregator is unreachable or the comment does not exist anymore. */
+export function reportComment(uri: string, reason?: string, reporter?: string): Promise<boolean> {
+  return fetch(`${AGGREGATOR_URL}/comment-reports`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ uri, reason: reason?.trim() || undefined, reporter }),
+  })
+    .then((res) => res.ok)
+    .catch(() => false);
+}
+
+/** The authenticated admin calls of the moderation API (issue #688), used by the /admin page */
+async function adminFetch<T>(token: string, path: string, body?: unknown): Promise<T | undefined> {
+  const res = await fetch(`${AGGREGATOR_URL}${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(res.status === 401 ? "Invalid admin token" : `Request failed (${res.status})`);
+  return res.status === 204 ? undefined : ((await res.json()) as T);
+}
+
+export function fetchModeration(token: string): Promise<AggregatorModeration | undefined> {
+  return adminFetch(token, "/admin/moderation");
+}
+
+export function fetchReports(token: string): Promise<AggregatorReport[] | undefined> {
+  return adminFetch<AggregatorReport[]>(token, "/admin/moderation/reports");
+}
+
+export function moderate(token: string, action: "hide" | "unhide", target: ModerationTarget): Promise<void> {
+  return adminFetch(token, `/admin/moderation/${action}`, target).then(() => undefined);
+}
+
+export function resolveReport(token: string, id: number): Promise<void> {
+  return adminFetch(token, "/admin/moderation/reports/resolve", { id }).then(() => undefined);
+}
+
 const ticksBatchCache = new Map<string, Promise<AggregatorTick[] | undefined>>();
 
 /**

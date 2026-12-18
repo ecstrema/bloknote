@@ -42,6 +42,7 @@ msgstr "Update"
 #: src/routes/+layout.svelte
 #: src/routes/+layout.svelte
 #: src/routes/+layout.svelte
+#: src/routes/admin/+page.svelte
 #: src/routes/settings/logbook/ticks-list.svelte
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Dismiss"
@@ -407,6 +408,7 @@ msgstr "Add"
 #: src/lib/components/cliff-parent-picker.svelte
 #: src/lib/components/map-add-dialog.svelte
 #: src/lib/components/map-add-dialog.svelte
+#: src/lib/components/route-logbook.svelte
 #: src/lib/components/shell/osm-changes.svelte
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/tick-osm-dialog.svelte
@@ -2522,13 +2524,11 @@ msgstr "Next image"
 msgid "Reset zoom"
 msgstr "Reset zoom"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Thickness <0/>"
-msgstr "Thickness <0/>"
+#~ msgid "Thickness <0/>"
+#~ msgstr "Thickness <0/>"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Opacity <0/>"
-msgstr "Opacity <0/>"
+#~ msgid "Opacity <0/>"
+#~ msgstr "Opacity <0/>"
 
 #. 0: routePath.label || "route"
 #: src/lib/components/topo/topo-overlay.svelte
@@ -5604,3 +5604,104 @@ msgstr "{0} of your Bluesky follows already use Bloknote:"
 #: src/routes/settings/accounts-tab.svelte
 msgid "None of your Bluesky follows use Bloknote yet."
 msgstr "None of your Bluesky follows use Bloknote yet."
+
+#: src/lib/components/route-logbook.svelte
+msgid "Could not send the report, the moderation service may be unreachable."
+msgstr "Could not send the report, the moderation service may be unreachable."
+
+#: src/lib/components/route-logbook.svelte
+msgid "Already reported"
+msgstr "Already reported"
+
+#: src/lib/components/route-logbook.svelte
+#: src/lib/components/route-logbook.svelte
+#: src/lib/components/route-logbook.svelte
+msgid "Report comment"
+msgstr "Report comment"
+
+#: src/lib/components/route-logbook.svelte
+msgid "Tell the moderators why this comment should be reviewed. Reports are anonymous unless you are connected."
+msgstr "Tell the moderators why this comment should be reviewed. Reports are anonymous unless you are connected."
+
+#: src/lib/components/route-logbook.svelte
+msgid "Reason (optional)..."
+msgstr "Reason (optional)..."
+
+#: src/lib/components/route-logbook.svelte
+msgid "<0/> Report"
+msgstr "<0/> Report"
+
+#: src/routes/admin/+page.svelte
+msgid "The moderation service did not answer. It may be unreachable or not configured."
+msgstr "The moderation service did not answer. It may be unreachable or not configured."
+
+#: src/routes/admin/+page.svelte
+msgid "Could not reach the moderation service."
+msgstr "Could not reach the moderation service."
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "The action failed."
+msgstr "The action failed."
+
+#: src/routes/admin/+page.svelte
+msgid "Bloknote - Moderation"
+msgstr "Bloknote - Moderation"
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "Admin token"
+msgstr "Admin token"
+
+#: src/routes/admin/+page.svelte
+msgid "Load"
+msgstr "Load"
+
+#: src/routes/admin/+page.svelte
+msgid "Nothing to review."
+msgstr "Nothing to review."
+
+#: src/routes/admin/+page.svelte
+msgid "· reported by <0/>"
+msgstr "· reported by <0/>"
+
+#: src/routes/admin/+page.svelte
+msgid "· anonymous report"
+msgstr "· anonymous report"
+
+#: src/routes/admin/+page.svelte
+msgid "Hide comment"
+msgstr "Hide comment"
+
+#: src/routes/admin/+page.svelte
+msgid "Hide author"
+msgstr "Hide author"
+
+#. 0: reports.length
+#: src/routes/admin/+page.svelte
+msgid "Pending reports ({0})"
+msgstr "Pending reports ({0})"
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "None."
+msgstr "None."
+
+#: src/routes/admin/+page.svelte
+#: src/routes/admin/+page.svelte
+msgid "Unhide"
+msgstr "Unhide"
+
+#. 0: moderation.comments.length
+#: src/routes/admin/+page.svelte
+msgid "Hidden comments ({0})"
+msgstr "Hidden comments ({0})"
+
+#. 0: moderation.authors.length
+#: src/routes/admin/+page.svelte
+msgid "Hidden authors ({0})"
+msgstr "Hidden authors ({0})"
+
+#: src/routes/admin/+page.svelte
+msgid "Comment moderation"
+msgstr "Comment moderation"

@@ -6,6 +6,7 @@ import * as handlers from "./osm.handlers.ts";
 const router = createRouter()
   .openapi(routes.summary, handlers.summary)
   .openapi(routes.comments, handlers.comments)
+  .openapi(routes.commentReports, handlers.commentReports)
   .openapi(routes.ticks, handlers.ticks)
   .openapi(routes.ticksBatch, handlers.ticksBatch)
   .openapi(routes.ticksQuery, handlers.ticksQuery)
