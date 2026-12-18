@@ -265,12 +265,17 @@
   });
 
   // Keep the current place in view when navigating (the recursive renderer scrollIntoView'ed the
-  // mounted row): center its flat row in the viewport
+  // mounted row): center its flat row in the viewport. The recentering must only follow the
+  // current slug (issue #677): re-running on every tree update (fetched children, opened folders,
+  // search results) kept resetting the scroll while the user browsed.
+  let centeredSlug: string | undefined;
   $effect(() => {
     if (!contentRef) return;
     const slug = page.params.slug ?? "";
+    if (slug === centeredSlug) return;
     const index = rows.findIndex((row) => row.kind === "node" && row.slug === slug);
     if (index === -1) return;
+    centeredSlug = slug;
     const target = Math.max(0, index * ROW_HEIGHT - viewportHeight / 2 + ROW_HEIGHT / 2);
     if (Math.abs(contentRef.scrollTop - target) > 1) contentRef.scrollTop = target;
     scrollTop = contentRef.scrollTop;
