@@ -69,9 +69,14 @@
 </script>
 
 <!-- @wc-ignore -->
-<div class="not-prose rounded-lg border bg-sidebar" style:width={width ? `${width}px` : undefined}>
+<div class="not-prose relative rounded-lg border bg-sidebar" style:width={width ? `${width}px` : undefined}>
   {#if pathSegments}
-    <div class="flex flex-wrap items-center gap-x-1 border-b px-3 py-1.5 text-xs leading-4 text-muted-foreground">
+    <!-- The path floats above the list (absolutely positioned over it, like it pins over the
+         scrolled-away rows in the real sidebar): its appearance never changes the height of the
+         example, which would make the side-by-side cards jump while scrolling -->
+    <div
+      class="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-x-1 rounded-t-lg border-b bg-sidebar px-3 py-1.5 text-xs leading-4 text-muted-foreground"
+    >
       {#each pathSegments as segment, index (index)}
         {#if index > 0}<span aria-hidden="true">›</span>{/if}
         <span class="truncate">{segment}</span>
