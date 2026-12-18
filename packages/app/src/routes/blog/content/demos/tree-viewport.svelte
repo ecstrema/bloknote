@@ -96,11 +96,19 @@
     <div class="transition-[margin-left] duration-200 ease-out" style:margin-left="-{unindentPx}px">
       {#each rows as row (row.id)}
         <div
-          class="flex items-center gap-1 pr-7 pl-1.5"
+          class="relative flex items-center gap-1 pr-7 pl-1.5"
           style:height="{ROW_HEIGHT}px"
           style:padding-left="{row.depth * INDENT_STEP_PX}px"
           data-tree-depth={row.depth}
         >
+          <!-- One guide line per ancestor level, exactly like the real sidebar rows -->
+          {#each Array(row.depth) as _, level (level)}
+            <span
+              aria-hidden="true"
+              class="absolute top-0 bottom-0 w-px bg-sidebar-border"
+              style:left="{level * INDENT_STEP_PX + 10}px"
+            ></span>
+          {/each}
           {#if row.route}
             <span class="size-4 shrink-0"></span>
           {:else}

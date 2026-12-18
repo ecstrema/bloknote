@@ -22,10 +22,18 @@
     <div class="transition-[margin-left] duration-200 ease-out" style:margin-left="-{offset}px">
       {#each visible as row (row.name)}
         <div
-          class="flex items-center gap-1 pr-7 pl-1.5"
+          class="relative flex items-center gap-1 pr-7 pl-1.5"
           style:height="{ROW_HEIGHT}px"
           style:padding-left="{row.depth * INDENT_STEP_PX}px"
         >
+          <!-- One guide line per ancestor level, exactly like the real sidebar rows -->
+          {#each Array(row.depth) as _, level (level)}
+            <span
+              aria-hidden="true"
+              class="absolute top-0 bottom-0 w-px bg-sidebar-border"
+              style:left="{level * INDENT_STEP_PX + 10}px"
+            ></span>
+          {/each}
           <span class="size-4 shrink-0"></span>
           <span class="truncate {row.route ? 'text-muted-foreground' : ''}">{row.name}</span>
         </div>
