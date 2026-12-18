@@ -937,16 +937,6 @@
               </span>
             {/if}
           </span>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            title="Delete log"
-            aria-label="Delete log"
-            disabled={busy}
-            onclick={() => onDelete(tick)}
-          >
-            <span aria-hidden="true" class="icon-[lucide--trash-2] size-3.5"></span>
-          </Button>
         </span>
         <!-- Compact comment (issue #511): a small field on the log's row, expanding to its own
              full-width row when clicked (focused) -->
@@ -955,10 +945,27 @@
           value={tick.comment ?? ""}
           placeholder="Comment"
           aria-label="Comment on {labelFor(tick)}"
-          onfocus={() => (commentExpanded = tick.localId!)}
+          onfocus={(e) => {
+            commentExpanded = tick.localId!;
+            // Clicking inside the comment places the caret at the click point: it jumps to the end
+            // instead, so appending to an existing comment does not start in the middle (issue #672)
+            const input = e.target as HTMLInputElement;
+            input.setSelectionRange(input.value.length, input.value.length);
+          }}
           onblur={() => (commentExpanded = undefined)}
           oninput={(e) => setComment(tick, (e.target as HTMLInputElement).value)}
         />
+        <!-- Destructive action last, after the comment it must not be confused with (issue #672) -->
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          title="Delete log"
+          aria-label="Delete log"
+          disabled={busy}
+          onclick={() => onDelete(tick)}
+        >
+          <span aria-hidden="true" class="icon-[lucide--trash-2] size-3.5"></span>
+        </Button>
       </div>
 
       {#if !tick.subject}

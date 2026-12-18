@@ -512,13 +512,18 @@ class AtProtoClient {
     this.session = { did: oauthSession.did, handle };
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(this.session));
     rememberHandle(handle);
+    // The avatar, display name and PDS records load in the background: the locally cached logs are
+    // already visible, and blocking the session restore on the whole hydration chain kept the
+    // logbook behind its loader for seconds with many ticks (issue #671). Hydration failures are
+    // logged inside #hydrate and retried by the next background sync.
     // The avatar and display name come from the public Bluesky profile, not the scoped session
     // (issues #273 and #491)
-    const profile = await this.#fetchBskyProfile(oauthSession.did);
-    this.avatar = profile?.avatar;
-    // An empty Bluesky displayName must fall back to the session handle, not render blank (issue #552)
-    this.displayName = profile?.displayName || undefined;
-    await this.#hydrate();
+    void this.#fetchBskyProfile(oauthSession.did).then((profile) => {
+      this.avatar = profile?.avatar;
+      // An empty Bluesky displayName must fall back to the session handle, not render blank (issue #552)
+      this.displayName = profile?.displayName || undefined;
+    });
+    void this.#hydrate();
   }
 
   /** Reads the public Bluesky profile of the account for its avatar and display name (issue #273) */
@@ -584,6 +589,14 @@ class AtProtoClient {
     const session = this.#oauthSession;
     if (!session) return;
     try {
+      // Settings and Bluesky languages do not feed the merge: they load alongside the record
+      // listings instead of extending the wait before the merged logs appear (issue #671)
+      const settingsReady = this.#fetchRemoteSettings();
+      // Preferred languages of the Bluesky account, fetched once per session (issue #284)
+      const languagesReady =
+        this.bskyLanguages.length === 0
+          ? this.#fetchBskyLanguages().then((languages) => (this.bskyLanguages = languages))
+          : Promise.resolve();
       // The ticks and ratings of accounts that opted out of public logging live in their private
       // space instead of the public repository (issue #313)
       this.logbookPrivate = (await this.#logbookSpaceRef()) !== undefined;
@@ -595,9 +608,7 @@ class AtProtoClient {
         this.#listLogbookRecords<LocalRatingEntry>(RATING_COLLECTION),
         this.#listRemote<LocalOpinionEntry>(OPINION_COLLECTION),
       ]);
-      await this.#fetchRemoteSettings();
-      // Preferred languages of the Bluesky account, fetched once per session (issue #284)
-      if (this.bskyLanguages.length === 0) this.bskyLanguages = await this.#fetchBskyLanguages();
+      await Promise.all([settingsReady, languagesReady]);
       // Keep the cached labels and the local-only entries (never uploaded), then let the PDS win.
       // Local entries carrying a uri that the PDS does not return anymore were deleted upstream
       // (e.g. from pds.ls) and are dropped: the PDS is the source of truth.
