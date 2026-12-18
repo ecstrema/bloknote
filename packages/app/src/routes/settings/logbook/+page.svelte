@@ -6,6 +6,7 @@
   import TickImport from "./tick-import.svelte";
   import TicksList from "./ticks-list.svelte";
   import RemoteLogbook from "./remote-logbook.svelte";
+  import LogbookUserSearch from "./logbook-user-search.svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import {
@@ -69,8 +70,9 @@
     <LogbookPrivacy />
   {/if}
   {#if atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0}
+    <LogbookUserSearch />
     <UserStatsPanel {filter} onfilter={toggleFilter} onlength={() => (sort = "length")} />
-    <TicksList {filter} bind:sort onclear={() => setFilter(undefined)} />
+    <TicksList {filter} bind:sort onclear={() => setFilter(undefined)} onfilter={setFilter} />
   {/if}
 {/if}
 

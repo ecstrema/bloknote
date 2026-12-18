@@ -21,8 +21,10 @@ describe("logbook stats", () => {
   it("computes calendar days and weekday counts", () => {
     const data = [datum(1, "2026-12-01"), datum(2, "2026-12-01"), datum(3, "2026-12-02")];
     const calendar = calendarDays(data, new Date("2026-12-02T00:00:00Z"));
-    expect(calendar).toHaveLength(365);
+    // The window spans the earliest log to today, aligned on whole weeks (issue #627)
     expect(calendar.at(-1)).toMatchObject({ key: "2026-12-02", count: 1 });
+    expect(calendar[0]!.key).toBe("2026-11-30");
+    expect(calendar).toHaveLength(3);
     expect(weekdayCounts(data)[1]?.count).toBe(2);
   });
 

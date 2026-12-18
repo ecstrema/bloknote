@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { Chart, Layer, Rect } from "layerchart/svg";
+  import { Chart, Layer, Line, Rect, Text } from "layerchart/svg";
   import { scaleBand } from "d3-scale";
   import type { LogbookTickDatum } from "./logbook-stats.js";
   import { ascentColor, calendarDays } from "./logbook-stats.js";
-  import { Button } from "#components/ui/button/index.js";
   import { hideChartTooltip, showChartTooltip } from "#components/charts/chart-tooltip-shared.svelte.js";
 
   let {
@@ -22,17 +21,38 @@
     onrange: (start: string, end: string) => void;
   } = $props();
 
-  /** How many whole years back the shown window ends (issue #406) */
-  let yearOffset = $state(0);
+  // -------------------------------------------------------------------------------------------
+  // All years, scrolled instead of squished (issue #627): the cells keep a fixed size and the
+  // chart scrolls horizontally, so the viewport never shrinks the squares. The day count stays
+  // bounded by the logbook itself.
+  // -------------------------------------------------------------------------------------------
+  const CELL = 13;
+  const GAP = 3;
+  const STEP = CELL + GAP;
+  /** Space above the grid for the month separator labels (issue #627) */
+  const LABEL_SPACE = 26;
 
-  const days = $derived(calendarDays(data, new Date(), yearOffset));
+  const days = $derived(calendarDays(data, new Date()));
   const max = $derived(Math.max(1, ...days.map((day) => day.count)));
   const weeks = $derived([...new Set(days.map((day) => day.week))]);
-  let width = $state(0);
+  const chartWidth = $derived(weeks.length * STEP + 6);
+  const chartHeight = $derived(LABEL_SPACE + 7 * STEP + 8);
 
-  /** The days are real squares (issue #569): the cell size follows the width, and the chart
-   * height follows the cell size — one row per weekday over the shown weeks */
-  const resolvedHeight = $derived((width > 0 ? (width - 6) / weeks.length : 16) * 7 + 16);
+  /** The month separators: the week holding each month's first day, with a zigzag label (issue #627) */
+  const monthMarks = $derived.by(() => {
+    const format = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
+    const marks: { week: number; label: string; index: number }[] = [];
+    const seen = new Set<string>();
+    for (const day of days) {
+      const monthKey = day.key.slice(0, 7);
+      if (seen.has(monthKey)) continue;
+      seen.add(monthKey);
+      const label =
+        day.key.slice(5, 7) === "01" ? day.key.slice(0, 4) : format.format(new Date(`${day.key}T00:00:00Z`));
+      marks.push({ week: day.week, label, index: marks.length });
+    }
+    return marks;
+  });
 
   /** Route names shown in the hover tooltip, capped to keep the tooltip readable (issue #569) */
   const TOOLTIP_NAMES = 8;
@@ -44,9 +64,7 @@
     showChartTooltip(
       event,
       `${day.key} · ${day.count} ${day.count === 1 ? "log" : "logs"}`,
-      names.length > 0
-        ? [...names, ...(more > 0 ? [`…and ${more} more`] : [])]
-        : ["No named routes"],
+      names.length > 0 ? [...names, ...(more > 0 ? [`…and ${more} more`] : [])] : ["No named routes"],
     );
   }
 
@@ -129,37 +147,46 @@
         </span>
       {/each}
     {:else}
-      Darker squares mean more logs. Drag to select a date range.
+      Darker squares mean more logs. Drag to select a date range. Scroll sideways to see every year.
     {/if}
   </p>
-  <div class="flex items-center gap-1">
-    <span class="text-[11px] tabular-nums text-muted-foreground">
-      {days[0]!.key.slice(0, 4)} – {days.at(-1)!.key.slice(0, 4)}
-    </span>
-    <Button size="xs" variant="ghost" aria-label="One year back" onclick={() => yearOffset++}>
-      <span class="icon-[lucide--chevron-left] size-3.5"></span>
-    </Button>
-    <Button size="xs" variant="ghost" aria-label="One year forward" disabled={yearOffset === 0} onclick={() => yearOffset--}>
-      <span class="icon-[lucide--chevron-right] size-3.5"></span>
-    </Button>
-  </div>
 </div>
-<div class="w-full pb-1" bind:clientWidth={width} use:clearHoverOnLeave>
-  {#if width > 0}
+<div class="w-full overflow-x-auto pb-1" use:clearHoverOnLeave>
+  {#if days.length > 0}
     <Chart
       data={days}
       x="week"
       y="weekday"
       xDomain={weeks}
       yDomain={[0, 1, 2, 3, 4, 5, 6]}
-      xScale={scaleBand().paddingInner(0.18)}
-      yScale={scaleBand().paddingInner(0.18)}
-      {width}
-      height={resolvedHeight}
-      padding={{ top: 8, right: 6, bottom: 8, left: 0 }}
+      xScale={scaleBand().paddingInner(GAP / STEP)}
+      yScale={scaleBand().paddingInner(GAP / STEP)}
+      width={chartWidth}
+      height={chartHeight}
+      padding={{ top: 4, right: 6, bottom: 4, left: 0 }}
     >
     {#snippet children({ context })}
-      <Layer role="img" aria-label="Climbing activity over the last year">
+      <Layer role="img" aria-label="Climbing activity over every logged year">
+        {#each monthMarks as mark (mark.index)}
+          <!-- Month separators with the month indicated at the top of the line, alternating
+               between two label rows so neighbouring labels never collide (issue #627) -->
+          <Line
+            x1={context.xScale(mark.week)}
+            x2={context.xScale(mark.week)}
+            y1={LABEL_SPACE - 6}
+            y2={LABEL_SPACE + 7 * STEP}
+            class="stroke-border"
+            stroke-width={1}
+          />
+          <Text
+            x={(context.xScale(mark.week) ?? 0) + 1}
+            y={mark.index % 2 === 0 ? LABEL_SPACE - 8 : LABEL_SPACE - 19}
+            font-size={9}
+            fill="var(--color-muted-foreground)"
+          >
+            {mark.label}
+          </Text>
+        {/each}
         {#each days as day (day.key)}
           {@const active = selected === day.key}
           {@const dragged =
@@ -184,8 +211,8 @@
             class={day.count > 0 ? "cursor-pointer outline-none" : "outline-none"}
           >
             <Rect
-              x={context.xScale(day.week)}
-              y={context.yScale(day.weekday)}
+              x={(context.xScale(day.week) ?? 0) + 1}
+              y={(context.yScale(day.weekday) ?? 0) + LABEL_SPACE}
               width={context.xScale.bandwidth?.()}
               height={context.yScale.bandwidth?.()}
               rx={2}

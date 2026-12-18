@@ -20,16 +20,20 @@
   import { online } from "svelte/reactivity/window";
   import TickOsmDialog from "#lib/components/tick-osm-dialog.svelte";
   import TickRouteEdit from "./tick-route-edit.svelte";
+  import LogbookFilters from "./logbook-filters.svelte";
   import { matchesLogbookFilter, type LogbookFilter, type LogbookSortMode } from "./logbook-filter.js";
   import { displayLogbookGrade } from "./logbook-grade.js";
 
   let {
     filter,
     onclear,
+    onfilter,
     sort = $bindable<LogbookSortMode>("places"),
   }: {
     filter?: LogbookFilter;
     onclear: () => void;
+    /** Applies a filter picked in the tick filter dialog (issue #621) */
+    onfilter?: (filter: LogbookFilter | undefined) => void;
     sort?: LogbookSortMode;
   } = $props();
 
@@ -427,6 +431,20 @@
     total: number;
   }
 
+  /**
+   * Merges a chain of places that each hold a single child into one row, VS Code tree style
+   * "a / b" (issue #626). The merged row navigates to the deepest place. Places with ticks and
+   * the root/buckets are never merged away.
+   */
+  function mergeSingles(node: PlaceNode): PlaceNode {
+    let current = node;
+    while (current.slug && current.ticks.length === 0 && current.children.length === 1 && current.children[0]!.slug) {
+      const child = current.children[0]!;
+      current = { ...child, name: `${current.name} / ${child.name}` };
+    }
+    return { ...current, children: current.children.map(mergeSingles) };
+  }
+
   /** Groups the ticks under the places of their slug hierarchy (default "Places" mode) */
   const placeTree = $derived.by(() => {
     if (sort !== "places") return undefined;
@@ -510,7 +528,8 @@
       return node.total;
     };
     order(root);
-    return root;
+    // Single-child chains collapse into one "a / b" row (issue #626)
+    return mergeSingles(root);
   });
 
   $effect(() => {
@@ -738,11 +757,9 @@
       Your logs ({visibleTicks.length}{filter ? ` of ${sortedTicks.length}` : ""})
     </h2>
     <div class="flex items-center gap-2">
-      {#if filter}
-        <Button size="xs" variant="outline" onclick={onclear}>
-          Clear filter
-          <span class="icon-[lucide--x] size-3" aria-hidden="true"></span>
-        </Button>
+      {#if onfilter}
+        <!-- The tick filter dialog, above the list (issue #621) -->
+        <LogbookFilters {filter} onapply={onfilter} />
       {/if}
       <Select aria-label="Sort logs" class="w-auto" bind:value={sort}>
         {#each sortModes as mode (mode.value)}

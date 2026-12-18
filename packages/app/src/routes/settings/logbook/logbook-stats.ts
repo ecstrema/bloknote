@@ -92,22 +92,26 @@ export function sendPoints(data: LogbookTickDatum[]): SendPoint[] {
   return points.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function calendarDays(data: LogbookTickDatum[], now = new Date(), yearOffset = 0) {
+export function calendarDays(data: LogbookTickDatum[], now = new Date()) {
   // Ascent style of every tick per day: the calendar shows the breakdown of the hovered day (issue #506)
   const byDay = new Map<string, string[]>();
   // Route names per day, for the hover tooltip (issue #569)
   const namesByDay = new Map<string, string[]>();
+  let earliest: string | undefined;
   for (const item of data) {
     const day = item.tick.climbedAt?.slice(0, 10);
     if (!day) continue;
+    earliest = earliest && earliest < day ? earliest : day;
     byDay.set(day, [...(byDay.get(day) ?? []), tickStyle(item.tick)]);
     if (item.name) namesByDay.set(day, [...(namesByDay.get(day) ?? []), item.name]);
   }
-  // Year navigation (issue #406): a positive offset moves the window back in whole years
-  const end = new Date(Date.UTC(now.getUTCFullYear() - yearOffset, now.getUTCMonth(), now.getUTCDate()));
-  const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - 364);
-  return Array.from({ length: 365 }, (_, i) => {
+  // All years are shown by default (issue #627): the window spans the earliest log to today,
+  // aligned on whole weeks (Mondays). Without any dated log, only the last year is shown.
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const start = earliest ? new Date(`${earliest}T00:00:00Z`) : new Date(end.getTime() - 364 * 86_400_000);
+  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const total = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+  return Array.from({ length: total }, (_, i) => {
     const date = new Date(start);
     date.setUTCDate(date.getUTCDate() + i);
     const key = date.toISOString().slice(0, 10);
