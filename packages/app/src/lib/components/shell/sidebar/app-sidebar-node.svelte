@@ -458,8 +458,15 @@
         {:else if dropPosition === "after"}
           <span class="pointer-events-none absolute inset-x-1 bottom-0 z-10 h-0.5 bg-primary" aria-hidden="true"></span>
         {/if}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <span
           class={clsx("icon-[lucide--chevron-right] shrink-0 size-4 transition-transform", open && "rotate-90")}
+          onclick={(event) => {
+            // Clicking the arrow folds/unfolds instead of navigating (issue #681)
+            event.preventDefault();
+            event.stopPropagation();
+            toggleSidebarNode(slug);
+          }}
         ></span>
         {#if itemType === "geographic"}
           <span class="icon-[lucide--earth] shrink-0 size-4"></span>
