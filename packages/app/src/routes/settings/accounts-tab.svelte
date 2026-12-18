@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { getUser, isLoggedIn } from "osm-api";
   import { Button } from "#components/ui/button/index.js";
   import { loginOsm, logoutOsm } from "#lib/data/network/osm.svelte.js";
   import { atproto } from "#lib/data/network/atproto.svelte.js";
+  import { fetchBloknoteAuthors } from "#lib/data/network/aggregator.js";
+  import { authorName } from "#lib/data/network/author-names.svelte.js";
   import { locales, type Locale } from "#lib/i18n.svelte.js";
   import AtprotoLogin from "#lib/components/atproto-login.svelte";
   import {
@@ -57,6 +59,31 @@
       }
     }),
   );
+
+  /** DIDs of the user's Bluesky follows that already use Bloknote (issue #596). Undefined while
+   * loading or when a fetch failed: the section stays hidden, like every degraded network feature. */
+  let followsOnBloknote = $state<string[] | undefined>();
+  /** The session the follows were loaded for, so a reconnect reloads them */
+  let followsLoadedForDid = $state<string>();
+
+  $effect(() => {
+    const did = atproto.session?.did;
+    if (!did) return;
+    untrack(() => {
+      if (followsLoadedForDid === did) return;
+      followsLoadedForDid = did;
+      followsOnBloknote = undefined;
+      void loadFollowsOnBloknote(did);
+    });
+  });
+
+  async function loadFollowsOnBloknote(did: string) {
+    const follows = await atproto.fetchFollowDids();
+    if (!follows || atproto.session?.did !== did) return;
+    const authors = await fetchBloknoteAuthors(follows);
+    if (!authors || atproto.session?.did !== did) return;
+    followsOnBloknote = authors;
+  }
 
   onMount(() => {
     osmLoggedIn = isLoggedIn();
@@ -281,6 +308,32 @@
             Request this translation
           </a>
         </p>
+      {/if}
+      {#if followsOnBloknote !== undefined}
+        <div class="mt-3 text-sm">
+          {#if followsOnBloknote.length > 0}
+            <p class="text-muted-foreground">
+              {followsOnBloknote.length}
+              of your Bluesky follows already use Bloknote:
+            </p>
+            <ul class="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
+              {#each followsOnBloknote as did (did)}
+                <li>
+                  <a
+                    class="text-primary hover:underline"
+                    href={`https://bsky.app/profile/${did}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {authorName(did)}
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="text-muted-foreground">None of your Bluesky follows use Bloknote yet.</p>
+          {/if}
+        </div>
       {/if}
     {/if}
     {#if atError}

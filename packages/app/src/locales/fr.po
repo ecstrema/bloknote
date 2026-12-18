@@ -422,20 +422,14 @@ msgstr "Annuler"
 msgid "{0}Bloknote{1}"
 msgstr "{0}Bloknote{1}"
 
-#. 0: slug
-#: src/lib/components/shell/osm-changes.svelte
-msgid "Deleted {0}"
-msgstr "{0} supprimé"
+#~ msgid "Deleted {0}"
+#~ msgstr "{0} supprimé"
 
-#. 0: slug
-#: src/lib/components/shell/osm-changes.svelte
-msgid "Edited {0}"
-msgstr "{0} modifié"
+#~ msgid "Edited {0}"
+#~ msgstr "{0} modifié"
 
-#. 0: appState.osmUser.changes.size
-#: src/lib/components/shell/osm-changes.svelte
-msgid "{0} features modified"
-msgstr "{0} éléments modifiés"
+#~ msgid "{0} features modified"
+#~ msgstr "{0} éléments modifiés"
 
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Could not submit changes"
@@ -5612,4 +5606,13 @@ msgstr ""
 #. 0: symbol; 1: this.lengthText.trim(); 2: settings.imperial ? "ft" \\: "m"
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Length {0} {1} {2}"
+msgstr ""
+
+#. 0: followsOnBloknote.length
+#: src/routes/settings/accounts-tab.svelte
+msgid "{0} of your Bluesky follows already use Bloknote:"
+msgstr ""
+
+#: src/routes/settings/accounts-tab.svelte
+msgid "None of your Bluesky follows use Bloknote yet."
 msgstr ""

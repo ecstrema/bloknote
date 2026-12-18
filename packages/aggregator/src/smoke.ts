@@ -29,9 +29,9 @@ db.run(`INSERT INTO comments (uri, cid, author, osm_type, osm_id, text, created_
 db.run(`INSERT INTO ratings (uri, cid, author, osm_type, osm_id, rating, created_at) VALUES
   ('at://did:plc:carol/org.bloknote.osm.rating/3', 'c3', 'did:plc:carol', 'node', 42, 75, '2026-01-03T00:00:00Z')`);
 
-// --- DID lookup (issue #596)
-console.log("dids:", await json(await app.request(`${base}/dids?dids=did:plc:alice,did:plc:unknown`)));
-console.log("dids invalid:", await json(await app.request(`${base}/dids?dids=nope`)));
+// --- Author lookup (issue #596)
+console.log("authors:", await json(await app.request(`${base}/authors?dids=did:plc:alice,did:plc:unknown`)));
+console.log("authors invalid:", await json(await app.request(`${base}/authors?dids=nope`)));
 
 // --- moderation auth (issue #447)
 console.log("admin no token:", await json(await app.request(`${base}/admin/moderation`)));

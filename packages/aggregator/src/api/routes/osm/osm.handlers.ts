@@ -3,9 +3,9 @@ import type { BasicOsmType } from "@bloknote/common";
 import * as HttpStatusCodes from "../../http-status-codes.ts";
 
 import {
+  OsmAuthorsRoute,
   OsmBookmarksRoute,
   OsmCommentsRoute,
-  OsmDidsRoute,
   OsmRatingsRoute,
   OsmSummaryRoute,
   OsmTicksBatchRoute,
@@ -100,7 +100,7 @@ export const ratings: AppRouteHandler<OsmRatingsRoute> = async (c) => {
 };
 
 /** The subset of the given DIDs that authored at least one Bloknote record (issue #596) */
-export const dids: AppRouteHandler<OsmDidsRoute> = async (c) => {
+export const authors: AppRouteHandler<OsmAuthorsRoute> = async (c) => {
   const { dids } = c.req.valid("query");
 
   const found = authorsRepository.existingAuthors(
@@ -110,5 +110,5 @@ export const dids: AppRouteHandler<OsmDidsRoute> = async (c) => {
       .filter(Boolean),
   );
 
-  return c.json({ dids: found }, HttpStatusCodes.OK);
+  return c.json({ authors: found }, HttpStatusCodes.OK);
 };

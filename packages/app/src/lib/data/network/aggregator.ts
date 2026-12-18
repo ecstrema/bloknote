@@ -158,3 +158,27 @@ export function fetchOsmTicksBatch(subjects: { type: BasicOsmType; id: number }[
   }
   return promise;
 }
+
+/** The endpoint caps a batched author lookup at 500 DIDs (issue #596) */
+const AUTHORS_CHUNK = 500;
+
+/**
+ * The subset of the given DIDs that authored at least one Bloknote record (issue #596), used to
+ * intersect the user's Bluesky follows with the indexed authors. Larger lists are looked up in
+ * chunks of the endpoint's cap. Same semantics as {@linkcode fetchOsmSummary}: resolves undefined
+ * when the aggregator is unreachable (offline, or not deployed yet).
+ */
+export async function fetchBloknoteAuthors(dids: string[]): Promise<string[] | undefined> {
+  const unique = [...new Set(dids)];
+  const found: string[] = [];
+  for (let start = 0; start < unique.length; start += AUTHORS_CHUNK) {
+    const chunk = unique.slice(start, start + AUTHORS_CHUNK);
+    const authors = await fetch(`${AGGREGATOR_URL}/authors?dids=${encodeURIComponent(chunk.join(","))}`)
+      .then((res) => (res.ok ? (res.json() as Promise<{ authors: string[] }>).then((data) => data.authors) : undefined))
+      .catch(() => undefined);
+    if (!authors) return undefined;
+    found.push(...authors);
+  }
+  return found;
+}
+

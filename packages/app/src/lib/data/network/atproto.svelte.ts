@@ -540,6 +540,36 @@ class AtProtoClient {
     }
   }
 
+  /**
+   * The DIDs the connected account follows, through the public Bluesky AppView (issue #596): the
+   * social graph is public data, so no extra OAuth scope is needed. Paginated at 100 per page,
+   * capped at 20 pages (2,000 follows). Resolves undefined when unreachable (offline).
+   */
+  async fetchFollowDids(): Promise<string[] | undefined> {
+    const did = this.session?.did;
+    if (!did) return undefined;
+    const follows: string[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 20; page++) {
+      const query = new URLSearchParams({ actor: did, limit: "100" });
+      if (cursor) query.set("cursor", cursor);
+      try {
+        const res = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.graph.getFollows?${query}`);
+        if (!res.ok) return undefined;
+        const data = (await res.json()) as {
+          follows?: { did: string }[];
+          cursor?: string;
+        };
+        follows.push(...(data.follows ?? []).map((follow) => follow.did));
+        cursor = data.cursor;
+        if (!cursor) break;
+      } catch {
+        return undefined;
+      }
+    }
+    return follows;
+  }
+
   async #fetchHandle(did: string): Promise<string | undefined> {
     try {
       const res = await this.#xrpc(`/xrpc/com.atproto.repo.describeRepo?repo=${encodeURIComponent(did)}`);

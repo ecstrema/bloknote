@@ -14,25 +14,6 @@ import OsmParamsSchema from "../../lib/openapi/schemas/osm-params.ts";
 
 const tags = ["osm"];
 
-/** Query schema of the batched DID lookup (issue #596): `dids=did:plc:...,did:plc:...` */
-const DidsQuerySchema = z.object({
-  dids: z
-    .string()
-    .min(1)
-    .refine(
-      (value) => {
-        const list = value.split(",");
-        return list.length <= 500 && list.every((did) => /^did:[a-z0-9]+:\S+$/i.test(did.trim()));
-      },
-      "Comma-separated Bluesky DIDs, at most 500 of them",
-    )
-    .openapi({
-      param: { name: "dids", in: "query", required: true },
-      description: "Comma-separated Bluesky DIDs to look up",
-      example: "did:plc:aghfb2367fbwf67gfsf,did:plc:b2j7ddkpnbuudwcdmdfuhkyu",
-    }),
-});
-
 export const summary = createRoute({
   method: "get",
   path: "/osm/{osm_type}/{osm_id}",
@@ -206,20 +187,41 @@ export const ratings = createRoute({
   },
 });
 
-export const dids = createRoute({
+/** Query schema of the batched author lookup (issue #596): `dids=did:plc:...,did:plc:...` */
+const AuthorsQuerySchema = z.object({
+  dids: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => {
+        const list = value.split(",");
+        return list.length <= 500 && list.every((did) => /^did:[a-z0-9]+:\S+$/i.test(did.trim()));
+      },
+      "Comma-separated Bluesky DIDs, at most 500 of them",
+    )
+    .openapi({
+      param: { name: "dids", in: "query", required: true },
+      description: "Comma-separated Bluesky DIDs to look up",
+      example: "did:plc:aghfb2367fbwf67gfsf,did:plc:b2j7ddkpnbuudwcdmdfuhkyu",
+    }),
+});
+
+/** The subset of the given DIDs that authored at least one Bloknote record (issue #596), for the
+ * app to intersect the user's Bluesky follows with the indexed authors */
+export const authors = createRoute({
   method: "get",
-  path: "/dids",
+  path: "/authors",
   request: {
-    query: DidsQuerySchema,
+    query: AuthorsQuerySchema,
   },
   tags,
   responses: {
     [HttpStatusCodes.OK]: jsonContent(
-      z.object({ dids: z.array(z.string()) }),
+      z.object({ authors: z.array(z.string()) }),
       "The subset of the given DIDs that authored at least one Bloknote record",
     ),
     [HttpStatusCodes.UNPROCESSABLE_ENTITY]: jsonContent(
-      createErrorSchema(DidsQuerySchema),
+      createErrorSchema(AuthorsQuerySchema),
       "Invalid query parameters",
     ),
   },
@@ -232,4 +234,4 @@ export type OsmTicksBatchRoute = typeof ticksBatch;
 export type OsmTicksQueryRoute = typeof ticksQuery;
 export type OsmRatingsRoute = typeof ratings;
 export type OsmBookmarksRoute = typeof bookmarks;
-export type OsmDidsRoute = typeof dids;
+export type OsmAuthorsRoute = typeof authors;

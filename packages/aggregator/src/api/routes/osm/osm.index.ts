@@ -11,6 +11,6 @@ const router = createRouter()
   .openapi(routes.ticksQuery, handlers.ticksQuery)
   .openapi(routes.bookmarks, handlers.bookmarks)
   .openapi(routes.ratings, handlers.ratings)
-  .openapi(routes.dids, handlers.dids);
+  .openapi(routes.authors, handlers.authors);
 
 export default router;
