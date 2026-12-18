@@ -18,6 +18,10 @@ const EnvSchema = z.object({
   CURSOR_STORE_ID: z.string().default("bloknote-aggregator"),
   JETSTREAM_URL: z.url().default("https://jetstream.us-east.bsky.network"),
   JETSTREAM_API_KEY: z.string().optional(),
+
+  // Moderation (issue #447): bearer token of the admin moderation endpoints. When unset, the
+  // moderation is unconfigured and the endpoints answer 503.
+  ADMIN_TOKEN: z.string().min(1).optional(),
 });
 
 const { data: ENV, error } = EnvSchema.safeParse(Bun.env);

@@ -33,6 +33,8 @@ const getSummaryStatement = db.prepare(`
       SELECT COUNT(*) AS count
       FROM comments
       WHERE osm_type = ? AND osm_id = ?
+        AND uri NOT IN (SELECT uri FROM hidden_comments)
+        AND author NOT IN (SELECT did FROM hidden_authors)
     ),
     tick_stats AS (
       SELECT COUNT(*) AS count

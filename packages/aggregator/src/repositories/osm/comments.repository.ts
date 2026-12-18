@@ -10,6 +10,7 @@ import {
   createOsmStatements,
   getCreatedAt,
 } from "./helpers/create-osm-statements";
+import { db } from "../../database/client";
 import { selectCommentsSchema } from "../../database/schema";
 
 export type StoredComment = SpaceRecordEntry<CommentRecord>;
@@ -19,9 +20,18 @@ const additionalColumns = ["text"] as const;
 
 const {
   upsert: upsertStatement,
-  list: listStatement,
   remove: removeStatement,
 } = createOsmStatements("comments", additionalColumns);
+
+// Moderated comments (issue #447) never come back: individually hidden ones, and everything
+// written by a hidden author
+const listStatement = db.prepare(`
+  SELECT uri, cid, author, text, created_at
+  FROM comments
+  WHERE osm_type = ? AND osm_id = ?
+    AND uri NOT IN (SELECT uri FROM hidden_comments)
+    AND author NOT IN (SELECT did FROM hidden_authors)
+`);
 
 export function upsert(entry: StoredComment & { author: string }): void {
   const { uri, cid, author, value } = entry;
