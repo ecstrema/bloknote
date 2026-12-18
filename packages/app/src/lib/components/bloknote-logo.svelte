@@ -9,11 +9,12 @@
    * and the links holding it carry their own "back to the home page" label. The span must be
    * inline-block: in a plain (non-flex) link, like the top-bar one, an inline span ignores its
    * size classes and the svg's 100% sizes resolve against the whole header (#546).
+   * The file lives in src, not static/: public assets cannot be imported from JavaScript.
    */
-  const loadLogo = import.meta.glob<string>("../../../static/logo.svg", {
+  const loadLogo = import.meta.glob<string>("./logo.svg", {
     query: "?raw",
     import: "default",
-  })["../../../static/logo.svg"];
+  })["./logo.svg"];
 
   let svg = $state<string>();
   if (loadLogo)
