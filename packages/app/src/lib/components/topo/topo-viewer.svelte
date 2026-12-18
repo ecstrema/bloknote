@@ -524,8 +524,10 @@
         {/if}
       </div>
     {:else if image && imageData}
-      <!-- The image stays on the left, and the routes of the area are listed to the right (issue #685) -->
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+      <!-- The image stays on the left, and the routes of the area are listed to the right (issue #685).
+           The row stretches so the list column matches the image column height: the list uses all
+           the space next to the image and only scrolls when it overflows. -->
+      <div class="flex flex-col gap-3 sm:flex-row">
         <div class="flex min-w-0 flex-1 flex-col gap-3">
           <div
             class="relative flex w-full items-center justify-center overflow-hidden rounded-md bg-muted/40"
@@ -638,41 +640,45 @@
         </div>
 
         {#if appState.osmUser.loggedIn && treeRoutes.length > 0}
-          <div
-            class="flex w-full shrink-0 flex-col gap-1.5 border-t pt-2 sm:w-64 sm:border-t-0 sm:border-s sm:ps-3 sm:pt-0"
-          >
-            <p class="text-xs text-muted-foreground">
-              {editingRouteSlug
-                ? `Drawing: ${editingRoute?.name}. Tap on the image to add points, drag points to adjust.`
-                : "Drag a route onto the image to place its start, or tap a route to draw its path:"}
-            </p>
-            <!-- Many routes must not blow the dialog up on mobile: the list scrolls on its own
-                 while the image stays visible (issue #638) -->
-            <div class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto sm:max-h-72" aria-label="Routes of this image">
-            {#each treeRoutes as route (route.slug)}
-              {@const isEditing = editingRouteSlug === route.slug}
-              {@const hasPath = imagePaths.some((p) => p.slug === route.slug && p.points.length > 0)}
-              {@const pathColor =
-                imagePaths.find((path) => path.slug === route.slug)?.color ?? topoPathColor(route.slug)}
-              <Button
-                size="xs"
-                variant={isEditing ? "default" : hasPath ? "secondary" : "outline"}
-                draggable={true}
-                ondragstart={(e) => {
-                  e.dataTransfer?.setData("text/plain", route.slug);
-                }}
-                onclick={() => startEditingRoute(route.slug)}
-                onmouseenter={() => (hoveredRouteSlug = route.slug)}
-                onmouseleave={() => (hoveredRouteSlug = undefined)}
-                style={`border-color: ${pathColor}`}
-                class={hoveredRouteSlug === route.slug ? "ring-2 ring-ring ring-offset-1" : undefined}
+          <!-- On desktop the column has no in-flow content: it stretches to the image height and
+               the absolutely-positioned wrapper fills it, so a long route list scrolls within the
+               image height instead of growing the dialog (issue #638) -->
+          <div class="flex w-full shrink-0 flex-col gap-1.5 border-t pt-2 sm:relative sm:w-64 sm:border-t-0 sm:border-s sm:pt-0">
+            <div class="flex flex-col gap-1.5 sm:absolute sm:inset-0 sm:ps-3">
+              <p class="text-xs text-muted-foreground">
+                {editingRouteSlug
+                  ? `Drawing: ${editingRoute?.name}. Tap on the image to add points, drag points to adjust.`
+                  : "Drag a route onto the image to place its start, or tap a route to draw its path:"}
+              </p>
+              <div
+                class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto sm:max-h-none sm:min-h-0 sm:flex-1"
+                aria-label="Routes of this image"
               >
-                <span>{route.name}</span>
-                {#if route.grade}
-                  <HolyGrade grade={route.grade} class="text-xs font-semibold" />
-                {/if}
-              </Button>
-            {/each}
+                {#each treeRoutes as route (route.slug)}
+                  {@const isEditing = editingRouteSlug === route.slug}
+                  {@const hasPath = imagePaths.some((p) => p.slug === route.slug && p.points.length > 0)}
+                  {@const pathColor =
+                    imagePaths.find((path) => path.slug === route.slug)?.color ?? topoPathColor(route.slug)}
+                  <Button
+                    size="xs"
+                    variant={isEditing ? "default" : hasPath ? "secondary" : "outline"}
+                    draggable={true}
+                    ondragstart={(e) => {
+                      e.dataTransfer?.setData("text/plain", route.slug);
+                    }}
+                    onclick={() => startEditingRoute(route.slug)}
+                    onmouseenter={() => (hoveredRouteSlug = route.slug)}
+                    onmouseleave={() => (hoveredRouteSlug = undefined)}
+                    style={`border-color: ${pathColor}`}
+                    class={hoveredRouteSlug === route.slug ? "ring-2 ring-ring ring-offset-1" : undefined}
+                  >
+                    <span>{route.name}</span>
+                    {#if route.grade}
+                      <HolyGrade grade={route.grade} class="text-xs font-semibold" />
+                    {/if}
+                  </Button>
+                {/each}
+              </div>
             </div>
           </div>
         {/if}
