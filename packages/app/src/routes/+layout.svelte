@@ -57,6 +57,10 @@
   const DATA_REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
   /** Set right before reloading for an app update, consumed after the reload to confirm it (issue #370) */
   const APP_UPDATED_KEY = "bloknote:app-updated";
+  /** The data update version the user dismissed, with the dismissal time (issue #658) */
+  const DATA_UPDATE_DISMISSED_KEY = "bloknote:data-update-dismissed";
+  /** How long a dismissed data update stays quiet, even across reloads (issue #658) */
+  const DATA_UPDATE_DISMISS_DURATION = 24 * 60 * 60 * 1000;
 
   type DataUpdate = { version: string; date?: string; bytes?: number };
 
@@ -93,7 +97,31 @@
     // Already announced this version: reassigning would re-fire the announcement toast on
     // every check while the dataset is not updated (issue #383)
     if (dataUpdate?.version === update.version) return;
+    // A version the user dismissed stays quiet for a day, across reloads (issue #658)
+    if (recentlyDismissedDataUpdate(update.version)) return;
     dataUpdate = update;
+  }
+
+  /** Whether this data version was dismissed less than a day ago (issue #658) */
+  function recentlyDismissedDataUpdate(version: string): boolean {
+    try {
+      const raw = localStorage.getItem(DATA_UPDATE_DISMISSED_KEY);
+      if (!raw) return false;
+      const dismissed = JSON.parse(raw) as { version?: string; at?: number };
+      return dismissed.version === version && typeof dismissed.at === "number" && Date.now() - dismissed.at < DATA_UPDATE_DISMISS_DURATION;
+    } catch {
+      return false;
+    }
+  }
+
+  function dismissDataUpdate(version: string | undefined): void {
+    dismissedVersion = version;
+    if (version === undefined) return;
+    try {
+      localStorage.setItem(DATA_UPDATE_DISMISSED_KEY, JSON.stringify({ version, at: Date.now() }));
+    } catch {
+      // Storage full or unavailable: the dismissal only lasts the session
+    }
   }
 
   function updateData(): void {
@@ -143,7 +171,7 @@
         timeout: 0,
         actions: [
           { label: "Update", onclick: () => updateData() },
-          { label: "Dismiss", variant: "outline", onclick: () => (dismissedVersion = dataUpdate?.version) },
+          { label: "Dismiss", variant: "outline", onclick: () => dismissDataUpdate(dataUpdate?.version) },
         ],
       });
     }

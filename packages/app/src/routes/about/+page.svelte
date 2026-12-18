@@ -183,14 +183,15 @@
 
   const segments = $derived.by(() => {
     if (!usage) return [];
+    // The free space is not part of the stacked chart (issue #656): the browser usually has
+    // gigabytes available, which flattened the used categories into an unreadable sliver. It is
+    // still reported in the legend below.
     const list = [
       { key: "app", label: "Bloknote app", bytes: usage.app, color: "var(--primary)" },
       // The map tiles grow with the navigation: shown apart from the app itself (issue #603)
       { key: "tiles", label: "Map tiles", bytes: usage.tiles, color: "#3b82f6" },
       { key: "data", label: "Bloknote data", bytes: usage.data, color: "#22c55e" },
       { key: "images", label: "Images", bytes: usage.images, color: "#f59e0b" },
-      // @wc-context: Storage space still available on the device
-      { key: "rest", label: "Free space", bytes: usage.rest, color: "var(--muted)" },
     ];
     let start = 0;
     return list
@@ -202,6 +203,7 @@
       // Empty categories only say "0 B": they say nothing about what is stored, so hide them
       .filter((segment) => segment.bytes > 0);
   });
+  const usedBytes = $derived(usage ? usage.app + usage.tiles + usage.data + usage.images : 0);
   let width = $state(0);
 
   let query = $state("");
@@ -424,7 +426,7 @@
               data={segments}
               x="bytes"
               y="row"
-              xDomain={[0, Math.max(1, usage.app + usage.tiles + usage.data + usage.images + usage.rest)]}
+              xDomain={[0, Math.max(1, usedBytes)]}
               yDomain={["all"]}
               xScale={scaleLinear()}
               yScale={scaleBand()}
@@ -458,6 +460,14 @@
               {segment.label}
             </span>
           {/each}
+          {#if usage.rest > 0}
+            <!-- @wc-context: Storage space still available on the device -->
+            <span class="inline-flex items-center gap-1.5">
+              <span class="size-2.5 rounded-xs bg-muted" aria-hidden="true"></span>
+              <span class="font-medium text-foreground">{formatBytes(usage.rest)}</span>
+              Free space
+            </span>
+          {/if}
         </div>
       </div>
       {/if}

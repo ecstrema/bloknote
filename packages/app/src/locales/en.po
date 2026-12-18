@@ -5101,10 +5101,9 @@ msgctxt "The number of rope pitches of a multi-pitch route"
 msgid "Pitches"
 msgstr "Pitches"
 
-#: src/routes/about/+page.svelte
-msgctxt "Storage space still available on the device"
-msgid "Free space"
-msgstr "Free space"
+#~ msgctxt "Storage space still available on the device"
+#~ msgid "Free space"
+#~ msgstr "Free space"
 
 #. 0: charge
 #: src/routes/world/[...slug]/gym-page.svelte
@@ -5550,3 +5549,8 @@ msgstr "Make list public"
 #: src/routes/about/+page.svelte
 msgid "Install the app"
 msgstr "Install the app"
+
+#: src/routes/about/+page.svelte
+msgctxt "Storage space still available on the device"
+msgid "<0/> <1/> Free space"
+msgstr "<0/> <1/> Free space"

@@ -212,7 +212,12 @@
         // Not a link: navigate explicitly, or fold the current folder (issue #81)
         event.preventDefault();
         if (isCurrentPage) toggleSidebarNode(slug);
-        else void goto(link, { state: page.state });
+        else {
+          // A leaf-looking item leads to a page: the tree has nothing more to show under it,
+          // so the mobile sidebar closes like it does for routes (issue #655)
+          if (sidebar.isMobile && Object.keys(item.children ?? {}).length === 0) sidebar.setOpenMobile(false);
+          void goto(link, { state: page.state });
+        }
       }
       return;
     }
@@ -241,7 +246,12 @@
         // Clicking the current folder folds it; clicking another one navigates, and the
         // navigation opens the folder through the shared open set (issue #529)
         if (isCurrentPage) toggleSidebarNode(slug);
-        else void goto(link, { state: page.state });
+        else {
+          // An item without children is a dead end in the tree: the mobile sidebar closes
+          // like it does for routes and gyms (issue #655)
+          if (sidebar.isMobile && Object.keys(item.children ?? {}).length === 0) sidebar.setOpenMobile(false);
+          void goto(link, { state: page.state });
+        }
       }
     }
   }
