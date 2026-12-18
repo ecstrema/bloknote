@@ -5,7 +5,7 @@ const STORAGE_KEY = "bloknote:low-data";
 const MAP_PROVIDERS_STORAGE_KEY = "bloknote:map-providers";
 const UNITS_STORAGE_KEY = "bloknote:units";
 
-export type Units = "metric" | "imperial";
+type Units = "metric" | "imperial";
 
 /** Imperial is opt-in: absence of the stored preference means metric (issue #609) */
 function initialUnits(): Units {

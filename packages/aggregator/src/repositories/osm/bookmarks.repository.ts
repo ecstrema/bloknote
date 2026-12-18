@@ -13,7 +13,7 @@ import {
 import { selectBookmarksSchema } from "../../database/schema";
 
 export type StoredBookmark = SpaceRecordEntry<BookmarkRecord>;
-export type Bookmark = z.infer<typeof selectBookmarksSchema>;
+type Bookmark = z.infer<typeof selectBookmarksSchema>;
 
 const {
   upsert: upsertStatement,

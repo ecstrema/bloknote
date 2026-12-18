@@ -25,7 +25,7 @@ import { getGrade, scaleIdToTag } from "@bloknote/osm-climbing";
 import { OsmUser } from "./network/osm.svelte";
 import type { Coordinates, DataJSON } from "@bloknote/common";
 import type { Key, OsmFeature, OsmRelation } from "osm-api";
-import { getStaticIdentifier, type BasicOsmType } from "@bloknote/common";
+import { getStaticIdentifier, sameRelationMember, type BasicOsmType } from "@bloknote/common";
 import { featureToType } from "./parse/data.js";
 import type { RelationMemberRef } from "./parse/diagnostics.js";
 import {
@@ -661,10 +661,6 @@ export class AppState {
 
     this.undoStack.do(new UndoableFeatureSet(this.osmUser, node as DataTree<OsmFeature>, targetSlug, undefined));
   }
-}
-
-function sameRelationMember(a: OsmRelation["members"][number], b: OsmRelation["members"][number]): boolean {
-  return a.type === b.type && a.ref === b.ref && a.role === b.role;
 }
 
 export function commonParentSlug(slugs: string[]): string | undefined {

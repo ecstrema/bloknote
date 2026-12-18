@@ -3,6 +3,7 @@
   import { errorMessage } from "#lib/helpers/errors.js";
   import { onMount } from "svelte";
   import { ascentFromStyle, type TickStyle } from "@bloknote/common";
+import AscentStyleOptions from "#components/ascent-style-options.svelte";
   import type { OsmFeature } from "osm-api";
   import { Button } from "#components/ui/button/index.js";
   import { Input } from "#components/ui/input/index.js";
@@ -225,18 +226,7 @@
             >
               <!-- Empty value shows the "No style / not known" placeholder instead of an empty dropdown (issue #293, #482) -->
               <option value="">No style / not known</option>
-              <!-- @wc-context: Ascent style group: a successful climb (a send) -->
-              <optgroup label="Send">
-                <option value="redpoint">Redpoint</option>
-                <option value="onsight">Onsight</option>
-                <option value="flash">Flash</option>
-                <option value="pinkpoint">Pinkpoint</option>
-              </optgroup>
-              <!-- @wc-context: Ascent style group: an attempt that may not have reached the top -->
-              <optgroup label="Attempt">
-                <option value="hangdog">Hangdog</option>
-                <option value="bailed">Bailed</option>
-              </optgroup>
+              <AscentStyleOptions />
             </Select>
 
             <Button

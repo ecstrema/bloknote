@@ -14,7 +14,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * POSTs the query with `https` rather than `fetch`: `fetch` gives up when the response headers
  * take more than 5 minutes, and Overpass sends them only when the query is done.
  */
-export function postOverpass(
+function postOverpass(
   query: string,
   {
     validateResponse,

@@ -63,7 +63,7 @@ export function editAgeHistogram(features: OsmFeature[], now: number = Date.now(
   return counts.map(({ key, label, count }) => ({ key, label, count }));
 }
 
-export interface ItemTagChange {
+interface ItemTagChange {
   key: string;
   /** Previous value, `undefined` when the tag was added */
   from: string | undefined;

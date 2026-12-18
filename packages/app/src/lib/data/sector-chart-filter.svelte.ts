@@ -7,7 +7,7 @@ import { searchState } from "#lib/components/shell/sidebar/search-state.svelte.j
 import { localDb } from "./db/local-db.svelte.js";
 import type { SearchFilters } from "./db/types.js";
 
-export interface SectorChartSelection {
+interface SectorChartSelection {
   slug: string;
   gradeType?: StatGradeType;
   scale: ScaleId;

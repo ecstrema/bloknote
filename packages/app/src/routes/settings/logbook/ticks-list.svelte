@@ -16,6 +16,7 @@
   import { getParentSlug } from "#lib/helpers/slug.js";
   import type { Grade } from "#lib/types.js";
   import { ascentFromStyle, type TickStyle } from "@bloknote/common";
+  import AscentStyleOptions from "#components/ascent-style-options.svelte";
   import { getFeature, getFeatureHistory, type Key, type OsmFeature, type Tags } from "osm-api";
   import { online } from "svelte/reactivity/window";
   import TickOsmDialog from "#lib/components/tick-osm-dialog.svelte";
@@ -905,18 +906,7 @@
             onchange={(e) => setStyle(tick, (e.target as HTMLSelectElement).value as TickStyle | "")}
           >
             <option value="">No style</option>
-            <!-- @wc-context: Ascent style group: a successful climb (a send) -->
-            <optgroup label="Send">
-              <option value="redpoint">Redpoint</option>
-              <option value="onsight">Onsight</option>
-              <option value="flash">Flash</option>
-              <option value="pinkpoint">Pinkpoint</option>
-            </optgroup>
-            <!-- @wc-context: Ascent style group: an attempt that may not have reached the top -->
-            <optgroup label="Attempt">
-              <option value="hangdog">Hangdog</option>
-              <option value="bailed">Bailed</option>
-            </optgroup>
+            <AscentStyleOptions />
           </Select>
           <span class="relative inline-flex items-center">
             <Input

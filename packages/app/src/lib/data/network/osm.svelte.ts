@@ -1,11 +1,20 @@
-import type { Key, OsmFeature, OsmChange, UploadPhase, UploadResult, OsmFeatureType, OsmRelation, OsmWay } from "osm-api";
+import type {
+  Key,
+  OsmFeature,
+  OsmChange,
+  UploadPhase,
+  UploadResult,
+  OsmFeatureType,
+  OsmRelation,
+  OsmWay,
+} from "osm-api";
 
 // For Map.prototype.getOrInsert on runtimes that don't implement it yet
 import "@bloknote/common/polyfills";
 
 import { isLoggedIn, login, logout, uploadChangeset, getFeature as getFeatureOsm } from "osm-api";
 
-import { getStaticIdentifier, type OsmIdentifier } from "@bloknote/common";
+import { getStaticIdentifier, sameRelationMember, type OsmIdentifier } from "@bloknote/common";
 import { asset } from "$app/paths";
 import { online } from "svelte/reactivity/window";
 import type { DataTree } from "#lib/types.js";
@@ -58,7 +67,7 @@ export function logoutOsm() {
   if (browser) logout();
 }
 
-export type Diff<T> = { initial: T; final: T };
+type Diff<T> = { initial: T; final: T };
 
 /**
  * Orders created elements so that placeholder references are defined before the elements
@@ -140,6 +149,12 @@ export function remapTemporaryRefs(feature: OsmFeature, remaps: ReadonlyMap<stri
     return changed;
   }
   return false;
+}
+
+/** Tag keys whose value differs between the two versions of a feature */
+function changedTagKeys(initial: OsmFeature, final: OsmFeature): Key[] {
+  const keys = new Set([...Object.keys(initial.tags || {}), ...Object.keys(final.tags || {})]) as Set<Key>;
+  return [...keys].filter((key) => initial.tags?.[key] !== final.tags?.[key]);
 }
 
 export type FeatureDiff =
@@ -350,16 +365,9 @@ export class OsmUser {
     // @ts-expect-error This is only valid for nodes, but will work for all types
     if (initial.lon !== final.lon) res.set("lon", { initial: initial.lon, final: final.lon });
 
-    const combinedTags = new Set(Object.keys(initial.tags || {}) as Key[]).union(
-      new Set(Object.keys(final.tags || {}) as Key[]),
-    );
-    for (const key of combinedTags) {
-      const initialVal = initial.tags?.[key];
-      const finalVal = final.tags?.[key];
-      if (finalVal !== initialVal) {
-        const tags = res.getOrInsert("tags", {});
-        tags![key] = { initial: initialVal, final: finalVal };
-      }
+    for (const key of changedTagKeys(initial, final)) {
+      const tags = res.getOrInsert("tags", {});
+      tags![key] = { initial: initial.tags?.[key], final: final.tags?.[key] };
     }
 
     return res;
@@ -549,19 +557,13 @@ export class OsmUser {
     // @ts-expect-error This is only valid for nodes, but will work for all types
     if (initial.lon !== final.lon) initial.lon = final.lon;
 
-    const combinedTags = new Set(Object.keys(initial.tags || {}) as Key[]).union(
-      new Set(Object.keys(final.tags || {}) as Key[]),
-    );
-    for (const key of combinedTags) {
-      const initialVal = initial.tags?.[key];
+    for (const key of changedTagKeys(initial, final)) {
+      initial.tags ??= {};
       const finalVal = final.tags?.[key];
-      if (finalVal !== initialVal) {
-        initial.tags ??= {};
-        if (finalVal === undefined) {
-          delete initial.tags[key];
-        } else {
-          initial.tags[key] = finalVal;
-        }
+      if (finalVal === undefined) {
+        delete initial.tags[key];
+      } else {
+        initial.tags[key] = finalVal;
       }
     }
   }
@@ -738,8 +740,4 @@ function sameRelationMembers(a: OsmRelation["members"], b: OsmRelation["members"
 
 function sameWayNodes(a: number[], b: number[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index]);
-}
-
-function sameRelationMember(a: OsmRelation["members"][number], b: OsmRelation["members"][number]): boolean {
-  return a.type === b.type && a.ref === b.ref && a.role === b.role;
 }

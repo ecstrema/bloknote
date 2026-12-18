@@ -51,7 +51,7 @@ const ROMAN_VALUES: [string, number][] = [
   ["I", 1],
 ];
 
-export function arabicToRoman(n: number): string {
+function arabicToRoman(n: number): string {
   if (!Number.isInteger(n) || n <= 0 || n > 899) {
     throw new Error(`arabicToRoman: ${n} is out of range`);
   }

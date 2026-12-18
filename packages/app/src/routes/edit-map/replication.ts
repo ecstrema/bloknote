@@ -12,7 +12,7 @@ import type { OverpassRequest } from "@bloknote/common";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Runs `fn` over `items` with at most `limit` concurrent invocations. */
-export async function runPool<T>(items: T[], limit: number, fn: (item: T) => Promise<unknown>): Promise<void> {
+async function runPool<T>(items: T[], limit: number, fn: (item: T) => Promise<unknown>): Promise<void> {
   let index = 0;
   await Promise.all(
     Array.from({ length: Math.min(limit, items.length) }, async () => {
@@ -29,7 +29,7 @@ export async function runPool<T>(items: T[], limit: number, fn: (item: T) => Pro
 // ---------------------------------------------------------------------------------------------
 
 /** Error that retrying cannot fix: the cache is missing, invalid, or beyond the replication window */
-export class PermanentDiffError extends Error {}
+class PermanentDiffError extends Error {}
 
 type DiffLevel = "hour" | "day";
 
@@ -73,7 +73,10 @@ function fetchState(level: DiffLevel, seq: number | "latest"): Promise<DiffState
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${url}`);
       const text = await response.text();
       const sequence = Number(text.match(/^seq(?:uenceNumber)?=(\d+)/m)?.[1]);
-      const iso = text.match(/^timestamp=(.+)/m)?.[1]?.replace(/\\/g, "").trim();
+      const iso = text
+        .match(/^timestamp=(.+)/m)?.[1]
+        ?.replace(/\\/g, "")
+        .trim();
       const timestamp = iso ? Date.parse(iso) : NaN;
       if (!Number.isFinite(sequence) || !Number.isFinite(timestamp)) {
         throw new Error(`unrecognized replication state: ${url}`);
@@ -88,7 +91,7 @@ function fetchState(level: DiffLevel, seq: number | "latest"): Promise<DiffState
   return state;
 }
 
-export interface DiffWindow {
+interface DiffWindow {
   level: DiffLevel;
   /** First sequence to apply, and how many there are */
   first: number;
@@ -102,13 +105,15 @@ export interface DiffWindow {
  * caches, daily beyond that), the first sequence to apply, and how many there are. Throws a
  * PermanentDiffError when the snapshot is too old for incremental updating.
  */
-export async function diffWindow(fromMs: number): Promise<DiffWindow> {
+async function diffWindow(fromMs: number): Promise<DiffWindow> {
   const level: DiffLevel = (Date.now() - fromMs) / 3.6e6 <= HOUR_DIFF_WINDOW_HOURS ? "hour" : "day";
   const interval = level === "hour" ? 3.6e6 : 86.4e6;
   const latest = await fetchState(level, "latest");
   const ageDays = (latest.timestamp - fromMs) / 86.4e6;
   if (ageDays > MAX_DIFF_AGE_DAYS) {
-    throw new PermanentDiffError(`snapshot is ${Math.round(ageDays)} days old, beyond the ${MAX_DIFF_AGE_DAYS}-day replication window`);
+    throw new PermanentDiffError(
+      `snapshot is ${Math.round(ageDays)} days old, beyond the ${MAX_DIFF_AGE_DAYS}-day replication window`,
+    );
   }
   if (latest.timestamp <= fromMs) return { level, first: latest.seq, count: 0, timestamp: latest.iso };
   // Walk from an estimate to the first diff whose period ends after the snapshot
@@ -165,7 +170,9 @@ function diffChanges(
           };
         } catch (e) {
           if (attempt >= 2) throw e;
-          console.warn(`Failed to download the ${level} OSM diff ${seq} (${e instanceof Error ? e.message : e}), retrying`);
+          console.warn(
+            `Failed to download the ${level} OSM diff ${seq} (${e instanceof Error ? e.message : e}), retrying`,
+          );
           await sleep(15_000);
         }
       }
@@ -178,7 +185,7 @@ function diffChanges(
   return changes;
 }
 
-export interface DiffUpdateOptions {
+interface DiffUpdateOptions {
   /** Matches the tags of the elements the cache holds (its Overpass query selectors, as a predicate) */
   selector: (tags: Record<string, string>) => boolean;
   /** Stable name of the selector, so caches using the same one share the downloaded diffs */
@@ -199,7 +206,7 @@ const REFETCH_IDS_PER_QUERY = 2500;
  * there, and the whole update is atomic: nothing is written unless every diff was applied.
  * Throws a PermanentDiffError when the cache is missing, invalid, or too old to update.
  */
-export async function updateCacheWithDiffs(cachePath: string, options: DiffUpdateOptions): Promise<void> {
+async function updateCacheWithDiffs(cachePath: string, options: DiffUpdateOptions): Promise<void> {
   if (!existsSync(cachePath)) throw new PermanentDiffError(`no cache at ${cachePath}`);
   let cache: OverpassRequest;
   try {
@@ -220,12 +227,18 @@ export async function updateCacheWithDiffs(cachePath: string, options: DiffUpdat
   console.log(`${options.subject}: applying ${window.count} ${window.level} OSM diffs (${from} → ${window.timestamp})`);
 
   const sequences = Array.from({ length: window.count }, (_, i) => window.first + i);
-  await runPool(sequences, DIFF_DOWNLOADS_IN_PARALLEL, (seq) => diffChanges(window.level, seq, options.filterKey, options.selector));
+  await runPool(sequences, DIFF_DOWNLOADS_IN_PARALLEL, (seq) =>
+    diffChanges(window.level, seq, options.filterKey, options.selector),
+  );
 
   const byId = new Map(cache.elements.map((el) => [`${el.type}/${el.id}`, el]));
   const refetch = new Map<string, OscElement>();
   for (const seq of sequences) {
-    for (const [key, changed] of applyOsc(byId, await diffChanges(window.level, seq, options.filterKey, options.selector), options.selector)) {
+    for (const [key, changed] of applyOsc(
+      byId,
+      await diffChanges(window.level, seq, options.filterKey, options.selector),
+      options.selector,
+    )) {
       refetch.set(key, changed);
     }
   }
@@ -276,7 +289,7 @@ export async function updateCacheWithDiffs(cachePath: string, options: DiffUpdat
  * incremental update keeps failing. When even the full download fails but a cache exists, it is
  * kept as is: a stale dataset is better than a failed build.
  */
-export async function ensureFreshOverpassData(
+async function ensureFreshOverpassData(
   cachePath: string,
   bootstrapQuery: string,
   options: DiffUpdateOptions & { force?: boolean; overpassCh?: boolean },

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button } from "#components/ui/button/index.js";
+  import { INLINE_INPUT_CLASS } from "#lib/utils.js";
 
   import { LARGE_BOUNDARY_BYTES } from "@bloknote/reverse-geocoding-data/shared";
 
@@ -591,9 +592,6 @@
     if (!confirm(`Remove ${info.path} and its ${info.children} children?`)) return;
     store.removeNode(node);
   }
-
-  const inputClass =
-    "w-full rounded-md border border-input bg-background px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-ring/50";
 </script>
 
 <div class="flex flex-col gap-4 p-3 text-sm">
@@ -610,7 +608,7 @@
         >
           <!-- svelte-ignore a11y_autofocus -->
           <input
-            class="{inputClass} min-w-0"
+            class="{INLINE_INPUT_CLASS} min-w-0"
             bind:value={newName}
             autofocus
             onkeydown={(e) => e.key === "Escape" && (e.stopPropagation(), (renaming = false))}
@@ -848,13 +846,13 @@
   <section class="flex flex-col gap-2">
     <h3 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Overpass query</h3>
     <textarea
-      class="{inputClass} h-28 font-mono text-xs"
+      class="{INLINE_INPUT_CLASS} h-28 font-mono text-xs"
       bind:value={queryDraft}
       placeholder={'[out:json][timeout:60];\nrelation["boundary"="administrative"]["ISO3166-2"="CA-QC"];\nout geom;'}
     ></textarea>
     <div class="flex flex-wrap items-center gap-1.5 text-xs">
       <input
-        class="{inputClass} w-24"
+        class="{INLINE_INPUT_CLASS} w-24"
         placeholder="FR, CA-QC"
         bind:value={isoCode}
         title="ISO3166-1 or ISO3166-2 code"
@@ -877,7 +875,7 @@
       </Button>
       <label class="flex items-center gap-1">
         admin_level
-        <input class="{inputClass} w-14" type="number" min="2" max="11" bind:value={adminLevel} />
+        <input class="{INLINE_INPUT_CLASS} w-14" type="number" min="2" max="11" bind:value={adminLevel} />
       </label>
       <a
         class="text-muted-foreground underline"
@@ -1009,7 +1007,7 @@
           {:else}
             <p class="text-muted-foreground">The part in red becomes a new region, next to this one.</p>
             <div class="flex items-center gap-1.5">
-              <input class={inputClass} placeholder="Name of the new region" bind:value={splitName} />
+              <input class={INLINE_INPUT_CLASS} placeholder="Name of the new region" bind:value={splitName} />
               <code class="shrink-0 text-muted-foreground">{splitSlug || "slug"}</code>
             </div>
             <div class="flex items-center gap-2">
@@ -1141,7 +1139,7 @@
               <div class="flex items-center gap-1.5">
                 <input
                   id="new-region-name"
-                  class="{inputClass} flex-1"
+                  class="{INLINE_INPUT_CLASS} flex-1"
                   placeholder="e.g. Kootenays"
                   bind:value={newRegionName}
                 />
@@ -1160,7 +1158,7 @@
           {:else}
             <div class="flex flex-col gap-1.5">
               <label for="merge-target-region" class="font-medium text-muted-foreground">Region to keep</label>
-              <select id="merge-target-region" class={inputClass} bind:value={mergeTargetId}>
+              <select id="merge-target-region" class={INLINE_INPUT_CLASS} bind:value={mergeTargetId}>
                 {#each selectedList as opt (opt.id)}
                   <option value={opt.id}>{nodeName(opt)} ({opt.slug})</option>
                 {/each}
@@ -1197,7 +1195,7 @@
         </label>
         <label class="flex items-center gap-2 text-xs">
           Apply to
-          <select class="{inputClass} w-auto py-0.5 text-xs" bind:value={scope}>
+          <select class="{INLINE_INPUT_CLASS} w-auto py-0.5 text-xs" bind:value={scope}>
             <option value="node">this region</option>
             <option value="siblings">this region and its siblings</option>
             <option value="children" disabled={!info.children}>every region inside this one</option>
@@ -1227,11 +1225,11 @@
   <section class="flex flex-col gap-2">
     <h3 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Add a child region</h3>
     <div class="flex items-center gap-1.5">
-      <input class={inputClass} placeholder="Name" bind:value={childName} />
+      <input class={INLINE_INPUT_CLASS} placeholder="Name" bind:value={childName} />
       <code class="shrink-0 text-xs text-muted-foreground">{childSlug || "slug"}</code>
     </div>
     <div class="flex items-center gap-1.5 text-xs">
-      <select class="{inputClass} flex-1 py-0.5 text-xs" bind:value={childGeometry}>
+      <select class="{INLINE_INPUT_CLASS} flex-1 py-0.5 text-xs" bind:value={childGeometry}>
         <option value="view">Rectangle of the current view</option>
         <option value="move" disabled={!node.boundary}>The boundary of this region</option>
         <option value="none">No boundary (run a query later)</option>

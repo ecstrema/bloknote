@@ -21,6 +21,7 @@
   import { collectRegionParentOptions, type ParentOption } from "#lib/data/region-locator.svelte.js";
   import { getParentSlug } from "#lib/helpers/slug.js";
   import { ascentFromStyle, type TickStyle } from "@bloknote/common";
+  import AscentStyleOptions from "#components/ascent-style-options.svelte";
   import { type ScaleId } from "@bloknote/holy-grade";
   import type { OsmFeature } from "osm-api";
   import type { SidebarSelection } from "./selection.svelte.js";
@@ -353,18 +354,7 @@
           <Dialog.Description>Log {selection.size} selected items.</Dialog.Description>
         </Dialog.Header>
         <Select aria-label="Ascent style" bind:value={tickStyle}>
-          <!-- @wc-context: Ascent style group: a successful climb (a send) -->
-          <optgroup label="Send">
-            <option value="redpoint">Redpoint</option>
-            <option value="onsight">Onsight</option>
-            <option value="flash">Flash</option>
-            <option value="pinkpoint">Pinkpoint</option>
-          </optgroup>
-          <!-- @wc-context: Ascent style group: an attempt that may not have reached the top -->
-          <optgroup label="Attempt">
-            <option value="hangdog">Hangdog</option>
-            <option value="bailed">Bailed</option>
-          </optgroup>
+          <AscentStyleOptions />
         </Select>
         <Input bind:value={tickComment} placeholder="Comment (optional)" />
         {@render footer("Add logs")}

@@ -1,7 +1,7 @@
 import type { TickRecord } from "@bloknote/common";
 import type { Grade } from "#lib/types.js";
 
-export type LogbookFilterKind =
+type LogbookFilterKind =
   | "grade"
   | "bin"
   | "period"
@@ -56,7 +56,7 @@ const kinds = new Set<LogbookFilterKind>([
   "unmatched",
 ]);
 
-export function gradeKey(grade: Grade): string {
+function gradeKey(grade: Grade): string {
   return `${grade.scale}:${grade.v}`;
 }
 

@@ -39,13 +39,7 @@
 
   onMount(() => searchState.restoreFromUrl(new URLSearchParams(page.url.search)));
 
-  $effect(() => {
-    if (!searchState.restored) return;
-    const url = new URL(window.location.href);
-    // A no-op write skips the goto: a replaceState during hydration is rejected by Firefox
-    if (!searchState.writeToUrl(url)) return;
-    void goto(url, { state: history.state, replace: true, shallow: true });
-  });
+  $effect(() => searchState.syncUrl());
 
   $effect(() => {
     const active = searchState.active;

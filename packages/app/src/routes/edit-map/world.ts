@@ -1,12 +1,10 @@
 import { existsSync, statSync } from "fs";
 import { readFile } from "fs/promises";
 
-import { postOverpass } from "./download.ts";
 import { downloadClimbingData } from "./replication.ts";
 import { parseWorldClimbingPoints, type WorldClimbingPoints } from "./world-points.ts";
 
 export * from "./world-points.ts";
-export { postOverpass };
 
 /**
  * State shared by every instance of this module: Vite reloads it on each change during

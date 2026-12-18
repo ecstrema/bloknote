@@ -101,7 +101,7 @@ export interface CoastInfo {
 }
 
 /** Above this many vertices per km, a coast is more precise than needed: nothing is in the sea */
-export const PRECISE_COAST_DENSITY = 1 / 10;
+const PRECISE_COAST_DENSITY = 1 / 10;
 /** Shorter coasts are not reported */
 const MIN_COAST_KM = 10;
 
@@ -158,7 +158,7 @@ export function hasFile(node: EditorNode) {
   return node.children.length === 0 && !!node.boundary?.features.length;
 }
 
-export function isAncestor(ancestor: EditorNode, node: EditorNode | undefined): boolean {
+function isAncestor(ancestor: EditorNode, node: EditorNode | undefined): boolean {
   for (let n = node?.parent; n; n = n.parent) if (n === ancestor) return true;
   return false;
 }
@@ -788,22 +788,29 @@ export class EditorStore {
   }
 
   /**
+   * The `nodes` that have a boundary, the neighbouring nodes around them, and the shared-vertex
+   * index across all of these boundaries. Shared by the simplification operations.
+   */
+  #neighbourhood(nodes: EditorNode[]) {
+    const group = new Set(nodes.filter((n) => n.boundary));
+    const area = [...group].reduce((b, n) => mergeBBox(b, n.ownBBox), emptyBBox());
+    const neighbours = new Set<EditorNode>();
+    for (const node of group) {
+      for (const n of this.neighbours(node, area)) if (!group.has(n)) neighbours.add(n);
+    }
+    const index = sharedVertexIndex(
+      [...group, ...neighbours].map((n) => ({ id: String(n.id), boundary: n.boundary! })),
+    );
+    return { group, neighbours, index };
+  }
+
+  /**
    * Simplifies the boundaries of `nodes`. Shared borders between them stay shared. When
    * `lockNeighbours` is set, the vertices shared with boundaries outside of `nodes` are kept,
    * so that no gap appears with them.
    */
   simplified(nodes: EditorNode[], tolerance: number, lockNeighbours: boolean) {
-    const withBoundary = nodes.filter((n) => n.boundary);
-    const area = withBoundary.reduce((b, n) => mergeBBox(b, n.ownBBox), emptyBBox());
-    const group = new Set(withBoundary);
-    const neighbours = new Set<EditorNode>();
-    for (const node of withBoundary) {
-      for (const n of this.neighbours(node, area)) if (!group.has(n)) neighbours.add(n);
-    }
-
-    const index = sharedVertexIndex(
-      [...group, ...neighbours].map((n) => ({ id: String(n.id), boundary: n.boundary! })),
-    );
+    const { group, index } = this.#neighbourhood(nodes);
     const groupIds = new Set([...group].map((n) => String(n.id)));
     const sharers = (p: Position) => [...(index.get(positionKey(p)) ?? [])].sort().join(",");
     const locked = (p: Position) => {
@@ -812,7 +819,7 @@ export class EditorStore {
       return false;
     };
 
-    return withBoundary.map((node) => ({
+    return [...group].map((node) => ({
       node,
       boundary: simplifyBoundary(node.boundary!, { tolerance, sharers, locked }),
     }));
@@ -833,20 +840,10 @@ export class EditorStore {
    * neighbouring regions 100% intact and not overlapping any neighbour.
    */
   simplifiedCoasts(nodes: EditorNode[], options: { tolerance?: number; offsetDegrees?: number } = {}) {
-    const withBoundary = nodes.filter((n) => n.boundary);
-    const area = withBoundary.reduce((b, n) => mergeBBox(b, n.ownBBox), emptyBBox());
-    const group = new Set(withBoundary);
-    const neighbours = new Set<EditorNode>();
-    for (const node of withBoundary) {
-      for (const n of this.neighbours(node, area)) if (!group.has(n)) neighbours.add(n);
-    }
-
-    const index = sharedVertexIndex(
-      [...group, ...neighbours].map((n) => ({ id: String(n.id), boundary: n.boundary! })),
-    );
+    const { group, neighbours, index } = this.#neighbourhood(nodes);
     const neighbourList = [...neighbours].filter((n) => n.prepared?.length);
 
-    return withBoundary.map((node) => {
+    return [...group].map((node) => {
       const isShared = (p: Position) => {
         const sharers = index.get(positionKey(p));
         if (!sharers) return false;

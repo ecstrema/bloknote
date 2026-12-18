@@ -5,6 +5,7 @@
   } from "#lib/data/network/atproto.svelte.js";
   import { atprotoReturnPath } from "#lib/data/network/atproto-return.js";
   import { getBrowserUrl } from "#lib/helpers/url.js";
+  import { fetchTypeaheadHandles } from "#lib/data/network/typeahead.js";
   import { Button } from "#components/ui/button/index.js";
   import { Input } from "#components/ui/input/index.js";
   import Loader from "#components/ui/loader.svelte";
@@ -19,9 +20,6 @@
   let atError = $state<string>();
 
   const knownHandles = previousHandles();
-
-  const TYPEAHEAD_URL =
-    "https://typeahead.cove.town/xrpc/town.cove.actor.searchActorsTypeahead";
 
   /**
    * Remote handle suggestions from the public typeahead index (issue #562), queried as the user
@@ -39,18 +37,8 @@
     }
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`${TYPEAHEAD_URL}?q=${encodeURIComponent(typed)}&limit=5`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) return;
-        const data = (await res.json()) as { actors?: { handle?: string }[] };
-        typeaheadHandles = (data.actors ?? [])
-          .map((actor) => actor.handle ?? "")
-          .filter((handle) => handle && handle.toLowerCase() !== typed);
-      } catch {
-        // Offline, aborted or service down: keep the suggestions already shown
-      }
+      const handles = await fetchTypeaheadHandles(typed, controller.signal);
+      typeaheadHandles = handles.filter((handle) => handle.toLowerCase() !== typed);
     }, 250);
     return () => {
       clearTimeout(timer);

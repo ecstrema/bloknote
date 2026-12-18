@@ -1,4 +1,5 @@
 import { gradeTextToReference } from "#lib/data/db/grade-text.js";
+import { goto } from "$app/navigation";
 import { formatTagFilter, parseTagFilter } from "#lib/data/db/tag-filter.js";
 import type { SearchFilters, TagFilter } from "#lib/data/db/types.js";
 import { atproto } from "#lib/data/network/atproto.svelte.js";
@@ -26,21 +27,21 @@ const DISCIPLINES: StatGradeType[] = ["route", "boulder", "ice", "aid", "viaFerr
 
 const SEARCH_TYPES: string[] = ["route", "area", "gym"];
 
-export interface SearchQuery {
+interface SearchQuery {
   filters: SearchFilters;
   premades: PremadeFilterKind[];
   gradeText: { min: string; max: string };
   minLengthText: string;
 }
 
-export interface SearchResult {
+interface SearchResult {
   matches: Set<string>;
   visible: Set<string>;
   expand: Set<string>;
   status: "searching" | "paused" | "done";
 }
 
-export interface ActiveSearchFilter {
+interface ActiveSearchFilter {
   id: string;
   label: string;
   clear: () => void;
@@ -299,6 +300,19 @@ class SearchState {
     setOrDelete("ungraded", filters.ungraded ? "1" : "");
     setOrDelete("gyms", filters.gyms ? "1" : "");
     return url.href !== before;
+  }
+
+  /**
+   * Effect body keeping the browser URL in sync with the search state (issue #268). A replacing
+   * shallow goto avoids flooding the history on every keystroke. Writing back what was just
+   * restored changes nothing: skipping the goto avoids a replaceState during hydration, which
+   * Firefox rejects with NS_ERROR_ILLEGAL_VALUE.
+   */
+  syncUrl() {
+    if (!this.restored) return;
+    const url = new URL(window.location.href);
+    if (!this.writeToUrl(url)) return;
+    void goto(url, { state: history.state, replace: true, shallow: true });
   }
 
   clear() {

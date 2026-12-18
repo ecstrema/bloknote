@@ -19,7 +19,7 @@ import type {
 import { createDbTransport, type DbTransport } from "./db-transport";
 import { invalidateStatBars } from "#lib/data/stat-bars-cache.js";
 
-export type LocalDbStatus = "unknown" | "empty" | "downloading" | "ready" | "error";
+type LocalDbStatus = "unknown" | "empty" | "downloading" | "ready" | "error";
 
 /** Days after which the user is explicitly prompted to refresh an ageing dataset */
 export const DATA_STALE_AFTER_DAYS = 7;

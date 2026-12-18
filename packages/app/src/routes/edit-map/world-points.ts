@@ -50,7 +50,9 @@ out center meta;`;
 export function matchesWorldClimbingQuery(tags: Record<string, string>): boolean {
   return (
     tags.sport === "climbing" ||
-    /^(area|crag|boulder|route_bottom|bolt|route_top|route|abseil_route|via_ferrata)(;.*)?$/.test(tags.climbing ?? "") ||
+    /^(area|crag|boulder|route_bottom|bolt|route_top|route|abseil_route|via_ferrata)(;.*)?$/.test(
+      tags.climbing ?? "",
+    ) ||
     tags.highway === "via_ferrata"
   );
 }
@@ -64,7 +66,7 @@ const ROUTE_CLIMBING_RE = /^(route|bolt|abseil|toprope|drytooling|via_ferrata)/;
  * (e.g. `playground=climbingwall`) or a `leisure=playground` tag marks them. Real gyms keep
  * `leisure=pitch` / `sports_centre` tags, which cannot be skipped yet (issue #262).
  */
-export function isPlaygroundClimbing(tags: Record<string, string>): boolean {
+function isPlaygroundClimbing(tags: Record<string, string>): boolean {
   return tags.playground !== undefined || tags.leisure === "playground";
 }
 
@@ -94,7 +96,7 @@ function getKind(tags: Record<string, string>): ClimbingPointKind {
   return "other";
 }
 
-export function toClimbingPoint(el: OsmFeature): ClimbingPoint | undefined {
+function toClimbingPoint(el: OsmFeature): ClimbingPoint | undefined {
   // @ts-ignore `center` is added by `out center`
   const coordinates: { lat: number; lon: number } | undefined = el.type === "node" ? el : el.center;
   if (!coordinates) return;

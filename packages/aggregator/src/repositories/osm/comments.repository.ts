@@ -13,7 +13,7 @@ import {
 import { selectCommentsSchema } from "../../database/schema";
 
 export type StoredComment = SpaceRecordEntry<CommentRecord>;
-export type Comment = z.infer<typeof selectCommentsSchema>;
+type Comment = z.infer<typeof selectCommentsSchema>;
 
 const additionalColumns = ["text"] as const;
 

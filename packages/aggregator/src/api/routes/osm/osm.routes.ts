@@ -103,7 +103,7 @@ export const ticksBatch = createRoute({
 });
 
 /** Query schema of the paginated ticks route (issue #608): `filter[element]=n1637484,w16373838` */
-export const TicksQuerySchema = z.object({
+const TicksQuerySchema = z.object({
   "filter[element]": z
     .string()
     .min(1)

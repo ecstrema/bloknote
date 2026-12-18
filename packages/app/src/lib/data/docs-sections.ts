@@ -7,7 +7,7 @@ export const DOC_SECTIONS = [
   { id: "lexicons", title: "Atmosphere lexicons", audience: "technical" },
 ] as const;
 
-export type DocSection = (typeof DOC_SECTIONS)[number];
+type DocSection = (typeof DOC_SECTIONS)[number];
 export type DocSectionId = DocSection["id"];
 
 const files = import.meta.glob<string>("../../routes/docs/content/*.md", {

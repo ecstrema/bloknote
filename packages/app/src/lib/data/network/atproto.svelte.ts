@@ -128,12 +128,12 @@ function publicationPageUrl(atUri: string): Promise<string | undefined> {
   return pending;
 }
 
-export interface AtProtoSession {
+interface AtProtoSession {
   did: string;
   handle?: string;
 }
 
-export interface LocalStarEntry extends StarRecord {
+interface LocalStarEntry extends StarRecord {
   uri?: string;
   label?: string;
 }
@@ -162,21 +162,21 @@ export interface LocalRatingEntry extends RatingRecord {
   label?: string;
 }
 
-export interface LocalOpinionEntry extends OpinionRecord {
+interface LocalOpinionEntry extends OpinionRecord {
   uri?: string;
   label?: string;
 }
 
-export interface LocalRssSubscriptionEntry extends RssSubscriptionRecord {
+interface LocalRssSubscriptionEntry extends RssSubscriptionRecord {
   uri?: string;
 }
 
-export interface LocalSiteStandardSubscriptionEntry extends SiteStandardSubscriptionRecord {
+interface LocalSiteStandardSubscriptionEntry extends SiteStandardSubscriptionRecord {
   uri?: string;
 }
 
 /** A feed subscription found in one of the common subscription lexicons (issue #593) */
-export interface FeedSubscriptionEntry {
+interface FeedSubscriptionEntry {
   /** The subscribed feed or page URL, as written by the source lexicon */
   url: string;
   /** AT-URI of the subscription record in the user's repo, when it must be deleted to unsubscribe */

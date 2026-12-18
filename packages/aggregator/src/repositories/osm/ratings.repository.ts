@@ -11,7 +11,7 @@ import {
 import { selectRatingsSchema } from "../../database/schema.ts";
 
 export type StoredRating = SpaceRecordEntry<RatingRecord>;
-export type Rating = z.infer<typeof selectRatingsSchema>;
+type Rating = z.infer<typeof selectRatingsSchema>;
 
 const additionalColumns = ["rating"] as const;
 

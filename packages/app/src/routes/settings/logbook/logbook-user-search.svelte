@@ -8,8 +8,7 @@
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
   import { Input } from "#components/ui/input/index.js";
-
-  const TYPEAHEAD_URL = "https://typeahead.cove.town/xrpc/town.cove.actor.searchActorsTypeahead";
+  import { fetchTypeaheadHandles } from "#lib/data/network/typeahead.js";
 
   let query = $state("");
   let suggestions = $state<string[]>([]);
@@ -23,19 +22,10 @@
     }
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(`${TYPEAHEAD_URL}?q=${encodeURIComponent(typed)}&limit=5`, {
-          signal: controller.signal,
-        });
-        if (!res.ok) return;
-        const data = (await res.json()) as { actors?: { handle?: string }[] };
-        // The exact typed handle stays in the list too: pasting a full handle must offer it
-        // (issue #645)
-        const handles = (data.actors ?? []).map((actor) => actor.handle ?? "");
-        suggestions = [...new Set([...handles, typed])].filter(Boolean);
-      } catch {
-        // Offline, aborted or service down: keep the suggestions already shown
-      }
+      // The exact typed handle stays in the list too: pasting a full handle must offer it
+      // (issue #645)
+      const handles = await fetchTypeaheadHandles(typed, controller.signal);
+      suggestions = [...new Set([...handles, typed])];
     }, 250);
     return () => {
       clearTimeout(timer);

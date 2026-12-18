@@ -3,7 +3,7 @@
   import EditableTextarea from "./editable-textarea.svelte";
   import { featureToTypeOSM, getTagRule } from "@bloknote/osm-climbing";
   import type { Key, OsmFeature, Tags } from "osm-api";
-  import { cn } from "#lib/utils.js";
+  import { cn, INLINE_INPUT_CLASS } from "#lib/utils.js";
   import { getAppState } from "#lib/data/app-state.js";
   import { Button } from "#components/ui/button/index.js";
 
@@ -68,9 +68,6 @@
       newTag = { key: "", value: "" };
     }
   }
-
-  const inputClass =
-    "w-full rounded-md border border-input bg-background px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-ring/50";
 </script>
 
 {#if appState.osmUser.loggedIn || deprecatedTags.length > 0 || knownTags.length > 0 || invalidTags.length > 0 || unknownTags.length > 0}
@@ -144,7 +141,7 @@
     <Table.Cell class="align-top">
       <EditableTextarea
         singleLine
-        class={inputClass}
+        class={INLINE_INPUT_CLASS}
         placeholder="Key"
         maxlength={255}
         bind:value={newTag.key}
@@ -158,7 +155,7 @@
     <Table.Cell class="align-top">
       <EditableTextarea
         singleLine
-        class={inputClass}
+        class={INLINE_INPUT_CLASS}
         placeholder="Value"
         maxlength={255}
         bind:value={newTag.value}

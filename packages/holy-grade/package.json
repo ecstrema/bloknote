@@ -6,14 +6,13 @@
   "exports": {
     ".": {
       "import": "./src/index.ts",
-      "types": "./src/index.d.ts"
+      "types": "./src/index.ts"
     }
   },
   "scripts": {
     "test": "vitest run"
   },
   "devDependencies": {
-    "@bloknote/common": "workspace:*",
     "@types/bun": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

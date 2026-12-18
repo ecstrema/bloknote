@@ -74,7 +74,7 @@ export interface DiagnosticFix {
   patch: DiagnosticPatch;
 }
 
-export type DiagnosticResolver = "climbing-style" | "grade" | "name";
+type DiagnosticResolver = "climbing-style" | "grade" | "name";
 
 /** A typed OSM element reference, as found in relation members */
 export interface RelationMemberRef {

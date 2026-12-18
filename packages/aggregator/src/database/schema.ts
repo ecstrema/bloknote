@@ -1,6 +1,6 @@
 import { z } from "@hono/zod-openapi";
 
-export const ratingSchema = z.number().min(0).max(120).openapi({
+const ratingSchema = z.number().min(0).max(120).openapi({
   example: 75,
   description:
     "Rating from 0 (no stars) to 120 (full rating). 120 is divisible by 3, 4, 5, 6, 8, and 10, so it adapts to those star systems without rounding.",

@@ -24,4 +24,4 @@ export type TypedMap<T extends object, M extends Map<any, any> = Map<keyof T, T[
 };
 
 // Create a specific type alias for SvelteMap
-export type TypedSvelteMap<T extends object> = TypedMap<T, SvelteMap<keyof T, T[keyof T]>>;
+type TypedSvelteMap<T extends object> = TypedMap<T, SvelteMap<keyof T, T[keyof T]>>;

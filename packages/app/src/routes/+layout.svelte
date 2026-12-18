@@ -26,9 +26,7 @@
   $effect(() => {
     const interval = setInterval(
       async () => {
-        if (await updated.check()) {
-          console.log("New version found");
-        }
+        await updated.check();
       },
       15 * 60 * 1000,
     ); // 15 minutes

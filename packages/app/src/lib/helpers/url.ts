@@ -1,4 +1,6 @@
 import { page } from "$app/state";
+import { resolve } from "$app/paths";
+
 
 /**
  * The URL currently shown in the address bar. Shallow gotos (`goto(url, { shallow: true })`,
@@ -18,4 +20,13 @@ const PRODUCTION_ORIGIN = "https://ecstrema.github.io";
 export function productionUrl(path: string): string {
   return `${PRODUCTION_ORIGIN}${path}`;
 }
+
+/** Link to a climb's world page: the resolved slug when the local database knows the ref,
+ * otherwise a bare `?id=` link that the target page resolves on open */
+export function worldRefHref(resolved: { slug: string } | undefined, ref: string): string {
+  return resolved
+    ? resolve("/world/[...slug]", { slug: resolved.slug })
+    : `${resolve("/world/[...slug]", { slug: "" })}?id=${ref}`;
+}
+
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import { atproto } from "#lib/data/network/atproto.svelte.js";
+  import { worldRefHref } from "#lib/helpers/url.js";
   import { computeUserStats, type ClimbingGradeRef, type OsmElementRef } from "@bloknote/common";
   import PendingSyncBadge from "#lib/components/pending-sync-badge.svelte";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
@@ -82,9 +82,7 @@
   const osmTicks = $derived(atproto.ticks.filter((t) => t.subject));
 
   const osmRefs = $derived([
-    ...new Set(
-      [...[...osmTicks, ...atproto.stars].map((entry) => `${entry.subject!.type}-${entry.subject!.id}`)],
-    ),
+    ...new Set([...osmTicks, ...atproto.stars].map((entry) => `${entry.subject!.type}-${entry.subject!.id}`)),
   ]);
 
   $effect(() => {
@@ -124,11 +122,8 @@
 
   const stats = $derived(computeUserStats(atproto.ticks, gradeLookup));
 
-  function refHref(type: string, id: number): string {
-    const resolved = resolvedRefs[`${type}-${id}`];
-    return resolved
-      ? resolve("/world/[...slug]", { slug: resolved.slug })
-      : `${resolve("/world/[...slug]", { slug: "" })}?id=${type}-${id}`;
+  function refHref(subject: OsmElementRef): string {
+    return worldRefHref(resolvedRefs[refKey(subject)], refKey(subject));
   }
 
   const sessionCount = $derived(
@@ -569,7 +564,7 @@
           {#each atproto.stars as star (star)}
             <li>
               <a
-                href={refHref(star.subject.type, star.subject.id)}
+                href={refHref(star.subject)}
                 class="inline-flex rounded border px-2 py-0.5 text-xs hover:bg-muted"
               >
                 {resolvedRefs[`${star.subject.type}-${star.subject.id}`]?.name ??

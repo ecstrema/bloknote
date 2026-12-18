@@ -691,7 +691,7 @@ function ringArc(ring: Position[], fromIdx: number, toIdx: number): Position[] {
   return arc;
 }
 
-export function findClosestVertex(ring: Position[], target: Position): number {
+function findClosestVertex(ring: Position[], target: Position): number {
   let bestIdx = 0;
   let bestDistSq = Infinity;
   const n = ring.length - 1;
@@ -713,7 +713,7 @@ export function findClosestVertex(ring: Position[], target: Position): number {
  * goes from Point 1 to Point 2 on Ring B, then bridges back to Point 2 on Ring A.
  * Returns the merged ring, its enclosed area, and all candidate combinations.
  */
-export function mergeRingsAtPoints(
+function mergeRingsAtPoints(
   ringA: Position[],
   ringB: Position[],
   p1: Position,
@@ -789,7 +789,7 @@ export function mergeBoundaries(boundaries: (Boundary | undefined)[]): Boundary 
  * Merges any adjacent polygons that share at least 2 common nodes (shared vertices).
  * Slices the outer rings between the common nodes, dissolving the shared border.
  */
-export function mergeAdjacentPolygonsWithCommonNodes(polygons: Rings): Rings {
+function mergeAdjacentPolygonsWithCommonNodes(polygons: Rings): Rings {
   let changed = true;
   let current = [...polygons];
 
@@ -920,7 +920,7 @@ function cross2D(o: Position, a: Position, b: Position): number {
 }
 
 /** 2D convex hull via Monotone Chain */
-export function ringConvexHull(points: Position[]): Position[] {
+function ringConvexHull(points: Position[]): Position[] {
   const pts = [...points].sort((a, b) => (a[0] === b[0] ? a[1]! - b[1]! : a[0]! - b[0]!));
   const lower: Position[] = [];
   for (const p of pts) {
@@ -948,7 +948,7 @@ export function ringConvexHull(points: Position[]): Position[] {
  * - Coastlines facing water are replaced with a rough outer envelope circling the area in the water.
  * - The new coastline fully encompasses the previous region and avoids neighbouring regions.
  */
-export function simplifyRingCoast(
+function simplifyRingCoast(
   ring: Position[],
   isShared: (p: Position) => boolean,
   options: SimplifyCoastOptions,

@@ -3,7 +3,7 @@ export const WEATHER_CACHE_KEY = "bloknote:weather";
 
 export type Coordinates = { lat: number; lon: number };
 
-export interface WeatherForecast {
+interface WeatherForecast {
   timezone: string;
   hourly: {
     time: string[];

@@ -467,7 +467,6 @@ msgstr "OSM konnte {0} nicht finden. Es wurde möglicherweise gelöscht oder ist
 #: src/routes/world/[...slug]/children-table.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 #: src/routes/world/[...slug]/children-table.svelte
-#: src/routes/world/[...slug]/children-table.svelte
 msgid "No Name"
 msgstr "Kein Name"
 
@@ -4998,58 +4997,42 @@ msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
 msgid "{0} logged ascent{1}"
 msgstr "{0} geloggte Begehung{1}"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Send"
 msgstr "Erfolgreiche Begehung"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Redpoint"
 msgstr "Rotpunkt"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Onsight"
 msgstr "Onsight"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Flash"
 msgstr "Flash"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Pinkpoint"
 msgstr "Pinkpunkt"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: an attempt that may not have reached the top"
 msgid "Attempt"
 msgstr "Versuch"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: an attempt that may not have reached the top"
 msgid "Hangdog"
 msgstr "Hangdog"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-#: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: an attempt that may not have reached the top"
 msgid "Bailed"
 msgstr "Abgebrochen"

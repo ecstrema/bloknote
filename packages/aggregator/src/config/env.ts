@@ -38,5 +38,3 @@ export const env = {
   ...ENV,
   API_BASE_PATH: normalizeBasePath(ENV.API_BASE_PATH),
 } as const;
-
-export type Env = typeof env;

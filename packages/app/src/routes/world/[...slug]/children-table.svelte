@@ -116,6 +116,55 @@
   </p>
 {/if}
 
+{#snippet climbRow(slug: string, showStyle: boolean)}
+  {const child = $derived(itemChildren[slug]!)}
+  {const routeTags = $derived((child.feature as OsmFeature).tags || {})}
+  {const grade = $derived(getGrade(routeTags))}
+  {const routeStyle = $derived(extractRouteStyle(routeTags))}
+  <Table.Row
+    class="cursor-pointer even:bg-muted/30"
+    tabindex={0}
+    role="link"
+    onclick={(event) => clickRow(slug, event)}
+    onkeydown={(event) => keyRow(slug, event)}
+  >
+    <Table.Cell>
+      <a href={resolve("/world/[...slug]", { slug })} class="font-medium">
+        {getLocalizedName(child.feature) || "No Name"}
+      </a>
+    </Table.Cell>
+    <Table.Cell>
+      <span class="inline-flex items-center gap-1">
+        {#if grade}
+          <HolyGrade class="text-xs font-semibold" grade={grade.v} />
+        {:else if !isProjectRoute(routeTags)}
+          <span class="icon-[lucide--circle-question-mark] shrink-0 size-5 text-destructive"></span>
+        {/if}
+        {#if isTradRoute(routeTags)}
+          <TradCamIcon />
+        {/if}
+        {#if isIceRoute(routeTags)}
+          <span
+            aria-label="Ice / dry-tooling route"
+            class="icon-[lucide--snowflake] shrink-0 size-3.5 text-cyan-500"
+          ></span>
+        {/if}
+        {#if showStyle && routeStyle}
+          <span class="text-xs text-muted-foreground">
+            {ROUTE_STYLE_LABELS[routeStyle] ?? routeStyle}
+          </span>
+        {/if}
+      </span>
+    </Table.Cell>
+    <Table.Cell class="w-32">
+      <RouteRating feature={child.feature as OsmFeature} />
+    </Table.Cell>
+    <Table.Cell class="w-10 text-center">
+      <TickButton feature={child.feature as OsmFeature} side="left" />
+    </Table.Cell>
+  </Table.Row>
+{/snippet}
+
 {#if areaSlugs.length > 0}
   <h2 class="text-lg font-semibold">Areas</h2>
   <Table.Root>
@@ -173,52 +222,7 @@
     <Table.Body>
       {#each capped(pureRouteSlugs) as slug (slug)}
         {#if visible(slug)}
-        {const child = $derived(itemChildren[slug]!)}
-        {const routeTags = $derived((child.feature as OsmFeature).tags || {})}
-        {const grade = $derived(getGrade(routeTags))}
-        {const routeStyle = $derived(extractRouteStyle(routeTags))}
-        <Table.Row
-          class="cursor-pointer even:bg-muted/30"
-          tabindex={0}
-          role="link"
-          onclick={(event) => clickRow(slug, event)}
-          onkeydown={(event) => keyRow(slug, event)}
-        >
-          <Table.Cell>
-            <a href={resolve("/world/[...slug]", { slug })} class="font-medium">
-              {getLocalizedName(child.feature) || "No Name"}
-            </a>
-          </Table.Cell>
-          <Table.Cell>
-            <span class="inline-flex items-center gap-1">
-              {#if grade}
-                <HolyGrade class="text-xs font-semibold" grade={grade.v} />
-              {:else if !isProjectRoute(routeTags)}
-                <span class="icon-[lucide--circle-question-mark] shrink-0 size-5 text-destructive"></span>
-              {/if}
-              {#if isTradRoute(routeTags)}
-                <TradCamIcon />
-              {/if}
-              {#if isIceRoute(routeTags)}
-                <span
-                  aria-label="Ice / dry-tooling route"
-                  class="icon-[lucide--snowflake] shrink-0 size-3.5 text-cyan-500"
-                ></span>
-              {/if}
-              {#if routeStyle}
-                <span class="text-xs text-muted-foreground">
-                  {ROUTE_STYLE_LABELS[routeStyle] ?? routeStyle}
-                </span>
-              {/if}
-            </span>
-          </Table.Cell>
-          <Table.Cell class="w-32">
-            <RouteRating feature={child.feature as OsmFeature} />
-          </Table.Cell>
-          <Table.Cell class="w-10 text-center">
-            <TickButton feature={child.feature as OsmFeature} side="left" />
-          </Table.Cell>
-        </Table.Row>
+          {@render climbRow(slug, true)}
         {/if}
       {/each}
     </Table.Body>
@@ -232,37 +236,7 @@
     <Table.Body>
       {#each capped(viaFerrataSlugs) as slug (slug)}
         {#if visible(slug)}
-        {const child = $derived(itemChildren[slug]!)}
-        {const routeTags = $derived((child.feature as OsmFeature).tags || {})}
-        {const grade = $derived(getGrade(routeTags))}
-        <Table.Row
-          class="cursor-pointer even:bg-muted/30"
-          tabindex={0}
-          role="link"
-          onclick={(event) => clickRow(slug, event)}
-          onkeydown={(event) => keyRow(slug, event)}
-        >
-          <Table.Cell>
-            <a href={resolve("/world/[...slug]", { slug })} class="font-medium">
-              {getLocalizedName(child.feature) || "No Name"}
-            </a>
-          </Table.Cell>
-          <Table.Cell>
-            <span class="inline-flex items-center gap-1">
-              {#if grade}
-                <HolyGrade class="text-xs font-semibold" grade={grade.v} />
-              {:else if !isProjectRoute(routeTags)}
-                <span class="icon-[lucide--circle-question-mark] shrink-0 size-5 text-destructive"></span>
-              {/if}
-            </span>
-          </Table.Cell>
-          <Table.Cell class="w-32">
-            <RouteRating feature={child.feature as OsmFeature} />
-          </Table.Cell>
-          <Table.Cell class="w-10 text-center">
-            <TickButton feature={child.feature as OsmFeature} side="left" />
-          </Table.Cell>
-        </Table.Row>
+          {@render climbRow(slug, false)}
         {/if}
       {/each}
     </Table.Body>

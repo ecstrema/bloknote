@@ -39,7 +39,6 @@ export function sentCheckImage(dashed: boolean): { width: number; height: number
   return { width: size, height: size, data: new Uint8Array(ctx.getImageData(0, 0, size, size).data.buffer) };
 }
 
-
 /**
  * Cliffs (issue #55) are only downloaded and drawn when the user zooms deep into the region of
  * the selected crag: there are too many of them to show worldwide. Two zoom levels of margin
@@ -105,7 +104,10 @@ export function parseCliffTileGeometry(value: string | undefined): [number, numb
 /** Parses the "id,id,…" node ids of a cliff way tile property (issue #616) */
 export function parseCliffTileNodes(value: string | undefined): number[] | undefined {
   if (!value) return undefined;
-  const ids = value.split(",").map(Number).filter((id) => Number.isInteger(id) && id !== 0);
+  const ids = value
+    .split(",")
+    .map(Number)
+    .filter((id) => Number.isInteger(id) && id !== 0);
   return ids.length > 1 ? ids : undefined;
 }
 
@@ -283,7 +285,6 @@ export const DRAWING_LAYERS: LayerSpecification[] = [
   },
 ];
 
-
 // -------------------------------------------------------------------------------------------
 // Cluster pies (issue #396): marker clusters render as a pie chart of the climb types they
 // contain. The per-type counts are aggregated by the clusterer itself (clusterProperties on
@@ -305,7 +306,11 @@ export const CLUSTER_SEGMENTS: { key: string; property: string; label: string; c
 /** MapLibre expression matching clustered routes of the given styles */
 function routeStyleIs(...styles: string[]) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return ["all", ["==", ["get", "elementType"], "route"], ["any", ...styles.map((s) => ["==", ["get", "routeStyle"], s] as any)]] as any;
+  return [
+    "all",
+    ["==", ["get", "elementType"], "route"],
+    ["any", ...styles.map((s) => ["==", ["get", "routeStyle"], s] as any)],
+  ] as any;
 }
 
 /**
@@ -335,7 +340,9 @@ const PIE_IMAGE_SIZE = 64;
 export const PIE_PIXEL_RATIO = 2;
 
 /** Draws the pie chart of a cluster as a MapLibre image (RGBA), with a white ring (issue #396) */
-export function clusterPieImage(counts: Record<string, number>): { width: number; height: number; data: Uint8Array } | undefined {
+export function clusterPieImage(
+  counts: Record<string, number>,
+): { width: number; height: number; data: Uint8Array } | undefined {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   if (total <= 0 || typeof document === "undefined") return undefined;
   const canvas = document.createElement("canvas");
@@ -408,7 +415,7 @@ export function formatPopupHtml(props: MapElementFeature["properties"]): string 
   return `<div class="font-semibold text-xs">${title}</div>${badge ? `<div class="text-[11px] opacity-80">${badge}</div>` : ""}`;
 }
 
-export function escapeHtmlText(text: string): string {
+function escapeHtmlText(text: string): string {
   return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
@@ -447,6 +454,47 @@ const DIMMED_OPACITY = ["case", ["boolean", ["get", "dimmed"], false], 0.2, 1] a
  * MapLibre default stack (Open Sans/Arial Unicode) 404s every glyph range there, and the labels
  * fall back to locally rendered glyphs. */
 const LABEL_FONT = ["Noto Sans Regular"];
+
+/** Fragments of MapLibre layer definitions shared by several layers of the style */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SharedLayerStyle = Record<string, any>;
+
+/** Style shared by the labels drawn along cliff lines (issue #246) */
+const CLIFF_LINE_LABEL_STYLE: SharedLayerStyle = {
+  layout: {
+    "symbol-placement": "line",
+    "text-font": LABEL_FONT,
+    "text-field": ["get", "name"],
+    "text-size": 10,
+    "text-offset": [0, -0.6],
+    "text-optional": true,
+    "text-allow-overlap": false,
+  },
+  paint: {
+    "text-color": "#78350f",
+    "text-halo-color": "#ffffff",
+    "text-halo-width": 1.5,
+    "text-opacity": DIMMED_OPACITY,
+  },
+};
+
+/** Paint shared by every clustered circle layer (areas, gyms, routes) */
+const CLUSTER_CIRCLE_PAINT: SharedLayerStyle = {
+  "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3, 9, 5, 14, 7],
+  "circle-color": ["get", "fillColor"],
+  "circle-stroke-color": ["get", "strokeColor"],
+  "circle-stroke-width": 1.5,
+  "circle-opacity": DIMMED_OPACITY,
+  "circle-stroke-opacity": DIMMED_OPACITY,
+};
+
+/** Paint shared by the selection rings drawn around the open place */
+const SELECTED_RING_PAINT: SharedLayerStyle = {
+  "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 6, 12, 9, 15, 12, 18, 15],
+  "circle-color": "transparent",
+  "circle-stroke-color": "#2563eb",
+  "circle-stroke-width": 2.5,
+};
 
 export const TILE_CLIFF_LAYERS: LayerSpecification[] = [
   {
@@ -520,7 +568,7 @@ export const TILE_CLIFF_LAYERS: LayerSpecification[] = [
       "text-opacity": DIMMED_OPACITY,
     },
   },
-]
+];
 
 export const CLIMBING_LAYERS: LayerSpecification[] = [
   {
@@ -651,7 +699,12 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     type: "line",
     source: "cliff-points",
     minzoom: CLIFFS_MIN_ZOOM,
-    filter: ["all", ["==", ["get", "elementType"], "cliff"], ["==", ["geometry-type"], "LineString"], ["!=", ["get", "detached"], true]],
+    filter: [
+      "all",
+      ["==", ["get", "elementType"], "cliff"],
+      ["==", ["geometry-type"], "LineString"],
+      ["!=", ["get", "detached"], true],
+    ],
     paint: {
       "line-color": ["case", ["get", "created"], "#16a34a", "#78350f"],
       "line-width": 2.5,
@@ -664,7 +717,12 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     type: "line",
     source: "cliff-points",
     minzoom: CLIFFS_MIN_ZOOM,
-    filter: ["all", ["==", ["get", "elementType"], "cliff"], ["==", ["geometry-type"], "LineString"], ["==", ["get", "detached"], true]],
+    filter: [
+      "all",
+      ["==", ["get", "elementType"], "cliff"],
+      ["==", ["geometry-type"], "LineString"],
+      ["==", ["get", "detached"], true],
+    ],
     paint: {
       "line-color": "#78350f",
       "line-width": 2.5,
@@ -691,21 +749,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     source: "cliff-points",
     minzoom: 15,
     filter: ["all", ["==", ["get", "elementType"], "cliff"], ["==", ["geometry-type"], "LineString"]],
-    layout: {
-      "symbol-placement": "line",
-      "text-font": LABEL_FONT,
-      "text-field": ["get", "name"],
-      "text-size": 10,
-      "text-offset": [0, -0.6],
-      "text-optional": true,
-      "text-allow-overlap": false,
-    },
-    paint: {
-      "text-color": "#78350f",
-      "text-halo-color": "#ffffff",
-      "text-halo-width": 1.5,
-      "text-opacity": DIMMED_OPACITY,
-    },
+    ...CLIFF_LINE_LABEL_STYLE,
   },
   {
     // Nodes of every visible cliff way, selectable and draggable while a cliff is being edited
@@ -716,7 +760,14 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     minzoom: CLIFFS_MIN_ZOOM,
     filter: ["==", ["geometry-type"], "Point"],
     paint: {
-      "circle-radius": ["case", ["boolean", ["get", "selected"], false], 5.5, ["boolean", ["get", "pending"], false], 4, 3.5],
+      "circle-radius": [
+        "case",
+        ["boolean", ["get", "selected"], false],
+        5.5,
+        ["boolean", ["get", "pending"], false],
+        4,
+        3.5,
+      ],
       "circle-color": [
         "case",
         ["boolean", ["get", "selected"], false],
@@ -735,14 +786,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     source: "route-clusters",
     minzoom: 11,
     filter: ["==", ["get", "elementType"], "area"],
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3, 9, 5, 14, 7],
-      "circle-color": ["get", "fillColor"],
-      "circle-stroke-color": ["get", "strokeColor"],
-      "circle-stroke-width": 1.5,
-      "circle-opacity": DIMMED_OPACITY,
-      "circle-stroke-opacity": DIMMED_OPACITY,
-    },
+    paint: CLUSTER_CIRCLE_PAINT,
   },
   {
     id: "gyms",
@@ -750,14 +794,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     source: "route-clusters",
     minzoom: 11,
     filter: ["==", ["get", "elementType"], "gym"],
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3, 9, 5, 14, 7],
-      "circle-color": ["get", "fillColor"],
-      "circle-stroke-color": ["get", "strokeColor"],
-      "circle-stroke-width": 1.5,
-      "circle-opacity": DIMMED_OPACITY,
-      "circle-stroke-opacity": DIMMED_OPACITY,
-    },
+    paint: CLUSTER_CIRCLE_PAINT,
   },
   {
     // Marker clustering (issue #196): routes are clustered at low zoom instead of only being
@@ -829,12 +866,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
       ["==", ["get", "elementType"], "route"],
       ["==", ["get", "slug"], ""],
     ],
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 6, 12, 9, 15, 12, 18, 15],
-      "circle-color": "transparent",
-      "circle-stroke-color": "#2563eb",
-      "circle-stroke-width": 2.5,
-    },
+    paint: SELECTED_RING_PAINT,
   },
   {
     id: "selected-ring",
@@ -847,12 +879,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
       ["!=", ["get", "elementType"], "route"],
       ["==", ["get", "slug"], ""],
     ],
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 6, 12, 9, 15, 12, 18, 15],
-      "circle-color": "transparent",
-      "circle-stroke-color": "#2563eb",
-      "circle-stroke-width": 2.5,
-    },
+    paint: SELECTED_RING_PAINT,
   },
   {
     id: "route-labels",
@@ -889,21 +916,7 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
     source: "climbing-elements",
     minzoom: 15,
     filter: ["==", ["get", "elementType"], "cliff"],
-    layout: {
-      "symbol-placement": "line",
-      "text-font": LABEL_FONT,
-      "text-field": ["get", "name"],
-      "text-size": 10,
-      "text-offset": [0, -0.6],
-      "text-optional": true,
-      "text-allow-overlap": false,
-    },
-    paint: {
-      "text-color": "#78350f",
-      "text-halo-color": "#ffffff",
-      "text-halo-width": 1.5,
-      "text-opacity": DIMMED_OPACITY,
-    },
+    ...CLIFF_LINE_LABEL_STYLE,
   },
   {
     // Line joining the bottom and top points of the currently open multipitch route (issue #135)

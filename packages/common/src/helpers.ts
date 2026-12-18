@@ -1,6 +1,14 @@
 export type BasicOsmType = "node" | "way" | "relation";
 export type OsmIdentifier = `${BasicOsmType}:${number}`;
 
+/** Whether two OSM relation members reference the same element with the same role. */
+export function sameRelationMember(
+  a: { type: string; ref: number; role: string },
+  b: { type: string; ref: number; role: string },
+): boolean {
+  return a.type === b.type && a.ref === b.ref && a.role === b.role;
+}
+
 export function getStaticIdentifier(type: BasicOsmType, id: number): OsmIdentifier {
   return `${type}:${id}`;
 }

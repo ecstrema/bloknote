@@ -1,4 +1,4 @@
-export type LoginPromptProvider = "osm" | "atproto";
+type LoginPromptProvider = "osm" | "atproto";
 
 /**
  * One shared login dialog for every feature that needs an account (issues #426, #429, #432, #433

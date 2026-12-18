@@ -24,6 +24,4 @@ routes.forEach((route) => {
 
 app.route("/", api);
 
-export type AppType = typeof app;
-
 export default app;

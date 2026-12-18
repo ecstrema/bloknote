@@ -3,8 +3,8 @@
    * The bookmark lists, on their own page (issue #623): renaming, deleting, and the climbs they
    * hold. The entries are resolved against the local database for their names and pages.
    */
-  import { resolve } from "$app/paths";
   import { atproto, UndoableListDelete, UndoableListItemRemove, type LocalListEntry } from "#lib/data/network/atproto.svelte.js";
+  import { worldRefHref } from "#lib/helpers/url.js";
   import { getAppState } from "#lib/data/app-state.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import PendingSyncBadge from "#components/pending-sync-badge.svelte";
@@ -62,13 +62,6 @@
       cancelled = true;
     };
   });
-
-  function refHref(type: string, id: number): string {
-    const resolved = resolvedRefs[`${type}-${id}`];
-    return resolved
-      ? resolve("/world/[...slug]", { slug: resolved.slug })
-      : `${resolve("/world/[...slug]", { slug: "" })}?id=${type}-${id}`;
-  }
 
   /** Inline rename of a bookmark list (issue #382): the uri of the list being renamed */
   let editingListUri = $state<string>();
@@ -171,7 +164,7 @@
               {#each list.items as item (item.type + "-" + item.id)}
                 <li class="inline-flex items-center gap-0.5 rounded border pe-1">
                   <a
-                    href={refHref(item.type, item.id)}
+                    href={worldRefHref(resolvedRefs[refKey(item)], refKey(item))}
                     class="rounded px-2 py-0.5 text-xs hover:bg-muted"
                   >
                     {resolvedRefs[refKey(item)]?.name ?? `${item.type}/${item.id}`}

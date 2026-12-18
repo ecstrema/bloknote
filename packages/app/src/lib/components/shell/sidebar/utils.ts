@@ -274,4 +274,5 @@ export interface SearchFilter {
   collapseVersion: number;
 }
 
-export const [getSearchFilter, setSearchFilter] = createContext<FromCurrent<SearchFilter>>();
+const [, setSearchFilter] = createContext<FromCurrent<SearchFilter>>();
+export { setSearchFilter };
