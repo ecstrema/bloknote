@@ -397,6 +397,54 @@ describe("undoing and reverting a created node (issue #648)", () => {
   });
 });
 
+describe("reverting a created relation with created children (issue #661)", () => {
+  it("reverting the created relation also reverts its created descendants, with undo", () => {
+    const { state, tree, cragNode } = makeState();
+    const cragSlug = "europe/france/fontainebleau/crag-a";
+    // A created sector holding a created route
+    state.undoStack.beginGroup();
+    const areaSlug = state.createArea(cragNode, cragSlug, "New Sector")!;
+    const routeSlug = state.createRoute(tree.getReactiveNode(areaSlug)!, areaSlug)!;
+    state.undoStack.endGroup();
+    const areaId = (tree.getReactiveNode(areaSlug)!.feature as OsmRelation).id;
+    const routeId = (tree.getReactiveNode(routeSlug)!.feature as OsmNode).id;
+
+    state.resetFeature(areaSlug);
+    // The created relation and its created route are gone entirely
+    expect(state.osmUser.changes.has(areaSlug)).toBe(false);
+    expect(state.osmUser.changes.has(routeSlug)).toBe(false);
+    expect(tree.getReactiveNode(areaSlug)).toBeUndefined();
+    expect(tree.getReactiveNode(routeSlug)).toBeUndefined();
+    expect((cragNode.feature as OsmRelation).members.some((m) => m.ref === areaId)).toBe(false);
+
+    // Undoing the revert brings the whole created subtree back. resetFeature also syncs the parent
+    // area kind (issue #571) and pushes a tag change on top of the revert, so undo twice.
+    state.undoStack.undo();
+    state.undoStack.undo();
+    expect(state.osmUser.changes.get(areaSlug)?.initial).toBeUndefined();
+    expect(state.osmUser.changes.get(routeSlug)?.initial).toBeUndefined();
+    expect(tree.getReactiveNode(areaSlug)).toBeDefined();
+    expect(tree.getReactiveNode(routeSlug)).toBeDefined();
+    expect((cragNode.feature as OsmRelation).members.some((m) => m.ref === areaId)).toBe(true);
+    expect((tree.getReactiveNode(areaSlug)!.feature as OsmRelation).members.some((m) => m.ref === routeId)).toBe(true);
+  });
+
+  it("upstream members of the created relation are kept, only their membership drops", () => {
+    const { state, tree, cragNode } = makeState();
+    const cragSlug = "europe/france/fontainebleau/crag-a";
+    const areaSlug = state.createArea(cragNode, cragSlug, "New Sector")!;
+    const areaNode = tree.getReactiveNode(areaSlug)!;
+    // The user added the upstream route r1 to the created sector as a member
+    (areaNode.feature as OsmRelation).members = [{ type: "node", ref: 101, role: "" }];
+    state.createRoute(areaNode, areaSlug)!;
+
+    state.resetFeature(areaSlug);
+    // Only the creations are reverted; the upstream route stays in the tree untouched
+    expect(tree.getReactiveNode("europe/france/fontainebleau/crag-a/r1")).toBeDefined();
+    expect(state.osmUser.changes.has("europe/france/fontainebleau/crag-a/r1")).toBe(false);
+    expect((tree.getReactiveNode("europe/france/fontainebleau/crag-a/r1")!.feature as OsmNode).tags?.name).toBe("Route 1");
+  });
+});
 describe("cliff way sector attachment", () => {
   beforeEach(() => resetCliffWaysForTests());
 

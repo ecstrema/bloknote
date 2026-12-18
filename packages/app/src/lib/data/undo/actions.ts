@@ -275,13 +275,21 @@ function detachFromPendingRelations(
  * The revert of a pending creation from the "push to OSM" review (issue #648): the created feature
  * never existed upstream, so reverting it deletes it outright — from the tree and from every
  * relation it had been added to — instead of trying to restore an initial state that does not
- * exist. The whole pending change entry disappears with it.
+ * exist. The whole pending change entry disappears with it. Created descendants (a created sector
+ * holding created routes, for instance) are reverted with it, so nothing is orphaned (issue #661).
  */
 export class UndoableNodeCreateRevert extends OsmUndoable implements Undoable {
   #feature: OsmFeature;
   #detached: { slug: string; members: OsmRelation["members"] }[] = [];
   #parentSlug: string | undefined;
   #removedFromParent = false;
+  /** Created descendants, parents before children */
+  #createdChildren: {
+    slug: string;
+    feature: OsmFeature;
+    node: DataTree<OsmFeature>;
+    detached: { slug: string; members: OsmRelation["members"] }[];
+  }[] = [];
 
   constructor(
     osmUser: OsmUser,
@@ -291,9 +299,52 @@ export class UndoableNodeCreateRevert extends OsmUndoable implements Undoable {
   ) {
     super(osmUser);
     this.#feature = snapshot(node.feature);
+    this.#collectCreatedChildren(node);
+  }
+
+  /** A descendant is part of the revert when it is itself a pending creation (no initial state) */
+  #collectCreatedChildren(node: DataTree) {
+    for (const [childSlug, child] of Object.entries(node.children ?? {})) {
+      if (child.feature.type === "geographic") continue;
+      if (this.osmUser.changes.get(childSlug)?.initial !== undefined) continue;
+      this.#createdChildren.push({
+        slug: childSlug,
+        feature: snapshot(child.feature),
+        node: child as DataTree<OsmFeature>,
+        detached: [],
+      });
+      // Only created subtrees cascade: an upstream member may hold its own created descendants,
+      // which stay attached to it and must survive this revert
+      this.#collectCreatedChildren(child);
+    }
+  }
+
+  #restoreDetachedMembers(detached: { slug: string; members: OsmRelation["members"] }[]) {
+    for (const { slug, members } of reversed(detached)) {
+      const relation = this.tree.getReactiveNode(slug);
+      const feature = relation?.feature;
+      if (feature?.type === "relation") {
+        const before = snapshot(feature);
+        feature.members = members;
+        this.osmUser.markAsDirty(before, slug, feature);
+      } else {
+        const change = this.osmUser.changes.get(slug);
+        if (change?.final?.type === "relation") {
+          this.osmUser.markAsDirty(change.final, slug, { ...change.final, members });
+        }
+      }
+    }
   }
 
   do() {
+    // Revert the created descendants first, then the feature itself
+    for (const child of this.#createdChildren) {
+      child.detached = detachFromPendingRelations(this.osmUser, this.tree, child.feature);
+      dataClient.unregisterLocalNode(child.slug);
+      this.tree.deleteReactiveNode(child.slug);
+      this.osmUser.markAsDirty(child.feature, child.slug, undefined);
+    }
+
     this.#detached = detachFromPendingRelations(this.osmUser, this.tree, this.#feature);
     this.#parentSlug = getParentSlug(this.slug);
 
@@ -312,21 +363,8 @@ export class UndoableNodeCreateRevert extends OsmUndoable implements Undoable {
 
   undo() {
     // Restore the member of every relation it was detached from, then the tree node and its
-    // pending creation change
-    for (const { slug, members } of reversed(this.#detached)) {
-      const relation = this.tree.getReactiveNode(slug);
-      const feature = relation?.feature;
-      if (feature?.type === "relation") {
-        const before = snapshot(feature);
-        feature.members = members;
-        this.osmUser.markAsDirty(before, slug, feature);
-      } else {
-        const change = this.osmUser.changes.get(slug);
-        if (change?.final?.type === "relation") {
-          this.osmUser.markAsDirty(change.final, slug, { ...change.final, members });
-        }
-      }
-    }
+    // pending creation change, then the created descendants (children before parents)
+    this.#restoreDetachedMembers(this.#detached);
     if (this.#parentSlug !== undefined && this.#removedFromParent) {
       const parent = this.tree.getReactiveNode(this.#parentSlug);
       if (parent) {
@@ -339,6 +377,12 @@ export class UndoableNodeCreateRevert extends OsmUndoable implements Undoable {
       }
     }
     this.osmUser.markAsDirty(undefined, this.slug, this.#feature);
+    for (const child of reversed(this.#createdChildren)) {
+      this.#restoreDetachedMembers(child.detached);
+      this.tree.setReactiveNode(child.slug, child.node);
+      dataClient.registerLocalNode(child.slug, child.node);
+      this.osmUser.markAsDirty(undefined, child.slug, child.feature);
+    }
   }
 }
 
