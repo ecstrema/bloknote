@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fly } from "svelte/transition";
   import { getAppState } from "#lib/data/app-state.js";
   import { Button } from "#components/ui/button/index.js";
 
@@ -45,16 +46,19 @@
       <span class="icon-[lucide--undo-2] shrink-0 size-4"></span>
     </Button>
     {#if appState.undoStack.canRedo}
-      <!-- The redo button only exists while a redo is actually available (issue #496) -->
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        onclick={() => appState.undoStack.redo()}
-        aria-label="Redo"
-        title="Redo (Ctrl+Shift+Z)"
-      >
-        <span class="icon-[lucide--redo-2] shrink-0 size-4"></span>
-      </Button>
+      <!-- The redo button only exists while a redo is actually available (issue #496), and slides
+           in so users notice the undo controls changed (issue #679) -->
+      <div class="flex items-center" transition:fly={{ x: 16, duration: 150 }}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onclick={() => appState.undoStack.redo()}
+          aria-label="Redo"
+          title="Redo (Ctrl+Shift+Z)"
+        >
+          <span class="icon-[lucide--redo-2] shrink-0 size-4"></span>
+        </Button>
+      </div>
     {/if}
   </div>
 {/if}
