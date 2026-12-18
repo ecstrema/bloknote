@@ -104,9 +104,9 @@ export function buildFilterQuery(
     }
     where.push(`(${chunks.join(" OR ")})`);
   }
-  if (filters.minLength !== undefined) {
-    where.push("CAST(json_extract(data, ?) AS REAL) >= ?");
-    bind.push(tagPath("climbing:length"), filters.minLength);
+  if (filters.length !== undefined) {
+    where.push(`CAST(json_extract(data, ?) AS REAL) ${filters.length.op} ?`);
+    bind.push(tagPath("climbing:length"), filters.length.value);
   }
   if (where.length === 0) return;
   return { sql: `SELECT ${columns} FROM elements WHERE ${where.join(" AND ")}`, bind };

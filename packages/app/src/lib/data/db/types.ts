@@ -32,8 +32,11 @@ export interface SearchFilters {
    * ATProto caches, not in the database.
    */
   mineRefs?: string[];
-  /** Minimum `climbing:length` in meters */
-  minLength?: number | undefined;
+  /**
+   * Filter on `climbing:length` in meters, with a comparison operator (issue #684): the value is
+   * always canonical meters, the dialog converts from feet when the user uses imperial units.
+   */
+  length?: { op: ">=" | "<=" | "="; value: number } | undefined;
   /** Climbing discipline used by chart filters, independent of the map element type. */
   discipline?: StatGradeType;
   /** Only include places within this subtree. The subtree root itself is not included. */

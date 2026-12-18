@@ -3,10 +3,14 @@ import { goto } from "$app/navigation";
 import { formatTagFilter, parseTagFilter } from "#lib/data/db/tag-filter.js";
 import type { SearchFilters, TagFilter } from "#lib/data/db/types.js";
 import { atproto } from "#lib/data/network/atproto.svelte.js";
+import { settings } from "#lib/data/settings.svelte.js";
 import type { StatGradeType } from "@bloknote/osm-climbing";
 import { ROUTE_STYLE_LABELS } from "@bloknote/osm-climbing";
 
 export type PremadeFilterKind = "ticked" | "bookmarked" | "commented" | "rated";
+
+/** Comparison operator of the length filter (issue #684) */
+export type LengthOp = ">=" | "<=" | "=";
 
 /** URL query params holding the complete search query (issue #268) */
 const URL_KEYS = [
@@ -17,7 +21,7 @@ const URL_KEYS = [
   "mine",
   "gmin",
   "gmax",
-  "minlen",
+  "len",
   "discipline",
   "within",
   "ungraded",
@@ -31,7 +35,8 @@ interface SearchQuery {
   filters: SearchFilters;
   premades: PremadeFilterKind[];
   gradeText: { min: string; max: string };
-  minLengthText: string;
+  lengthText: string;
+  lengthOp: LengthOp;
 }
 
 interface SearchResult {
@@ -65,8 +70,10 @@ class SearchState {
   gradeText = $state({ min: "", max: "" });
   /** Premade "from your logbook" filters currently enabled */
   premades = $state<PremadeFilterKind[]>([]);
-  /** Raw text of the "longer than" filter, in meters */
-  minLengthText = $state("");
+  /** Raw text of the length filter, in the user's units (meters, or feet for imperial) */
+  lengthText = $state("");
+  /** Comparison applied to the length filter (issue #684) */
+  lengthOp = $state<LengthOp>(">=");
   /** False until the query has been restored from the URL params, so that the sync effect does not wipe them */
   restored = $state(false);
 
@@ -89,7 +96,7 @@ class SearchState {
       this.filters.styles.length > 0 ||
       this.filters.tags.length > 0 ||
       this.premades.length > 0 ||
-      this.minLength !== undefined ||
+      this.length !== undefined ||
       this.filters.discipline !== undefined ||
       !!this.filters.within ||
       this.filters.ungraded === true ||
@@ -160,11 +167,12 @@ class SearchState {
         clear: () => (this.premades = this.premades.filter((value) => value !== premade)),
       });
     }
-    if (this.minLength !== undefined) {
+    if (this.length !== undefined) {
+      const symbol = this.lengthOp === ">=" ? "≥" : this.lengthOp === "<=" ? "≤" : "=";
       filters.push({
         id: "length",
-        label: `Longer than ${this.minLength} m`,
-        clear: () => (this.minLengthText = ""),
+        label: `Length ${symbol} ${this.lengthText.trim()} ${settings.imperial ? "ft" : "m"}`,
+        clear: () => (this.lengthText = ""),
       });
     }
     if (this.filters.discipline) {
@@ -191,12 +199,16 @@ class SearchState {
     return filters;
   }
 
-  /** Minimum length in meters parsed from the raw text, undefined when empty or invalid */
-  get minLength(): number | undefined {
-    const raw = this.minLengthText.trim().replace(",", ".");
+  /**
+   * Length filter in canonical meters parsed from the raw text (feet are converted when the user
+   * uses imperial units, issue #684), undefined when empty or invalid.
+   */
+  get length(): { op: LengthOp; value: number } | undefined {
+    const raw = this.lengthText.trim().replace(",", ".");
     if (!raw) return undefined;
     const value = Number(raw);
-    return Number.isFinite(value) && value > 0 ? value : undefined;
+    if (!Number.isFinite(value) || value <= 0) return undefined;
+    return { op: this.lengthOp, value: settings.imperial ? value * 0.3048 : value };
   }
 
   /** OSM refs of the elements referenced by the enabled premade logbook filters */
@@ -222,7 +234,7 @@ class SearchState {
 
   /** The filters to send to the database worker: the stored filters plus the derived search terms */
   dbFilters(): SearchFilters {
-    return { ...$state.snapshot(this.filters), mineRefs: this.mineRefs, minLength: this.minLength };
+    return { ...$state.snapshot(this.filters), mineRefs: this.mineRefs, length: this.length };
   }
 
   /**
@@ -233,7 +245,8 @@ class SearchState {
    * Returns true when any search param was present.
    */
   restoreFromUrl(params: URLSearchParams): boolean {
-    const hasAny = URL_KEYS.some((key) => params.has(key));
+    // The legacy `minlen` param still counts as a query, so old links restore their filter
+    const hasAny = URL_KEYS.some((key) => params.has(key)) || params.has("minlen");
     this.restored = true;
     if (!hasAny) {
       this.filters = {
@@ -250,7 +263,8 @@ class SearchState {
       };
       this.premades = [];
       this.gradeText = { min: "", max: "" };
-      this.minLengthText = "";
+      this.lengthText = "";
+      this.lengthOp = ">=";
       return false;
     }
     const list = (key: string) => params.get(key)?.split(",").map(decodeURIComponent).filter(Boolean) ?? [];
@@ -274,7 +288,11 @@ class SearchState {
     this.gradeText = { min: params.get("gmin") ?? "", max: params.get("gmax") ?? "" };
     this.filters.gradeMin = gradeTextToReference(this.gradeText.min);
     this.filters.gradeMax = gradeTextToReference(this.gradeText.max);
-    this.minLengthText = params.get("minlen") ?? "";
+    // The length carries its operator (`len=>=30`); the legacy `minlen` was always "longer than"
+    const rawLength = params.get("len") ?? (params.has("minlen") ? `>=${params.get("minlen")}` : "");
+    const lengthMatch = /^(>=|<=|=)?(.*)$/.exec(rawLength);
+    this.lengthOp = (lengthMatch?.[1] as LengthOp | undefined) ?? ">=";
+    this.lengthText = lengthMatch?.[2] ?? "";
     return true;
   }
 
@@ -294,7 +312,7 @@ class SearchState {
     setOrDelete("mine", query.premades.join(","));
     setOrDelete("gmin", query.gradeText.min.trim());
     setOrDelete("gmax", query.gradeText.max.trim());
-    setOrDelete("minlen", query.minLengthText.trim());
+    setOrDelete("len", query.lengthText.trim() ? `${query.lengthOp}${query.lengthText.trim()}` : "");
     setOrDelete("discipline", filters.discipline ?? "");
     setOrDelete("within", filters.within ?? "");
     setOrDelete("ungraded", filters.ungraded ? "1" : "");
@@ -331,7 +349,8 @@ class SearchState {
       };
       this.gradeText = { min: "", max: "" };
       this.premades = [];
-      this.minLengthText = "";
+      this.lengthText = "";
+      this.lengthOp = ">=";
     });
   }
 

@@ -2046,21 +2046,18 @@ msgstr "Nach Name suchen"
 msgid "From your logbook"
 msgstr "Aus deinem Logbuch"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Minimum length in meters"
-msgstr "Minimale Länge in Metern"
+#~ msgid "Minimum length in meters"
+#~ msgstr "Minimale Länge in Metern"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "<0/> Has image"
 msgstr "<0/> Mit Bild"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Longer than <0/> m"
-msgstr "Länger als <0/> m"
+#~ msgid "Longer than <0/> m"
+#~ msgstr "Länger als <0/> m"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Attributes"
-msgstr "Attribute"
+#~ msgid "Attributes"
+#~ msgstr "Attribute"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Search results overview"
@@ -3200,10 +3197,8 @@ msgid_plural "Show # images"
 msgstr[0] ""
 msgstr[1] ""
 
-#. 0: this.minLength
-#: src/lib/components/shell/sidebar/search-state.svelte.ts
-msgid "Longer than {0} m"
-msgstr "Länger als {0} m"
+#~ msgid "Longer than {0} m"
+#~ msgstr "Länger als {0} m"
 
 #: src/routes/explore/+page.svelte
 msgid "Could not search the climbing data."
@@ -3745,9 +3740,8 @@ msgstr "Heatmap der Kletter-Logs"
 msgid "Add logs..."
 msgstr "Logs hinzufügen..."
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Connect Atmosphere in the settings to search among your logs, bookmarks, ratings and comments."
-msgstr "Verbinde Atmosphere in den Einstellungen, um in deinen Logs, Lesezeichen, Bewertungen und Kommentaren zu suchen."
+#~ msgid "Connect Atmosphere in the settings to search among your logs, bookmarks, ratings and comments."
+#~ msgstr "Verbinde Atmosphere in den Einstellungen, um in deinen Logs, Lesezeichen, Bewertungen und Kommentaren zu suchen."
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
@@ -4439,10 +4433,13 @@ msgstr "Keine öffentlichen Logs."
 
 #: src/lib/components/editable/editable-grade-value.svelte
 #: src/lib/components/editable/editable-grade-value.svelte
+#: src/lib/components/grade/grade-select.svelte
+#: src/lib/components/grade/grade-select.svelte
 msgid "Filter grades"
 msgstr "Grade filtern"
 
 #: src/lib/components/editable/editable-grade-value.svelte
+#: src/lib/components/grade/grade-select.svelte
 msgid "No grades"
 msgstr "Keine Grade"
 
@@ -5582,4 +5579,27 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Filter the list for climbs with a star rating"
+msgstr ""
+
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgid "<0>Connect Atmosphere</0> to search among your logs, bookmarks, ratings and comments."
+msgstr ""
+
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgid "Length comparison"
+msgstr ""
+
+#. 0: settings.imperial ? 'feet' \\: 'meters'
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgid "Length in {0}"
+msgstr ""
+
+#. 0: settings.imperial ? "ft" \\: "m"
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgid "Length <0/> <1/> {0}"
+msgstr ""
+
+#. 0: symbol; 1: this.lengthText.trim(); 2: settings.imperial ? "ft" \\: "m"
+#: src/lib/components/shell/sidebar/search-state.svelte.ts
+msgid "Length {0} {1} {2}"
 msgstr ""

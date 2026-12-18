@@ -22,12 +22,12 @@ describe("searchState URL round-trip (issue #268, #391)", () => {
     };
     searchState.gradeText = { min: "6a", max: "7c" };
     searchState.premades = ["ticked"];
-    searchState.minLengthText = "30";
+    searchState.lengthText = "30";
 
     const url = queryUrl("");
     searchState.writeToUrl(url);
     expect(url.search).toBe(
-      "?q=grand+crest&types=route&styles=sport&tags=wikimedia_commons&mine=ticked&gmin=6a&gmax=7c&minlen=30&within=europe%2Ffrance",
+      "?q=grand+crest&types=route&styles=sport&tags=wikimedia_commons&mine=ticked&gmin=6a&gmax=7c&len=%3E%3D30&within=europe%2Ffrance",
     );
 
     expect(searchState.restoreFromUrl(url.searchParams)).toBe(true);
@@ -37,7 +37,21 @@ describe("searchState URL round-trip (issue #268, #391)", () => {
     expect(searchState.filters.within).toBe("europe/france");
     expect(searchState.gradeText).toEqual({ min: "6a", max: "7c" });
     expect(searchState.premades).toEqual(["ticked"]);
-    expect(searchState.minLengthText).toBe("30");
+    expect(searchState.lengthText).toBe("30");
+    expect(searchState.lengthOp).toBe(">=");
+  });
+
+  it("round-trips the length operator and restores the legacy minlen param (issue #684)", () => {
+    const url = queryUrl("?len=%3C%3D15");
+    expect(searchState.restoreFromUrl(url.searchParams)).toBe(true);
+    expect(searchState.lengthText).toBe("15");
+    expect(searchState.lengthOp).toBe("<=");
+
+    // Old links carry only the minimum length
+    const legacy = queryUrl("?minlen=40");
+    expect(searchState.restoreFromUrl(legacy.searchParams)).toBe(true);
+    expect(searchState.lengthText).toBe("40");
+    expect(searchState.lengthOp).toBe(">=");
   });
 
   it("resets the query when the URL holds no search params (issue #391)", () => {
@@ -76,18 +90,19 @@ describe("searchState URL round-trip (issue #268, #391)", () => {
     };
     searchState.premades = [];
     searchState.gradeText = { min: "", max: "" };
-    searchState.minLengthText = "";
+    searchState.lengthText = "";
 
     const url = queryUrl("");
     searchState.writeToUrl(url, {
       filters: { ...searchState.filters, text: "draft", within: "europe/italy" },
       premades: ["rated"],
       gradeText: { min: "5a", max: "" },
-      minLengthText: "12",
+      lengthText: "12",
+      lengthOp: ">=",
     });
     // The draft went to the URL (empty tags are dropped, seeded filters like the chart-set
     // discipline are carried over)...
-    expect(url.search).toBe("?q=draft&mine=rated&gmin=5a&minlen=12&discipline=boulder&within=europe%2Fitaly");
+    expect(url.search).toBe("?q=draft&mine=rated&gmin=5a&len=%3E%3D12&discipline=boulder&within=europe%2Fitaly");
     // ... while the committed search state is untouched
     expect(searchState.filters.text).toBe("committed");
     expect(searchState.filters.discipline).toBe("boulder");

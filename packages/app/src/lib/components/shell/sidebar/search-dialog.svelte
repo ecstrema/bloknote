@@ -15,9 +15,15 @@
   } from "./search-state.svelte.js";
   import WithinPlaceInput from "./within-place-input.svelte";
   import { atproto } from "#lib/data/network/atproto.svelte.js";
+  import { loginPrompt } from "#lib/data/login-prompt.svelte.js";
+  import { settings } from "#lib/data/settings.svelte.js";
+  import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
+  import GradeSelect from "#components/grade/grade-select.svelte";
   import { untrack } from "svelte";
   import { page } from "$app/state";
   import { CLIMBING_STYLE_OPTIONS } from "@bloknote/osm-climbing";
+  import { getScale } from "@bloknote/holy-grade";
+  import type { LengthOp } from "./search-state.svelte.js";
 
   let {
     open = $bindable(false),
@@ -38,6 +44,8 @@
   const onExplorePage = $derived(page.url.pathname === resolve("/explore"));
   /** Slug of the world page the dialog was opened from, for the "within this place" shortcut (issue #385) */
   const currentPlaceSlug = $derived(page.params.slug ?? "");
+  /** The route scale of the browsed place, used by the grade pickers (issue #684) */
+  const gradeScale = $derived(getScale(getDefaultGradingScales(currentPlaceSlug).route)!);
 
   /** The premade "from your logbook" filters the user can toggle (issue #166) */
   const PREMADE_FILTERS = [
@@ -72,7 +80,8 @@
   let draftFilters = $state<SearchFilters>(emptyFilters());
   let draftGradeText = $state({ min: "", max: "" });
   let draftPremades = $state<PremadeFilterKind[]>([]);
-  let draftMinLengthText = $state("");
+  let draftLengthText = $state("");
+  let draftLengthOp = $state<LengthOp>(">=");
   /** "Has image" is a toggle on top of the tag filters: it owns the wikimedia_commons tag (issue #391) */
   const HAS_IMAGE_TAG = "wikimedia_commons";
   let draftHasImage = $state(false);
@@ -130,7 +139,8 @@
       withinText = "";
       draftGradeText = { ...searchState.gradeText };
       draftPremades = [...searchState.premades];
-      draftMinLengthText = searchState.minLengthText;
+      draftLengthText = searchState.lengthText;
+      draftLengthOp = searchState.lengthOp;
     });
   });
 
@@ -220,7 +230,7 @@
       draftGradeText.min.trim() !== "" ||
       draftGradeText.max.trim() !== "" ||
       draftPremades.length > 0 ||
-      draftMinLengthText.trim() !== "" ||
+      draftLengthText.trim() !== "" ||
       withinSegments.length > 0 ||
       withinText.trim() !== "",
   );
@@ -266,7 +276,8 @@
     };
     searchState.gradeText = { ...draftGradeText };
     searchState.premades = [...draftPremades];
-    searchState.minLengthText = draftMinLengthText;
+    searchState.lengthText = draftLengthText;
+    searchState.lengthOp = draftLengthOp;
   }
 
   function showResults() {
@@ -288,7 +299,8 @@
       filters: $state.snapshot(draftFilters),
       premades: [...draftPremades],
       gradeText: { ...draftGradeText },
-      minLengthText: draftMinLengthText,
+      lengthText: draftLengthText,
+      lengthOp: draftLengthOp,
     });
     open = false;
     void goto(url);
@@ -334,36 +346,16 @@
           </div>
         {:else}
           <p class="text-xs text-muted-foreground">
-            Connect Atmosphere in the settings to search among your logs,
-            bookmarks, ratings and comments.
+            <button
+              type="button"
+              class="text-primary underline underline-offset-2"
+              onclick={() => loginPrompt.open("atproto")}
+            >
+              Connect Atmosphere
+            </button>
+            to search among your logs, bookmarks, ratings and comments.
           </p>
         {/if}
-      </section>
-
-      <section class="flex flex-col gap-2">
-        <p class="text-xs font-semibold uppercase text-muted-foreground">
-          Attributes
-        </p>
-        <div class="flex flex-wrap items-center gap-3">
-          <Button
-            size="xs"
-            variant={hasImage ? "default" : "outline"}
-            onclick={toggleHasImage}
-          >
-            <span class="icon-[lucide--image] shrink-0 size-3.5"></span>
-            Has image
-          </Button>
-          <label class="flex items-center gap-1.5 text-muted-foreground">
-            Longer than
-            <Input
-              class="h-7 w-20"
-              inputmode="decimal"
-              aria-label="Minimum length in meters"
-              bind:value={draftMinLengthText}
-            />
-            m
-          </label>
-        </div>
       </section>
 
       <section class="flex flex-col gap-2">
@@ -381,6 +373,15 @@
               {label}
             </label>
           {/each}
+          <Button
+            size="xs"
+            variant={hasImage ? "default" : "outline"}
+            class="ml-1"
+            onclick={toggleHasImage}
+          >
+            <span class="icon-[lucide--image] shrink-0 size-3.5"></span>
+            Has image
+          </Button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -413,19 +414,27 @@
             </DropdownMenu.Content>
           </DropdownMenu.Root>
 
-          <Input
-            placeholder="Min grade"
-            class="h-8 min-w-24 flex-1"
-            aria-invalid={minInvalid}
-            bind:value={draftGradeText.min}
-          />
-          <Input
-            placeholder="Max grade"
-            class="h-8 min-w-24 flex-1"
-            aria-invalid={maxInvalid}
-            bind:value={draftGradeText.max}
-          />
+          <GradeSelect bind:value={draftGradeText.min} scale={gradeScale} placeholder="Min grade" />
+          <GradeSelect bind:value={draftGradeText.max} scale={gradeScale} placeholder="Max grade" />
         </div>
+
+        <!-- Length filter with a comparison operator (issue #684): the value is typed in the
+             user's units and converted to meters at search time -->
+        <label class="flex w-fit items-center gap-1.5 text-muted-foreground">
+          Length
+          <Select aria-label="Length comparison" class="h-7 w-auto py-0" bind:value={draftLengthOp}>
+            <option value=">=">≥</option>
+            <option value="<=">≤</option>
+            <option value="=">=</option>
+          </Select>
+          <Input
+            class="h-7 w-20"
+            inputmode="decimal"
+            aria-label="Length in {settings.imperial ? 'feet' : 'meters'}"
+            bind:value={draftLengthText}
+          />
+          {settings.imperial ? "ft" : "m"}
+        </label>
 
         <div class="flex flex-wrap items-center gap-2">
           <WithinPlaceInput
