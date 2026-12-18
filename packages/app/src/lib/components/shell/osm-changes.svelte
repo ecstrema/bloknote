@@ -10,6 +10,9 @@
   import { Progress } from "#components/ui/progress/index.js";
   import { getAppState } from "#lib/data/app-state.js";
   import { SvelteSet } from "svelte/reactivity";
+  import { untrack } from "svelte";
+
+  import { describeChangeset } from "./changeset-comment.ts";
 
   const appState = getAppState();
   let open = $state(false);
@@ -36,22 +39,12 @@
 
   $effect(() => {
     if (open) {
-      // Everything is checked for the first changeset; the user can uncheck parts to push later
-      selected = new SvelteSet(appState.osmUser.changes.keys());
-      // Compute an intelligent default comment
-      if (detailedChanges.size === 1) {
-        const [slug, diff] = detailedChanges.entries().next().value!;
-
-        if (diff === "created") {
-          comment = `created ${slug}`;
-        } else if (diff === "deleted") {
-          comment = `Deleted ${slug}`;
-        } else {
-          comment = `Edited ${slug}`;
-        }
-      } else {
-        comment = `${appState.osmUser.changes.size} features modified`;
-      }
+      untrack(() => {
+        // Everything is checked for the first changeset; the user can uncheck parts to push later
+        selected = new SvelteSet(appState.osmUser.changes.keys());
+        // A deterministic summary of the changes prefills the comment; the user edits or clears it (issue #666)
+        comment = describeChangeset(appState.osmUser.getDetailedChanges(), appState.osmUser.changes);
+      });
     }
   });
 
