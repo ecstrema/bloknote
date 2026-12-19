@@ -388,19 +388,11 @@
     }
     unindentPx = Number.isFinite(minDepth) && minDepth > 0 ? minDepth * INDENT_STEP_PX : 0;
     // While the tree is unindented, the static path above the list shows where in the tree we
-    // are: world › continent › sub › sub of the topmost visible row (issue #436). Every segment
-    // is a link, like the breadcrumb segments of the top navigation (issue #466). The path ends
-    // at the last unfolded item: folded rows (collapsed folders and leaves) must not show up
-    // (issue #458).
-    const minEl = minSlug
-      ? contentRef.querySelector<HTMLElement>(`[data-tree-slug="${CSS.escape(minSlug)}"]`)
-      : undefined;
-    const slugs =
-      minEl?.dataset.treeOpen === "true"
-        ? getParentSlugs(minSlug!).concat(minSlug!)
-        : minSlug
-          ? getParentSlugs(minSlug)
-          : [];
+    // are: world › continent › sub › sub down to the last hidden row (issue #436) — the parent
+    // of the shallowest visible row, the deepest parent of everything still on screen. The
+    // shallowest row itself is visible, so it must not appear as the last segment. Every segment
+    // is a link, like the breadcrumb segments of the top navigation (issue #466).
+    const slugs = minSlug ? getParentSlugs(minSlug) : [];
     pathSegments =
       unindentPx > 0 && slugs.length > 0
         ? slugs.map((slug) => ({
