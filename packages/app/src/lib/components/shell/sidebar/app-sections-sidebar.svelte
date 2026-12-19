@@ -1,9 +1,9 @@
 <script lang="ts">
   /**
    * The shell sidebar for the non-map pages (issues #497, #499, #500, #613): the Logbook and
-   * Settings entries, then the Docs entry (its children only show while browsing the docs), then
-   * the About page. A back entry leads to the map (issue #590) — to the last visited world page,
-   * not the world root (issue #634).
+   * Settings entries, then the Grade comparison tool, then the Docs entry (its children only show
+   * while browsing the docs), then the About page. A back entry leads to the map (issue #590) —
+   * to the last visited world page, not the world root (issue #634).
    */
   import { onMount } from "svelte";
   import { page } from "$app/state";
@@ -93,6 +93,14 @@
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <Sidebar.Separator />
+          <!-- Grade comparison is a standalone tool: the scales navigate with the in-page tabs of
+               the layout, so a single entry is enough. It is fully offline, like the docs. -->
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton size="lg" href={resolve("/grade-comparison")} isActive={isActive(resolve("/grade-comparison"), false)}>
+              <span class="icon-[lucide--signal] shrink-0 size-4"></span>
+              Grade comparison
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
           <!-- The docs are a single entry, with the doc pages as children that only appear while
                browsing the docs (issue #613) -->
           <Sidebar.MenuItem>

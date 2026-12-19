@@ -2651,6 +2651,7 @@ msgstr "Voir le <0>code source sur GitHub</0>."
 msgid "Explore"
 msgstr "Explorer"
 
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/routes/+page.svelte
 msgid "<0/> Grade comparison"
 msgstr "<0/> Comparaison des cotations"
