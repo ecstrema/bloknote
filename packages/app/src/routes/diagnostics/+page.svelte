@@ -194,7 +194,7 @@
           comment: `Delete duplicated ${entry.type} ${label}`,
           created_by: "Bloknote",
           hashtags: "#bloknote",
-          url: "https://ecstrema.github.io/bloknote/",
+          url: "https://bloknote.org/",
         },
         { create: [], modify: [], delete: [feature] },
       );

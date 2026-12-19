@@ -473,7 +473,7 @@ export class OsmUser {
           created_by: "Bloknote",
           // Attribution tags so mappers and tools can trace the edits back to Bloknote (issue #393)
           hashtags: "#bloknote",
-          url: "https://ecstrema.github.io/bloknote/",
+          url: "https://bloknote.org/",
         },
         changeset,
         {

@@ -1,4 +1,5 @@
 import { browser } from "$app/env";
+import { resolve } from "$app/paths";
 import { MAX_RATING } from "@bloknote/common";
 import type {
   CommentRecord,
@@ -24,7 +25,6 @@ import type { OsmFeature } from "osm-api";
 import { hasScaleFields } from "../grading-scale-record.js";
 import { atprotoReturnPath } from "./atproto-return.js";
 
-const BASE = "/bloknote";
 const SESSION_STORAGE_KEY = "bloknote:atproto-session";
 const RETURN_STORAGE_KEY = "bloknote:atproto-return";
 const HANDLES_STORAGE_KEY = "bloknote:atproto-handles";
@@ -77,7 +77,7 @@ const BSKY_APPVIEW = "did:web:api.bsky.app";
  * at static/client-metadata.json, which the OAuth server fetches to validate
  * the client. It must stay in sync with that file.
  */
-const PRODUCTION_CLIENT_ID = "https://ecstrema.github.io/bloknote/client-metadata.json";
+const PRODUCTION_CLIENT_ID = "https://bloknote.org/client-metadata.json";
 /**
  * Minimal granular permissions: only create/delete records in the app's own
  * collections on the user's PDS (ticks, bookmarks, comments, ratings, synced
@@ -349,8 +349,9 @@ function createOAuthClient(): Promise<BrowserOAuthClient> {
   // The OAuth server redirects back to this exact URI: it must stay registered in
   // static/client-metadata.json. The callback params arrive in the URL fragment
   // (response_mode=fragment) and are read by the client init() when the settings page boots
-  // (issue #632): a redirect route would drop the fragment before the app starts.
-  const redirectUri = `${location.origin}${BASE}/settings?tab=account`;
+  // (issue #632): a redirect route would drop the fragment before the app starts. resolve()
+  // follows the runtime base, so this stays correct on the domain root (issue #487).
+  const redirectUri = `${location.origin}${resolve("/settings")}?tab=account`;
   // Loopback clients (localhost dev) use the special hardcoded client_id, while
   // the deployed app points to its hosted client-metadata.json
   const clientId = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)

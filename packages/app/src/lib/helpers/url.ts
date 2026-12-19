@@ -12,13 +12,18 @@ export function getBrowserUrl(): URL {
   return (page.shallow?.url ?? page.url) as URL;
 }
 
-/** The production instance that serves the built app (issue #270): printed QR codes and the
- * dev-only prod-link button point here, since the dev server is never reachable from paper. */
-const PRODUCTION_ORIGIN = "https://ecstrema.github.io";
+/** The production instance that serves the built app (issues #270 and #487): printed QR codes and
+ * the dev-only prod-link button point here, since the dev server is never reachable from paper.
+ * The production site is served at the domain root, while the dev server runs under /bloknote —
+ * that prefix is stripped so development paths link to the right production page. */
+const PRODUCTION_ORIGIN = "https://bloknote.org";
+const DEV_BASE = "/bloknote";
 
-/** The production URL of an app path (already base-prefixed, like `resolve()` returns) */
+/** The production URL of an app path (base-prefixed in development, root-relative in production) */
 export function productionUrl(path: string): string {
-  return `${PRODUCTION_ORIGIN}${path}`;
+  const unprefixed =
+    path === DEV_BASE || path.startsWith(`${DEV_BASE}/`) ? path.slice(DEV_BASE.length) || "/" : path;
+  return `${PRODUCTION_ORIGIN}${unprefixed}`;
 }
 
 /** Link to a climb's world page: the resolved slug when the local database knows the ref,

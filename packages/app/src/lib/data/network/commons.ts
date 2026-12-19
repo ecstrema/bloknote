@@ -12,7 +12,7 @@ const FLOW_MAX_AGE_MS = 60 * 60_000;
  * Wikimedia OAuth 2.0 flow with PKCE, mirroring the requests of the reference implementation
  * m3api-oauth2 (https://gitlab.wikimedia.org/repos/m3api/m3api-oauth2): notably, `redirect_uri` is
  * NOT sent — MediaWiki defaults it to the callback registered for the "Bloknote" consumer on
- * meta.wikimedia.org (`https://ecstrema.github.io/bloknote/commons-oauth`), and sending it
+ * meta.wikimedia.org (`https://bloknote.org/commons-oauth`, issue #487), and sending it
  * explicitly trips the client validation with "Client authentication failed" (issue #244). The
  * client is public ("Client is confidential: No"), so no client_secret is used.
  *
@@ -21,14 +21,14 @@ const FLOW_MAX_AGE_MS = 60 * 60_000;
  * (storage partitioning drops it, breaking the callback with "sign-in session expired").
  *
  * MediaWiki consumers have a single, exactly matched callback URL (the callback_is_prefix option
- * only allows paths under it, so one consumer can never cover both github.io and localhost).
+ * only allows paths under it, so one consumer can never cover both bloknote.org and localhost).
  * Local development therefore uses a separate "Bloknote dev" consumer whose callback is
  * `http://localhost:5173/bloknote/commons-oauth`. Its client id is inlined as the dev default
  * below (a public client id is not a secret); VITE_COMMONS_CLIENT_ID can override it.
  */
 const CLIENT_ID =
   import.meta.env.VITE_COMMONS_CLIENT_ID ??
-  (import.meta.env.DEV ? "d711adf7aa90195b93a71f0215542868" : "67effad02802bd5b2e41470a0fdf3e3c");
+  (import.meta.env.DEV ? "d711adf7aa90195b93a71f0215542868" : "bc954e9cb8307f666d4fb52475ebf8cc");
 
 type CommonsToken = { access_token: string; expires_at: number };
 
