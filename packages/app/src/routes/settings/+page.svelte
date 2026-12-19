@@ -180,25 +180,11 @@
     <p class="mt-1 text-sm text-muted-foreground">
       Language of the interface and of the names of the regions
     </p>
-  </div>
-  <div class="space-y-2">
-    <Select
-      aria-label="Language"
-      bind:value={
-        () => i18n.locale,
-        (locale) => {
-          void setLocale(locale);
-          void atproto.saveSettings({ locale });
-        }
-      }
+    <div
+      class="flex flex-wrap gap-x-1 gap-y-1 text-sm items-center justify-start mt-2"
     >
-      {#each locales as locale (locale)}
-        <option value={locale}>{localeNames[locale]}</option>
-      {/each}
-    </Select>
-    <div class="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
         href="https://github.com/ecstrema/bloknote/issues/new?title=Translation%20issue"
         target="_blank"
@@ -208,7 +194,7 @@
       </Button>
       <span class="text-muted-foreground">·</span>
       <Button
-        variant="ghost"
+        variant="link"
         size="sm"
         href="https://github.com/ecstrema/bloknote/issues/new?title=Request%20another%20language"
         target="_blank"
@@ -218,6 +204,20 @@
       </Button>
     </div>
   </div>
+  <Select
+    aria-label="Language"
+    bind:value={
+      () => i18n.locale,
+      (locale) => {
+        void setLocale(locale);
+        void atproto.saveSettings({ locale });
+      }
+    }
+  >
+    {#each locales as locale (locale)}
+      <option value={locale}>{localeNames[locale]}</option>
+    {/each}
+  </Select>
 </section>
 
 <section
