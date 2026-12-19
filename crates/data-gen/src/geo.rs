@@ -147,15 +147,13 @@ impl ReverseGeolocator {
 
     /// Every region path of the hierarchy, as ["world", ...] segments, including the regions no
     /// climb ever geolocated into: the static API keeps them in the tree so routes can be added
-    /// to them from the app (issue #636).
+    /// to them from the app (issue #636). The region ids already carry the "world" root, since
+    /// the hierarchy index is `{ world: ... }` — prepending it again doubled every path into
+    /// world/world/... subtrees of the static API.
     pub fn region_paths(&self) -> Vec<Vec<String>> {
         self.region_ids
             .keys()
-            .map(|path| {
-                let mut full = vec!["world".to_string()];
-                full.extend(path.split('/').map(str::to_string));
-                full
-            })
+            .map(|path| path.split('/').map(str::to_string).collect())
             .collect()
     }
 
@@ -244,3 +242,44 @@ impl ReverseGeolocator {
         self.node_for_path(path)?.get("_bbox")
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn region_paths_carry_the_world_root_only_once() {
+        // The hierarchy index wraps the tree in a "world" root key (main.ts of
+        // @bloknote/reverse-geocoding-data), so the region ids already start with it. The paths
+        // must not gain a second "world" segment: that generated world/world/... subtrees of the
+        // static API (regression of issue #636).
+        let dir = std::env::temp_dir().join("bloknote-region-paths-test");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let index = dir.join("hierarchy-index.json");
+        std::fs::write(
+            &index,
+            r#"{"world":{"_bbox":{"x0":-1,"x1":1,"y0":-1,"y1":1},"africa":{"_bbox":{"x0":-1,"x1":1,"y0":-1,"y1":1}},"europe":{"_bbox":{"x0":-1,"x1":1,"y0":-1,"y1":1},"france":{"_bbox":{"x0":-1,"x1":1,"y0":-1,"y1":1}}}}}"#,
+        )
+        .unwrap();
+
+        let geolocator = ReverseGeolocator::new(&index, &dir, 1);
+        let mut paths = geolocator.region_paths();
+        paths.sort_by_key(|path| path.join("/"));
+
+        assert_eq!(
+            paths,
+            vec![
+                vec!["world".to_string()],
+                vec!["world".to_string(), "africa".to_string()],
+                vec!["world".to_string(), "europe".to_string()],
+                vec!["world".to_string(), "europe".to_string(), "france".to_string()],
+            ]
+        );
+        for path in &paths {
+            assert_eq!(path[0], "world");
+            assert!(!path[1..].contains(&"world".to_string()), "doubled world segment in {path:?}");
+        }
+    }
+}
+
