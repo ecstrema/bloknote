@@ -25,6 +25,7 @@
   import { searchState } from "#components/shell/sidebar/search-state.svelte.js";
   import { pageTitle } from "#lib/page-title.js";
   import { DOC_SECTIONS } from "#lib/data/docs-sections.js";
+import { BLOG_POSTS } from "#lib/data/blog.js";
 
   const { children }: WithChildren = $props();
 
@@ -45,6 +46,11 @@
     if (id === "/docs/[section]") {
       const section = DOC_SECTIONS.find((s) => s.id === (page.params as { section?: string }).section);
       return section ? `Docs · ${section.title}` : "Docs";
+    }
+    if (id === "/blog") return "Blog";
+    if (id === "/blog/[post]") {
+      const post = BLOG_POSTS.find((p) => p.slug === (page.params as { post?: string }).post);
+      return post ? `Blog · ${post.title}` : "Blog";
     }
     if (id.startsWith("/diagnostics")) return "Diagnostics";
     if (id.startsWith("/grade-comparison")) return "Grade comparison";

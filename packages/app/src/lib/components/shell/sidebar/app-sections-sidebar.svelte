@@ -10,11 +10,18 @@
   import { resolve } from "$app/paths";
   import * as Sidebar from "#components/ui/sidebar/index.js";
   import { DOC_SECTIONS, type DocSectionId } from "#lib/data/docs-sections.js";
+  import { BLOG_POSTS } from "#lib/data/blog.js";
   import { getSettingsReturnPath } from "#lib/data/settings-return.js";
+  import { online } from "svelte/reactivity/window";
+  import { browser } from "$app/env";
   import BloknoteLogo from "#components/bloknote-logo.svelte";
 
   const pathname = $derived(page.url.pathname);
   const inDocs = $derived(pathname.startsWith(resolve("/docs")));
+  const inBlog = $derived(pathname.startsWith(resolve("/blog")));
+  // Strictly false, like the offline indicator: `online.current` is undefined on the server and
+  // during the first render, and the entry must not start greyed out before the state is known
+  const offline = $derived(browser && online.current === false);
 
   /** The last world page visited before the sections, falling back to the world root */
   let backHref = $state(resolve("world"));
@@ -102,6 +109,30 @@
                     <!-- @wc-ignore -->
                     <span class="{docIcons[section.id]} shrink-0 size-3.5"></span>
                     {section.title}
+                  </Sidebar.MenuSubButton>
+                </Sidebar.MenuSubItem>
+              {/each}
+            </Sidebar.MenuSub>
+          {/if}
+          <!-- The blog sits next to the docs, but it is online-only: greyed out while offline -->
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton
+              size="lg"
+              href={resolve("/blog")}
+              isActive={inBlog}
+              aria-disabled={offline}
+              title={offline ? "The blog is only available online" : undefined}
+            >
+              <span class="icon-[lucide--newspaper] shrink-0 size-4"></span>
+              Blog
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
+          {#if inBlog}
+            <Sidebar.MenuSub>
+              {#each BLOG_POSTS as post (post.slug)}
+                <Sidebar.MenuSubItem>
+                  <Sidebar.MenuSubButton href={resolve("/blog/[post]", { post: post.slug })} isActive={isActive(resolve("/blog/[post]", { post: post.slug }), false)}>
+                    {post.title}
                   </Sidebar.MenuSubButton>
                 </Sidebar.MenuSubItem>
               {/each}

@@ -34,10 +34,13 @@ src/
 |   |   `-- settings.svelte.ts # Reactive localStorage user preferences
 |   `-- i18n.svelte.ts   # Locale state and translation helpers
 |-- locales/             # en.po, fr.po, de.po, es.po, it.po, pt.po
-`-- routes/
+|-- routes/
     |-- +layout.svelte   # Root shell (progress bar, updates, theme/locale init)
     |-- +page.svelte     # Continent landing page
     |-- world/[...slug]/ # Dynamic climbing tree hierarchy (geographic, area, gym, route)
+    |-- blog/            # Blog (online-only, never cached by the service worker): mdsvex posts
+    |                    #   in content/, listed by +page and rendered by [post]
+    |-- docs/            # Documentation pages (plain markdown in content/, rendered by [section])
     |-- edit-map/        # Interactive boundary polygon editor
     |-- grade-comparison/ # Route/boulder/ice/aid/danger scale comparison charts
     `-- settings/        # Preferences (theme, language, grading scales, low-data, OSM)

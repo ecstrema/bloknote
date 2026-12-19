@@ -19,6 +19,8 @@ export default defineConfig({
           "src/lib/data/network/**",
           "src/routes/edit-map/**",
           "src/routes/commons-oauth/**",
+          // The blog is English-only (not localized): its demos and pages must not add keys to the po files
+          "src/routes/blog/**",
         ],
       },
       runtime: {

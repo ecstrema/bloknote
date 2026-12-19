@@ -96,6 +96,10 @@ self.addEventListener("activate", (event) => {
         for (const request of await cache.keys()) {
           if (isEditMapPath(new URL(request.url).pathname)) await cache.delete(request);
         }
+        // Drop blog pages cached by previous service worker versions: the blog is online-only
+        for (const request of await cache.keys()) {
+          if (isBlogPath(new URL(request.url).pathname)) await cache.delete(request);
+        }
       }
     }
     // Shrink the caches that grew beyond their caps with previous versions (issue #657)
@@ -180,6 +184,14 @@ function isEditMapPath(pathname: string): boolean {
   return pathname === EDIT_MAP_PATH || pathname.startsWith(`${EDIT_MAP_PATH}/`);
 }
 
+// The blog is an online-only addition to the app: it is never stored in, or served from, the
+// offline cache, and offline navigations to it fail instead of falling back to the SPA shell.
+const BLOG_PATH = resolve("/blog");
+
+function isBlogPath(pathname: string): boolean {
+  return pathname === BLOG_PATH || pathname.startsWith(`${BLOG_PATH}/`);
+}
+
 async function handleMapTile(request: Request): Promise<Response> {
   const cache = await caches.open(MAP_TILES_CACHE);
   const cached = await cache.match(request);
@@ -200,9 +212,9 @@ async function handleMapTile(request: Request): Promise<Response> {
 }
 
 // Pages and static assets. Fresh from the network when online; the last fetched copy answers offline.
-// The edit-map tool is excluded beforehand: it is online-only.
+// The edit-map tool and the blog are excluded beforehand: they are online-only.
 async function handleAppFile(request: Request, pathname: string): Promise<Response> {
-  if (import.meta.env.DEV || isEditMapPath(pathname)) {
+  if (import.meta.env.DEV || isEditMapPath(pathname) || isBlogPath(pathname)) {
     try {
       return await safeFetch(request);
     } catch {

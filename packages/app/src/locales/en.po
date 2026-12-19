@@ -1928,17 +1928,14 @@ msgstr "Places"
 msgid "The offline map data is not available: open the map once to download it, then try again."
 msgstr "The offline map data is not available: open the map once to download it, then try again."
 
-#: src/lib/components/shell/pre-alpha-warning.svelte
-msgid "<0/> Pre-alpha software"
-msgstr "<0/> Pre-alpha software"
+#~ msgid "<0/> Pre-alpha software"
+#~ msgstr "<0/> Pre-alpha software"
 
-#: src/lib/components/shell/pre-alpha-warning.svelte
-msgid "Bloknote is in very early development and might break at any time: data can be incomplete or wrong, and features can change or disappear without notice."
-msgstr "Bloknote is in very early development and might break at any time: data can be incomplete or wrong, and features can change or disappear without notice."
+#~ msgid "Bloknote is in very early development and might break at any time: data can be incomplete or wrong, and features can change or disappear without notice."
+#~ msgstr "Bloknote is in very early development and might break at any time: data can be incomplete or wrong, and features can change or disappear without notice."
 
-#: src/lib/components/shell/pre-alpha-warning.svelte
-msgid "I understand"
-msgstr "I understand"
+#~ msgid "I understand"
+#~ msgstr "I understand"
 
 #. 0: tick.name
 #: src/lib/components/tick-osm-dialog.svelte
@@ -5705,3 +5702,21 @@ msgstr "Hidden authors ({0})"
 #: src/routes/admin/+page.svelte
 msgid "Comment moderation"
 msgstr "Comment moderation"
+
+#: src/lib/components/shell/app-shell.svelte
+#: src/lib/components/shell/app-shell.svelte
+msgid "Blog"
+msgstr "Blog"
+
+#. 0: post.title
+#: src/lib/components/shell/app-shell.svelte
+msgid "Blog · {0}"
+msgstr "Blog · {0}"
+
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
+msgid "The blog is only available online"
+msgstr "The blog is only available online"
+
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
+msgid "<0/> Blog"
+msgstr "<0/> Blog"
