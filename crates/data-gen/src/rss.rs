@@ -6,7 +6,7 @@ use crate::types::{el_tag, el_type, Obj};
 use crate::util::{encode_uri_component, escape_xml, now_ms, parse_iso_ms, to_utc_string};
 
 /// Site root used to build feed and item links
-pub const SITE_BASE_URL: &str = "https://ecstrema.github.io/bloknote";
+pub const SITE_BASE_URL: &str = "https://bloknote.org";
 /// OpenStreetMap website root, for element and contributor profile links
 pub const OSM_BASE_URL: &str = "https://www.openstreetmap.org";
 const COMMONS_WIKI_URL: &str = "https://commons.wikimedia.org/wiki";

@@ -202,7 +202,7 @@ fn changes_of_route_parts_link_to_the_parent_route_page() {
     let item = changeset_item_xml(Some(12345), &entries, now, "world/europe/france", Some("France")).unwrap();
     let html = item.xml.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
     // Every Bloknote link of the post resolves to the route page, never to a part slug
-    assert!(html.contains("<a href=\"https://ecstrema.github.io/bloknote/world/europe/france/via\">"));
+    assert!(html.contains("<a href=\"https://bloknote.org/world/europe/france/via\">"));
     assert!(!html.contains("/via/0"));
 }
 
@@ -216,7 +216,7 @@ fn renders_the_changed_elements_as_a_tree_relative_to_the_subscribed_region() {
     let item = changeset_item_xml(Some(12345), &entries, now, "world/quebec", Some("Quebec")).unwrap();
     let html = item.xml.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
     assert!(html.contains("<a href=\"https://www.openstreetmap.org/user/Alice\">Alice</a>"));
-    assert!(html.contains("<a href=\"https://ecstrema.github.io/bloknote/world/quebec\">Quebec</a>"));
+    assert!(html.contains("<a href=\"https://bloknote.org/world/quebec\">Quebec</a>"));
     // Added elements are green with a +, modified ones violet
     assert!(html.contains("<span style=\"color:#1a7f37\">+"));
     assert!(html.contains("<span style=\"color:#8250df\">"));

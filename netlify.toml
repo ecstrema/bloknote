@@ -43,18 +43,8 @@
 [[plugins]]
   package = "./plugins/data-pipeline"
 
-# The app is built with the /bloknote base path (as on GitHub Pages, where the artifact is served
-# under /bloknote/). Netlify serves the publish directory at the site root instead, so the
-# /bloknote prefix is rewritten away:
-[[redirects]]
-  from = "/bloknote"
-  to = "/"
-  status = 301
-
-[[redirects]]
-  from = "/bloknote/*"
-  to = "/:splat"
-  status = 200
+# The app is built at the site root (no base path) on both GitHub Pages (bloknote.org custom
+# domain) and Netlify, so no prefix rewriting is needed.
 
 # Unknown URLs get the SPA fallback, which loads the app and renders its "not found" page
 [[redirects]]
@@ -62,14 +52,7 @@
   to = "/404.html"
   status = 404
 
-# Hashed SvelteKit assets never change. Requests keep the /bloknote prefix and get rewritten, so
-# match both path forms: Netlify may match headers against either one.
 [[headers]]
   for = "/_app/immutable/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/bloknote/_app/immutable/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
