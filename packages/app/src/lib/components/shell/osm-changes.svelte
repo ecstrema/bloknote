@@ -18,6 +18,9 @@
   let open = $state(false);
   let comment = $state("");
   let error = $state<string>();
+  /** The auto-generated comment the textarea currently mirrors: while the user has not edited it,
+   * it keeps following the changes — deleting one refreshes it (issue #698) */
+  let autoComment = $state("");
 
   const detailedChanges = $derived(appState.osmUser.getDetailedChanges());
 
@@ -46,6 +49,15 @@
         comment = describeChangeset(appState.osmUser.getDetailedChanges(), appState.osmUser.changes);
       });
     }
+  });
+
+  $effect(() => {
+    if (!open) return;
+    // Reverting a change while the dialog is open must refresh the summary, unless the user has
+    // already edited the comment by hand (issue #698)
+    const next = describeChangeset(detailedChanges, appState.osmUser.changes);
+    if (comment === autoComment) comment = next;
+    autoComment = next;
   });
 
   /**

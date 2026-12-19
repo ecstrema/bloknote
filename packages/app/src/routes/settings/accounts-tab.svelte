@@ -20,12 +20,10 @@
   let commonsUsername = $state<string>();
   let commonsError = $state<string>();
   let atError = $state<string>();
-  /** Avatar of the OSM account, used when the Bluesky profile has none (issue #273) */
+  /** Avatar of the OSM account, shown in place of the Atmosphere profile avatar when it has none (issue #273) */
   let osmAvatar = $state<string>();
   /** Display name of the OSM account, for the "connected as" links (issue #453) */
   let osmUsername = $state<string>();
-  let avatarError = $state<string>();
-  let copyingAvatar = $state(false);
 
   const osmUserUrl = $derived(
     osmUsername
@@ -41,7 +39,7 @@
       : undefined,
   );
 
-  /** Bluesky preferred languages the app does not offer yet (issue #284) */
+  /** Atmosphere preferred languages the app does not offer yet (issue #284) */
   const missingBskyLanguages = $derived(
     atproto.bskyLanguages
       .map((code) => code.split("-")[0]!)
@@ -60,7 +58,7 @@
     }),
   );
 
-  /** DIDs of the user's Bluesky follows that already use Bloknote (issue #596). Undefined while
+  /** DIDs of the user's Atmosphere follows that already use Bloknote (issue #596). Undefined while
    * loading or when a fetch failed: the section stays hidden, like every degraded network feature. */
   let followsOnBloknote = $state<string[] | undefined>();
   /** The session the follows were loaded for, so a reconnect reloads them */
@@ -157,20 +155,6 @@
       await atproto.disconnect();
     } catch (error) {
       atError = error instanceof Error ? error.message : String(error);
-    }
-  }
-
-  /** Uploads the OSM avatar as a blob and sets it on the Bluesky profile (issue #284) */
-  async function copyOsmAvatar() {
-    if (!osmAvatar) return;
-    avatarError = undefined;
-    copyingAvatar = true;
-    try {
-      await atproto.copyAvatar(osmAvatar);
-    } catch (error) {
-      avatarError = error instanceof Error ? error.message : String(error);
-    } finally {
-      copyingAvatar = false;
     }
   }
 
@@ -278,26 +262,9 @@
           </a>
         </span>
       </p>
-      {#if !atproto.avatar && osmAvatar}
-        <p class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-          <Button
-            variant="outline"
-            size="sm"
-            onclick={copyOsmAvatar}
-            disabled={copyingAvatar}
-          >
-            {copyingAvatar
-              ? "Copying your avatar..."
-              : "Copy your OSM avatar to Bluesky"}
-          </Button>
-        </p>
-      {/if}
-      {#if avatarError}
-        <p class="mt-2 text-xs text-destructive">{avatarError}</p>
-      {/if}
       {#if missingLanguageNames.length > 0}
         <p class="mt-2 text-xs text-muted-foreground">
-          Your Bluesky profile prefers {missingLanguageNames.join(", ")}, which
+          Your Atmosphere profile prefers {missingLanguageNames.join(", ")}, which
           Bloknote does not offer yet.
           <a
             class="text-primary hover:underline"
@@ -314,7 +281,7 @@
           {#if followsOnBloknote.length > 0}
             <p class="text-muted-foreground">
               {followsOnBloknote.length}
-              of your Bluesky follows already use Bloknote:
+              of your Atmosphere follows already use Bloknote:
             </p>
             <ul class="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
               {#each followsOnBloknote as did (did)}
@@ -331,7 +298,7 @@
               {/each}
             </ul>
           {:else}
-            <p class="text-muted-foreground">None of your Bluesky follows use Bloknote yet.</p>
+            <p class="text-muted-foreground">None of your Atmosphere follows use Bloknote yet.</p>
           {/if}
         </div>
       {/if}

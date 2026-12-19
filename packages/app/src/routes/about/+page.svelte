@@ -446,6 +446,20 @@
                       height={context.yScale.bandwidth?.()}
                       fill={segment.color}
                     />
+                    {#if segmentWidth >= 40}
+                      <!-- Each usage is written on its own segment, not only in the legend below (issue #695) -->
+                      <text
+                        x={x + segmentWidth / 2}
+                        y={(context.yScale("all") ?? 0) + (context.yScale.bandwidth?.() ?? 0) / 2}
+                        text-anchor="middle"
+                        dominant-baseline="central"
+                        font-size="10"
+                        fill="white"
+                        style="paint-order:stroke;stroke:rgb(0 0 0 / 0.35);stroke-width:2px"
+                      >
+                        {formatBytes(segment.bytes)}
+                      </text>
+                    {/if}
                   {/each}
                 </Layer>
               {/snippet}
@@ -468,6 +482,11 @@
               Free space
             </span>
           {/if}
+          <!-- The total used at the end of the legend (issue #695) -->
+          <span class="ml-auto inline-flex items-center gap-1.5">
+            <span class="font-medium text-foreground">{formatBytes(usedBytes)}</span>
+            used
+          </span>
         </div>
       </div>
       {/if}

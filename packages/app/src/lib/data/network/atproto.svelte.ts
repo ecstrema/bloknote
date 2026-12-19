@@ -790,49 +790,6 @@ class AtProtoClient {
   }
 
   /**
-   * Copies an external avatar image (OSM or Wikimedia) into the Bluesky profile (issue #284):
-   * uploads it as a blob and updates the app.bsky.actor.profile record, keeping the other
-   * profile fields (displayName, description, …) untouched. Requires a session authorized with
-   * the `blob:*` and `repo:app.bsky.actor.profile` scopes.
-   */
-  async copyAvatar(imageUrl: string): Promise<void> {
-    const session = this.#oauthSession;
-    if (!session) throw new Error("Atmosphere is not configured");
-    const image = await fetch(imageUrl, { referrerPolicy: "no-referrer" });
-    if (!image.ok) throw new Error(`Could not download the avatar (HTTP ${image.status})`);
-    const upload = await this.#xrpc("/xrpc/com.atproto.repo.uploadBlob", {
-      method: "POST",
-      headers: { "Content-Type": image.headers.get("Content-Type") ?? "image/jpeg" },
-      body: new Uint8Array(await image.arrayBuffer()),
-    });
-    if (!upload.ok) {
-      this.#markInsufficientScope(upload);
-      throw new Error(`Could not upload the avatar to Bluesky (HTTP ${upload.status})${await xrpcErrorMessage(upload)}`);
-    }
-    const { blob } = (await upload.json()) as { blob: object };
-    const query = new URLSearchParams({ repo: session.did, collection: PROFILE_COLLECTION, rkey: PROFILE_RKEY });
-    const current = await this.#xrpc(`/xrpc/com.atproto.repo.getRecord?${query}`);
-    // A missing profile record (HTTP 400 RecordNotFound) is fine: it is created below
-    const value = current.ok ? ((await current.json()) as { value?: object }).value ?? {} : {};
-    const put = await this.#xrpc("/xrpc/com.atproto.repo.putRecord", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        repo: session.did,
-        collection: PROFILE_COLLECTION,
-        rkey: PROFILE_RKEY,
-        validate: false,
-        record: { ...value, avatar: blob },
-      }),
-    });
-    if (!put.ok) {
-      this.#markInsufficientScope(put);
-      throw new Error(`Could not update the Bluesky profile (HTTP ${put.status})${await xrpcErrorMessage(put)}`);
-    }
-    this.avatar = (await this.#fetchBskyProfile(session.did))?.avatar;
-  }
-
-  /**
    * Reads the language preferences of the Bluesky account (issue #284), proxied to the Bluesky
    * AppView through the PDS. The exact preference record types have changed over time, so every
    * preference carrying a language-code array is honored. Empty on failure: the prompt is a

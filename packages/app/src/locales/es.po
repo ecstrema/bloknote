@@ -209,6 +209,7 @@ msgstr "Sin nombre"
 
 #: src/lib/components/location-map.svelte
 #: src/routes/grade-comparison/+layout.svelte
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "Route"
 msgstr "Vía"
@@ -219,12 +220,14 @@ msgstr "Vía"
 #: src/lib/components/map-legend.svelte
 #: src/lib/components/shell/osm-changes.svelte
 #: src/routes/grade-comparison/+layout.svelte
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/world/[...slug]/area-kind-picker.svelte
 msgid "Boulder"
 msgstr "Bloque"
 
 #: src/lib/components/map-legend.svelte
 #: src/routes/grade-comparison/+layout.svelte
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Ice"
 msgstr "Hielo"
 
@@ -235,6 +238,7 @@ msgstr "Hielo"
 #: src/lib/components/map-legend.svelte
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/+layout.svelte
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Aid"
 msgstr "Artificial"
@@ -1742,6 +1746,7 @@ msgstr "Diario"
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/+layout.svelte
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Via ferrata"
 msgstr "Vía ferrata"
 
@@ -2750,18 +2755,14 @@ msgstr "Estás sin conexión: subir a Wikimedia Commons necesita conexión."
 msgid "Translation request: {0}"
 msgstr "Solicitud de traducción: {0}"
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "Copying your avatar..."
-msgstr "Copiando tu avatar..."
+#~ msgid "Copying your avatar..."
+#~ msgstr "Copiando tu avatar..."
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "Copy your OSM avatar to Bluesky"
-msgstr "Copiar tu avatar de OSM a Bluesky"
+#~ msgid "Copy your OSM avatar to Bluesky"
+#~ msgstr "Copiar tu avatar de OSM a Bluesky"
 
-#. 0: missingLanguageNames.join(", ")
-#: src/routes/settings/accounts-tab.svelte
-msgid "Your Bluesky profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
-msgstr "Tu perfil de Bluesky prefiere {0}, que Bloknote aún no ofrece. <0>Solicita esta traducción</0>"
+#~ msgid "Your Bluesky profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
+#~ msgstr "Tu perfil de Bluesky prefiere {0}, que Bloknote aún no ofrece. <0>Solicita esta traducción</0>"
 
 #: src/lib/components/route-logbook.svelte
 #: src/lib/components/route-logbook.svelte
@@ -3351,6 +3352,7 @@ msgstr "<0/> Únete al chat"
 #: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/routes/grade-comparison/+layout.svelte
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Alpinism"
 msgstr "Alpinismo"
 
@@ -3370,13 +3372,11 @@ msgstr "Gráfico de comparación de grados"
 msgid "Grade comparison point cloud"
 msgstr "Nube de puntos de comparación de grados"
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Hover or select a grade to compare it across these scales."
-msgstr "Pasa el ratón o selecciona un grado para compararlo entre estas escalas."
+#~ msgid "Hover or select a grade to compare it across these scales."
+#~ msgstr "Pasa el ratón o selecciona un grado para compararlo entre estas escalas."
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Hover or click a grade to see its equivalents across all displayed scales."
-msgstr "Pasa el ratón o haz clic en un grado para ver sus equivalentes en todas las escalas mostradas."
+#~ msgid "Hover or click a grade to see its equivalents across all displayed scales."
+#~ msgstr "Pasa el ratón o haz clic en un grado para ver sus equivalentes en todas las escalas mostradas."
 
 #: src/routes/grade-comparison/alpinism/+page.svelte
 msgid "Bloknote - Alpinism Grade Comparison"
@@ -5606,14 +5606,11 @@ msgstr ""
 msgid "Length {0} {1} {2}"
 msgstr ""
 
-#. 0: followsOnBloknote.length
-#: src/routes/settings/accounts-tab.svelte
-msgid "{0} of your Bluesky follows already use Bloknote:"
-msgstr ""
+#~ msgid "{0} of your Bluesky follows already use Bloknote:"
+#~ msgstr ""
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "None of your Bluesky follows use Bloknote yet."
-msgstr ""
+#~ msgid "None of your Bluesky follows use Bloknote yet."
+#~ msgstr ""
 
 #: src/lib/components/route-logbook.svelte
 msgid "Could not send the report, the moderation service may be unreachable."
@@ -5733,3 +5730,41 @@ msgstr ""
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "<0/> Blog"
 msgstr ""
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Danger"
+msgstr ""
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Grading scale"
+msgstr ""
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Pick a grade"
+msgstr ""
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Move the pointer over the chart to compare a level across these scales; click to freeze it."
+msgstr ""
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Move the pointer over the chart to see a level's equivalents across all displayed scales; click to freeze it."
+msgstr ""
+
+#: src/routes/about/+page.svelte
+msgid "<0/> used"
+msgstr ""
+
+#. 0: missingLanguageNames.join(", ")
+#: src/routes/settings/accounts-tab.svelte
+msgid "Your Atmosphere profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
+msgstr "Tu perfil de Atmosphere prefiere {0}, que Bloknote aún no ofrece. <0>Solicita esta traducción</0>"
+
+#. 0: followsOnBloknote.length
+#: src/routes/settings/accounts-tab.svelte
+msgid "{0} of your Atmosphere follows already use Bloknote:"
+msgstr "{0} de tus follows de Atmosphere ya usan Bloknote:"
+
+#: src/routes/settings/accounts-tab.svelte
+msgid "None of your Atmosphere follows use Bloknote yet."
+msgstr "Ninguno de tus follows de Atmosphere usa Bloknote todavía."
