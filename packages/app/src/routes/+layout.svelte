@@ -43,7 +43,6 @@
   import { gradingScales } from "#lib/data/grading-scales.svelte.js";
   import EditNudge from "#lib/components/shell/edit-nudge.svelte";
   import LoginPromptDialog from "#lib/components/login-prompt-dialog.svelte";
-  import PreAlphaWarning from "#lib/components/shell/pre-alpha-warning.svelte";
   import ToastStack from "#lib/components/toast-stack.svelte";
   import { showToast } from "#lib/components/toasts.svelte.js";
   import AppProvider from "#components/shell/providers/app-provider.svelte";
@@ -270,8 +269,6 @@ const shell = $derived(
 <EditNudge />
 
 <LoginPromptDialog />
-
-<PreAlphaWarning />
 
 <ToastStack />
 

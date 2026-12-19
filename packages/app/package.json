@@ -1,6 +1,6 @@
 {
   "name": "bloknote",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "type": "module",
   "imports": {
     "#lib/*": "./src/lib/*",
@@ -54,6 +54,7 @@
     "fflate": "catalog:",
     "geojson": "catalog:",
     "maplibre-gl": "catalog:",
+    "mdsvex": "^1.2.0",
     "osmtogeojson": "catalog:",
     "shadcn-svelte": "catalog:",
     "sv": "catalog:",
