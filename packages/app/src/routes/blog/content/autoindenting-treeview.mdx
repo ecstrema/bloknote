@@ -3,143 +3,46 @@
   import SideBySide from "./demos/side-by-side.svelte";
   import TreeViewport from "./demos/tree-viewport.svelte";
   import DepthSlider from "./demos/depth-slider.svelte";
-  import { DEMO_TREE } from "./demos/tree.js";
+  import {DEMO_TREE} from "./demos/tree.js";
+
+  import {Button} from "#components/ui/button/index.js";
+  import {resolve} from "$app/paths";
 </script>
 
-The Bloknote sidebar is a tree. Open the map, and every place you can climb is a row in it:
-**World → continent → country → region → massif → crag → sector → route**. Each level of the
-hierarchy indents its rows, so the structure is readable at a glance.
+> Disclaimer: while the demos were written with AI, the text was written by a human.
+
+In the Bloknote app, people spend a lot of time navigating the tree view of countries > regions > etc. This tree can get quite deep, so you'll have sometimes a path like this:
+
+```
+Americas > North America > Canada > Quebec > Laurentides > Mont-Larose / Weir > Mur du Capitaine > Oh Capitaine Mon Capitaine
+```
+
+Maybe you already know where this is going, but if not, here's how this would show up in a normal tree view:
 
 <IndentExplorer />
 
-That works well while you are browsing countries and regions. But climbing hierarchies get deep,
-and the sidebar is only about 260px wide. This post is about the trick that keeps deep navigation
-usable: **the whole tree shifts left by exactly the indentation of the shallowest row you can
-see**, and a small path pinned above the list tells you where you ended up. Everything below is a
-live reproduction of the real implementation — the demos run the same numbers (26px rows, 15px
-indent steps) as the app, so play with them.
+The vertical line marks the right edge of the sidebar in its default width. As you can see, the last item would be truncated. It you think this is a rare case, just look at your vscode filetree. Can you see the deepest items in full?
 
-## The problem
+As you can see, the indentation eats up all the space. Well it turns out there's a fix for this.
 
-By the time you are looking at a route inside a sector inside a crag inside a massif, six or seven
-levels of indentation have eaten 90–105px of a 260px sidebar. With a fixed offset, the deepest
-names are squeezed into a sliver:
+The idea is simple: instead of indenting every row by its depth, we measure the shallowest visible row and only indent by that much. The rows that are deeper than that get the freed-up space, so they can show their names in full.
+
+Here's what it looks like side-by-side with the old behavior:
 
 <SideBySide />
 
-Scroll both trees to the same place (or fold the top of one) and the difference is obvious: on the
-left, the deep rows are starved of space. On the right, the tree slides left as you descend, and
-the freed-up indentation goes to the names that need it.
+This is a very simplified tree. In practice, the gains are even more significant, as there are usually many more children per parent. The deeper the tree, the more space you get back.
 
-## The fix: measure the shallowest visible row
+When the user has reduced motion enabled, then we simply don't deindent, keeping the classic fully indented tree layout.
 
-The sidebar renders the tree as a **flat list of rows**, flattened from the reactive tree in
-display order. Each row carries its depth in a `data-tree-depth` attribute. On every scroll, the
-sidebar walks the mounted rows and keeps the one with the smallest depth whose rectangle
-intersects the scroll viewport:
+## Explore it
 
-```ts
-let unindentPx = $state(0);
+<Button href={resolve("/world")} variant="link">Navigate the climbing world data.</Button>
 
-function computeUnindent() {
-  const containerRect = contentRef.getBoundingClientRect();
-  let minDepth = Infinity;
-  for (const el of contentRef.querySelectorAll<HTMLElement>("[data-tree-depth]")) {
-    const rect = el.getBoundingClientRect();
-    if (rect.height <= 0) continue;
-    if (rect.bottom > containerRect.top && rect.top < containerRect.bottom) {
-      const depth = Number(el.dataset.treeDepth);
-      if (Number.isFinite(depth) && depth < minDepth) minDepth = depth;
-    }
-  }
-  unindentPx = Number.isFinite(minDepth) && minDepth > 0 ? minDepth * INDENT_STEP_PX : 0;
-}
-```
+Use the sidebar to explore the tree. Experience the feeling of open space in crowded trees again.
 
-That single number drives everything. The tree container gets a negative left margin of
-`unindentPx`, with a 200ms ease-out transition so the shift reads as one smooth movement instead
-of a jump:
+## Prior art
 
-```svelte
-<div
-  role="tree"
-  style:margin-left="-{unindentPx}px"
-  class="transition-[margin-left] duration-200 ease-out"
->
-```
+IntelliJ has a similar feature, as it auto scrolls the tree to the left when you view deep items. Very good solution already.
 
-Here is the full thing — scroll it, fold and unfold branches, and toggle the auto offset off to
-get the old behavior back. The status line shows the measurement happening live:
-
-<TreeViewport tree={DEMO_TREE} toggleable height={240} />
-
-A few things worth noticing while you play with it:
-
-- **Scrolling is not the only trigger.** Folding a branch changes which rows are visible without
-  scrolling one pixel — and the offset still follows, because the real sidebar also recomputes on
-  tree mutations.
-- **The measurement is intersection-based, not scroll-offset-based.** A row counts as visible if
-  any part of it overlaps the viewport, so rows sliding in and out at the edges behave exactly
-  like they do in a real scroll.
-
-## Where did I go? The floating path
-
-Shifting the tree left solves the space problem, but it creates a context problem: once you are 90px
-deep, *the indentation no longer tells you where you are* — the top rows scrolled away. So while
-the tree is unindented, the sidebar pins a static path above the list: the ancestors of the
-shallowest visible row, ending at that row itself if it is unfolded:
-
-```ts
-const minEl = minSlug
-  ? contentRef.querySelector<HTMLElement>(`[data-tree-slug="${CSS.escape(minSlug)}"]`)
-  : undefined;
-const slugs =
-  minEl?.dataset.treeOpen === "true"
-    ? getParentSlugs(minSlug!).concat(minSlug!)
-    : minSlug
-      ? getParentSlugs(minSlug)
-      : [];
-pathSegments =
-  unindentPx > 0 && slugs.length > 0
-    ? slugs.map((slug) => ({ slug, name: getLocalizedName(...) ?? "…" }))
-    : undefined;
-```
-
-The details matter:
-
-- The path is only shown **while the tree is actually unindented** (`unindentPx > 0`). At depth 0
-  the tree itself is the context, and the sidebar stays clean.
-- The path **ends at the last unfolded item**. A collapsed folder or a leaf route must not appear
-  as the last segment — otherwise the path would claim you are somewhere you have not opened
-  (issue #458).
-- Every segment is a link, mirroring the breadcrumb navigation at the top of the page, so the path
-  is a way to go back up, not just a label.
-
-You can see the path appear and disappear in the demo above as you scroll in and out of the deep
-levels.
-
-## Keeping it cheap
-
-The recomputation runs on every scroll event, so it has to be nearly free:
-
-- The work is **throttled to one run per animation frame**: scroll events schedule a
-  `requestAnimationFrame` if none is pending, so bursts of scroll events cost one measurement.
-- Resizes are handled by a `ResizeObserver` on the scroll container, and tree mutations (folding,
-  fetching children) by a `MutationObserver` watching for the `data-tree-open` attribute — the
-  measurement itself never runs on a timer.
-- The rows are **windowed**: only the rows intersecting the viewport (± 10 rows of overscan) are
-  actually mounted, over a spacer div sized to the full list (issue #529). Opening a whole country
-  mounts a few hundred row components instead of tens of thousands, and the intersection loop only
-  ever walks the mounted ones.
-
-## Depth to offset, in one picture
-
-The whole rule fits in one line: `offset = depth × 15px`, where depth is the shallowest visible
-row. Drag the slider to "scroll" the tree and watch the two quantities move together:
-
-<DepthSlider />
-
-And that is the entire feature: measure the shallowest visible row, shift the tree by its
-indentation, pin its ancestors above the list. It turns a tree that breaks down at climbing-hierarchy
-depth into one where the deepest routes get just as much room as the continents — try it in the
-app, it is in the sidebar of every map page.
+Know more? Please post them on (hackernews)[https://news.ycombinator.com/item?id=TODO] and I will add them here.

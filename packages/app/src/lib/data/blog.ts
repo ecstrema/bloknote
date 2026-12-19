@@ -18,10 +18,10 @@ export interface BlogPostMeta {
 export const BLOG_POSTS: BlogPostMeta[] = [
   {
     slug: "autoindenting-treeview",
-    title: "The Auto-indenting treeview",
+    title: "The Auto-Indenting Treeview",
     date: "2026-12-18",
     description:
-      "The places treeview indents every level of the hierarchy by 15px. When you navigate deep, the sidebar shifts the whole tree left so the deepest rows keep their space — here is how it works, with interactive demos.",
+      "Deeply nested items in a treeview are often hard to read, because of the low amount of available space. See how Bloknote's auto-indenting treeview solves this problem.",
   },
 ];
 

@@ -8,7 +8,7 @@
   <title>{pageTitle("Blog | Bloknote")}</title>
 </svelte:head>
 
-<main class="prose prose-sm dark:prose-invert max-w-none">
+<main class="prose prose-sm dark:prose-invert mx-auto max-w-3xl">
   <h1>Blog</h1>
   <p>
     News from the Bloknote development: new features, how they work, and what is coming next.

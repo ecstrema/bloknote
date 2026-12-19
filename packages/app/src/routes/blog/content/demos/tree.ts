@@ -6,6 +6,8 @@ import { SvelteSet } from "svelte/reactivity";
  */
 export const ROW_HEIGHT = 26;
 export const INDENT_STEP_PX = 15;
+/** The default sidebar width (SIDEBAR_WIDTH = 16rem in src/lib/components/ui/sidebar/constants.ts) */
+export const SIDEBAR_WIDTH_PX = 256;
 
 export interface DemoNode {
   name: string;
@@ -74,6 +76,7 @@ export const DEMO_TREE: DemoNode[] = [
                           { name: "La Pipe", route: true },
                           { name: "Délire de Grandeur", route: true },
                           { name: "Le Mur des Considérations", route: true },
+                          { name: "La Seloga", route: true },
                         ],
                       },
                       {
@@ -81,6 +84,7 @@ export const DEMO_TREE: DemoNode[] = [
                         children: [
                           { name: "Au Nom de la Loi", route: true },
                           { name: "Traversée naine", route: true },
+                          { name: "Les Sagards", route: true },
                         ],
                       },
                     ],
@@ -90,6 +94,7 @@ export const DEMO_TREE: DemoNode[] = [
                     children: [
                       { name: "Le Pilier central", route: true },
                       { name: "COCorico", route: true },
+                      { name: "Ubuesque", route: true },
                     ],
                   },
                 ],
@@ -105,6 +110,7 @@ export const DEMO_TREE: DemoNode[] = [
                         children: [
                           { name: "Les Gourmets", route: true },
                           { name: "Pilier rouge", route: true },
+                          { name: "Le Fil du Bleu", route: true },
                         ],
                       },
                     ],
@@ -114,6 +120,7 @@ export const DEMO_TREE: DemoNode[] = [
                     children: [
                       { name: "Les Doigts de l'Homme", route: true },
                       { name: "La Marie-Rose", route: true },
+                      { name: "Sans Voir", route: true },
                     ],
                   },
                 ],
@@ -131,6 +138,7 @@ export const DEMO_TREE: DemoNode[] = [
                     children: [
                       { name: "Le Surplomb", route: true },
                       { name: "Petit toit", route: true },
+                      { name: "La Grille", route: true },
                     ],
                   },
                 ],
@@ -150,13 +158,41 @@ export const DEMO_TREE: DemoNode[] = [
                 children: [
                   {
                     name: "Sector España",
-                    children: [{ name: "Pan de Ajo", route: true }],
+                    children: [
+                      { name: "Pan de Ajo", route: true },
+                      { name: "El Hueco", route: true },
+                    ],
                   },
                 ],
               },
               {
                 name: "Frontales",
-                children: [{ name: "El Filo", route: true }],
+                children: [
+                  { name: "El Filo", route: true },
+                  { name: "La Junta", route: true },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        name: "Italy",
+        children: [
+          {
+            name: "Dolomites",
+            children: [
+              {
+                name: "Cinque Torri",
+                children: [
+                  {
+                    name: "Torre Grande",
+                    children: [
+                      { name: "Via Normale", route: true },
+                      { name: "Spigolo Giallo", route: true },
+                    ],
+                  },
+                ],
               },
             ],
           },
@@ -165,19 +201,49 @@ export const DEMO_TREE: DemoNode[] = [
     ],
   },
   {
-    name: "North America",
+    name: "Americas",
     children: [
       {
-        name: "United States",
+        name: "North America",
         children: [
           {
-            name: "Yosemite Valley",
+            name: "United States",
             children: [
               {
-                name: "El Capitan",
+                name: "Yosemite Valley",
                 children: [
-                  { name: "The Nose", route: true },
-                  { name: "Freerider", route: true },
+                  {
+                    name: "El Capitan",
+                    children: [
+                      { name: "The Nose", route: true },
+                      { name: "Freerider", route: true },
+                      { name: "Salathé Wall", route: true },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            name: "Canada",
+            children: [
+              {
+                name: "Quebec",
+                children: [
+                  {
+                    name: "Laurentides",
+                    children: [
+                      {
+                        name: "Mont-Larose / Weir",
+                        children: [
+                          {
+                            name: "Mur du Capitaine",
+                            children: [{ name: "Oh Capitaine Mon Capitaine", route: true }],
+                          },
+                        ],
+                      },
+                    ],
+                  },
                 ],
               },
             ],
@@ -190,15 +256,14 @@ export const DEMO_TREE: DemoNode[] = [
 
 /** The deepest path of the demo tree, used by the depth slider demo */
 export const SPINE: { name: string; depth: number; route: boolean }[] = (() => {
-  const spine: { name: string; depth: number; route: boolean }[] = [];
-  let level = DEMO_TREE;
-  let depth = 0;
-  while (level.length) {
-    const node = level[0]!;
-    spine.push({ name: node.name, depth, route: !!node.route });
-    if (!node.children?.length) break;
-    level = node.children;
-    depth++;
+  let deepest: { name: string; depth: number; route: boolean }[] = [];
+  function walk(children: DemoNode[], path: { name: string; depth: number; route: boolean }[]) {
+    for (const node of children) {
+      const next = [...path, { name: node.name, depth: path.length, route: !!node.route }];
+      if (node.children?.length) walk(node.children, next);
+      else if (next.length > deepest.length) deepest = next;
+    }
   }
-  return spine;
+  walk(DEMO_TREE, []);
+  return deepest;
 })();

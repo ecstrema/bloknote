@@ -20,7 +20,7 @@
   <meta name="description" content={data.post.description} />
 </svelte:head>
 
-<article class="prose prose-sm dark:prose-invert max-w-none">
+<article class="prose prose-sm dark:prose-invert mx-auto max-w-3xl">
   <h1>{data.post.title}</h1>
   <p class="text-muted-foreground">{formatBlogDate(data.post.date)}</p>
   <Post />
