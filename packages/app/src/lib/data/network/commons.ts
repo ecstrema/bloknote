@@ -23,7 +23,7 @@ const FLOW_MAX_AGE_MS = 60 * 60_000;
  * MediaWiki consumers have a single, exactly matched callback URL (the callback_is_prefix option
  * only allows paths under it, so one consumer can never cover both bloknote.org and localhost).
  * Local development therefore uses a separate "Bloknote dev" consumer whose callback is
- * `http://localhost:5173/bloknote/commons-oauth`. Its client id is inlined as the dev default
+ * `http://localhost:5173/commons-oauth`. Its client id is inlined as the dev default
  * below (a public client id is not a secret); VITE_COMMONS_CLIENT_ID can override it.
  */
 const CLIENT_ID =

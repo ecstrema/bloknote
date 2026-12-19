@@ -5,14 +5,14 @@ describe("atprotoReturnPath", () => {
   const origin = "https://bloknote.test";
 
   it("preserves the initiating route", () => {
-    expect(atprotoReturnPath(`${origin}/bloknote/world/europe/france?tab=map`, origin)).toBe(
-      "/bloknote/world/europe/france?tab=map",
+    expect(atprotoReturnPath(`${origin}/world/europe/france?tab=map`, origin)).toBe(
+      "/world/europe/france?tab=map",
     );
   });
 
   it("marks logins initiated from the ticking UI", () => {
-    expect(atprotoReturnPath(`${origin}/bloknote/world/europe/france?id=node-1`, origin, true)).toBe(
-      "/bloknote/world/europe/france?id=node-1&ticking=1",
+    expect(atprotoReturnPath(`${origin}/world/europe/france?id=node-1`, origin, true)).toBe(
+      "/world/europe/france?id=node-1&ticking=1",
     );
   });
 

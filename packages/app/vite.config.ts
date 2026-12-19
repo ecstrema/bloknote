@@ -6,11 +6,12 @@ import { fileURLToPath } from "url";
 import adapter from "@sveltejs/adapter-static";
 import tailwindcss from "@tailwindcss/vite";
 import devtoolsJson from "vite-plugin-devtools-json";
+import { mdsvex } from "mdsvex";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { wuchale } from "wuchale/vite";
 import { defineConfig, type Plugin } from "vitest/config";
 
-const BASE = "/bloknote";
+const BASE = "";
 const API_PREFIX = `${BASE}/api/world/`;
 const WORLD_DIR = resolve(fileURLToPath(import.meta.url), "../../climbing-data/build/world");
 const OSM_INDEX_DIR = resolve(WORLD_DIR, "../osm-index");
@@ -174,6 +175,9 @@ export default defineConfig({
     // Must come before sveltekit() so its transforms run before the Svelte compiler
     // svelteDevtools(),
     climbingApi(),
+    // Blog posts (.mdx, src/routes/blog/content): markdown turned into Svelte components, so they
+    // can embed interactive demos. The docs stay plain .md read as raw strings.
+    mdsvex({ extensions: [".mdx"] }),
     tailwindcss(),
     wuchale({ hmrDelayThreshold: 5000 }),
     sveltekit({
