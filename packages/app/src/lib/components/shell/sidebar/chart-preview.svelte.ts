@@ -1,4 +1,5 @@
 import type { DataTree } from "#lib/types.js";
+import { localDb } from "#lib/data/db/local-db.svelte.js";
 
 class SidebarChartPreview {
   item = $state.raw<DataTree | undefined>();
@@ -8,6 +9,9 @@ class SidebarChartPreview {
   #closeTimer: ReturnType<typeof setTimeout> | undefined;
 
   show(item: DataTree, slug: string, anchor: HTMLElement) {
+    // Without the local dataset the popup would only repeat the download placeholder over and
+    // over: not worth a popup until the charts can actually be computed (issue #706)
+    if (!localDb.ready) return;
     clearTimeout(this.#closeTimer);
     if (this.slug === slug && this.item === item) return;
     const bounds = anchor.getBoundingClientRect();
