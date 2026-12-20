@@ -157,7 +157,7 @@
       <Button size="xs" variant="outline" onclick={() => localDb.download()}>
         Download the full database{datasetSizeLabel()}
       </Button>
-      to compute the charts of this place.
+      to compute the charts.
     {/if}
   </div>
 {:else if stats?.total || stats?.gyms}
