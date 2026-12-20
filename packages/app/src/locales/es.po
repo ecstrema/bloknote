@@ -2818,9 +2818,8 @@ msgstr "Hielo, mixto & dry tooling"
 msgid "Failed to compute climbing statistics"
 msgstr "No se pudieron calcular las estadísticas de escalada"
 
-#: src/lib/components/sector-stats.svelte
-msgid "<0/> Download the full database to compute charts for this place."
-msgstr "<0/> Descarga la base de datos completa para calcular los gráficos de este lugar."
+#~ msgid "<0/> Download the full database to compute charts for this place."
+#~ msgstr "<0/> Descarga la base de datos completa para calcular los gráficos de este lugar."
 
 #. 0: label
 #: src/lib/components/charts/grade-histogram.svelte
@@ -5830,3 +5829,12 @@ msgstr ""
 #: src/routes/changelog/+page.svelte
 msgid "The releases and their notes are listed on <0>GitHub</0>."
 msgstr ""
+
+#: src/lib/components/sector-stats.svelte
+msgid "<0/> Downloading all data... <1/>"
+msgstr "<0/> Descargando todos los datos... <1/>"
+
+#. 0.0: datasetSizeLabel()
+#: src/lib/components/sector-stats.svelte
+msgid "<0>Download the full database{0}</0> to compute the charts of this place."
+msgstr "<0>Descarga la base de datos completa{0}</0> para calcular los gráficos de este lugar."

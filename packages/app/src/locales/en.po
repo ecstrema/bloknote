@@ -2815,9 +2815,8 @@ msgstr "Ice, mixed & dry tooling"
 msgid "Failed to compute climbing statistics"
 msgstr "Failed to compute climbing statistics"
 
-#: src/lib/components/sector-stats.svelte
-msgid "<0/> Download the full database to compute charts for this place."
-msgstr "<0/> Download the full database to compute charts for this place."
+#~ msgid "<0/> Download the full database to compute charts for this place."
+#~ msgstr "<0/> Download the full database to compute charts for this place."
 
 #. 0: label
 #: src/lib/components/charts/grade-histogram.svelte
@@ -5818,3 +5817,12 @@ msgstr "Changelog | Bloknote"
 #: src/routes/changelog/+page.svelte
 msgid "The releases and their notes are listed on <0>GitHub</0>."
 msgstr "The releases and their notes are listed on <0>GitHub</0>."
+
+#: src/lib/components/sector-stats.svelte
+msgid "<0/> Downloading all data... <1/>"
+msgstr "<0/> Downloading all data... <1/>"
+
+#. 0.0: datasetSizeLabel()
+#: src/lib/components/sector-stats.svelte
+msgid "<0>Download the full database{0}</0> to compute the charts of this place."
+msgstr "<0>Download the full database{0}</0> to compute the charts of this place."

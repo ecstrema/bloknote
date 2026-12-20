@@ -4,6 +4,8 @@ export interface DataUpdate {
   version: string;
   date?: string;
   bytes?: number;
+  /** Size of the streamed NDJSON dataset, the one actually downloaded when published (issue #705) */
+  ndjsonBytes?: number;
 }
 
 /**
@@ -16,12 +18,13 @@ export async function fetchLatestDataUpdate(): Promise<DataUpdate | undefined> {
   try {
     const response = await fetch(apiUrl("", "data-version.json"), { cache: "no-store" });
     if (!response.ok) return undefined;
-    const { version, date, bytes } = (await response.json()) as {
+    const { version, date, bytes, ndjson_bytes } = (await response.json()) as {
       version: number;
       date?: string;
       bytes?: number;
+      ndjson_bytes?: number;
     };
-    return version ? { version: String(version), date, bytes } : undefined;
+    return version ? { version: String(version), date, bytes, ndjsonBytes: ndjson_bytes } : undefined;
   } catch {
     return undefined;
   }

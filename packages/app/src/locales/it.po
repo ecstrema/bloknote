@@ -2818,9 +2818,8 @@ msgstr "Ghiaccio, mixto & dry tooling"
 msgid "Failed to compute climbing statistics"
 msgstr "Calcolo delle statistiche di arrampicata non riuscito"
 
-#: src/lib/components/sector-stats.svelte
-msgid "<0/> Download the full database to compute charts for this place."
-msgstr "<0/> Scarica il database completo per calcolare i grafici di questo luogo."
+#~ msgid "<0/> Download the full database to compute charts for this place."
+#~ msgstr "<0/> Scarica il database completo per calcolare i grafici di questo luogo."
 
 #. 0: label
 #: src/lib/components/charts/grade-histogram.svelte
@@ -5830,3 +5829,12 @@ msgstr ""
 #: src/routes/changelog/+page.svelte
 msgid "The releases and their notes are listed on <0>GitHub</0>."
 msgstr ""
+
+#: src/lib/components/sector-stats.svelte
+msgid "<0/> Downloading all data... <1/>"
+msgstr "<0/> Scaricamento di tutti i dati... <1/>"
+
+#. 0.0: datasetSizeLabel()
+#: src/lib/components/sector-stats.svelte
+msgid "<0>Download the full database{0}</0> to compute the charts of this place."
+msgstr "<0>Scarica il database completo{0}</0> per calcolare i grafici di questo luogo."

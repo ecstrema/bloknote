@@ -2815,9 +2815,8 @@ msgstr "Eis, Mixed & Drytooling"
 msgid "Failed to compute climbing statistics"
 msgstr "Kletterstatistiken konnten nicht berechnet werden"
 
-#: src/lib/components/sector-stats.svelte
-msgid "<0/> Download the full database to compute charts for this place."
-msgstr "<0/> Lade die vollständige Datenbank herunter, um Diagramme für diesen Ort zu berechnen."
+#~ msgid "<0/> Download the full database to compute charts for this place."
+#~ msgstr "<0/> Lade die vollständige Datenbank herunter, um Diagramme für diesen Ort zu berechnen."
 
 #. 0: label
 #: src/lib/components/charts/grade-histogram.svelte
@@ -5818,3 +5817,12 @@ msgstr ""
 #: src/routes/changelog/+page.svelte
 msgid "The releases and their notes are listed on <0>GitHub</0>."
 msgstr ""
+
+#: src/lib/components/sector-stats.svelte
+msgid "<0/> Downloading all data... <1/>"
+msgstr "<0/> Alle Daten werden heruntergeladen... <1/>"
+
+#. 0.0: datasetSizeLabel()
+#: src/lib/components/sector-stats.svelte
+msgid "<0>Download the full database{0}</0> to compute the charts of this place."
+msgstr "<0>Lade die vollständige Datenbank{0} herunter</0>, um Diagramme für diesen Ort zu berechnen."

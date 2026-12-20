@@ -18,6 +18,7 @@
   import { errorText } from "#lib/helpers/errors.js";
   import plural from "../../locales/plural.js";
   import { i18n } from "#lib/i18n.svelte.js";
+  import { fetchLatestDataUpdate } from "#lib/data/network/data-update.js";
 
   let {
     slug,
@@ -32,6 +33,24 @@
   let stats = $state.raw<Stats | undefined>();
   let error = $state<string | undefined>();
   let loading = $state(false);
+
+  /** Size of the published dataset, shown on the manual download button (issue #705). Only fetched
+   * when the charts cannot be computed: regular visits already get data-version.json from the
+   * layout update check, and a failed fetch just hides the size. */
+  let datasetSize = $state<number>();
+  let sizeFetched = false;
+  $effect(() => {
+    if (building || localDb.ready || localDb.status === "downloading" || sizeFetched) return;
+    sizeFetched = true;
+    fetchLatestDataUpdate().then((update) => {
+      datasetSize = update?.ndjsonBytes ?? update?.bytes;
+    });
+  });
+
+  function datasetSizeLabel(): string {
+    if (!datasetSize) return "";
+    return ` (~${Math.max(1, Math.round(datasetSize / 1_000_000))} MB)`;
+  }
 
   function showNotice(label: string) {
     showToast(`No ${label} climbs in this place.`);
@@ -123,7 +142,20 @@
 {:else if !localDb.ready && !building}
   <div class="flex items-center gap-2 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
     <span class="icon-[lucide--database] size-4 shrink-0" aria-hidden="true"></span>
-    Download the full database to compute charts for this place.
+    {#if localDb.status === "downloading"}
+      <span class="flex items-center gap-1.5">
+        <span class="icon-[lucide--loader-circle] size-4 shrink-0 animate-spin" aria-hidden="true"></span>
+        Downloading all data...
+        {#if localDb.total}
+          <span class="tabular-nums">{Math.min(100, Math.round((localDb.loaded / localDb.total) * 100))}%</span>
+        {/if}
+      </span>
+    {:else}
+      <Button size="xs" variant="outline" onclick={() => localDb.download()}>
+        Download the full database{datasetSizeLabel()}
+      </Button>
+      to compute the charts of this place.
+    {/if}
   </div>
 {:else if stats?.total || stats?.gyms}
   <section class={compact ? "flex flex-col gap-3" : "flex flex-col gap-4 rounded-md border p-3.5"} aria-label="Climbing statistics">
