@@ -129,11 +129,34 @@ export function weatherUrl({ lat, lon }: Coordinates): URL {
   return url;
 }
 
+/** The recent failures per coordinate: a failed service is not hammered again right away (issue #703) */
+const FAILURE_BACKOFF = 5 * 60 * 1000;
+const recentFailures = new Map<string, number>();
+
+/** The in-flight loads per coordinate: concurrent widgets share one request instead of racing (issue #703) */
+const inFlight = new Map<string, Promise<LoadedWeather | undefined>>();
+
 export async function loadWeather(coordinates: Coordinates): Promise<LoadedWeather | undefined> {
+  const key = coordinateKey(coordinates);
   const cached = readWeatherCache(coordinates);
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   if (offline) return cached ? { ...cached, cached: true } : undefined;
+  // A request that just failed (rate limit, outage) is not retried on every page visit: the stale
+  // cache answers instead, or nothing
+  const failedAt = recentFailures.get(key);
+  if (failedAt && Date.now() - failedAt < FAILURE_BACKOFF) {
+    return cached ? { ...cached, cached: true } : undefined;
+  }
+  let promise = inFlight.get(key);
+  if (!promise) {
+    promise = requestWeather(coordinates).finally(() => inFlight.delete(key));
+    inFlight.set(key, promise);
+  }
+  return promise;
+}
 
+async function requestWeather(coordinates: Coordinates): Promise<LoadedWeather | undefined> {
+  const cached = readWeatherCache(coordinates);
   try {
     const response = await fetch(weatherUrl(coordinates), { cache: "no-store" });
     if (!response.ok) throw new Error(`Weather request failed (${response.status})`);
@@ -145,8 +168,10 @@ export async function loadWeather(coordinates: Coordinates): Promise<LoadedWeath
     } catch (error) {
       console.warn("Could not save the weather cache:", error);
     }
+    recentFailures.delete(coordinateKey(coordinates));
     return { ...loaded, cached: false };
   } catch (error) {
+    recentFailures.set(coordinateKey(coordinates), Date.now());
     if (cached) return { ...cached, cached: true };
     throw error;
   }
