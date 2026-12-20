@@ -25,6 +25,7 @@
   import AppSidebarNode from "./app-sidebar-node.svelte";
   import SearchDialog from "./search-dialog.svelte";
   import { searchState } from "./search-state.svelte.js";
+  import { registerSearchInput } from "../sidebar-search-focus.js";
   import { getAppState } from "#lib/data/app-state.js";
   import { localDb, type FilterSearch } from "#lib/data/db/local-db.svelte.js";
   import { loginPrompt } from "#lib/data/login-prompt.svelte.js";
@@ -53,6 +54,13 @@
   const appState = getAppState();
   const sidebar = Sidebar.useSidebar();
   const activeFilters = $derived(searchState.activeFilters);
+
+  /** The search input of the tree, registered for the `/` keyboard shortcut (issue #693) */
+  let searchInput = $state<HTMLInputElement | null>(null);
+  $effect(() => {
+    registerSearchInput(searchInput);
+    return () => registerSearchInput(null);
+  });
 
   // Reveal the current position when navigating: reopen the sidebar if it was collapsed.
   afterNavigate(() => {
@@ -563,6 +571,7 @@
     <div class="flex items-center gap-1">
       <div class="relative grow">
         <Input
+          bind:ref={searchInput}
           placeholder={localDb.status === "downloading" ? "Search (preparing all data...)" : "Search..."}
           class="w-full pr-8"
           bind:value={

@@ -23,6 +23,7 @@
   import UndoControls from "#components/shell/undo-controls.svelte";
   import OfflineIndicator from "#components/shell/offline-indicator.svelte";
   import { searchState } from "#components/shell/sidebar/search-state.svelte.js";
+  import KeyboardShortcuts from "#components/shell/keyboard-shortcuts.svelte";
   import { pageTitle } from "#lib/page-title.js";
   import { DOC_SECTIONS } from "#lib/data/docs-sections.js";
 import { BLOG_POSTS } from "#lib/data/blog.js";
@@ -86,6 +87,7 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
 
 <Head />
 <Sidebar.Provider>
+  <KeyboardShortcuts />
   {#if world}
     <AppSidebar />
   {:else}
@@ -107,13 +109,15 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
       {/if}
       <div class="grow"></div>
       {#if world && searchState.active}
-        <!-- The single search indicator (issue #431): clicking opens the search settings, the
-             small x on hover clears the search -->
-        <div class="group/indicator flex shrink-0 items-center">
-          <Button
-            variant="secondary"
-            size="sm"
-            class="gap-1.5 rounded-e-none"
+        <!-- The single search indicator (issue #431): a simple pill (issue #694), opening the
+             search settings when clicked, with an x on the right that lights up on hover and
+             clears the search -->
+        <div
+          class="flex h-8 shrink-0 items-center gap-1 rounded-full bg-secondary pr-1 pl-2.5 text-sm text-secondary-foreground"
+        >
+          <button
+            type="button"
+            class="flex min-w-0 items-center gap-1.5"
             title="Open the search settings"
             onclick={() => (searchState.optionsOpen = true)}
           >
@@ -121,17 +125,16 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
             <span class="max-w-48 truncate">
               {searchState.filters.text.trim() || `${searchState.result?.matches.size ?? 0} results`}</span
             >
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            class="rounded-s-none border-s border-input px-1 opacity-0 transition-opacity group-hover/indicator:opacity-100"
+          </button>
+          <button
+            type="button"
+            class="shrink-0 rounded-full p-1 transition-colors hover:bg-secondary/80"
             title="Clear the active search"
             aria-label="Clear the active search"
             onclick={() => searchState.clear()}
           >
-            <span class="icon-[lucide--x] shrink-0 size-4"></span>
-          </Button>
+            <span class="icon-[lucide--x] shrink-0 size-3.5"></span>
+          </button>
         </div>
       {/if}
       <UndoControls />
