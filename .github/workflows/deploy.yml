@@ -112,6 +112,13 @@ jobs:
       - name: Generate the static API from the caches
         run: cargo run --release --manifest-path crates/data-gen/Cargo.toml -- --no-update
 
+
+      # The changeset lets clients on the previous version update without the full download
+      # (issue #692): it is computed against the dataset currently published on the site, and its
+      # failure (e.g. unreachable site) simply means clients fall back to the full download
+      - name: Generate the incremental changeset against the published dataset (issue #692)
+        run: bun run packages/climbing-data/scripts/generate-changes.ts
+
       - name: Run checks and tests
         run: |
           bun run check

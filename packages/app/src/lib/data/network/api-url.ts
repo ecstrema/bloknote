@@ -7,6 +7,7 @@ export type ApiFile =
   | "cliffs.pmtiles"
   | "download.json"
   | "download.ndjson"
+  | "changes.ndjson"
   | "data-version.json"
   | "diagnostics.json";
 

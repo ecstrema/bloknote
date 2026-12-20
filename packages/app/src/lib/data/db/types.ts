@@ -92,7 +92,18 @@ export type DbRequest =
   | { id: number; type: "getTopLevel" }
   | { id: number; type: "getMapElements"; bbox?: ViewportBbox }
   | { id: number; type: "getRouteDots"; bbox?: ViewportBbox }
-  | { id: number; type: "build"; url: string; version: string; bytes?: number; fallbackUrl?: string; lowData?: boolean }
+  | {
+      id: number;
+      type: "build";
+      url: string;
+      version: string;
+      bytes?: number;
+      fallbackUrl?: string;
+      lowData?: boolean;
+      /** The published incremental changeset (issue #692): applied instead of the full download
+       * when the local version matches its `from` */
+      changes?: { from: string; url: string; bytes?: number };
+    }
   | { id: number; type: "getNode"; slug: string }
   | { id: number; type: "getChildren"; slug: string }
   | { id: number; type: "getSubtreeElements"; slug: string; limit?: number }

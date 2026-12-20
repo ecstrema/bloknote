@@ -30,6 +30,7 @@ const API_FILES = new Set([
   "cliffs.pmtiles",
   "download.json",
   "download.ndjson",
+  "changes.ndjson",
   "data-version.json",
   "diagnostics.json",
 ]);

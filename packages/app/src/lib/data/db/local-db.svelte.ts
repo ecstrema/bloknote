@@ -158,13 +158,30 @@ class LocalDb {
 
   /**
    * Resolves the dataset download from data-version.json: NDJSON when published (issue #518),
-   * otherwise the legacy single-blob download.json.
+   * otherwise the legacy single-blob download.json. The published incremental changeset
+   * (issue #692) travels along: the worker applies it instead of the full download when the
+   * local dataset is exactly the version it was computed from.
    */
-  async #datasetDownload(): Promise<{ version: string; url: string; bytes?: number; fallbackUrl?: string }> {
+  async #datasetDownload(): Promise<{
+    version: string;
+    url: string;
+    bytes?: number;
+    fallbackUrl?: string;
+    changes?: { from: string; url: string; bytes?: number };
+  }> {
     try {
       const res = await fetch(apiUrl("", "data-version.json"), { cache: "no-store" });
       if (res.ok) {
-        const data = (await res.json()) as { version: number; bytes?: number; ndjson_bytes?: number };
+        const data = (await res.json()) as {
+          version: number;
+          bytes?: number;
+          ndjson_bytes?: number;
+          changes?: { from: number; bytes?: number };
+        };
+        const changes =
+          data.changes && typeof data.changes.from === "number"
+            ? { from: String(data.changes.from), url: apiUrl("", "changes.ndjson"), bytes: data.changes.bytes }
+            : undefined;
         // Prefer the NDJSON dataset (issue #518): the worker parses and inserts it as the stream
         // arrives, instead of materializing the whole ~44 MB JSON document in memory
         if (typeof data.ndjson_bytes === "number" && data.ndjson_bytes > 0) {
@@ -173,9 +190,10 @@ class LocalDb {
             url: apiUrl("", "download.ndjson"),
             bytes: data.ndjson_bytes,
             fallbackUrl: apiUrl("", "download.json"),
+            changes,
           };
         }
-        return { version: String(data.version), url: apiUrl("", "download.json"), bytes: data.bytes };
+        return { version: String(data.version), url: apiUrl("", "download.json"), bytes: data.bytes, changes };
       }
     } catch {
       // Fall through to the legacy dataset when the published version cannot be fetched
@@ -223,7 +241,17 @@ class LocalDb {
     this.loaded = 0;
     this.total = undefined;
     try {
-      await this.send({ type: "build", version, url: dataset.url, bytes: dataset.bytes ?? bytes, fallbackUrl: dataset.fallbackUrl }, "status");
+      await this.send(
+        {
+          type: "build",
+          version,
+          url: dataset.url,
+          bytes: dataset.bytes ?? bytes,
+          fallbackUrl: dataset.fallbackUrl,
+          changes: dataset.changes,
+        },
+        "status",
+      );
       localStorage.setItem(MARKER_KEY, version);
       this.#subtreeStats.clear();
       this.#gradeUsage = undefined;

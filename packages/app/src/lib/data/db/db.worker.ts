@@ -210,12 +210,13 @@ async function buildDatabase(
   bytes: number | undefined,
   fallbackUrl: string | undefined,
   id: number,
+  changes?: { from: string; url: string; bytes?: number },
 ) {
   buildIds.add(id);
   // Several tabs can ask for the same build (a tab opened on an empty database, a replayed
   // request after a leader handoff): they share the running one instead of racing on downloads
   // and db.transaction (issue #208)
-  buildPromise ??= doBuild(url, version, bytes, fallbackUrl).finally(() => {
+  buildPromise ??= doBuild(url, version, bytes, fallbackUrl, changes).finally(() => {
     buildPromise = undefined;
   });
   try {
@@ -357,10 +358,30 @@ async function buildFromJsonBlob(db: Database, res: Response, version: string, t
   }
 }
 
-async function doBuild(url: string, version: string, bytes: number | undefined, fallbackUrl?: string) {
+async function doBuild(
+  url: string,
+  version: string,
+  bytes: number | undefined,
+  fallbackUrl: string | undefined,
+  changes?: { from: string; url: string; bytes?: number },
+) {
   const { db } = await openDb();
   // A replayed request or another tab may already have built this exact version
   if (getMeta(db, "version") === `${version}:${SCHEMA}`) return;
+  // The incremental changeset (issue #692): applies in a fraction of the full download when the
+  // local dataset is exactly the one the changeset was computed from, on the current schema.
+  // Any mismatch or failure falls back to the full download below.
+  if (changes) {
+    const [localVersion, localSchema] = (getMeta(db, "version") ?? "").split(":");
+    if (localVersion === changes.from && localSchema === String(SCHEMA)) {
+      try {
+        await applyChanges(db, changes, version);
+        return;
+      } catch (err) {
+        console.warn("Could not apply the incremental changeset, falling back to the full download:", err);
+      }
+    }
+  }
   let res = await fetch(url);
   let ndjson = true;
   if (!res.ok && fallbackUrl) {
@@ -376,6 +397,68 @@ async function doBuild(url: string, version: string, bytes: number | undefined, 
   const total = bytes ?? (length > 0 && !res.headers.get("content-encoding") ? length : undefined);
   if (ndjson) await buildFromNdjson(db, res, version, total);
   else await buildFromJsonBlob(db, res, version, total);
+}
+
+/**
+ * Applies the published incremental changeset (issue #692): `slug\tjson` lines upsert a record
+ * (deleting the previous row first, so the indexed columns are recomputed) and `slug\tnull`
+ * deletes one. Every write happens in one transaction: a failure rolls back to the previous
+ * version, and the caller falls back to the full download. The schema is left untouched — the
+ * caller only applies a changeset when the local database already has the current schema.
+ */
+async function applyChanges(db: Database, changes: { url: string; bytes?: number }, version: string) {
+  const res = await fetch(changes.url);
+  if (!res.ok) throw new Error(`Failed to download ${changes.url}: ${res.status}`);
+  const reader = res.body!.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let loaded = 0;
+  db.exec("BEGIN");
+  try {
+    const deleteElement = db.prepare("DELETE FROM elements WHERE slug = ?");
+    const deletePlace = db.prepare("DELETE FROM places WHERE slug = ?");
+    const insertElement = db.prepare(INSERT_ELEMENT_SQL);
+    const insertPlace = db.prepare("INSERT INTO places (name, slug) VALUES (?, ?)");
+    const applyLine = (line: string) => {
+      const tab = line.indexOf("\t");
+      if (tab <= 0) return;
+      const slug = line.slice(0, tab);
+      const json = line.slice(tab + 1);
+      deleteElement.bind([slug]).stepReset();
+      deletePlace.bind([slug]).stepReset();
+      if (json === "null") return;
+      insertDatasetRecord(slug, JSON.parse(json) as DataJSON, json, insertElement, insertPlace);
+    };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      loaded += value.length;
+      buffer += decoder.decode(value, { stream: true });
+      let newline: number;
+      while ((newline = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, newline);
+        buffer = buffer.slice(newline + 1);
+        if (line) applyLine(line);
+      }
+      postBuildProgress(loaded, changes.bytes, "parsing");
+    }
+    const rest = buffer.trim();
+    if (rest) applyLine(rest);
+    deleteElement.finalize();
+    deletePlace.finalize();
+    insertElement.finalize();
+    insertPlace.finalize();
+    commitBuild(db, version);
+    // The cached subtree stats and the memoized map collection hold pre-update data
+    statsRevision++;
+    subtreeStatsCache.clear();
+    diagnosticsStatusCache.clear();
+    globalDiagnosticsCache = undefined;
+    allMapElementsCache = undefined;
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
 }
 
 /**
@@ -880,7 +963,7 @@ async function handle(req: DbRequest): Promise<DbResponse> {
     }
     case "build":
       applyMemoryPragmas(db, req.lowData);
-      await buildDatabase(req.url, req.version, req.bytes, req.fallbackUrl, req.id);
+      await buildDatabase(req.url, req.version, req.bytes, req.fallbackUrl, req.id, req.changes);
       return { id: req.id, type: "status", ready: true, hasData: true, persistent, opfsUsable };
     case "destroy":
       await destroyDb();

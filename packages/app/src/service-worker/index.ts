@@ -165,7 +165,8 @@ self.addEventListener("fetch", (event) => {
   // the version document stay live: they drive the dataset download and its update checks.
   if (url.pathname.includes("/api/")) {
     const file = url.pathname.split("/").at(-1) ?? "";
-    if (file === "download.json" || file === "download.ndjson" || file === "data-version.json") return;
+    if (file === "download.json" || file === "download.ndjson" || file === "changes.ndjson" || file === "data-version.json")
+      return;
     if (url.pathname.includes("/api/edit-map")) return; // the edit-map tool is online-only (issue #176)
     // The cliff tile archives are whole files fetched through range requests (issue #616): the
     // archive is cached whole, and the ranges are answered from the cached copy offline

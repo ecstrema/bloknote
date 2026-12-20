@@ -31,6 +31,8 @@
     rustup default stable
     bun run build:reverse-geocoding-data
     cargo run --release --manifest-path crates/data-gen/Cargo.toml
+    # The changeset lets clients on the previous version update without the full download (issue #692)
+    bun run packages/climbing-data/scripts/generate-changes.ts || true
     bun run build
   """
 
