@@ -411,6 +411,12 @@ class AtProtoClient {
   /** Appearance and language synced from the ATProto account, applied by the root layout (issue #187) */
   settings = $state<SettingsRecord | undefined>(undefined);
   /**
+   * The settings record as last read from the server: the only values the root layout applies as
+   * remote changes (issue #702). The `settings` mirror also receives the local echoes of
+   * `saveSettings` and stale in-flight reads, which must never revert a local change.
+   */
+  remoteSettings = $state<SettingsRecord | undefined>(undefined);
+  /**
    * Preferred languages of the connected Bluesky account, from app.bsky.actor.getPreferences
    * (issue #284): used to prompt for translations of languages the app does not offer yet.
    */
@@ -432,6 +438,12 @@ class AtProtoClient {
   #pendingTickDeletes = new Set<string>(readJson<string[]>(TICK_DELETES_STORAGE_KEY, []));
   /** Set after a settings write fails (e.g. a session authorized before the settings permission existed) */
   #settingsWriteFailed = false;
+  /** When the user last changed a synced setting locally, and when the running settings read started:
+   * a read that started before a local change is stale and must not be applied (issue #702) */
+  #settingsChangedAt = 0;
+  #settingsReadStartedAt = 0;
+  /** True while a settings PUT is in flight: a read resolving during it would fetch the old record (issue #702) */
+  #settingsPushInFlight = false;
 
   constructor() {
     if (browser) {
@@ -748,10 +760,15 @@ class AtProtoClient {
     try {
       const session = this.#oauthSession;
       if (!session) return;
+      this.#settingsReadStartedAt = Date.now();
       const query = new URLSearchParams({ repo: session.did, collection: SETTINGS_COLLECTION, rkey: SETTINGS_RKEY });
       const res = await this.#xrpc(`/xrpc/com.atproto.repo.getRecord?${query}`);
       if (res.ok) {
         const data = (await res.json()) as { value?: SettingsRecord };
+        // The user changed a setting while the read was in flight, or its push is still running:
+        // the fetched record is stale, applying it would revert the local change (issue #702)
+        if (this.#settingsChangedAt > this.#settingsReadStartedAt || this.#settingsPushInFlight) return;
+        this.remoteSettings = data.value ?? undefined;
         this.settings = data.value ?? undefined;
         if (this.settings) {
           // Records created before the grading-scale fields existed (issue #238) are completed
@@ -775,17 +792,23 @@ class AtProtoClient {
    */
   async saveSettings(patch: SettingsRecord) {
     if (!this.session || this.#settingsWriteFailed) return;
+    this.#settingsChangedAt = Date.now();
     const record: SettingsRecord = { ...this.settings, ...patch };
     delete (record as { $type?: string }).$type;
     // `system` is the implicit default: it is never stored in the record (issue #238)
     if (record.mode === "system") delete record.mode;
     this.settings = record;
+    // The push is a remote change too: a settings read resolving while it runs would fetch the
+    // old record and revert the change (issue #702)
+    this.#settingsPushInFlight = true;
     try {
       await this.#putRemoteRecord(SETTINGS_COLLECTION, SETTINGS_RKEY, record);
     } catch (error) {
       // Sessions authorized before the settings permission existed cannot write until re-login
       console.warn("Could not save the settings to the ATProto account", error);
       this.#settingsWriteFailed = true;
+    } finally {
+      this.#settingsPushInFlight = false;
     }
   }
 
@@ -858,6 +881,7 @@ class AtProtoClient {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     this.#clearLocalData();
     this.settings = undefined;
+    this.remoteSettings = undefined;
     this.avatar = undefined;
     this.displayName = undefined;
     this.bskyLanguages = [];

@@ -147,11 +147,11 @@
   });
 
   // Apply the appearance, language and grading scales synced from the ATProto account when they
-  // change on it (issues #187 and #238). Only differing values are applied, so a synced change
-  // never pushes back: the pushes happen in the settings page when the user edits the settings
-  // themselves, and gradingScales.applyRemote is a no-op when nothing differs.
+  // change on it (issues #187 and #238). Only the server reads are applied (issue #702): the
+  // local echoes of saveSettings and stale in-flight reads never revert a local change, and the
+  // pushes happen in the settings page when the user edits the settings themselves.
   $effect(() => {
-    const remote = atproto.settings;
+    const remote = atproto.remoteSettings;
     if (!atproto.session || !remote) return;
     untrack(() => {
       if (remote.mode && remote.mode !== userPrefersMode.current) setMode(remote.mode);

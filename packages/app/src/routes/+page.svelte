@@ -4,6 +4,7 @@
   import { Button } from "#components/ui/button/index.js";
   import { Select } from "#components/ui/select/index.js";
   import { i18n, locales, localeNames, setLocale } from "#lib/i18n.svelte.js";
+  import { atproto } from "#lib/data/network/atproto.svelte.js";
   import { pageTitle } from "#lib/page-title.js";
   import { regionId, regionNames } from "#lib/data/region-names.js";
   import { getCountrySlug } from "#lib/helpers/slug.js";
@@ -297,7 +298,10 @@
       </div>
       <Select
         aria-label="Language"
-        bind:value={() => i18n.locale, (locale) => void setLocale(locale)}
+        bind:value={() => i18n.locale, (locale) => {
+          void setLocale(locale);
+          void atproto.saveSettings({ locale });
+        }}
       >
         {#each locales as locale (locale)}
           <option value={locale}>{localeNames[locale]}</option>
