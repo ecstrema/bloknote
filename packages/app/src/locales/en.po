@@ -5822,7 +5822,15 @@ msgstr "The releases and their notes are listed on <0>GitHub</0>."
 msgid "<0/> Downloading all data... <1/>"
 msgstr "<0/> Downloading all data... <1/>"
 
-#. 0.0: datasetSizeLabel()
+#~ msgid "<0>Download the full database{0}</0> to compute the charts of this place."
+#~ msgstr "<0>Download the full database{0}</0> to compute the charts of this place."
+
+#. 0: localDb.lastError
 #: src/lib/components/sector-stats.svelte
-msgid "<0>Download the full database{0}</0> to compute the charts of this place."
-msgstr "<0>Download the full database{0}</0> to compute the charts of this place."
+msgid "The local database failed: {0}"
+msgstr "The local database failed: {0}"
+
+#. 1.0: datasetSizeLabel()
+#: src/lib/components/sector-stats.svelte
+msgid "<0/> <1>Download the full database{0}</1> to compute the charts of this place."
+msgstr "<0/> <1>Download the full database{0}</1> to compute the charts of this place."

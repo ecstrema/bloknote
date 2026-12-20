@@ -140,7 +140,7 @@
   {:else if loading && !stats}
   <Loader class="h-24" />
 {:else if !localDb.ready && !building}
-  <div class="flex items-center gap-2 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+  <div class="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
     <span class="icon-[lucide--database] size-4 shrink-0" aria-hidden="true"></span>
     {#if localDb.status === "downloading"}
       <span class="flex items-center gap-1.5">
@@ -151,6 +151,9 @@
         {/if}
       </span>
     {:else}
+      {#if localDb.status === "error"}
+        <span class="text-destructive">The local database failed: {localDb.lastError}</span>
+      {/if}
       <Button size="xs" variant="outline" onclick={() => localDb.download()}>
         Download the full database{datasetSizeLabel()}
       </Button>

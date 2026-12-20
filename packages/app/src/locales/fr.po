@@ -5834,7 +5834,15 @@ msgstr ""
 msgid "<0/> Downloading all data... <1/>"
 msgstr "<0/> Téléchargement de toutes les données... <1/>"
 
-#. 0.0: datasetSizeLabel()
+#~ msgid "<0>Download the full database{0}</0> to compute the charts of this place."
+#~ msgstr ""
+
+#. 0: localDb.lastError
 #: src/lib/components/sector-stats.svelte
-msgid "<0>Download the full database{0}</0> to compute the charts of this place."
-msgstr "<0>Téléchargez la base complète{0}</0> pour calculer les graphiques de ce lieu."
+msgid "The local database failed: {0}"
+msgstr "Échec de la base de données locale : {0}"
+
+#. 1.0: datasetSizeLabel()
+#: src/lib/components/sector-stats.svelte
+msgid "<0/> <1>Download the full database{0}</1> to compute the charts of this place."
+msgstr "<0/> <1>Téléchargez la base complète{0}</1> pour calculer les graphiques de ce lieu."

@@ -37,6 +37,8 @@ const MARKER_KEY = "bloknote:db-version";
 /** The whole dataset in SQLite (FTS5) in a worker, in the browser's private file storage when available. */
 class LocalDb {
   status = $state<LocalDbStatus>("unknown");
+  /** The message of the last failed init or build, shown by the manual download actions (issue #705) */
+  lastError = $state<string>();
   /** False when the database lives in memory only, and would be lost on reload */
   persistent = $state(true);
   /** Whether the browser could actually use OPFS, reported by the database worker */
@@ -151,7 +153,13 @@ class LocalDb {
       })
       .catch((err) => {
         console.error("Local database unavailable:", err);
+        // Surfaced by the manual download actions: a click that silently returned to the same
+        // button looked like nothing happened (issue #705)
+        this.lastError = err instanceof Error ? err.message : String(err);
         this.status = "error";
+        // A later retry must re-open the database: the memoized init would keep reporting the
+        // stale failure forever
+        this.initPromise = undefined;
       });
     return this.initPromise;
   }
@@ -203,11 +211,6 @@ class LocalDb {
 
   /** Downloads the whole dataset once and stores it. */
   async download(): Promise<void> {
-    if (this.status === "error") {
-      // A previous init or build failed (a mid-download network error, a full storage): retrying
-      // must re-open the database, the memoized init would keep reporting the stale failure
-      this.initPromise = undefined;
-    }
     await this.init();
     if (this.status === "downloading" || this.status === "ready" || this.status === "error") return;
     this.status = "downloading";
@@ -222,9 +225,11 @@ class LocalDb {
       localStorage.setItem(MARKER_KEY, version);
       this.#subtreeStats.clear();
       this.#gradeUsage = undefined;
+      this.lastError = undefined;
       this.status = "ready";
     } catch (err) {
       console.error("Failed to build the local database:", err);
+      this.lastError = err instanceof Error ? err.message : String(err);
       this.status = "error";
     }
   }
