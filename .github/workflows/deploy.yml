@@ -119,6 +119,11 @@ jobs:
           cd ../holy-grade && bun test
           cd ../common && bun test
 
+      - name: Fetch the release changelog for the site (issue #691)
+        run: bun run packages/app/scripts/fetch-changelog.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build static site
         run: bun run build
 
@@ -127,6 +132,7 @@ jobs:
           test -s packages/app/build/world.html
           test -s packages/app/build/grade-comparison.html
           test -s packages/app/build/edit-map.html
+          test -s packages/app/build/changelog.html
           test -s packages/app/build/api/world/data.json
           test -s packages/app/build/world-pages/europe.pack
           test -s packages/app/build/world-pages/europe.json

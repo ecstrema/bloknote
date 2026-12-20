@@ -22,3 +22,6 @@ vite.config.ts.timestamp-*
 
 # Wuchale compiled catalogs
 /packages/app/src/locales/.wuchale
+
+# Changelog generated at deploy time by packages/app/scripts/fetch-changelog.ts
+/packages/app/src/lib/data/changelog.json

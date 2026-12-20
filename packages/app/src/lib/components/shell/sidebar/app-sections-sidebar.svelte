@@ -19,6 +19,7 @@
   const pathname = $derived(page.url.pathname);
   const inDocs = $derived(pathname.startsWith(resolve("/docs")));
   const inBlog = $derived(pathname.startsWith(resolve("/blog")));
+  const inChangelog = $derived(pathname.startsWith(resolve("/changelog")));
   // Strictly false, like the offline indicator: `online.current` is undefined on the server and
   // during the first render, and the entry must not start greyed out before the state is known
   const offline = $derived(browser && online.current === false);
@@ -146,6 +147,14 @@
               {/each}
             </Sidebar.MenuSub>
           {/if}
+          <!-- The changelog is generated from the GitHub releases at deploy time, so it stays
+               available offline like the docs -->
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton size="lg" href={resolve("/changelog")} isActive={inChangelog}>
+              <span class="icon-[lucide--history] shrink-0 size-4"></span>
+              Changelog
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
           <Sidebar.Separator />
           <Sidebar.MenuItem>
             <Sidebar.MenuButton size="lg" href={resolve("/about")} isActive={isActive(resolve("/about"), false)}>
