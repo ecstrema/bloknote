@@ -115,18 +115,24 @@ class DataClient {
       await localDb.init();
       if (localDb.ready) return true;
     }
-    this.startAutoDownload();
+    this.ensureDatasetDownload();
     return false;
   }
 
-  private startAutoDownload() {
+  /**
+   * Starts the dataset download when the local database is empty and the storage can hold one.
+   * Called from the root layout on every page (issue #705): the world page and the sidebar read
+   * the static API directly, so without a central trigger the stat bars and the map would wait
+   * forever for a build that nothing had asked for.
+   */
+  ensureDatasetDownload() {
     if (this.autoDownloadStarted || settings.lowData) return;
     this.autoDownloadStarted = true;
     localDb.init().then(() => {
       // Without any persistent storage the download would have to be repeated on every visit, so
       // it is left to the user. But when OPFS works while the persistent database is merely held
       // by another tab, downloading into memory makes this tab fully functional as well.
-      if (!settings.lowData && (localDb.persistent || localDb.opfsAvailable)) return localDb.download();
+      if (!settings.lowData && (localDb.persistent || localDb.opfsAvailable)) void localDb.download();
     });
   }
 

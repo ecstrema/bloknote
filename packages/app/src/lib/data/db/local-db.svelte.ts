@@ -203,6 +203,11 @@ class LocalDb {
 
   /** Downloads the whole dataset once and stores it. */
   async download(): Promise<void> {
+    if (this.status === "error") {
+      // A previous init or build failed (a mid-download network error, a full storage): retrying
+      // must re-open the database, the memoized init would keep reporting the stale failure
+      this.initPromise = undefined;
+    }
     await this.init();
     if (this.status === "downloading" || this.status === "ready" || this.status === "error") return;
     this.status = "downloading";

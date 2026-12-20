@@ -3,6 +3,7 @@
   import { navigating, page, updated } from "$app/state";
   import { resolve } from "$app/paths";
   import { localDb, DATA_STALE_AFTER_DAYS } from "#lib/data/db/local-db.svelte.js";
+  import { dataClient } from "#lib/data/network/data-client.js";
   import { fetchLatestDataUpdate } from "#lib/data/network/data-update.js";
   import { pruneWeatherCache } from "#lib/data/network/weather.js";
 
@@ -136,6 +137,10 @@
   onMount(() => {
     pruneWeatherCache();
     void initLocale();
+    // A client without a local dataset must start building it on every page (issue #705): the
+    // world page reads the static API directly, and its graphs used to pulse forever waiting for
+    // a build that nothing had asked for. No-op when the dataset is already there or downloading.
+    dataClient.ensureDatasetDownload();
     void checkForDataUpdate();
     const interval = setInterval(checkForDataUpdate, DATA_REFRESH_INTERVAL);
     // If the reload of a previous "Update" landed here, confirm the new version (issue #370)
