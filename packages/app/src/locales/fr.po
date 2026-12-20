@@ -5813,3 +5813,20 @@ msgstr ""
 #: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
 msgid "The shortcuts work everywhere in the app, except while typing in a field. On a Mac, use the command key instead of Ctrl."
 msgstr ""
+
+#: src/lib/components/shell/app-shell.svelte
+#: src/routes/changelog/+page.svelte
+msgid "Changelog"
+msgstr ""
+
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
+msgid "<0/> Changelog"
+msgstr ""
+
+#: src/routes/changelog/+page.svelte
+msgid "Changelog | Bloknote"
+msgstr ""
+
+#: src/routes/changelog/+page.svelte
+msgid "The releases and their notes are listed on <0>GitHub</0>."
+msgstr ""
