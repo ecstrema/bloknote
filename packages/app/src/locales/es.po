@@ -5758,13 +5758,58 @@ msgstr ""
 #. 0: missingLanguageNames.join(", ")
 #: src/routes/settings/accounts-tab.svelte
 msgid "Your Atmosphere profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
-msgstr "Tu perfil de Atmosphere prefiere {0}, que Bloknote aún no ofrece. <0>Solicita esta traducción</0>"
+msgstr ""
 
 #. 0: followsOnBloknote.length
 #: src/routes/settings/accounts-tab.svelte
 msgid "{0} of your Atmosphere follows already use Bloknote:"
-msgstr "{0} de tus follows de Atmosphere ya usan Bloknote:"
+msgstr ""
 
 #: src/routes/settings/accounts-tab.svelte
 msgid "None of your Atmosphere follows use Bloknote yet."
-msgstr "Ninguno de tus follows de Atmosphere usa Bloknote todavía."
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Show or hide this overview"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Focus the search field of the place tree"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Ctrl K"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Open the search dialog"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Ctrl Shift F"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Ctrl B"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Show or hide the sidebar"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Esc"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Close a dialog"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
+msgid "The shortcuts work everywhere in the app, except while typing in a field. On a Mac, use the command key instead of Ctrl."
+msgstr ""
