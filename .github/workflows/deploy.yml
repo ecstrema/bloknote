@@ -128,8 +128,11 @@ jobs:
           test -s packages/app/build/grade-comparison.html
           test -s packages/app/build/edit-map.html
           test -s packages/app/build/api/world/data.json
+          test -s packages/app/build/world-pages/europe.pack
+          test -s packages/app/build/world-pages/europe.json
           for continent in africa americas asia europe oceania; do
             test -f "packages/app/build/api/world/$continent/data.json"
+            test -s "packages/app/build/world-pages/$continent.pack"
           done
           if find packages/app/build -type f -name "stats.json" -print -quit | grep -q .; then
             echo "::error::stats.json must not be included in the deployment"
