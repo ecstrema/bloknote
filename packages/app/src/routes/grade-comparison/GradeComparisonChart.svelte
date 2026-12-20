@@ -11,6 +11,7 @@
     type ScaleId,
   } from "@bloknote/holy-grade";
   import { goto } from "$app/navigation";
+  import { building } from "$app/env";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import { mode } from "#lib/data/mode.svelte.js";
@@ -30,8 +31,9 @@
     const reference = Number(page.url.searchParams.get("ref"));
     return Number.isFinite(reference) && reference > 0 ? reference : undefined;
   }
-  let selectedReference = $state<number | undefined>(referenceFromUrl());
-  let pickedScaleId = $state<string>(page.url.searchParams.get("scale") ?? "");
+  // The query params cannot be read while prerendering: the deep links resolve once hydrated
+  let selectedReference = $state<number | undefined>(building ? undefined : referenceFromUrl());
+  let pickedScaleId = $state<string>(building ? "" : (page.url.searchParams.get("scale") ?? ""));
   let pickedGrade = $state("");
 
   /**
