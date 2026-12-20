@@ -8,6 +8,9 @@ export interface CachedStatBars {
   total: number;
   /** Climb counts per shared reference-rank band, the segments of the stacked bar */
   bands: number[];
+  /** Ice-family climbs (ice, mixed, dry tooling) per band, colored apart from the difficulty
+   * colors (issue #700); undefined in bars persisted before it existed */
+  iceBands?: number[];
 }
 
 const STORAGE_KEY = "bloknote:stat-bars";

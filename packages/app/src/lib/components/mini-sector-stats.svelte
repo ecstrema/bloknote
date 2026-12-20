@@ -3,6 +3,7 @@
   import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
   import { getColorFromReference } from "#lib/data/network/grade.js";
   import type { SectorStats } from "@bloknote/osm-climbing";
+  import { STAT_STYLE_COLORS } from "@bloknote/osm-climbing";
   import { registerStatTotal, statTotalMax } from "./mini-sector-stats-shared.svelte.js";
   import { statBarsCache, storeStatBars, type CachedStatBars } from "#lib/data/stat-bars-cache.js";
 
@@ -53,18 +54,24 @@
 
   const version = $derived(localDb.ready ? localDb.dataVersion : undefined);
 
-  /** Bands and total from full stats */
+  /** Bands and total from full stats; the ice-family climbs are counted apart, so the bar can
+   * color them with the ice color instead of the route difficulty colors (issue #700) */
   function barsFromStats(s: SectorStats): CachedStatBars {
     const bands = new Array<number>(BAND_COUNT).fill(0);
+    const iceBands = new Array<number>(BAND_COUNT).fill(0);
     for (const discipline of s.disciplines) {
       for (const style of discipline.styles) {
+        const ice = style.style === "ice" || style.style === "mixed" || style.style === "dry";
         for (const [rank, count] of Object.entries(style.grades)) {
           const band = Math.floor(Number(rank) / BAND_SIZE);
-          if (band >= 0 && band < BAND_COUNT) bands[band] = (bands[band] ?? 0) + count;
+          if (band >= 0 && band < BAND_COUNT) {
+            bands[band] = (bands[band] ?? 0) + count;
+            if (ice) iceBands[band] = (iceBands[band] ?? 0) + count;
+          }
         }
       }
     }
-    return { total: s.total, bands };
+    return { total: s.total, bands, iceBands };
   }
 
   const cachedBars = $derived.by(() => {
@@ -113,11 +120,16 @@
     const total = bars?.total ?? 0;
     if (total === 0) return [];
     return (bars?.bands ?? [])
-      .map((count, band) => ({
-        count,
-        share: count / total,
-        reference: band * BAND_SIZE + BAND_SIZE / 2,
-      }))
+      .map((count, band) => {
+        const ice = bars?.iceBands?.[band] ?? 0;
+        return {
+          count,
+          ice,
+          normalShare: ((count - ice) / total) * 100,
+          iceShare: (ice / total) * 100,
+          reference: band * BAND_SIZE + BAND_SIZE / 2,
+        };
+      })
       .filter((segment) => segment.count > 0);
   });
 </script>
@@ -133,7 +145,14 @@
              bigger sector would otherwise dwarf every other bar -->
         <div class="flex h-full overflow-hidden rounded-xs" style:width="{logWidthShare}%">
           {#each segments as segment (segment.reference)}
-            <div style:width="{segment.share * 100}%" style:background-color={getColorFromReference(segment.reference, scale)}></div>
+            <!-- The ice-family climbs wear the ice color instead of the difficulty colors, so an
+                 ice area is not rendered as an easy route area (issue #700) -->
+            {#if segment.normalShare > 0}
+              <div style:width="{segment.normalShare}%" style:background-color={getColorFromReference(segment.reference, scale)}></div>
+            {/if}
+            {#if segment.iceShare > 0}
+              <div style:width="{segment.iceShare}%" style:background-color={STAT_STYLE_COLORS.ice}></div>
+            {/if}
           {/each}
         </div>
       </div>
