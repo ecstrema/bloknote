@@ -237,9 +237,34 @@
   const windowEnd = $derived(
     Math.min(rows.length, Math.ceil((scrollTop + viewportHeight) / ROW_HEIGHT) + OVERSCAN_ROWS),
   );
+  /** For each row, the index after its last descendant and its parent row: an open folder is a
+   * section whose header sticks while its descendants scroll by (issue #715) */
+  const spans = $derived.by(() => {
+    const end: number[] = [];
+    const parent: number[] = [];
+    const stack: number[] = [];
+    rows.forEach((row, i) => {
+      while (stack.length && rows[stack.at(-1)!]!.depth >= row.depth) end[stack.pop()!] = i;
+      parent[i] = stack.at(-1) ?? -1;
+      stack.push(i);
+    });
+    for (const i of stack) end[i] = rows.length;
+    return { end, parent };
+  });
+  const isSection = (index: number) => spans.end[index]! > index + 1;
   const windowRows = $derived.by(() =>
-    rows.slice(windowStart, windowEnd).map((row, i) => ({ row, index: windowStart + i })),
+    rows
+      .slice(windowStart, windowEnd)
+      .map((row, i) => ({ row, index: windowStart + i }))
+      .filter(({ index }) => !isSection(index)),
   );
+  /** The open folders of the window and the ancestors of its first row, rendered as sticky headers */
+  const sections = $derived.by(() => {
+    const result: number[] = [];
+    for (let i = spans.parent[windowStart] ?? -1; i >= 0; i = spans.parent[i]!) result.unshift(i);
+    for (let i = windowStart; i < windowEnd; i++) if (isSection(i)) result.push(i);
+    return result;
+  });
 
   // Navigating reveals the active path: every ancestor of the current place stays open, and the
   // current place itself (breadcrumbs.slugs only carries the ancestors)
@@ -371,12 +396,18 @@
   let contentRef = $state<HTMLElement | null>(null);
   let treeListRef = $state<HTMLElement | null>(null);
   let unindentPx = $state(0);
+  /** The levels the unindent pushed back are in the compacted path; the sticky headers stack below */
+  const unindentDepth = $derived(unindentPx / INDENT_STEP_PX);
+  /** The deepest stuck header, which draws the line ending the sticky headers (issue #715) */
+  let lastStuck = $state<number>();
   /** The tree layer is wider than the sidebar by its deepest indentation, so the rows still reach
    * the sidebar edge once translated: it changes with the rows, never on scroll (issue #714) */
   const maxUnindentPx = $derived(rows.reduce((max, row) => Math.max(max, row.depth), 0) * INDENT_STEP_PX);
 
   /** The row under the pointer, for the shared "…" menu (issue #714); kept while the menu is open */
   let hoveredIndex = $state<number>();
+  /** Where the hovered row is drawn: a stuck header is not at its index position (issue #715) */
+  let hoveredTop = $state(0);
   let rowMenuOpen = $state(false);
   const menuRow = $derived.by(() => {
     const row = hoveredIndex === undefined ? undefined : rows[hoveredIndex];
@@ -387,8 +418,10 @@
 
   function trackHoveredRow(event: PointerEvent) {
     if (rowMenuOpen) return;
-    const index = (event.target as HTMLElement).closest<HTMLElement>("[data-row-index]")?.dataset.rowIndex;
-    if (index !== undefined) hoveredIndex = Number(index);
+    const rowEl = (event.target as HTMLElement).closest<HTMLElement>("[data-row-index]");
+    if (!rowEl) return;
+    hoveredIndex = Number(rowEl.dataset.rowIndex);
+    hoveredTop = rowEl.getBoundingClientRect().top - (event.currentTarget as HTMLElement).getBoundingClientRect().top;
   }
   /** Path of the shallowest visible tree row, shown above the list while it is unindented (issue #436) */
   let pathSegments = $state<{ slug: string; name: string }[]>();
@@ -414,6 +447,13 @@
       }
     }
     unindentPx = Number.isFinite(minDepth) && minDepth > 0 ? minDepth * INDENT_STEP_PX : 0;
+    // A header is stuck while its row is above its slot and its section still reaches the slot
+    const scrolled = containerRect.top - listTop;
+    const base = unindentDepth;
+    lastStuck = sections.findLast((index) => {
+      const slot = scrolled + (rows[index]!.depth - base) * ROW_HEIGHT;
+      return rows[index]!.depth >= base && index * ROW_HEIGHT < slot && spans.end[index]! * ROW_HEIGHT > slot;
+    });
     // While the tree is unindented, the static path above the list shows where in the tree we
     // are: world › continent › sub › sub down to the last hidden row (issue #436) — the parent
     // of the shallowest visible row, the deepest parent of everything still on screen. The
@@ -782,9 +822,31 @@
                         {/if}
                       </div>
                     {/each}
+                    <!-- Open folders are sections whose header sticks below the shallower ones
+                         (issue #715): the browser sticks and pushes them out, nothing runs per
+                         scroll frame. The levels pushed back by the unindent stick above the
+                         viewport, in the compacted path. Shallower sections paint above deeper ones,
+                         so a header pushed out slides under its parent. -->
+                    {#each sections as index (rows[index]!.slug)}
+                      <div
+                        class="pointer-events-none absolute inset-x-0"
+                        style:top="{index * ROW_HEIGHT}px"
+                        style:height="{(spans.end[index]! - index) * ROW_HEIGHT}px"
+                        style:z-index={100 - rows[index]!.depth}
+                      >
+                        <div
+                          class="pointer-events-auto sticky bg-sidebar data-stuck:shadow-[0_1px_0_var(--color-sidebar-border)]"
+                          style:top="{(rows[index]!.depth - unindentDepth) * ROW_HEIGHT}px"
+                          data-row-index={index}
+                          data-stuck={lastStuck === index || undefined}
+                        >
+                          <AppSidebarNode row={rows[index]!} />
+                        </div>
+                      </div>
+                    {/each}
                   </div>
                   {#if menuRow}
-                    <TreeRowMenu row={menuRow} top={hoveredIndex! * ROW_HEIGHT} bind:open={rowMenuOpen} />
+                    <TreeRowMenu row={menuRow} top={hoveredTop} bind:open={rowMenuOpen} />
                   {/if}
                 </div>
               {/snippet}
