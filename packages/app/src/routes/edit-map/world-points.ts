@@ -29,6 +29,14 @@ export interface WorldClimbingPoints {
 // refuse the query when it is busy ("Dispatcher_Client::request_read_and_idx::timeout"): then
 // retry later.
 /**
+ * The output statements of the climbing query over its `.all` set, shared with the diff
+ * re-fetches: every element comes with its center, except the via ferrata ways, which come with
+ * their geometry so they are placed at their start point (issue #712).
+ */
+export const WORLD_CLIMBING_OUTPUT =
+  '(way.all["highway"="via_ferrata"];way.all["climbing"="via_ferrata"];)->.ferratas;(.all; - .ferratas;);out center meta;.ferratas out geom meta;';
+
+/**
  * Worldwide climbing query, kept current with the OSM replication diffs. Tag regexes make Overpass
  * queries extremely slow (issue #421): every `climbing=*` value is downloaded instead, and
  * {@link matchesWorldClimbingQuery} filters the relevant ones locally.
@@ -39,8 +47,8 @@ export const WORLD_CLIMBING_QUERY = `
   nwr["sport"="climbing"];
   nwr["climbing"];
   nwr["highway"="via_ferrata"];
-);
-out center meta;`;
+)->.all;
+${WORLD_CLIMBING_OUTPUT}`;
 
 /**
  * Predicate matching the tags of the climbing elements kept after the download: it filters the
@@ -97,8 +105,8 @@ function getKind(tags: Record<string, string>): ClimbingPointKind {
 }
 
 function toClimbingPoint(el: OsmFeature): ClimbingPoint | undefined {
-  // @ts-ignore `center` is added by `out center`
-  const coordinates: { lat: number; lon: number } | undefined = el.type === "node" ? el : el.center;
+  // @ts-ignore `center` is added by `out center`, `geometry` by `out geom` (via ferratas, issue #712)
+  const coordinates: { lat: number; lon: number } | undefined = el.type === "node" ? el : (el.center ?? el.geometry?.[0]);
   if (!coordinates) return;
 
   const tags = (el.tags ?? {}) as Record<string, string>;

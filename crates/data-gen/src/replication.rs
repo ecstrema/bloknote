@@ -234,8 +234,8 @@ fn diff_changes(level: Level, seq: i64, filter_key: &str, selector: &(dyn Fn(&BT
 }
 
 /// Options of a diff update: the selector matches the tags of the elements the cache holds (its
-/// Overpass query selectors), `out` is the Overpass output mode used to re-fetch the changed ways
-/// and relations with their coordinates.
+/// Overpass query selectors), `out` holds the Overpass output statements over the `.all` set used
+/// to re-fetch the changed elements with their coordinates (the ones of the bootstrap query).
 pub struct DiffUpdateOptions<'a> {
     pub selector: &'a (dyn Fn(&BTreeMap<String, String>) -> bool + Sync),
     pub filter_key: &'static str,
@@ -329,7 +329,7 @@ pub fn update_cache_with_diffs(cache_path: &std::path::Path, options: &DiffUpdat
             continue;
         }
         let query = format!(
-            "[out:json][timeout:600];({};);out {out} meta;",
+            "[out:json][timeout:600];({};)->.all;{out}",
             selectors
                 .iter()
                 .zip(kinds)

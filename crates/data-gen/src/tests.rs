@@ -482,3 +482,16 @@ fn representative_coordinates_fall_back_to_later_members() {
     let els = elements(&[cyclic_a.clone(), cyclic_b]);
     assert_eq!(crate::static_api::get_representative_coordinates(&cyclic_a, &els), None);
 }
+
+#[test]
+fn via_ferratas_are_placed_at_their_start_point() {
+    // The climbing query returns via ferrata ways with their geometry instead of a center (#712)
+    let ferrata = as_obj(json!({
+        "type": "way", "id": 23842993, "nodes": [1, 2, 3],
+        "geometry": [{ "lat": 46.48406, "lon": 9.91596 }, { "lat": 46.4846, "lon": 9.9173 }, { "lat": 46.4851, "lon": 9.9185 }],
+        "tags": { "highway": "via_ferrata", "name": "Via Ferrata La Resgia" },
+    }));
+    let els = elements(&[ferrata.clone()]);
+    assert_eq!(crate::static_api::get_representative_coordinates(&ferrata, &els), Some((9.91596, 46.48406)));
+    assert!(crate::world_points::world_climbing_query().contains(crate::world_points::WORLD_CLIMBING_OUTPUT));
+}

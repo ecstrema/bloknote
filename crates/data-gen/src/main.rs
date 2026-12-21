@@ -85,17 +85,20 @@ fn main() {
     // the whole network access of the build: the caller persists the raw caches right after it, so
     // a failure of any later step (merge, scan, tests, site build) never costs the expensive
     // Overpass downloads (issues #55, #527).
+    // A climbing cache from before issue #712 holds the via ferrata ways without their geometry,
+    // and the diffs only re-fetch the changed ones: bootstrap it again, once
+    let before_712 = std::fs::read(&climbing_cache).is_ok_and(|bytes| !bytes.windows(11).any(|w| w == b"\"geometry\":"));
     if !no_update {
         ensure_fresh_cache(
             &climbing_cache,
-            world_points::WORLD_CLIMBING_QUERY,
-            redownload_climbing,
+            &world_points::world_climbing_query(),
+            redownload_climbing || before_712,
             no_update,
             "climbing data",
             &DiffUpdateOptions {
                 selector: &world_points::matches_world_climbing_query,
                 filter_key: "climbing",
-                out: "center",
+                out: world_points::WORLD_CLIMBING_OUTPUT,
                 subject: "climbing data",
             },
         )

@@ -3,12 +3,22 @@
 
 use std::collections::BTreeMap;
 
+/// The output statements of the climbing query over its `.all` set, shared with the diff
+/// re-fetches: every element comes with its center, except the via ferrata ways, which come with
+/// their geometry so the map places them at their start point (issue #712).
+pub const WORLD_CLIMBING_OUTPUT: &str =
+    "(way.all[\"highway\"=\"via_ferrata\"];way.all[\"climbing\"=\"via_ferrata\"];)->.ferratas;(.all; - .ferratas;);out center meta;.ferratas out geom meta;";
+
 /// Worldwide climbing query, kept current with the OSM replication diffs. Tag regexes make
 /// Overpass queries extremely slow (issue #421): every `climbing=*` value is downloaded instead,
 /// and [`matches_world_climbing_query`] filters the relevant ones locally.
-pub const WORLD_CLIMBING_QUERY: &str = "\n[out:json][timeout:600];\n(\n  nwr[\"sport\"=\"climbing\"];\n  nwr[\"climbing\"];\n  nwr[\"highway\"=\"via_ferrata\"];\n);\nout center meta;\n";
+pub fn world_climbing_query() -> String {
+    format!(
+        "\n[out:json][timeout:600];\n(\n  nwr[\"sport\"=\"climbing\"];\n  nwr[\"climbing\"];\n  nwr[\"highway\"=\"via_ferrata\"];\n)->.all;\n{WORLD_CLIMBING_OUTPUT}\n"
+    )
+}
 
-/// Predicate matching the tags of the elements kept from WORLD_CLIMBING_QUERY (world-points.ts):
+/// Predicate matching the tags of the elements kept from the climbing query (world-points.ts):
 /// it locally filters the wide download (issue #421) and selects the created and modified
 /// elements of the OSM replication diffs (issue #416).
 pub fn matches_world_climbing_query(tags: &BTreeMap<String, String>) -> bool {

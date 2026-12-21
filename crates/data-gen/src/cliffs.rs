@@ -40,7 +40,7 @@ pub fn update_cliffs_cache(cache_path: &Path, force: bool) -> Result<(), String>
     let options = crate::replication::DiffUpdateOptions {
         selector: &matches_world_cliffs_query,
         filter_key: "cliffs",
-        out: "geom",
+        out: ".all out geom meta;",
         subject: "cliffs data",
     };
     crate::replication::update_cache_with_diffs(cache_path, &options).map_err(|e| e.to_string())

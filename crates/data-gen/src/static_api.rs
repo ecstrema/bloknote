@@ -421,6 +421,11 @@ pub fn write_static_api(options: &StaticApiOptions, elements: &Elements, cliff_g
                     // cliff ways from `geometry`, so `nodes` is dropped from the static output
                     el.remove("nodes");
                 }
+            } else if let Some(geometry) = el.get_mut("geometry").and_then(|g| g.as_array_mut()) {
+                // Via ferrata ways come with their geometry instead of a center: the app places
+                // them at their first point, the start (issue #712). Only that point is kept, the
+                // whole path would swell the dataset every client downloads
+                geometry.truncate(1);
             }
 
             write_json(&options.out_api_directory.join(&path_string).join("data.json"), &Value::Object(el.clone()));

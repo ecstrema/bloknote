@@ -6,7 +6,7 @@ import { USER_AGENT } from "@bloknote/reverse-geocoding-data";
 
 import { postOverpassWithRetries, downloadOverpassData } from "./download.ts";
 import { applyOsc, parseOsc, type OscChanges, type OscElement } from "./osc.ts";
-import { WORLD_CLIMBING_QUERY, matchesWorldClimbingQuery } from "./world-points.ts";
+import { WORLD_CLIMBING_OUTPUT, WORLD_CLIMBING_QUERY, matchesWorldClimbingQuery } from "./world-points.ts";
 import type { OverpassRequest } from "@bloknote/common";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -190,8 +190,9 @@ interface DiffUpdateOptions {
   selector: (tags: Record<string, string>) => boolean;
   /** Stable name of the selector, so caches using the same one share the downloaded diffs */
   filterKey: string;
-  /** Overpass output mode used to re-fetch the changed ways and relations with their coordinates */
-  out: "center" | "geom";
+  /** Overpass output statements over the `.all` set, used to re-fetch the changed elements with
+   * their coordinates (the ones of the bootstrap query) */
+  out: string;
   subject: string;
   onRetry?: (error: string) => void;
 }
@@ -256,7 +257,7 @@ async function updateCacheWithDiffs(cachePath: string, options: DiffUpdateOption
     const query = `[out:json][timeout:600];(${Object.entries(selectors)
       .filter(([, ids]) => ids.length > 0)
       .map(([type, ids]) => `${type}(id:${ids.join(",")})`)
-      .join(";")};);out ${options.out} meta;`;
+      .join(";")};)->.all;${options.out}`;
     const data = await postOverpassWithRetries(query, {
       subject: `${options.subject} (changed elements)`,
       onRetry: options.onRetry,
@@ -342,7 +343,7 @@ export async function downloadClimbingData(
   return ensureFreshOverpassData(outputFilePath, WORLD_CLIMBING_QUERY, {
     selector: matchesWorldClimbingQuery,
     filterKey: "climbing",
-    out: "center",
+    out: WORLD_CLIMBING_OUTPUT,
     subject: "climbing data",
     force,
     onRetry,
