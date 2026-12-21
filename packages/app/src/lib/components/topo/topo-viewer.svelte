@@ -78,7 +78,9 @@
   }>();
 
   const isOpen = $derived(Boolean(image));
-  const editingRoute = $derived(treeRoutes.find((r) => r.slug === editingRouteSlug));
+  const editingRoute = $derived(
+    treeRoutes.find((r) => r.slug === editingRouteSlug),
+  );
 
   function resetEditing() {
     editingRouteSlug = undefined;
@@ -104,7 +106,9 @@
 
   function onWheelZoom(event: WheelEvent) {
     event.preventDefault();
-    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+    const delta =
+      event.deltaY *
+      (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
     zoom = Math.min(6, Math.max(1, zoom * Math.exp(-delta * 0.0015)));
     if (zoom === 1) pan = { x: 0, y: 0 };
   }
@@ -112,7 +116,9 @@
   function startPan(event: PointerEvent) {
     if (editingRouteSlug || zoom === 1 || event.button !== 0) return;
     event.preventDefault();
-    const viewport = (event.currentTarget as HTMLElement).parentElement?.getBoundingClientRect();
+    const viewport = (
+      event.currentTarget as HTMLElement
+    ).parentElement?.getBoundingClientRect();
     const target = event.currentTarget as HTMLElement;
     const limitX = ((viewport?.width ?? target.clientWidth) * (zoom - 1)) / 2;
     const limitY = ((viewport?.height ?? target.clientHeight) * (zoom - 1)) / 2;
@@ -132,11 +138,17 @@
     pan = {
       x: Math.max(
         -panningFrom.limitX,
-        Math.min(panningFrom.limitX, panningFrom.panX + event.clientX - panningFrom.x),
+        Math.min(
+          panningFrom.limitX,
+          panningFrom.panX + event.clientX - panningFrom.x,
+        ),
       ),
       y: Math.max(
         -panningFrom.limitY,
-        Math.min(panningFrom.limitY, panningFrom.panY + event.clientY - panningFrom.y),
+        Math.min(
+          panningFrom.limitY,
+          panningFrom.panY + event.clientY - panningFrom.y,
+        ),
       ),
     };
   }
@@ -151,13 +163,16 @@
       if (delta < 0) showAddPlaceholder = false;
       return;
     }
-    const index = images.findIndex((img) => img.normalizedTitle === image!.normalizedTitle);
+    const index = images.findIndex(
+      (img) => img.normalizedTitle === image!.normalizedTitle,
+    );
     const next = index + delta;
     if (next >= images.length) {
       showAddPlaceholder = true;
       return;
     }
-    if (next < 0 || images[next]!.normalizedTitle === image.normalizedTitle) return;
+    if (next < 0 || images[next]!.normalizedTitle === image.normalizedTitle)
+      return;
     image = images[next]!;
     resetEditing();
   }
@@ -172,7 +187,9 @@
 
   /** Smaller variant of a Commons image URL, so the carousel does not download full-size files (issue #446) */
   function thumbUrl(src: string): string {
-    return src.startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/")
+    return src.startsWith(
+      "https://commons.wikimedia.org/wiki/Special:FilePath/",
+    )
       ? `${src.split("?")[0]}?width=320`
       : src;
   }
@@ -183,7 +200,10 @@
     const target = event.target as HTMLElement | null;
     if (
       target &&
-      (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
     ) {
       return;
     }
@@ -204,7 +224,8 @@
     imageLoadFailed = false;
   });
   const invalidImage = $derived(
-    image && (imageLoadFailed || (!image.drawable && isGoogleImageUrl(image.title)))
+    image &&
+      (imageLoadFailed || (!image.drawable && isGoogleImageUrl(image.title)))
       ? { google: !imageLoadFailed && isGoogleImageUrl(image.title) }
       : undefined,
   );
@@ -215,7 +236,10 @@
     void goto(resolve("/world/[...slug]", { slug }));
   }
 
-  function startEditingRoute(routeSlug: string, initialPoint?: { x: number; y: number }) {
+  function startEditingRoute(
+    routeSlug: string,
+    initialPoint?: { x: number; y: number },
+  ) {
     if (!image || !appState.osmUser.loggedIn) return;
     if (!image.drawable) {
       editError =
@@ -225,7 +249,9 @@
     const route = treeRoutes.find((r) => r.slug === routeSlug);
     if (!route) return;
     const match = findMatchingImageTag(route.feature.tags, image.title);
-    const existing = match ? parsePath(route.feature.tags?.[match.pathKey]) : [];
+    const existing = match
+      ? parsePath(route.feature.tags?.[match.pathKey])
+      : [];
     editingRouteSlug = routeSlug;
     draftPoints = initialPoint
       ? existing.length === 0
@@ -249,7 +275,11 @@
 
     const match = findMatchingImageTag(route.feature.tags, image.title);
     if (match) {
-      appState.setTag(editingRouteSlug, match.pathKey as Key, value || undefined);
+      appState.setTag(
+        editingRouteSlug,
+        match.pathKey as Key,
+        value || undefined,
+      );
     } else if (value) {
       const nextKey = findNextImageTagKey(route.feature.tags);
       appState.setTag(editingRouteSlug, nextKey, image.title);
@@ -266,7 +296,11 @@
     resetEditing();
   }
 
-  function eventPosition(clientX: number, clientY: number, target: HTMLElement) {
+  function eventPosition(
+    clientX: number,
+    clientY: number,
+    target: HTMLElement,
+  ) {
     const bounds = target.getBoundingClientRect();
     return {
       x: Math.max(0, Math.min(1, (clientX - bounds.left) / bounds.width)),
@@ -294,7 +328,10 @@
       selectedPoint = nearest;
       draggingPoint = nearest;
     } else {
-      draftPoints = [...draftPoints, { ...position, marker: "", dottedAfter: false }];
+      draftPoints = [
+        ...draftPoints,
+        { ...position, marker: "", dottedAfter: false },
+      ];
       selectedPoint = draftPoints.length - 1;
       draggingPoint = selectedPoint;
     }
@@ -303,8 +340,14 @@
 
   function movePoint(event: PointerEvent) {
     if (draggingPoint === undefined) return;
-    const position = eventPosition(event.clientX, event.clientY, event.currentTarget as HTMLButtonElement);
-    draftPoints = draftPoints.map((point, index) => (index === draggingPoint ? { ...point, ...position } : point));
+    const position = eventPosition(
+      event.clientX,
+      event.clientY,
+      event.currentTarget as HTMLButtonElement,
+    );
+    draftPoints = draftPoints.map((point, index) =>
+      index === draggingPoint ? { ...point, ...position } : point,
+    );
   }
 
   function finishPointDrag() {
@@ -317,30 +360,42 @@
     const routeSlug = event.dataTransfer?.getData("text/plain");
     if (!routeSlug || !treeRoutes.some((r) => r.slug === routeSlug)) return;
     if (!image?.drawable) {
-      editError = "Drawing needs a wikimedia_commons image; the bare image tag cannot store route paths.";
+      editError =
+        "Drawing needs a wikimedia_commons image; the bare image tag cannot store route paths.";
       return;
     }
-    const pos = eventPosition(event.clientX, event.clientY, event.currentTarget as HTMLElement);
+    const pos = eventPosition(
+      event.clientX,
+      event.clientY,
+      event.currentTarget as HTMLElement,
+    );
     startEditingRoute(routeSlug, pos);
   }
 
   function setSelectedMarker(event: Event) {
     if (selectedPoint === undefined) return;
     const marker = (event.currentTarget as HTMLSelectElement).value;
-    draftPoints = draftPoints.map((point, index) => (index === selectedPoint ? { ...point, marker } : point));
+    draftPoints = draftPoints.map((point, index) =>
+      index === selectedPoint ? { ...point, marker } : point,
+    );
   }
 
   function toggleSelectedDotted() {
     if (selectedPoint === undefined) return;
     draftPoints = draftPoints.map((point, index) =>
-      index === selectedPoint ? { ...point, dottedAfter: !point.dottedAfter } : point,
+      index === selectedPoint
+        ? { ...point, dottedAfter: !point.dottedAfter }
+        : point,
     );
   }
 
   function removeSelectedPoint() {
     if (selectedPoint === undefined) return;
     draftPoints = draftPoints.filter((_, index) => index !== selectedPoint);
-    selectedPoint = draftPoints.length > 0 ? Math.min(selectedPoint, draftPoints.length - 1) : undefined;
+    selectedPoint =
+      draftPoints.length > 0
+        ? Math.min(selectedPoint, draftPoints.length - 1)
+        : undefined;
   }
 
   function undoLastPoint() {
@@ -351,7 +406,10 @@
 
   function stepPoint(delta: number) {
     if (draftPoints.length === 0) return;
-    selectedPoint = selectedPoint === undefined ? 0 : (selectedPoint + delta + draftPoints.length) % draftPoints.length;
+    selectedPoint =
+      selectedPoint === undefined
+        ? 0
+        : (selectedPoint + delta + draftPoints.length) % draftPoints.length;
   }
 
   /** The traces of the displayed image, resolved with the same `pathsFor` as the thumbnails */
@@ -369,15 +427,24 @@
         points: draftPoints,
         active: true,
         selectedPoint,
-        color: imagePaths.find((path) => path.slug === editingRouteSlug)?.color ?? topoPathColor(editingRouteSlug),
+        color:
+          imagePaths.find((path) => path.slug === editingRouteSlug)?.color ??
+          topoPathColor(editingRouteSlug),
       });
     }
     return base;
   });
 
-  const isSelectedDotted = $derived(selectedPoint !== undefined && Boolean(draftPoints[selectedPoint]?.dottedAfter));
+  const isSelectedDotted = $derived(
+    selectedPoint !== undefined &&
+      Boolean(draftPoints[selectedPoint]?.dottedAfter),
+  );
   const imageIndex = $derived(
-    image ? images.findIndex((candidate) => candidate.normalizedTitle === image!.normalizedTitle) : -1,
+    image
+      ? images.findIndex(
+          (candidate) => candidate.normalizedTitle === image!.normalizedTitle,
+        )
+      : -1,
   );
 
   function selectPath(slug: string) {
@@ -398,7 +465,9 @@
     }
   }}
 >
-  <Dialog.Content class="flex max-h-[92vh] w-[95vw] max-w-5xl flex-col gap-3 overflow-y-auto p-3 sm:max-w-5xl sm:p-4">
+  <Dialog.Content
+    class="flex max-h-[92vh] w-[95vw] max-w-5xl flex-col gap-3 overflow-y-auto p-3 sm:max-w-5xl sm:p-4"
+  >
     <Dialog.Header>
       <div class="flex items-center gap-2 pe-8">
         {#if images.length > 0 || onaddimage}
@@ -440,25 +509,38 @@
                 variant="outline"
                 title="Make images available offline"
                 aria-label="Make images available offline"
-                onclick={() => void goto(`${resolve("/about")}?images=${encodeURIComponent(featureSlug)}`)}
+                onclick={() =>
+                  void goto(
+                    `${resolve("/about")}?images=${encodeURIComponent(featureSlug)}`,
+                  )}
               >
-                <span class="icon-[lucide--hard-drive-download] shrink-0 size-4"></span>
+                <span class="icon-[lucide--hard-drive-download] shrink-0 size-4"
+                ></span>
               </Button>
             {/if}
           </div>
         {/if}
-        <Dialog.Title>{showAddPlaceholder ? "Add image" : featureName || "Image"}</Dialog.Title>
+        <Dialog.Title>
+          {showAddPlaceholder ? "Add image" : featureName || "Image"}
+        </Dialog.Title>
       </div>
     </Dialog.Header>
 
     {#if !showAddPlaceholder && image && imageData && appState.osmUser.loggedIn && editingRouteSlug}
       <!-- The route editing toolbar sits at the top, centered: right under the top bar on mobile
            and above the image on desktop (issue #685) -->
-      <div class="flex flex-wrap items-center justify-center gap-1.5 rounded-md border bg-muted/30 p-2">
-        <Button size="sm" onclick={saveEdit}
-          ><span class="icon-[lucide--check] shrink-0 size-4"></span> Save path</Button
+      <div
+        class="flex flex-wrap items-center justify-center gap-1.5 rounded-md border bg-muted/30 p-2"
+      >
+        <Button size="sm" onclick={saveEdit}>
+          <span class="icon-[lucide--check] shrink-0 size-4"></span> Save path
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onclick={undoLastPoint}
+          disabled={draftPoints.length === 0}
         >
-        <Button size="sm" variant="outline" onclick={undoLastPoint} disabled={draftPoints.length === 0}>
           <span class="icon-[lucide--undo-2] shrink-0 size-4"></span> Undo
         </Button>
         <Button
@@ -479,12 +561,19 @@
         >
           <span class="icon-[lucide--chevron-right] shrink-0 size-4"></span>
         </Button>
-        <Button size="sm" variant="outline" onclick={removeSelectedPoint} disabled={selectedPoint === undefined}>
+        <Button
+          size="sm"
+          variant="outline"
+          onclick={removeSelectedPoint}
+          disabled={selectedPoint === undefined}
+        >
           <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove point
         </Button>
         <Select
           class="h-8 w-auto px-2 text-xs"
-          value={selectedPoint === undefined ? "" : draftPoints[selectedPoint]?.marker}
+          value={selectedPoint === undefined
+            ? ""
+            : draftPoints[selectedPoint]?.marker}
           onchange={setSelectedMarker}
           disabled={selectedPoint === undefined}
           aria-label="Point marker"
@@ -498,14 +587,20 @@
         <Button
           size="sm"
           variant={isSelectedDotted ? "secondary" : "outline"}
-          disabled={selectedPoint === undefined || selectedPoint === draftPoints.length - 1}
+          disabled={selectedPoint === undefined ||
+            selectedPoint === draftPoints.length - 1}
           onclick={toggleSelectedDotted}
         >
           Dotted
         </Button>
-        <Button size="icon-sm" variant="ghost" title="Cancel" onclick={resetEditing}
-          ><span class="icon-[lucide--x] shrink-0 size-4"></span></Button
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          title="Cancel"
+          onclick={resetEditing}
         >
+          <span class="icon-[lucide--x] shrink-0 size-4"></span>
+        </Button>
       </div>
       {#if editError}
         <p class="text-sm text-destructive">{editError}</p>
@@ -513,11 +608,17 @@
     {/if}
 
     {#if showAddPlaceholder}
-      <div class="flex min-h-80 flex-col items-center justify-center gap-3 rounded-md border border-dashed bg-muted/30 p-6 text-center">
-        <span class="icon-[lucide--image-plus] size-10 text-muted-foreground" aria-hidden="true"></span>
+      <div
+        class="flex min-h-80 flex-col items-center justify-center gap-3 rounded-md border border-dashed bg-muted/30 p-6 text-center"
+      >
+        <span
+          class="icon-[lucide--image-plus] size-10 text-muted-foreground"
+          aria-hidden="true"
+        ></span>
         <p class="font-medium">Add another image</p>
         <p class="max-w-md text-sm text-muted-foreground">
-          Reuse an image from this area or upload a free-licensed image to Wikimedia Commons.
+          Reuse an image from this area or upload a free-licensed image to
+          Wikimedia Commons.
         </p>
         {#if onaddimage}
           <Button onclick={onaddimage}>Continue</Button>
@@ -558,15 +659,18 @@
                   class="flex min-h-56 w-full flex-col items-center justify-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-6 text-center text-sm text-amber-800 dark:text-amber-200"
                   role="alert"
                 >
-                  <span class="icon-[lucide--triangle-alert] size-6" aria-hidden="true"></span>
+                  <span
+                    class="icon-[lucide--triangle-alert] size-6"
+                    aria-hidden="true"
+                  ></span>
                   <p class="font-medium">This image is invalid.</p>
                   <p class="max-w-md text-muted-foreground">
                     {#if invalidImage.google}
-                      It is a Google link, which cannot be displayed here. Replace it with a
-                      Wikimedia Commons file.
+                      It is a Google link, which cannot be displayed here.
+                      Replace it with a Wikimedia Commons file.
                     {:else}
-                      It could not be loaded — it may not exist anymore or is not reachable. Replace it
-                      with a Wikimedia Commons file.
+                      It could not be loaded — it may not exist anymore or is
+                      not reachable. Replace it with a Wikimedia Commons file.
                     {/if}
                   </p>
                   {#if imageData.page}
@@ -590,8 +694,10 @@
                     alt={featureName}
                     class="block h-full w-full select-none"
                     onload={(event) => {
-                      const { naturalWidth, naturalHeight } = event.currentTarget as HTMLImageElement;
-                      if (naturalWidth && naturalHeight) ratio = naturalWidth / naturalHeight;
+                      const { naturalWidth, naturalHeight } =
+                        event.currentTarget as HTMLImageElement;
+                      if (naturalWidth && naturalHeight)
+                        ratio = naturalWidth / naturalHeight;
                     }}
                     onerror={() => (imageLoadFailed = true)}
                   />
@@ -623,14 +729,22 @@
 
           {#if displayedPaths.length > 0 && zoom > 1}
             <div class="text-xs text-muted-foreground">
-              <Button size="xs" variant="ghost" onclick={resetView}>Reset zoom</Button>
+              <Button size="xs" variant="ghost" onclick={resetView}>
+                Reset zoom
+              </Button>
             </div>
           {/if}
 
           {#if appState.osmUser.loggedIn && canRemoveOwnImage}
             <div>
-              <Button size="sm" variant="ghost" class="text-destructive hover:text-destructive" onclick={removeOwnImage}>
-                <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove image
+              <Button
+                size="sm"
+                variant="ghost"
+                class="text-destructive hover:text-destructive"
+                onclick={removeOwnImage}
+              >
+                <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove
+                image
               </Button>
             </div>
           {/if}
@@ -643,25 +757,37 @@
           <!-- On desktop the column has no in-flow content: it stretches to the image height and
                the absolutely-positioned wrapper fills it, so a long route list scrolls within the
                image height instead of growing the dialog (issue #638) -->
-          <div class="flex w-full shrink-0 flex-col gap-1.5 border-t pt-2 sm:relative sm:w-64 sm:border-t-0 sm:border-s sm:pt-0">
+          <div
+            class="flex w-full shrink-0 flex-col gap-1.5 border-t pt-2 sm:relative sm:w-64 sm:border-t-0 sm:border-s sm:pt-0"
+          >
             <div class="flex flex-col gap-1.5 sm:absolute sm:inset-0 sm:ps-3">
               <p class="text-xs text-muted-foreground">
                 {editingRouteSlug
                   ? `Drawing: ${editingRoute?.name}. Tap on the image to add points, drag points to adjust.`
                   : "Drag a route onto the image to place its start, or tap a route to draw its path:"}
               </p>
+              <!-- On mobile the pills take their full height and the dialog scrolls: a capped box
+                   let them spill under the carousel (issue #719). On desktop they scroll within the
+                   image height. -->
               <div
-                class="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto sm:max-h-none sm:min-h-0 sm:flex-1"
+                class="flex flex-wrap content-start gap-1.5 sm:min-h-0 sm:flex-1 sm:overflow-y-auto"
                 aria-label="Routes of this image"
               >
                 {#each treeRoutes as route (route.slug)}
                   {@const isEditing = editingRouteSlug === route.slug}
-                  {@const hasPath = imagePaths.some((p) => p.slug === route.slug && p.points.length > 0)}
+                  {@const hasPath = imagePaths.some(
+                    (p) => p.slug === route.slug && p.points.length > 0,
+                  )}
                   {@const pathColor =
-                    imagePaths.find((path) => path.slug === route.slug)?.color ?? topoPathColor(route.slug)}
+                    imagePaths.find((path) => path.slug === route.slug)
+                      ?.color ?? topoPathColor(route.slug)}
                   <Button
                     size="xs"
-                    variant={isEditing ? "default" : hasPath ? "secondary" : "outline"}
+                    variant={isEditing
+                      ? "default"
+                      : hasPath
+                        ? "secondary"
+                        : "outline"}
                     draggable={true}
                     ondragstart={(e) => {
                       e.dataTransfer?.setData("text/plain", route.slug);
@@ -670,11 +796,16 @@
                     onmouseenter={() => (hoveredRouteSlug = route.slug)}
                     onmouseleave={() => (hoveredRouteSlug = undefined)}
                     style={`border-color: ${pathColor}`}
-                    class={hoveredRouteSlug === route.slug ? "ring-2 ring-ring ring-offset-1" : undefined}
+                    class={hoveredRouteSlug === route.slug
+                      ? "ring-2 ring-ring ring-offset-1"
+                      : undefined}
                   >
                     <span>{route.name}</span>
                     {#if route.grade}
-                      <HolyGrade grade={route.grade} class="text-xs font-semibold" />
+                      <HolyGrade
+                        grade={route.grade}
+                        class="text-xs font-semibold"
+                      />
                     {/if}
                   </Button>
                 {/each}
@@ -690,7 +821,8 @@
         <div class="flex flex-wrap gap-1.5" aria-label="Images of this feature">
           {#each images as candidate (candidate.normalizedTitle)}
             {@const src = thumbSrc(candidate)}
-            {@const active = image?.normalizedTitle === candidate.normalizedTitle}
+            {@const active =
+              image?.normalizedTitle === candidate.normalizedTitle}
             {@const thumbRatio = thumbRatios[candidate.normalizedTitle]}
             {@const paths = pathsFor ? pathsFor(candidate) : []}
             <button
@@ -710,12 +842,16 @@
                     loading="lazy"
                     class="block h-full w-auto select-none"
                     onload={(e) => {
-                      const { naturalWidth, naturalHeight } = e.currentTarget as HTMLImageElement;
+                      const { naturalWidth, naturalHeight } =
+                        e.currentTarget as HTMLImageElement;
                       if (naturalWidth && naturalHeight) {
-                        thumbRatios[candidate.normalizedTitle] = naturalWidth / naturalHeight;
+                        thumbRatios[candidate.normalizedTitle] =
+                          naturalWidth / naturalHeight;
                       }
                     }}
-                    onerror={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = "hidden")}
+                    onerror={(e) =>
+                      ((e.currentTarget as HTMLImageElement).style.visibility =
+                        "hidden")}
                   />
                   {#if thumbRatio && paths.length > 0}
                     <TopoOverlay ratio={thumbRatio} {paths} compact />
@@ -732,7 +868,8 @@
               class="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-dashed text-muted-foreground hover:border-foreground/40 hover:text-foreground"
               onclick={() => (showAddPlaceholder = true)}
             >
-              <span class="icon-[lucide--image-plus] size-5" aria-hidden="true"></span>
+              <span class="icon-[lucide--image-plus] size-5" aria-hidden="true"
+              ></span>
             </button>
           {/if}
         </div>
