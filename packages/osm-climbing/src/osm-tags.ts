@@ -525,6 +525,10 @@ const tagPrefixRules: [prefix: string, rule: TagRule][] = [
   ["climbing:inclination:", yesNoOrNumericTag],
 ];
 
+/** Numbered image tag families (`wikimedia_commons:2`, `image:3`, and their `:path` variants,
+ * issue #710): the topo viewer reads the numbered keys like the plain ones */
+const imageKeyPattern = /^(wikimedia_commons|image)(?::\d+)?(?::path)?$/;
+
 export function getTagRule(
   featureType: OSMClimbingFeatureType | undefined,
   key: Key | (string & {}),
@@ -532,6 +536,7 @@ export function getTagRule(
   if (!featureType) return undefined;
   const rules = processedTags[featureType];
   if (rules[key]) return rules[key];
+  if (imageKeyPattern.test(key)) return allowAll;
   const alias = tagPrefixes.find(([prefix]) => key.startsWith(prefix))?.[1];
   if (alias) return rules[alias];
   return tagPrefixRules.find(([prefix]) => key.startsWith(prefix))?.[1];

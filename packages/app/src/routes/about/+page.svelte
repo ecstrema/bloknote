@@ -40,6 +40,18 @@
     version === "local" ? "local build" : version.slice(0, 7),
   );
 
+  /** The commit date of the build, formatted deterministically for the prerender (issue #704) */
+  const buildDateLabel = $derived(
+    __APP_BUILD_DATE__
+      ? new Date(__APP_BUILD_DATE__).toLocaleDateString("en", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      : "",
+  );
+
   /** How old the locally stored dataset is, in a human-readable form */
   function dataAgeLabel(): string {
     const days = localDb.dataAgeDays;
@@ -326,6 +338,9 @@
           </a>
         {:else}
           {buildId}
+        {/if}
+        {#if buildDateLabel}
+          from {buildDateLabel}
         {/if}
       </p>
       <p>

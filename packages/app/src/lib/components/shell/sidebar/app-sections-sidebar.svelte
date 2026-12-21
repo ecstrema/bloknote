@@ -2,8 +2,9 @@
   /**
    * The shell sidebar for the non-map pages (issues #497, #499, #500, #613): the Logbook and
    * Settings entries, then the Grade comparison tool, then the Docs entry (its children only show
-   * while browsing the docs), then the About page. A back entry leads to the map (issue #590) —
-   * to the last visited world page, not the world root (issue #634).
+   * while browsing the docs), then the About page, whose child is the changelog (issue #708).
+   * A back entry leads to the map (issue #590) — to the last visited world page, not the world
+   * root (issue #634).
    */
   import { onMount } from "svelte";
   import { page } from "$app/state";
@@ -147,21 +148,25 @@
               {/each}
             </Sidebar.MenuSub>
           {/if}
-          <!-- The changelog is generated from the GitHub releases at deploy time, so it stays
+          <!-- The changelog is a child of the About page (issue #708), like the docs and blog
+               children above: it is generated from the GitHub releases at deploy time, so it stays
                available offline like the docs -->
-          <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/changelog")} isActive={inChangelog}>
-              <span class="icon-[lucide--history] shrink-0 size-4"></span>
-              Changelog
-            </Sidebar.MenuButton>
-          </Sidebar.MenuItem>
-          <Sidebar.Separator />
           <Sidebar.MenuItem>
             <Sidebar.MenuButton size="lg" href={resolve("/about")} isActive={isActive(resolve("/about"), false)}>
               <span class="icon-[lucide--info] shrink-0 size-4"></span>
               About Bloknote
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
+          {#if inChangelog}
+            <Sidebar.MenuSub>
+              <Sidebar.MenuSubItem>
+                <Sidebar.MenuSubButton href={resolve("/changelog")} isActive={inChangelog}>
+                  <span class="icon-[lucide--history] shrink-0 size-3.5"></span>
+                  Changelog
+                </Sidebar.MenuSubButton>
+              </Sidebar.MenuSubItem>
+            </Sidebar.MenuSub>
+          {/if}
         </Sidebar.Menu>
       </Sidebar.GroupContent>
     </Sidebar.Group>

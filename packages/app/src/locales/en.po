@@ -5801,7 +5801,6 @@ msgstr "Keyboard shortcuts"
 msgid "The shortcuts work everywhere in the app, except while typing in a field. On a Mac, use the command key instead of Ctrl."
 msgstr "The shortcuts work everywhere in the app, except while typing in a field. On a Mac, use the command key instead of Ctrl."
 
-#: src/lib/components/shell/app-shell.svelte
 #: src/routes/changelog/+page.svelte
 msgid "Changelog"
 msgstr "Changelog"
@@ -5837,3 +5836,12 @@ msgstr "The local database failed: {0}"
 #: src/lib/components/sector-stats.svelte
 msgid "<0/> <1>Download the full database{0}</1> to compute the charts."
 msgstr "<0/> <1>Download the full database{0}</1> to compute the charts."
+
+#: src/lib/components/shell/app-shell.svelte
+msgid "About · Changelog"
+msgstr "About · Changelog"
+
+#. 0: buildDateLabel
+#: src/routes/about/+page.svelte
+msgid "from {0}"
+msgstr "from {0}"

@@ -53,7 +53,7 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
       const post = BLOG_POSTS.find((p) => p.slug === (page.params as { post?: string }).post);
       return post ? `Blog · ${post.title}` : "Blog";
     }
-    if (id === "/changelog") return "Changelog";
+    if (id === "/changelog") return "About · Changelog";
     if (id.startsWith("/diagnostics")) return "Diagnostics";
     if (id.startsWith("/grade-comparison")) return "Grade comparison";
     if (id === "/explore") return "Explore";

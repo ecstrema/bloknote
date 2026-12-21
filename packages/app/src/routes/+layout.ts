@@ -3,7 +3,7 @@
 export const prerender = true;
 
 import { error } from "@sveltejs/kit";
-import { building } from "$app/env";
+import { browser, building } from "$app/env";
 import { loadLocale } from "wuchale/load-utils";
 import { loadRegionNames } from "#lib/data/region-names.js";
 import { worldData } from "#lib/data/world-data.js";
@@ -26,9 +26,12 @@ const worldRoot: DataTree = {
   childrenFetched: true,
 };
 
-// The pages are prerendered in English, the language of the user is loaded once hydrated
+// The pages are prerendered in English, the language of the user is loaded once hydrated.
+// `loadLocale` commits the locale it loads (issue #707): the server must commit English to
+// prerender it, but a client commit (this load re-runs on every navigation and prefetch)
+// would revert the locale the user picked, so the client only warms the catalogs up.
 export const load: LayoutLoad<LayoutLoadType> = async ({ fetch, url, route, params }) => {
-  await Promise.all([loadLocale("en"), loadRegionNames("en")]);
+  await Promise.all([loadLocale("en", !browser), loadRegionNames("en")]);
 
   if (route.id !== "/world/[...slug]") {
     // The shell pages outside of the map stand on the world root (issue #497)

@@ -308,6 +308,15 @@ describe("deprecated tags in processedTags / getTagRule", () => {
     expect(callRule(getTagRule("route", "climbing:grade:french:min"), "6a")).toBe(true);
   });
 
+  it("recognizes numbered image tag families (issue #710)", () => {
+    for (const featureType of ["route", "area", "gym"] as const) {
+      expect(typeof getTagRule(featureType, "wikimedia_commons:2")).toBe("function");
+      expect(typeof getTagRule(featureType, "image:3")).toBe("function");
+      expect(typeof getTagRule(featureType, "wikimedia_commons:2:path")).toBe("function");
+    }
+    expect(getTagRule("route", "wikimedia_commons:x" as any)).toBeUndefined();
+  });
+
   it("marks recognized tag prefix families as known", () => {
     expect(typeof getTagRule("area", "name:en")).toBe("function");
     expect(typeof getTagRule("area", "name:oc")).toBe("function");
