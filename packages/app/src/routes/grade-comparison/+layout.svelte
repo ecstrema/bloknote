@@ -54,7 +54,7 @@
 <div class="flex w-full flex-col gap-4">
   <nav class="inline-flex max-w-full items-center overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground">
     {#each links as link}
-      {@const isActive = page.url.pathname.includes(`/grade-comparison/${link.id}`)}
+      {@const isActive = page.route?.id === `/grade-comparison/${link.id}`}
       <a
         href={link.href}
         class="shrink-0 gap-1.5 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium transition-all {isActive

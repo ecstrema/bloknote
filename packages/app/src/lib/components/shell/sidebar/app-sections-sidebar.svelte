@@ -18,11 +18,14 @@
   import { browser } from "$app/env";
   import BloknoteLogo from "#components/bloknote-logo.svelte";
 
-  const pathname = $derived(page.url.pathname);
-  const inDocs = $derived(pathname.startsWith(resolve("/docs")));
-  const inBlog = $derived(pathname.startsWith(resolve("/blog")));
-  const inAbout = $derived(pathname === resolve("/about"));
-  const inChangelog = $derived(pathname.startsWith(resolve("/changelog")));
+  // Route ids instead of pathname matching: they are base-path independent and match the route
+  // structure directly (page.route is only null on the prerendered 404 fallback, which is not
+  // linked from here)
+  const routeId = $derived(page.route?.id ?? "");
+  const inDocs = $derived(routeId.startsWith("/docs"));
+  const inBlog = $derived(routeId.startsWith("/blog"));
+  const inAbout = $derived(routeId === "/about");
+  const inChangelog = $derived(routeId === "/changelog");
   // Strictly false, like the offline indicator: `online.current` is undefined on the server and
   // during the first render, and the entry must not start greyed out before the state is known
   const offline = $derived(browser && online.current === false);
@@ -48,8 +51,16 @@
     lexicons: "icon-[lucide--at-sign]",
   };
 
-  function isActive(href: string, exact: boolean): boolean {
-    return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  /** Whether the current route is the given route id, with the given params when given */
+  function isRoute(id: string, routeParams?: Record<string, string>): boolean {
+    if (routeId !== id) return false;
+    const params = page.params as Record<string, string | undefined>;
+    return !routeParams || Object.entries(routeParams).every(([key, value]) => params[key] === value);
+  }
+
+  /** Whether the current route is the given one or any child route of it */
+  function isRouteIn(id: string): boolean {
+    return routeId === id || routeId.startsWith(`${id}/`);
   }
 </script>
 
@@ -79,19 +90,19 @@
                when the user is connected to Atmosphere, otherwise the Settings page does (see the
                profile button) -->
           <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/settings")} isActive={isActive(resolve("/settings"), true)}>
+            <Sidebar.MenuButton size="lg" href={resolve("/settings")} isActive={isRoute("/settings")}>
               <span class="icon-[lucide--settings] shrink-0 size-4"></span>
               Settings
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/settings/logbook")} isActive={isActive(resolve("/settings/logbook"), false)}>
+            <Sidebar.MenuButton size="lg" href={resolve("/settings/logbook")} isActive={isRouteIn("/settings/logbook")}>
               <span class="icon-[lucide--notebook-pen] shrink-0 size-4"></span>
               Logbook
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/settings/lists")} isActive={isActive(resolve("/settings/lists"), false)}>
+            <Sidebar.MenuButton size="lg" href={resolve("/settings/lists")} isActive={isRouteIn("/settings/lists")}>
               <span class="icon-[lucide--list] shrink-0 size-4"></span>
               Lists
             </Sidebar.MenuButton>
@@ -100,7 +111,7 @@
           <!-- Grade comparison is a standalone tool: the scales navigate with the in-page tabs of
                the layout, so a single entry is enough. It is fully offline, like the docs. -->
           <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/grade-comparison")} isActive={isActive(resolve("/grade-comparison"), false)}>
+            <Sidebar.MenuButton size="lg" href={resolve("/grade-comparison")} isActive={isRouteIn("/grade-comparison")}>
               <span class="icon-[lucide--signal] shrink-0 size-4"></span>
               Grade comparison
             </Sidebar.MenuButton>
@@ -117,7 +128,7 @@
             <Sidebar.MenuSub>
               {#each DOC_SECTIONS as section (section.id)}
                 <Sidebar.MenuSubItem>
-                  <Sidebar.MenuSubButton href={resolve("/docs/[section]", { section: section.id })} isActive={isActive(resolve("/docs/[section]", { section: section.id }), false)}>
+                  <Sidebar.MenuSubButton href={resolve("/docs/[section]", { section: section.id })} isActive={isRoute("/docs/[section]", { section: section.id })}>
                     <!-- @wc-ignore -->
                     <span class="{docIcons[section.id]} shrink-0 size-3.5"></span>
                     {section.title}
@@ -143,7 +154,7 @@
             <Sidebar.MenuSub>
               {#each BLOG_POSTS as post (post.slug)}
                 <Sidebar.MenuSubItem>
-                  <Sidebar.MenuSubButton href={resolve("/blog/[post]", { post: post.slug })} isActive={isActive(resolve("/blog/[post]", { post: post.slug }), false)}>
+                  <Sidebar.MenuSubButton href={resolve("/blog/[post]", { post: post.slug })} isActive={isRoute("/blog/[post]", { post: post.slug })}>
                     {post.title}
                   </Sidebar.MenuSubButton>
                 </Sidebar.MenuSubItem>
@@ -156,7 +167,7 @@
                available offline like the docs. It shows on the About page too: a child that only
                appears on its own page could never be found. -->
           <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/about")} isActive={isActive(resolve("/about"), false)}>
+            <Sidebar.MenuButton size="lg" href={resolve("/about")} isActive={isRoute("/about")}>
               <span class="icon-[lucide--info] shrink-0 size-4"></span>
               About Bloknote
             </Sidebar.MenuButton>
