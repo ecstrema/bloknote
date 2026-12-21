@@ -79,9 +79,14 @@ jobs:
           # the most recent cache instead; the extra entries are evicted by the GitHub cache LRU.
           # The cache is saved explicitly right after the download step below: the generation
           # steps (merge, scan, tests, site build) must not be able to cost the downloads.
+          # The cliffs-*.json glob matches nothing since the per-zone cliffs caches are gone
+          # (data-gen deletes them), but it must stay, here and in the save step: actions/cache
+          # versions its entries by the path list, so dropping it stops the existing caches from
+          # restoring and forces the worldwide cliffs bootstrap, too big for the Overpass instances.
           path: |
             packages/climbing-data/src/climbing.json
             packages/climbing-data/src/cliffs.json
+            packages/climbing-data/src/cliffs-*.json
           key: ${{ runner.os }}-raw-osm-v3-${{ steps.raw_key.outputs.week }}-${{ github.run_id }}
           restore-keys: ${{ runner.os }}-raw-osm-v3-
 
@@ -108,6 +113,7 @@ jobs:
           path: |
             packages/climbing-data/src/climbing.json
             packages/climbing-data/src/cliffs.json
+            packages/climbing-data/src/cliffs-*.json
           key: ${{ runner.os }}-raw-osm-v3-${{ steps.raw_key.outputs.week }}-${{ github.run_id }}
 
       - name: Generate the static API from the caches
