@@ -36,8 +36,6 @@ export type RouteOverlayPath = {
   label: string;
   points: RoutePoint[];
   active: boolean;
-  /** Being edited: the path editor draws its points (issue #716) */
-  editing?: boolean;
   /** Route color, reusing the map color scheme: grade color, else style color (issue #167) */
   color?: string;
 };

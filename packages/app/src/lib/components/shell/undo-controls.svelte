@@ -14,7 +14,8 @@
     // The undo stack also holds non-OSM undoables (e.g. bookmark list deletions, issue #489), so
     // the keyboard shortcuts work without an OSM login too: when there is nothing to undo the
     // keys are not swallowed anyway
-    if (isEditableTarget(event.target)) return;
+    // Several instances (the image viewer has its own, issue #725) must undo only once
+    if (event.defaultPrevented || isEditableTarget(event.target)) return;
     const mod = event.metaKey || event.ctrlKey;
     if (!mod || event.altKey) return;
 

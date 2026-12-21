@@ -78,33 +78,17 @@
             {/each}
           {/if}
 
+          <!-- Plain points: the markers are not displayed (issue #725) -->
           {#each points as point, index (`${index}-${point.x}-${point.y}`)}
-            {#if !routePath.editing}
-              <circle
-                cx={point.x}
-                cy={point.y * h}
-                r={point.marker ? (compact ? 0.017 : 0.013) : compact ? 0.011 : 0.008}
-                fill={point.marker ? "#2563eb" : strokeColor}
-                stroke="white"
-                stroke-width={compact ? 0.005 : 0.004}
-              />
-            {/if}
-            <!-- Bolts (B) and anchors (A) are implied on every route: their letters are noise
-                 on the image and are not rendered (issue #167) -->
-            {#if !compact && point.marker && point.marker !== "B" && point.marker !== "A"}
-              <text
-                x={point.x + 0.015}
-                y={point.y * h - 0.012}
-                fill="white"
-                stroke="#111827"
-                stroke-width="0.003"
-                paint-order="stroke"
-                font-size="0.035"
-                font-weight="bold">{point.marker}</text
-              >
-            {/if}
+            <circle
+              cx={point.x}
+              cy={point.y * h}
+              r={compact ? 0.011 : 0.008}
+              fill={strokeColor}
+              stroke="white"
+              stroke-width={compact ? 0.005 : 0.004}
+            />
           {/each}
-
         </g>
       {/if}
     {/each}

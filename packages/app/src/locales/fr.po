@@ -100,13 +100,11 @@ msgstr "Auteur <0/>"
 msgid "<0/> I have the rights to publish this image under the selected free license."
 msgstr "<0/> J'ai les droits pour publier cette image sous la licence libre choisie."
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "<0/> Save path"
-msgstr "<0/> Enregistrer le tracé"
+#~ msgid "<0/> Save path"
+#~ msgstr "<0/> Enregistrer le tracé"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "<0/> Remove point"
-msgstr "<0/> Supprimer le point"
+#~ msgid "<0/> Remove point"
+#~ msgstr "<0/> Supprimer le point"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Loading image…"
@@ -413,7 +411,6 @@ msgstr "Ajouter"
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/tick-osm-dialog.svelte
 #: src/lib/components/tick-osm-dialog.svelte
-#: src/lib/components/topo/topo-viewer.svelte
 #: src/routes/world/[...slug]/+page.svelte
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Cancel"
@@ -613,6 +610,7 @@ msgstr "Modifié"
 
 #: src/lib/components/editable/editable-grade-value.svelte
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+#: src/lib/components/topo/topo-viewer.svelte
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -887,41 +885,32 @@ msgstr "Image agrandie"
 #~ msgid "Tap or drag to add or move route points"
 #~ msgstr "Touchez ou faites glisser pour ajouter ou déplacer des points de la voie"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Previous point"
-msgstr "Point précédent"
+#~ msgid "Previous point"
+#~ msgstr "Point précédent"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Next point"
-msgstr "Point suivant"
+#~ msgid "Next point"
+#~ msgstr "Point suivant"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Point marker"
-msgstr "Marqueur de point"
+#~ msgid "Point marker"
+#~ msgstr "Marqueur de point"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "No marker"
-msgstr "Aucun marqueur"
+#~ msgid "No marker"
+#~ msgstr "Aucun marqueur"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Piton"
-msgstr "Piton"
+#~ msgid "Piton"
+#~ msgstr "Piton"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Fixed sling"
-msgstr "Sangle fixe"
+#~ msgid "Fixed sling"
+#~ msgstr "Sangle fixe"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Unfinished"
-msgstr "Inachevé"
+#~ msgid "Unfinished"
+#~ msgstr "Inachevé"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "<0/> Undo"
-msgstr "<0/> Annuler"
+#~ msgid "<0/> Undo"
+#~ msgstr "<0/> Annuler"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Dotted"
-msgstr "Pointillée"
+#~ msgid "Dotted"
+#~ msgstr "Pointillée"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "<0/> Remove image"
@@ -3243,9 +3232,8 @@ msgstr "Éléments par ancienneté de modification"
 msgid "This image comes from the `image` tag. Paths can only be drawn on Wikimedia Commons images so their association can be stored safely in OpenStreetMap."
 msgstr "Cette image vient du tag `image`. Les tracés ne peuvent être dessinés que sur les images de Wikimedia Commons, afin que leur association puisse être stockée sûrement dans OpenStreetMap."
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Drawing needs a wikimedia_commons image; the bare image tag cannot store route paths."
-msgstr "Le tracé nécessite une image wikimedia_commons ; le tag image seul ne peut pas stocker les tracés de voies."
+#~ msgid "Drawing needs a wikimedia_commons image; the bare image tag cannot store route paths."
+#~ msgstr "Le tracé nécessite une image wikimedia_commons ; le tag image seul ne peut pas stocker les tracés de voies."
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Add another image"
@@ -3383,6 +3371,7 @@ msgid "Place name..."
 msgstr "Nom du lieu..."
 
 #: src/lib/components/shell/sidebar/within-place-input.svelte
+#: src/lib/components/topo/topo-viewer.svelte
 msgid "Backspace"
 msgstr "Retour arrière"
 
@@ -5853,9 +5842,8 @@ msgstr "Pas encore de compte ? <0>Créez-en un sur Eurosky</0> ou utilisez n'imp
 msgid "Worldwide diagnostics stats…"
 msgstr "Statistiques mondiales des diagnostics…"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "<0/> Redo"
-msgstr "<0/> Rétablir"
+#~ msgid "<0/> Redo"
+#~ msgstr "<0/> Rétablir"
 
 #~ msgid "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
 #~ msgstr ""
@@ -5864,34 +5852,45 @@ msgstr "<0/> Rétablir"
 msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
 msgstr "Un répertoire d'escalade libre et open source construit sur OpenStreetMap. Vos données restent les vôtres, et les améliorations que vous apportez ici sont visibles en direct dans plusieurs autres applications."
 
-#: src/lib/components/topo/topo-path-editor.svelte
-msgid "Drag a point to move it, drag a midpoint to insert one, tap a plus to extend the path"
-msgstr "Faites glisser un point pour le déplacer, un point milieu pour en insérer un, touchez un plus pour prolonger le tracé"
+#~ msgid "Drag a point to move it, drag a midpoint to insert one, tap a plus to extend the path"
+#~ msgstr "Faites glisser un point pour le déplacer, un point milieu pour en insérer un, touchez un plus pour prolonger le tracé"
 
-#: src/lib/components/topo/topo-path-editor.svelte
-#: src/lib/components/topo/topo-path-editor.svelte
-msgid "Add a point before the start"
-msgstr "Ajouter un point avant le départ"
+#~ msgid "Add a point before the start"
+#~ msgstr "Ajouter un point avant le départ"
 
-#: src/lib/components/topo/topo-path-editor.svelte
-#: src/lib/components/topo/topo-path-editor.svelte
-msgid "Add a point after the end"
-msgstr "Ajouter un point après la fin"
+#~ msgid "Add a point after the end"
+#~ msgstr "Ajouter un point après la fin"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Drag a point of a path to adjust it, drag a route onto the image to place its start, or tap a route to draw its path:"
-msgstr "Faites glisser un point d'un tracé pour l'ajuster, faites glisser une voie sur l'image pour placer son départ, ou touchez une voie pour dessiner son tracé :"
+#~ msgid "Drag a point of a path to adjust it, drag a route onto the image to place its start, or tap a route to draw its path:"
+#~ msgstr "Faites glisser un point d'un tracé pour l'ajuster, faites glisser une voie sur l'image pour placer son départ, ou touchez une voie pour dessiner son tracé :"
 
-#. 0: editingRoute?.name
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Drawing: {0}. Tap on the image to place the start."
-msgstr "Dessin : {0}. Touchez l'image pour placer le départ."
+#~ msgid "Drawing: {0}. Tap on the image to place the start."
+#~ msgstr "Dessin : {0}. Touchez l'image pour placer le départ."
 
-#. 0: editingRoute?.name
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Drawing: {0}. Drag points to adjust; add points with the + at either end or by dragging a midpoint."
-msgstr "Dessin : {0}. Faites glisser les points pour les ajuster ; ajoutez des points avec le + à chaque extrémité ou en faisant glisser un point milieu."
+#~ msgid "Drawing: {0}. Drag points to adjust; add points with the + at either end or by dragging a midpoint."
+#~ msgstr "Dessin : {0}. Faites glisser les points pour les ajuster ; ajoutez des points avec le + à chaque extrémité ou en faisant glisser un point milieu."
 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "<0/> Wikipedia"
 msgstr "<0/> Wikipédia"
+
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Remove the selected points (Delete)"
+msgstr "Supprimer les points sélectionnés (Suppr)"
+
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Remove the selected points"
+msgstr "Supprimer les points sélectionnés"
+
+#. 0: placingRoute.name
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Tap on the image to place the start of {0}."
+msgstr "Touchez l’image pour placer le départ de {0}."
+
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a route to select its path or place its start:"
+msgstr "Faites glisser les points pour les déplacer, un point milieu ou un + pour en ajouter un. Faites glisser sur l’image (Maj+glisser en zoom) pour sélectionner plusieurs points, Suppr les supprime. Touchez une voie pour sélectionner son tracé ou placer son départ :"
+
+#: src/lib/components/topo/topo-path-editor.svelte
+msgid "Route paths: drag points to move them, drag on the image to select points"
+msgstr "Tracés des voies : faites glisser les points pour les déplacer, glissez sur l’image pour sélectionner des points"

@@ -1,209 +1,276 @@
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
-  import { TerraDraw, TerraDrawSelectMode } from "terra-draw";
-  import { EDIT_HANDLES } from "#components/edit-handles.js";
-  import { TerraDrawImageAdapter, type DrawnPoint } from "./image-draw-adapter.js";
-  import type { RoutePoint } from "./topo-helpers.js";
+  import { EDIT_HANDLES as H } from "#components/edit-handles.js";
+  import { pointInPolygon, type LassoPoint } from "#components/location-map/lasso.js";
+  import type { RouteOverlayPath, RoutePoint } from "./topo-helpers.js";
 
   /**
-   * Editing of a route path on its image with Terra Draw, like the cliff ways on the map (issue
-   * #716): drag a point to move it, drag a midpoint to insert one, tap a point to select it, tap
-   * the "+" past either end to extend the path there (issue #724; a tap elsewhere only places the
-   * first point). The points look like the map's. `onchange` receives every change, with `commit`
-   * false while a drag is still in progress.
+   * Editing of all the paths of an image at once (issue #725). Only points are selected, from any
+   * path: drag a point to move the selection, shift-click a point to toggle it, click a path to
+   * select its points, drag on empty space to select points with a lasso (Shift+drag when zoomed:
+   * a plain drag pans), drag a midpoint or a "+" past an end to insert a point. Each gesture ends
+   * with `onsave`, which receives the new points of every changed path.
    */
   let {
-    points,
-    selectedPoint = $bindable(),
+    paths,
     zoom,
-    onchange,
+    selection = $bindable([]),
+    placing = false,
+    highlightedSlug,
+    onpathenter,
+    onpathleave,
+    onsave,
+    onemptytap,
   }: {
-    points: RoutePoint[];
-    selectedPoint?: number;
+    paths: RouteOverlayPath[];
     /** The zoom of the viewer, so the handles keep their size on screen */
     zoom: number;
-    onchange: (points: RoutePoint[], commit: boolean) => void;
+    /** Selected points, as `slug#index` */
+    selection?: string[];
+    /** An empty tap places a point: it is handled even when zoomed, instead of panning */
+    placing?: boolean;
+    highlightedSlug?: string;
+    onpathenter?: (slug: string) => void;
+    onpathleave?: () => void;
+    onsave: (changes: Record<string, RoutePoint[]>) => void;
+    onemptytap?: (at: { x: number; y: number }) => void;
   } = $props();
 
+  type Gesture =
+    | { kind: "move"; from: LassoPoint; base: Record<string, RoutePoint[]>; moved: boolean; tapped?: string }
+    | { kind: "lasso"; points: LassoPoint[]; clientX: number; clientY: number; add: boolean };
+
   let element: HTMLDivElement;
-  let midPoints = $state<DrawnPoint[]>([]);
-  let draw: TerraDraw | undefined;
-  let featureId: string | number | undefined;
-
-  const clamp = (value: number) => Math.min(1, Math.max(0, value));
-  const round = (value: number) => Math.round(value * 1e6) / 1e6;
-  const toCoordinates = (list: RoutePoint[]) => list.map((p) => [round(p.x), round(-p.y)]);
-
-  /** Applies a Terra Draw change: a drag moves a point, a midpoint drag inserts one before it (the
-   * @wc-ignore comments keep the GeoJSON identifiers out of the translations) */
-  function applyDrawChange() {
-    const feature = featureId === undefined ? undefined : draw?.getSnapshotFeature(featureId);
-    // @wc-ignore
-    if (feature?.geometry.type !== "LineString") return;
-    const coordinates = feature.geometry.coordinates as [number, number][];
-    const current = toCoordinates(points);
-    let base = points;
-    if (coordinates.length === points.length + 1) {
-      const at = coordinates.findIndex(([x, y], i) => current[i]?.[0] !== x || current[i]?.[1] !== y);
-      const inserted = { x: 0, y: 0, marker: "", dottedAfter: points[at - 1]?.dottedAfter ?? false };
-      base = [...points.slice(0, at), inserted, ...points.slice(at)];
-    } else if (coordinates.length !== points.length) return;
-    if (base === points && coordinates.every(([x, y], i) => current[i]![0] === x && current[i]![1] === y)) return;
-    onchange(
-      base.map((point, i) => ({ ...point, x: clamp(coordinates[i]![0]), y: clamp(-coordinates[i]![1]) })),
-      false,
-    );
-  }
-
-  /** Loads the points into Terra Draw: a line needs two points, a shorter path is only tapped */
-  function syncDraw(coordinates: number[][]) {
-    if (!draw) return;
-    if (coordinates.length < 2) {
-      if (featureId !== undefined && draw.hasFeature(featureId)) draw.removeFeatures([featureId]);
-      featureId = undefined;
-    } else if (featureId === undefined) {
-      // @wc-ignore
-      const [added] = draw.addFeatures([
-        { type: "Feature", geometry: { type: "LineString", coordinates }, properties: { mode: "select" } },
-      ]);
-      featureId = added?.valid ? added.id : undefined;
-      if (featureId !== undefined) draw.selectFeature(featureId);
-    } else if (JSON.stringify(draw.getSnapshotFeature(featureId)?.geometry.coordinates) !== JSON.stringify(coordinates)) {
-      // @wc-ignore
-      draw.updateFeatureGeometry(featureId, { type: "LineString", coordinates });
-    }
-  }
-
-  $effect(() => {
-    const coordinates = toCoordinates(points);
-    untrack(() => syncDraw(coordinates));
-  });
-
-  onMount(() => {
-    const select = new TerraDrawSelectMode({
-      pointerDistance: 20,
-      allowManualDeselection: false,
-      keyEvents: null,
-      flags: {
-        select: {
-          feature: {
-            draggable: false,
-            coordinates: { draggable: true, midpoints: { draggable: true }, deletable: false },
-          },
-        },
-      },
-    });
-    draw = new TerraDraw({
-      adapter: new TerraDrawImageAdapter(element, (drawn) => (midPoints = drawn.filter((p) => p.midPoint))),
-      modes: [select],
-    });
-    draw.start();
-    draw.setMode("select");
-    draw.on("change", (ids) => featureId !== undefined && ids.includes(featureId) && applyDrawChange());
-    // The end of a drag is one undo step (issue #716): a midpoint drag inserts the point when it
-    // starts, the insertion and the move are one step
-    draw.on(
-      "finish",
-      (id, { action }) => id === featureId && !(action === "insertMidpoint" && pressed) && onchange(points, true),
-    );
-    syncDraw(toCoordinates(points));
-    return () => draw?.stop();
-  });
-
-  /** A tap (not a drag) selects the point under it; on an empty path it places the first point */
-  let pressed: { x: number; y: number } | undefined;
-  function onpointerup(event: PointerEvent) {
-    const start = pressed;
-    pressed = undefined;
-    if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) return;
-    const { left, top, width, height } = element.getBoundingClientRect();
-    const at = { x: (event.clientX - left) / width, y: (event.clientY - top) / height };
-    const distance = (p: { x: number; y: number }) => Math.hypot((p.x - at.x) * width, (p.y - at.y) * height);
-    const hit = event.pointerType === "touch" ? 24 : 14;
-    let nearest = -1;
-    points.forEach((point, index) => {
-      if (distance(point) < hit && (nearest < 0 || distance(point) < distance(points[nearest]!))) nearest = index;
-    });
-    if (nearest >= 0) selectedPoint = nearest;
-    else if (points.length === 0) addPoint(0, at);
-  }
-
-  function addPoint(index: number, at: { x: number; y: number }) {
-    const point = { x: clamp(at.x), y: clamp(at.y), marker: "", dottedAfter: false };
-    selectedPoint = index;
-    onchange([...points.slice(0, index), point, ...points.slice(index)], true);
-  }
-
-  /** The layout size of the image (without the zoom), to place the "+" handles in screen pixels */
   let width = $state(0);
   let height = $state(0);
+  let draft = $state.raw<Record<string, RoutePoint[]>>({});
+  let gesture = $state.raw<Gesture>();
+
+  const key = (slug: string, index: number) => `${slug}#${index}`;
+  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+  const selected = $derived(new Set(selection));
+  const shown = $derived(paths.map((path) => (draft[path.slug] ? { ...path, points: draft[path.slug]! } : path)));
+  /** The paths with a selected point get their midpoints and "+" handles */
+  const active = $derived(shown.filter((path) => path.points.some((_, i) => selected.has(key(path.slug, i)))));
+
   /** A "+" handle 28 screen pixels past an end of the path, away from its neighbor point (issue
-   * #724): a lone point gets one below (before) and one above (after), routes going up */
-  function endHandle(end: RoutePoint, neighbor: RoutePoint | undefined, up: number) {
+   * #724): a lone point gets a single one above it, routes going up */
+  function endHandle(end: RoutePoint, neighbor: RoutePoint | undefined) {
     const dx = neighbor ? (end.x - neighbor.x) * width : 0;
-    const dy = neighbor ? (end.y - neighbor.y) * height : -up;
+    const dy = neighbor ? (end.y - neighbor.y) * height : -1;
     const step = 28 / zoom / (Math.hypot(dx, dy) || 1);
     return { x: clamp(end.x + (dx * step) / width), y: clamp(end.y + (dy * step) / height) };
   }
-  const endHandles = $derived(
-    points.length === 0 || !width
+
+  /** The insertion handles of a path: its midpoints, then a "+" past each end */
+  function handles({ points }: RouteOverlayPath) {
+    const mids = points.slice(1).map((point, i) => ({
+      index: i + 1,
+      x: (point.x + points[i]!.x) / 2,
+      y: (point.y + points[i]!.y) / 2,
+      plus: false,
+    }));
+    const ends = !width
       ? []
-      : [
-          { index: 0, ...endHandle(points[0]!, points[1], -1) },
-          { index: points.length, ...endHandle(points.at(-1)!, points.at(-2), 1) },
-        ],
-  );
+      : points.length === 1
+        ? [{ index: 1, ...endHandle(points[0]!, undefined), plus: true }]
+        : [
+            { index: 0, ...endHandle(points[0]!, points[1]), plus: true },
+            { index: points.length, ...endHandle(points.at(-1)!, points.at(-2)), plus: true },
+          ];
+    return [...mids, ...ends];
+  }
+
+  function position(event: PointerEvent): LassoPoint {
+    const bounds = element.getBoundingClientRect();
+    return {
+      x: clamp((event.clientX - bounds.left) / bounds.width),
+      y: clamp((event.clientY - bounds.top) / bounds.height),
+    };
+  }
+
+  const pointsOf = (slug: string) => shown.find((path) => path.slug === slug)?.points ?? [];
+  const keysOf = (slug: string) => pointsOf(slug).map((_, i) => key(slug, i));
+  const union = (keys: string[]) => [...new Set([...selection, ...keys])];
+
+  /** Moves the whole selection; a tap without a move on a selected point selects it alone */
+  function startMove(from: LassoPoint, moved: boolean, tapped?: string) {
+    const slugs = new Set(selection.map((k) => k.slice(0, k.lastIndexOf("#"))));
+    const base = Object.fromEntries([...slugs].map((slug) => [slug, pointsOf(slug)]));
+    gesture = { kind: "move", from, moved, tapped, base };
+  }
+
+  function onpointerdown(event: PointerEvent) {
+    if (event.button !== 0) return;
+    const target = (event.target as Element).closest<SVGElement>("[data-handle]");
+    const at = position(event);
+    const slug = target?.dataset.slug ?? "";
+    const index = Number(target?.dataset.index);
+    const handle = target?.dataset.handle;
+    if (handle === "point") {
+      const k = key(slug, index);
+      if (event.shiftKey) selection = selected.has(k) ? selection.filter((s) => s !== k) : [...selection, k];
+      else {
+        const wasSelected = selected.has(k);
+        if (!wasSelected) selection = [k];
+        startMove(at, false, wasSelected ? k : undefined);
+      }
+    } else if (handle === "insert") {
+      const points = pointsOf(slug);
+      const point = { x: Number(target!.dataset.x), y: Number(target!.dataset.y), marker: "", dottedAfter: false };
+      if (index > 0 && index < points.length) point.dottedAfter = points[index - 1]!.dottedAfter;
+      draft = { [slug]: [...points.slice(0, index), point, ...points.slice(index)] };
+      selection = [key(slug, index)];
+      startMove(at, true);
+    } else if (handle === "line") {
+      selection = event.shiftKey ? union(keysOf(slug)) : keysOf(slug);
+    } else if (zoom === 1 || event.shiftKey || placing) {
+      gesture = { kind: "lasso", points: [at], clientX: event.clientX, clientY: event.clientY, add: event.shiftKey };
+    } else return;
+    // Handled here: the viewer does not pan
+    event.stopPropagation();
+    event.preventDefault();
+    element.setPointerCapture(event.pointerId);
+  }
+
+  function onpointermove(event: PointerEvent) {
+    const at = position(event);
+    if (gesture?.kind === "lasso") gesture = { ...gesture, points: [...gesture.points, at] };
+    else if (gesture?.kind === "move") {
+      const { from, base } = gesture;
+      const [dx, dy] = [at.x - from.x, at.y - from.y];
+      draft = Object.fromEntries(
+        Object.entries(base).map(([slug, points]) => [
+          slug,
+          points.map((p, i) => (selected.has(key(slug, i)) ? { ...p, x: clamp(p.x + dx), y: clamp(p.y + dy) } : p)),
+        ]),
+      );
+      gesture.moved = true;
+    }
+  }
+
+  function onpointerup(event: PointerEvent) {
+    const done = gesture;
+    gesture = undefined;
+    if (done?.kind === "move" && done.moved) onsave(draft);
+    else if (done?.kind === "move" && done.tapped) selection = [done.tapped];
+    else if (done?.kind === "lasso") {
+      if (Math.hypot(event.clientX - done.clientX, event.clientY - done.clientY) < 5) {
+        if (!done.add) selection = [];
+        onemptytap?.(position(event));
+      } else {
+        const inside = shown.flatMap((path) =>
+          path.points.flatMap((point, i) => (pointInPolygon(point, done.points) ? [key(path.slug, i)] : [])),
+        );
+        selection = done.add ? union(inside) : inside;
+      }
+    }
+    draft = {};
+  }
+
+  /** The white outline, the colored line and the wider transparent hit line of each segment */
+  const strokes = [
+    ["white", 4],
+    ["color", 2],
+    ["transparent", 14],
+  ] as const;
 </script>
 
 <div
   bind:this={element}
   bind:clientWidth={width}
   bind:clientHeight={height}
-  class="absolute inset-0 cursor-crosshair touch-none"
+  class="absolute inset-0 touch-none"
+  class:cursor-grabbing={gesture?.kind === "move"}
+  class:cursor-crosshair={placing || gesture?.kind === "lasso"}
   role="application"
-  aria-label="Drag a point to move it, drag a midpoint to insert one, tap a plus to extend the path"
-  onpointerdown={(event) => (pressed = { x: event.clientX, y: event.clientY })}
+  aria-label="Route paths: drag points to move them, drag on the image to select points"
+  {onpointerdown}
+  {onpointermove}
   {onpointerup}
+  onpointercancel={() => ((gesture = undefined), (draft = {}))}
 >
-  <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-    {#each midPoints as point, index (index)}
-      <circle
-        cx="{point.x * 100}%"
-        cy="{point.y * 100}%"
-        r={EDIT_HANDLES.midPointRadius / zoom}
-        fill={EDIT_HANDLES.midPointColor}
-        stroke={EDIT_HANDLES.outlineColor}
-        stroke-width={EDIT_HANDLES.outlineWidth / zoom}
-      />
+  <svg class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+    {#each shown as path (path.slug)}
+      {@const highlighted = highlightedSlug === path.slug}
+      {@const color = highlighted ? "#facc15" : (path.color ?? "#2563eb")}
+      <g opacity={highlightedSlug && !highlighted ? 0.35 : 1}>
+        {#each path.points.slice(1) as point, i (i)}
+          {@const from = path.points[i]!}
+          {#each strokes as [stroke, size] (stroke)}
+            {@const hit = stroke === "transparent"}
+            <!-- svelte-ignore a11y_no_static_element_interactions: the hover only highlights the route pill -->
+            <line
+              x1="{from.x * 100}%"
+              y1="{from.y * 100}%"
+              x2="{point.x * 100}%"
+              y2="{point.y * 100}%"
+              stroke={stroke === "color" ? color : stroke}
+              stroke-width={(highlighted && !hit ? size * 1.5 : size) / zoom}
+              stroke-dasharray={from.dottedAfter && !hit ? `${6 / zoom} ${4 / zoom}` : undefined}
+              data-handle={hit ? "line" : undefined}
+              data-slug={path.slug}
+              class={hit ? "cursor-pointer" : "pointer-events-none"}
+              onpointerenter={hit ? () => onpathenter?.(path.slug) : undefined}
+              onpointerleave={hit ? () => onpathleave?.() : undefined}
+            />
+          {/each}
+        {/each}
+      </g>
     {/each}
-    {#each points as point, index (index)}
-      {@const selected = index === selectedPoint}
-      <circle
-        cx="{point.x * 100}%"
-        cy="{point.y * 100}%"
-        r={(selected ? EDIT_HANDLES.selectedRadius : EDIT_HANDLES.nodeRadius) / zoom}
-        fill={selected ? EDIT_HANDLES.selectedColor : EDIT_HANDLES.nodeColor}
-        stroke={EDIT_HANDLES.outlineColor}
-        stroke-width={EDIT_HANDLES.outlineWidth / zoom}
-      />
+    {#each active as path (path.slug)}
+      {#each handles(path) as handle (`${handle.index}-${handle.plus}`)}
+        <!-- Nested svg: placed in percents, drawn in screen pixels so the "+" stays crisp -->
+        <svg x="{handle.x * 100}%" y="{handle.y * 100}%" class="overflow-visible">
+          <g
+            transform="scale({1 / zoom})"
+            class="cursor-copy"
+            data-handle="insert"
+            data-slug={path.slug}
+            data-index={handle.index}
+            data-x={handle.x}
+            data-y={handle.y}
+          >
+            <circle r={handle.plus ? 10 : 9} fill="transparent" />
+            <circle
+              r={handle.plus ? 8 : H.midPointRadius}
+              fill={handle.plus ? H.outlineColor : H.midPointColor}
+              stroke={handle.plus ? H.midPointColor : H.outlineColor}
+              stroke-width={H.outlineWidth}
+            />
+            {#if handle.plus}
+              <path d="M-4 0H4M0-4V4" stroke={H.midPointColor} stroke-width="2" stroke-linecap="round" />
+            {/if}
+          </g>
+        </svg>
+      {/each}
     {/each}
+    {#each shown as path (path.slug)}
+      {#each path.points as point, i (i)}
+        {@const isSelected = selected.has(key(path.slug, i))}
+        <svg x="{point.x * 100}%" y="{point.y * 100}%" class="overflow-visible">
+          <g transform="scale({1 / zoom})" class="cursor-grab" data-handle="point" data-slug={path.slug} data-index={i}>
+            <circle r="10" fill="transparent" />
+            <circle
+              r={isSelected ? H.selectedRadius : H.nodeRadius}
+              fill={isSelected ? H.selectedColor : H.nodeColor}
+              stroke={H.outlineColor}
+              stroke-width={H.outlineWidth}
+            />
+          </g>
+        </svg>
+      {/each}
+    {/each}
+    {#if gesture?.kind === "lasso" && gesture.points.length > 1}
+      <svg viewBox="0 0 1 1" preserveAspectRatio="none" class="pointer-events-none">
+        <polygon
+          points={gesture.points.map((p) => `${p.x},${p.y}`).join(" ")}
+          fill="rgb(37 99 235 / 0.1)"
+          stroke={H.selectedColor}
+          stroke-width="1.5"
+          stroke-dasharray="4 3"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+    {/if}
   </svg>
 </div>
-<!-- Outside the Terra Draw element, so their taps never reach its select mode -->
-{#each endHandles as handle (handle.index)}
-  <button
-    type="button"
-    class="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-sm"
-    style:left="{handle.x * 100}%"
-    style:top="{handle.y * 100}%"
-    style:width="{20 / zoom}px"
-    style:height="{20 / zoom}px"
-    style:border-color={EDIT_HANDLES.midPointColor}
-    style:color={EDIT_HANDLES.midPointColor}
-    title={handle.index === 0 ? "Add a point before the start" : "Add a point after the end"}
-    aria-label={handle.index === 0 ? "Add a point before the start" : "Add a point after the end"}
-    onclick={() => addPoint(handle.index, handle)}
-  >
-    <span class="icon-[lucide--plus] size-[70%]" aria-hidden="true"></span>
-  </button>
-{/each}

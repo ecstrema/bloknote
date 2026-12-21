@@ -7,7 +7,7 @@ import { segmentsCross } from "../../../routes/edit-map/geometry.js";
  * sidebar selection (issue #442). The lasso replaces the default box zoom.
  */
 
-type LassoPoint = { x: number; y: number };
+export type LassoPoint = { x: number; y: number };
 
 /** Coordinates of every vertex of a rendered feature line or polygon, for the lasso hit test */
 function featureLineCoordinates(geometry: GeoJSON.Geometry): [number, number][] {
@@ -19,7 +19,7 @@ function featureLineCoordinates(geometry: GeoJSON.Geometry): [number, number][] 
 }
 
 /** Even-odd ray casting against the closed freehand lasso */
-function pointInPolygon(point: LassoPoint, polygon: LassoPoint[]) {
+export function pointInPolygon(point: LassoPoint, polygon: LassoPoint[]) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const a = polygon[i]!;

@@ -4,7 +4,7 @@
   import HolyGrade from "#components/grade/holy-grade.svelte";
   import { Button } from "#components/ui/button/index.js";
   import * as Dialog from "#components/ui/dialog/index.js";
-  import { Select } from "#components/ui/select/index.js";
+  import UndoControls from "#components/shell/undo-controls.svelte";
   import { getAppState } from "#lib/data/app-state.js";
   import type { Key } from "osm-api";
   import {
@@ -12,7 +12,6 @@
     findNextImageTagKey,
     formatPath,
     isGoogleImageUrl,
-    parsePath,
     type CommonsImage,
     type ResolvedImage,
     type RouteOverlayPath,
@@ -56,14 +55,10 @@
 
   const appState = getAppState();
 
-  let editingRouteSlug = $state<string>();
-  let draftPoints = $state<RoutePoint[]>([]);
-  let selectedPoint = $state<number>();
-  /** Undo and redo of the path being drawn (issue #716): every edit, markers and dotted included */
-  let undoStack = $state.raw<RoutePoint[][]>([]);
-  let redoStack = $state.raw<RoutePoint[][]>([]);
-  /** The points of the last undo step: a drag only becomes one when it ends */
-  let committedPoints: RoutePoint[] = [];
+  /** Selected points of any path of the image, as `slug#index` (issue #725) */
+  let selection = $state<string[]>([]);
+  /** A route without a path on this image: the next tap on the image places its start */
+  let placingSlug = $state<string>();
   let editError = $state("");
   let hoveredRouteSlug = $state<string>();
   let showAddPlaceholder = $state(false);
@@ -83,16 +78,11 @@
   }>();
 
   const isOpen = $derived(Boolean(image));
-  const editingRoute = $derived(
-    treeRoutes.find((r) => r.slug === editingRouteSlug),
-  );
+  const placingRoute = $derived(treeRoutes.find((r) => r.slug === placingSlug));
 
   function resetEditing() {
-    editingRouteSlug = undefined;
-    draftPoints = [];
-    selectedPoint = undefined;
-    undoStack = [];
-    redoStack = [];
+    selection = [];
+    placingSlug = undefined;
     editError = "";
     hoveredRouteSlug = undefined;
   }
@@ -120,7 +110,7 @@
   }
 
   function startPan(event: PointerEvent) {
-    if (editingRouteSlug || zoom === 1 || event.button !== 0) return;
+    if (zoom === 1 || event.button !== 0) return;
     event.preventDefault();
     const viewport = (
       event.currentTarget as HTMLElement
@@ -200,18 +190,10 @@
       : src;
   }
 
-  /** Arrow keys navigate the images while the viewer is open (issue #446) */
+  /** Arrow keys navigate the images while the viewer is open (issue #446), Delete removes the
+   * selected points (issue #725) */
   function onViewerKeydown(event: KeyboardEvent) {
-    // Ctrl/Cmd+Z undoes and Ctrl/Cmd+Shift+Z or Ctrl+Y redoes the path being drawn (issue #716)
-    if (editingRouteSlug && (event.ctrlKey || event.metaKey)) {
-      const key = event.key.toLowerCase();
-      if (key === "z" || key === "y") {
-        event.preventDefault();
-        if (key === "y" || event.shiftKey) redo();
-        else undo();
-      }
-    }
-    if (!isOpen || editingRouteSlug) return;
+    if (!isOpen) return;
     const target = event.target as HTMLElement | null;
     if (
       target &&
@@ -222,7 +204,10 @@
     ) {
       return;
     }
-    if (event.key === "ArrowLeft") {
+    if ((event.key === "Delete" || event.key === "Backspace") && selection.length > 0) {
+      event.preventDefault();
+      removeSelectedPoints();
+    } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       stepImage(-1);
     } else if (event.key === "ArrowRight") {
@@ -247,63 +232,86 @@
 
   /** Navigates to the page of a clicked path in the background, keeping the viewer open (issue #167) */
   function openRoutePage(slug: string) {
-    if (editingRouteSlug || slug === featureSlug) return;
+    if (slug === featureSlug) return;
     void goto(resolve("/world/[...slug]", { slug }));
   }
 
-  function startEditingRoute(
-    routeSlug: string,
-    initialPoint?: { x: number; y: number },
-  ) {
-    if (!image || !appState.osmUser.loggedIn) return;
-    if (!image.drawable) {
-      editError =
-        "This image comes from the `image` tag. Paths can only be drawn on Wikimedia Commons images so their association can be stored safely in OpenStreetMap.";
-      return;
-    }
-    const route = treeRoutes.find((r) => r.slug === routeSlug);
-    if (!route) return;
-    const match = findMatchingImageTag(route.feature.tags, image.title);
-    const existing = match
-      ? parsePath(route.feature.tags?.[match.pathKey])
-      : [];
-    editingRouteSlug = routeSlug;
-    draftPoints = initialPoint
-      ? existing.length === 0
-        ? [{ ...initialPoint, marker: "", dottedAfter: false }]
-        : [...existing, { ...initialPoint, marker: "", dottedAfter: false }]
-      : existing;
-    committedPoints = draftPoints;
-    undoStack = [];
-    redoStack = [];
-    selectedPoint = draftPoints.length > 0 ? draftPoints.length - 1 : undefined;
-    editError = "";
+  /** The paths of the image are edited in place when logged in (issue #725) */
+  const editable = $derived(
+    Boolean(appState.osmUser.loggedIn && image?.drawable),
+  );
+
+  function canDraw() {
+    if (image?.drawable) return true;
+    editError =
+      "This image comes from the `image` tag. Paths can only be drawn on Wikimedia Commons images so their association can be stored safely in OpenStreetMap.";
+    return false;
   }
 
-  function saveEdit() {
-    if (!image || !editingRouteSlug) return;
-    const route = treeRoutes.find((r) => r.slug === editingRouteSlug);
-    if (!route) return;
-
-    const value = formatPath(draftPoints);
-    if (value.length > 255) {
+  /** Saves the paths of several routes as one undo step: the path is saved as soon as a gesture
+   * ends, there is no save button anymore (issue #725) */
+  function savePaths(changes: Record<string, RoutePoint[]>) {
+    if (!image) return;
+    const values = Object.entries(changes).map(
+      ([slug, points]) => [slug, formatPath(points)] as const,
+    );
+    if (values.some(([, value]) => value.length > 255)) {
       editError = "The path exceeds the 255-character OSM tag limit.";
       return;
     }
-
-    const match = findMatchingImageTag(route.feature.tags, image.title);
-    if (match) {
-      appState.setTag(
-        editingRouteSlug,
-        match.pathKey as Key,
-        value || undefined,
-      );
-    } else if (value) {
-      const nextKey = findNextImageTagKey(route.feature.tags);
-      appState.setTag(editingRouteSlug, nextKey, image.title);
-      appState.setTag(editingRouteSlug, `${nextKey}:path` as Key, value);
+    editError = "";
+    appState.undoStack.beginGroup();
+    for (const [slug, value] of values) {
+      const feature = appState.tree.getReactiveNode(slug)?.feature;
+      if (!feature || feature.type === "geographic") continue;
+      const tags = feature.tags;
+      const match = findMatchingImageTag(tags, image.title);
+      if (match?.pathKey) {
+        appState.setTag(slug, match.pathKey as Key, value || undefined);
+      } else if (value) {
+        const nextKey = findNextImageTagKey(tags);
+        appState.setTag(slug, nextKey, image.title);
+        appState.setTag(slug, `${nextKey}:path` as Key, value);
+      }
     }
-    resetEditing();
+    appState.undoStack.endGroup();
+  }
+
+  const pointsOf = (slug: string) =>
+    imagePaths.find((path) => path.slug === slug)?.points ?? [];
+  const newPoint = (at: { x: number; y: number }): RoutePoint => ({
+    ...at,
+    marker: "",
+    dottedAfter: false,
+  });
+
+  function removeSelectedPoints() {
+    const slugs = new Set(selection.map((k) => k.slice(0, k.lastIndexOf("#"))));
+    savePaths(
+      Object.fromEntries(
+        [...slugs].map((slug) => [
+          slug,
+          pointsOf(slug).filter((_, i) => !selection.includes(`${slug}#${i}`)),
+        ]),
+      ),
+    );
+    selection = [];
+  }
+
+  /** A route pill selects all the points of its path, or arms the placing of its start */
+  function selectRoute(slug: string) {
+    if (!canDraw()) return;
+    const points = pointsOf(slug);
+    placingSlug =
+      points.length > 0 || placingSlug === slug ? undefined : slug;
+    selection = points.map((_, i) => `${slug}#${i}`);
+  }
+
+  function appendPoint(slug: string, at: { x: number; y: number }) {
+    const points = pointsOf(slug);
+    savePaths({ [slug]: [...points, newPoint(at)] });
+    selection = [`${slug}#${points.length}`];
+    placingSlug = undefined;
   }
 
   function removeOwnImage() {
@@ -314,172 +322,26 @@
     resetEditing();
   }
 
-  function eventPosition(
-    clientX: number,
-    clientY: number,
-    target: HTMLElement,
-  ) {
-    const bounds = target.getBoundingClientRect();
-    return {
-      x: Math.max(0, Math.min(1, (clientX - bounds.left) / bounds.width)),
-      y: Math.max(0, Math.min(1, (clientY - bounds.top) / bounds.height)),
-    };
-  }
-
-  function setPoints(next: RoutePoint[], commit = true) {
-    if (commit && next !== committedPoints) {
-      undoStack = [...undoStack, committedPoints];
-      redoStack = [];
-      committedPoints = next;
-    }
-    draftPoints = next;
-  }
-
-  function restorePoints(points: RoutePoint[]) {
-    draftPoints = committedPoints = points;
-    if (selectedPoint !== undefined && selectedPoint >= points.length) {
-      selectedPoint = points.length > 0 ? points.length - 1 : undefined;
-    }
-  }
-
-  function undo() {
-    if (undoStack.length === 0) return;
-    redoStack = [draftPoints, ...redoStack];
-    restorePoints(undoStack.at(-1)!);
-    undoStack = undoStack.slice(0, -1);
-  }
-
-  function redo() {
-    if (redoStack.length === 0) return;
-    undoStack = [...undoStack, draftPoints];
-    restorePoints(redoStack[0]!);
-    redoStack = redoStack.slice(1);
-  }
-
-  /** A node pressed outside the editing mode starts editing its route and is dragged right away,
-   * without a first click to select the route (issue #724) */
-  let nodeDrag = $state<{ index: number; moved: boolean }>();
-
-  function startNodeDrag(event: PointerEvent): boolean {
-    if (editingRouteSlug || !appState.osmUser.loggedIn || !image?.drawable || event.button !== 0) return false;
-    const target = event.currentTarget as HTMLElement;
-    const at = eventPosition(event.clientX, event.clientY, target);
-    const { width, height } = target.getBoundingClientRect();
-    let nearest: { slug: string; index: number; distance: number } | undefined;
-    for (const path of imagePaths) {
-      for (const [index, point] of path.points.entries()) {
-        const distance = Math.hypot((point.x - at.x) * width, (point.y - at.y) * height);
-        if (distance < (event.pointerType === "touch" ? 24 : 14) && (!nearest || distance < nearest.distance)) {
-          nearest = { slug: path.slug, index, distance };
-        }
-      }
-    }
-    if (!nearest) return false;
-    startEditingRoute(nearest.slug);
-    if (editingRouteSlug !== nearest.slug) return false;
-    event.preventDefault();
-    selectedPoint = nearest.index;
-    nodeDrag = { index: nearest.index, moved: false };
-    target.setPointerCapture(event.pointerId);
-    return true;
-  }
-
-  function moveNode(event: PointerEvent) {
-    const drag = nodeDrag!;
-    const position = eventPosition(event.clientX, event.clientY, event.currentTarget as HTMLElement);
-    drag.moved = true;
-    setPoints(
-      draftPoints.map((point, index) => (index === drag.index ? { ...point, ...position } : point)),
-      false,
-    );
-  }
-
-  function endNodeDrag() {
-    if (nodeDrag?.moved) setPoints(draftPoints, true);
-    nodeDrag = undefined;
-  }
-
+  /** Dropping a route pill on the image appends a point to its path there */
   function handleImageDrop(event: DragEvent) {
     if (!appState.osmUser.loggedIn) return;
     event.preventDefault();
     const routeSlug = event.dataTransfer?.getData("text/plain");
     if (!routeSlug || !treeRoutes.some((r) => r.slug === routeSlug)) return;
-    if (!image?.drawable) {
-      editError =
-        "Drawing needs a wikimedia_commons image; the bare image tag cannot store route paths.";
-      return;
-    }
-    const pos = eventPosition(
-      event.clientX,
-      event.clientY,
-      event.currentTarget as HTMLElement,
-    );
-    startEditingRoute(routeSlug, pos);
-  }
-
-  function setSelectedMarker(event: Event) {
-    if (selectedPoint === undefined) return;
-    const marker = (event.currentTarget as HTMLSelectElement).value;
-    setPoints(draftPoints.map((point, index) =>
-      index === selectedPoint ? { ...point, marker } : point,
-    ));
-  }
-
-  function toggleSelectedDotted() {
-    if (selectedPoint === undefined) return;
-    setPoints(
-      draftPoints.map((point, index) =>
-        index === selectedPoint
-          ? { ...point, dottedAfter: !point.dottedAfter }
-          : point,
-      ),
-    );
-  }
-
-  function removeSelectedPoint() {
-    if (selectedPoint === undefined) return;
-    setPoints(draftPoints.filter((_, index) => index !== selectedPoint));
-    selectedPoint =
-      draftPoints.length > 0
-        ? Math.min(selectedPoint, draftPoints.length - 1)
-        : undefined;
-  }
-
-  function stepPoint(delta: number) {
-    if (draftPoints.length === 0) return;
-    selectedPoint =
-      selectedPoint === undefined
-        ? 0
-        : (selectedPoint + delta + draftPoints.length) % draftPoints.length;
+    if (!canDraw()) return;
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    appendPoint(routeSlug, {
+      x: Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height)),
+    });
   }
 
   /** The traces of the displayed image, resolved with the same `pathsFor` as the thumbnails */
   const imagePaths = $derived(image ? (pathsFor?.(image) ?? []) : []);
-
-  const displayedPaths = $derived.by((): RouteOverlayPath[] => {
-    if (!ratio) return [];
-    // The other routes keep their active flag: the path of the current route is highlighted
-    // with the map color scheme while the viewer is open (issue #167)
-    const base = imagePaths.filter((p) => p.slug !== editingRouteSlug);
-    if (editingRouteSlug) {
-      base.push({
-        slug: editingRouteSlug,
-        label: editingRoute?.name ?? "",
-        points: draftPoints,
-        active: true,
-        editing: true,
-        color:
-          imagePaths.find((path) => path.slug === editingRouteSlug)?.color ??
-          topoPathColor(editingRouteSlug),
-      });
-    }
-    return base;
-  });
-
-  const isSelectedDotted = $derived(
-    selectedPoint !== undefined &&
-      Boolean(draftPoints[selectedPoint]?.dottedAfter),
+  const selectedSlugs = $derived(
+    new Set(selection.map((k) => k.slice(0, k.lastIndexOf("#")))),
   );
+
   const imageIndex = $derived(
     image
       ? images.findIndex(
@@ -487,11 +349,6 @@
         )
       : -1,
   );
-
-  function selectPath(slug: string) {
-    if (appState.osmUser.loggedIn) startEditingRoute(slug);
-    else openRoutePage(slug);
-  }
 </script>
 
 <svelte:window onkeydown={onViewerKeydown} />
@@ -506,7 +363,13 @@
     }
   }}
 >
+  <!-- Esc first leaves the editing (the paths are already saved), then closes (issue #725) -->
   <Dialog.Content
+    onEscapeKeydown={(event) => {
+      if (selection.length === 0 && !placingSlug) return;
+      event.preventDefault();
+      resetEditing();
+    }}
     class="flex max-h-[92vh] w-[95vw] max-w-5xl flex-col gap-3 overflow-y-auto p-3 sm:max-w-5xl sm:p-4"
   >
     <Dialog.Header>
@@ -564,97 +427,26 @@
         <Dialog.Title>
           {showAddPlaceholder ? "Add image" : featureName || "Image"}
         </Dialog.Title>
+        {#if editable && !showAddPlaceholder}
+          <!-- The path editing controls live in the top bar: no toolbar appears and shifts the
+               layout when a point is selected (issue #725) -->
+          <div class="ms-auto flex items-center gap-1">
+            {#if selection.length > 0}
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                title="Remove the selected points (Delete)"
+                aria-label="Remove the selected points"
+                onclick={removeSelectedPoints}
+              >
+                <span class="icon-[lucide--trash-2] shrink-0 size-4"></span>
+              </Button>
+            {/if}
+            <UndoControls />
+          </div>
+        {/if}
       </div>
     </Dialog.Header>
-
-    {#if !showAddPlaceholder && image && imageData && appState.osmUser.loggedIn && editingRouteSlug}
-      <!-- The route editing toolbar sits at the top, centered: right under the top bar on mobile
-           and above the image on desktop (issue #685) -->
-      <div
-        class="flex flex-wrap items-center justify-center gap-1.5 rounded-md border bg-muted/30 p-2"
-      >
-        <Button size="sm" onclick={saveEdit}>
-          <span class="icon-[lucide--check] shrink-0 size-4"></span> Save path
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onclick={undo}
-          disabled={undoStack.length === 0}
-        >
-          <span class="icon-[lucide--undo-2] shrink-0 size-4"></span> Undo
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onclick={redo}
-          disabled={redoStack.length === 0}
-        >
-          <span class="icon-[lucide--redo-2] shrink-0 size-4"></span> Redo
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="outline"
-          title="Previous point"
-          onclick={() => stepPoint(-1)}
-          disabled={draftPoints.length < 2}
-        >
-          <span class="icon-[lucide--chevron-left] shrink-0 size-4"></span>
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="outline"
-          title="Next point"
-          onclick={() => stepPoint(1)}
-          disabled={draftPoints.length < 2}
-        >
-          <span class="icon-[lucide--chevron-right] shrink-0 size-4"></span>
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onclick={removeSelectedPoint}
-          disabled={selectedPoint === undefined}
-        >
-          <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove point
-        </Button>
-        <Select
-          class="h-8 w-auto px-2 text-xs"
-          value={selectedPoint === undefined
-            ? ""
-            : draftPoints[selectedPoint]?.marker}
-          onchange={setSelectedMarker}
-          disabled={selectedPoint === undefined}
-          aria-label="Point marker"
-        >
-          <option value="">No marker</option>
-          <!-- Bolts (B) and anchors (A) are implied: they are not offered anymore (issue #167) -->
-          <option value="P">Piton</option>
-          <option value="S">Fixed sling</option>
-          <option value="U">Unfinished</option>
-        </Select>
-        <Button
-          size="sm"
-          variant={isSelectedDotted ? "secondary" : "outline"}
-          disabled={selectedPoint === undefined ||
-            selectedPoint === draftPoints.length - 1}
-          onclick={toggleSelectedDotted}
-        >
-          Dotted
-        </Button>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          title="Cancel"
-          onclick={resetEditing}
-        >
-          <span class="icon-[lucide--x] shrink-0 size-4"></span>
-        </Button>
-      </div>
-      {#if editError}
-        <p class="text-sm text-destructive">{editError}</p>
-      {/if}
-    {/if}
 
     {#if showAddPlaceholder}
       <div
@@ -691,17 +483,17 @@
           >
             <div
               class="relative w-full transition-[transform] duration-75"
-              class:cursor-grab={!editingRouteSlug && zoom > 1 && !panningFrom}
+              class:cursor-grab={zoom > 1 && !panningFrom}
               class:cursor-grabbing={!!panningFrom}
               style:aspect-ratio={ratio}
               style:max-width={ratio ? `calc(65vh * ${ratio})` : undefined}
               style:transform={`translate(${pan.x}px, ${pan.y}px) scale(${zoom})`}
               role="application"
               aria-label="Image viewport, scroll to zoom, drag to pan"
-              onpointerdown={(event) => startNodeDrag(event) || startPan(event)}
-              onpointermove={(event) => (nodeDrag ? moveNode(event) : movePan(event))}
-              onpointerup={() => (nodeDrag ? endNodeDrag() : endPan())}
-              onpointercancel={() => (nodeDrag ? endNodeDrag() : endPan())}
+              onpointerdown={startPan}
+              onpointermove={movePan}
+              onpointerup={endPan}
+              onpointercancel={endPan}
             >
               {#if invalidImage}
                 <div
@@ -751,29 +543,34 @@
                     onerror={() => (imageLoadFailed = true)}
                   />
                 {/key}
-                {#if ratio}
+                {#if ratio && editable}
+                  <!-- Logged in, every path of the image is editable at once (issue #725) -->
+                  <TopoPathEditor
+                    paths={imagePaths}
+                    {zoom}
+                    bind:selection
+                    placing={Boolean(placingSlug)}
+                    highlightedSlug={hoveredRouteSlug}
+                    onpathenter={(slug) => (hoveredRouteSlug = slug)}
+                    onpathleave={() => (hoveredRouteSlug = undefined)}
+                    onsave={savePaths}
+                    onemptytap={(at) => placingSlug && appendPoint(placingSlug, at)}
+                  />
+                {:else if ratio}
                   <TopoOverlay
                     {ratio}
-                    paths={displayedPaths}
-                    onpathclick={selectPath}
+                    paths={imagePaths}
+                    onpathclick={openRoutePage}
                     onpathenter={(slug) => (hoveredRouteSlug = slug)}
                     onpathleave={() => (hoveredRouteSlug = undefined)}
                     highlightedSlug={hoveredRouteSlug}
-                  />
-                {/if}
-                {#if editingRouteSlug && ratio}
-                  <TopoPathEditor
-                    points={draftPoints}
-                    bind:selectedPoint
-                    {zoom}
-                    onchange={setPoints}
                   />
                 {/if}
               {/if}
             </div>
           </div>
 
-          {#if displayedPaths.length > 0 && zoom > 1}
+          {#if zoom > 1}
             <div class="text-xs text-muted-foreground">
               <Button size="xs" variant="ghost" onclick={resetView}>
                 Reset zoom
@@ -794,7 +591,7 @@
               </Button>
             </div>
           {/if}
-          {#if editError && !editingRouteSlug}
+          {#if editError}
             <p class="text-sm text-destructive">{editError}</p>
           {/if}
         </div>
@@ -808,11 +605,9 @@
           >
             <div class="flex flex-col gap-1.5 sm:absolute sm:inset-0 sm:ps-3">
               <p class="text-xs text-muted-foreground">
-                {!editingRouteSlug
-                  ? "Drag a point of a path to adjust it, drag a route onto the image to place its start, or tap a route to draw its path:"
-                  : draftPoints.length === 0
-                    ? `Drawing: ${editingRoute?.name}. Tap on the image to place the start.`
-                    : `Drawing: ${editingRoute?.name}. Drag points to adjust; add points with the + at either end or by dragging a midpoint.`}
+                {placingRoute
+                  ? `Tap on the image to place the start of ${placingRoute.name}.`
+                  : "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a route to select its path or place its start:"}
               </p>
               <!-- On mobile the pills take their full height and the dialog scrolls: a capped box
                    let them spill under the carousel (issue #719). On desktop they scroll within the
@@ -822,7 +617,8 @@
                 aria-label="Routes of this image"
               >
                 {#each treeRoutes as route (route.slug)}
-                  {@const isEditing = editingRouteSlug === route.slug}
+                  {@const isEditing =
+                    placingSlug === route.slug || selectedSlugs.has(route.slug)}
                   {@const hasPath = imagePaths.some(
                     (p) => p.slug === route.slug && p.points.length > 0,
                   )}
@@ -840,7 +636,7 @@
                     ondragstart={(e) => {
                       e.dataTransfer?.setData("text/plain", route.slug);
                     }}
-                    onclick={() => startEditingRoute(route.slug)}
+                    onclick={() => selectRoute(route.slug)}
                     onmouseenter={() => (hoveredRouteSlug = route.slug)}
                     onmouseleave={() => (hoveredRouteSlug = undefined)}
                     style={`border-color: ${pathColor}`}
