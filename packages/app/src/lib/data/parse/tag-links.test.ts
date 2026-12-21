@@ -22,6 +22,8 @@ describe("tag links (issue #723)", () => {
     expect(tagLink("phone", "+33 1 23 45 67 89")).toBe("tel:+33123456789");
     expect(tagLink("phone", "+33 1;+33 2")).toBeUndefined();
     expect(tagLink("mapillary", "123456")).toBe("https://www.mapillary.com/app/?pKey=123456");
+    expect(tagLink("ref:bleau.info", "95.2ouest")).toBe("https://bleau.info/95.2ouest");
+    expect(tagLink("ref:bleau.info", "a/../b")).toBeUndefined();
     expect(tagLink("name", "Crag")).toBeUndefined();
   });
 

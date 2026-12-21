@@ -5894,3 +5894,7 @@ msgstr "Arrastra los puntos para moverlos, arrastra un punto medio o un + para a
 #: src/lib/components/topo/topo-path-editor.svelte
 msgid "Route paths: drag points to move them, drag on the image to select points"
 msgstr "Trazados de las vías: arrastra los puntos para moverlos, arrastra sobre la imagen para seleccionar puntos"
+
+#: src/routes/world/[...slug]/overview-card.svelte
+msgid "<0/> bleau.info"
+msgstr "<0/> bleau.info"

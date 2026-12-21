@@ -6,7 +6,7 @@ const wikiUrl = (host: string, title: string) =>
 
 /**
  * The page a tag value points to (issue #723): Wikipedia, Wikidata, Wikimedia Commons, Mapillary,
- * emails, phones and web addresses. Only https, mailto and tel links come out: the values are
+ * bleau.info, emails, phones and web addresses. Only https, mailto and tel links come out: the values are
  * user-edited, a `javascript:` value must never become a link.
  */
 export function tagLink(key: string, value: string | undefined): string | undefined {
@@ -21,6 +21,8 @@ export function tagLink(key: string, value: string | undefined): string | undefi
   if (/^wikimedia_commons(?::\d+)?$/.test(key)) {
     return /^(?:file|category):/i.test(text) ? wikiUrl("commons.wikimedia.org", text) : undefined;
   }
+  // ref:bleau.info holds the slug of a Fontainebleau area page
+  if (key === "ref:bleau.info") return /^[\w.-]+$/.test(text) ? `https://bleau.info/${text}` : undefined;
   if (key === "mapillary") return /^\d+$/.test(text) ? `https://www.mapillary.com/app/?pKey=${text}` : undefined;
   if (/^(?:contact:)?email$/.test(key)) return /^[^\s@:]+@[^\s@]+\.[^\s@]+$/.test(text) ? `mailto:${text}` : undefined;
   if (/^(?:contact:)?(?:phone|mobile)$/.test(key)) {

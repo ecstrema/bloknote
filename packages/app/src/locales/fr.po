@@ -5894,3 +5894,7 @@ msgstr "Faites glisser les points pour les déplacer, un point milieu ou un + po
 #: src/lib/components/topo/topo-path-editor.svelte
 msgid "Route paths: drag points to move them, drag on the image to select points"
 msgstr "Tracés des voies : faites glisser les points pour les déplacer, glissez sur l’image pour sélectionner des points"
+
+#: src/routes/world/[...slug]/overview-card.svelte
+msgid "<0/> bleau.info"
+msgstr "<0/> bleau.info"

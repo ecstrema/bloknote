@@ -5882,3 +5882,7 @@ msgstr "Drag points to move them, drag a midpoint or a + to add one. Drag on the
 #: src/lib/components/topo/topo-path-editor.svelte
 msgid "Route paths: drag points to move them, drag on the image to select points"
 msgstr "Route paths: drag points to move them, drag on the image to select points"
+
+#: src/routes/world/[...slug]/overview-card.svelte
+msgid "<0/> bleau.info"
+msgstr "<0/> bleau.info"
