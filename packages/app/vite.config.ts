@@ -190,7 +190,7 @@ export default defineConfig({
     // svelteDevtools(),
     climbingApi(),
     // Blog posts (.mdx, src/routes/blog/content): markdown turned into Svelte components, so they
-    // can embed interactive demos. The docs stay plain .md read as raw strings.
+    // can embed interactive demos.
     mdsvex({ extensions: [".mdx"] }),
     tailwindcss(),
     wuchale({ hmrDelayThreshold: 5000 }),

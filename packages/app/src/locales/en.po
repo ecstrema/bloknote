@@ -1279,9 +1279,7 @@ msgid "Profile & settings"
 msgstr "Profile & settings"
 
 #. 0: sectionName
-#. 0: data.section.title
 #: src/lib/components/shell/app-shell.svelte
-#: src/routes/docs/[section]/+page.svelte
 msgid "{0} | Bloknote"
 msgstr "{0} | Bloknote"
 
@@ -1424,10 +1422,8 @@ msgstr "Climber"
 msgid "Comments ({0})"
 msgstr "Comments ({0})"
 
-#: src/lib/components/shell/app-shell.svelte
-#: src/routes/+page.svelte
-msgid "Docs"
-msgstr "Docs"
+#~ msgid "Docs"
+#~ msgstr "Docs"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Your climbing stats"
@@ -2663,14 +2659,11 @@ msgstr "<0/> Area separation explorer"
 #~ msgid "How climbing areas are carved out of the world map."
 #~ msgstr "How climbing areas are carved out of the world map."
 
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-#: src/routes/+page.svelte
-msgid "<0/> Docs"
-msgstr "<0/> Docs"
+#~ msgid "<0/> Docs"
+#~ msgstr "<0/> Docs"
 
-#: src/routes/+page.svelte
-msgid "How the app works and how to contribute."
-msgstr "How the app works and how to contribute."
+#~ msgid "How the app works and how to contribute."
+#~ msgstr "How the app works and how to contribute."
 
 #: src/routes/+page.svelte
 msgid "Explore further"
@@ -4316,10 +4309,8 @@ msgstr "Deleted from OpenStreetMap — the log keeps its last known name and gra
 msgid "Possible matches found in the map data for {0} unmatched {1}."
 msgstr "Possible matches found in the map data for {0} unmatched {1}."
 
-#. 0: section.title
-#: src/lib/components/shell/app-shell.svelte
-msgid "Docs · {0}"
-msgstr "Docs · {0}"
+#~ msgid "Docs · {0}"
+#~ msgstr "Docs · {0}"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "Grade comparison"
@@ -5122,9 +5113,8 @@ msgstr "You are subscribed: recent climbs and edits of this region appear in you
 msgid "Connected as <0/> · <1>Profile</1> · <2>Changesets</2>"
 msgstr "Connected as <0/> · <1>Profile</1> · <2>Changesets</2>"
 
-#: src/routes/about/+page.svelte
-msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
-msgstr "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
+#~ msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
+#~ msgstr "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
 
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Logged by you"
@@ -5859,3 +5849,7 @@ msgstr "<0/> Redo"
 #: src/lib/components/topo/topo-path-editor.svelte
 msgid "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
 msgstr "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
+
+#: src/routes/about/+page.svelte
+msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
+msgstr "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."

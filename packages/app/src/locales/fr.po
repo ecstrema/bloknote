@@ -1279,9 +1279,7 @@ msgid "Profile & settings"
 msgstr "Profil et paramètres"
 
 #. 0: sectionName
-#. 0: data.section.title
 #: src/lib/components/shell/app-shell.svelte
-#: src/routes/docs/[section]/+page.svelte
 msgid "{0} | Bloknote"
 msgstr "{0} | Bloknote"
 
@@ -1424,10 +1422,8 @@ msgstr "Grimpeur"
 msgid "Comments ({0})"
 msgstr "Commentaires ({0})"
 
-#: src/lib/components/shell/app-shell.svelte
-#: src/routes/+page.svelte
-msgid "Docs"
-msgstr "Docs"
+#~ msgid "Docs"
+#~ msgstr "Docs"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Your climbing stats"
@@ -2666,14 +2662,11 @@ msgstr "<0/> Explorateur de découpage des zones"
 #~ msgid "How climbing areas are carved out of the world map."
 #~ msgstr "Comment les zones d'escalade sont découpées de la carte du monde."
 
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-#: src/routes/+page.svelte
-msgid "<0/> Docs"
-msgstr "<0/> Documentation"
+#~ msgid "<0/> Docs"
+#~ msgstr "<0/> Documentation"
 
-#: src/routes/+page.svelte
-msgid "How the app works and how to contribute."
-msgstr "Comment fonctionne l'application et comment contribuer."
+#~ msgid "How the app works and how to contribute."
+#~ msgstr "Comment fonctionne l'application et comment contribuer."
 
 #: src/routes/+page.svelte
 msgid "Explore further"
@@ -4323,10 +4316,8 @@ msgstr "Supprimé d'OpenStreetMap — le log garde son dernier nom et sa derniè
 msgid "Possible matches found in the map data for {0} unmatched {1}."
 msgstr "Correspondances possibles trouvées dans les données cartographiques pour {0} {1} non apparié{1}."
 
-#. 0: section.title
-#: src/lib/components/shell/app-shell.svelte
-msgid "Docs · {0}"
-msgstr "Docs · {0}"
+#~ msgid "Docs · {0}"
+#~ msgstr "Docs · {0}"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "Grade comparison"
@@ -5133,9 +5124,8 @@ msgstr "Vous êtes abonné : les escalades et modifications récentes de cette r
 msgid "Connected as <0/> · <1>Profile</1> · <2>Changesets</2>"
 msgstr "Connecté en tant que <0/> · <1>Profil</1> · <2>Changesets</2>"
 
-#: src/routes/about/+page.svelte
-msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
-msgstr "Un répertoire d'escalade libre et open source construit sur OpenStreetMap. Vos données restent les vôtres, et les améliorations que vous apportez ici sont visibles en direct dans plusieurs autres applications. Lisez la <0>documentation</0> pour les détails."
+#~ msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
+#~ msgstr "Un répertoire d'escalade libre et open source construit sur OpenStreetMap. Vos données restent les vôtres, et les améliorations que vous apportez ici sont visibles en direct dans plusieurs autres applications. Lisez la <0>documentation</0> pour les détails."
 
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Logged by you"
@@ -5170,7 +5160,7 @@ msgstr ""
 #: src/routes/world/[...slug]/route-activity.svelte
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Remove your rating"
-msgstr ""
+msgstr "Retirer votre note"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "About"
@@ -5458,7 +5448,7 @@ msgstr ""
 #: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Climbing style"
-msgstr ""
+msgstr "Style d'escalade"
 
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0/> Only climbs without a star rating"
@@ -5871,3 +5861,7 @@ msgstr "<0/> Rétablir"
 #: src/lib/components/topo/topo-path-editor.svelte
 msgid "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
 msgstr "Touchez pour ajouter des points à la voie, faites glisser un point pour le déplacer, un point milieu pour en insérer un"
+
+#: src/routes/about/+page.svelte
+msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
+msgstr "Un répertoire d'escalade libre et open source construit sur OpenStreetMap. Vos données restent les vôtres, et les améliorations que vous apportez ici sont visibles en direct dans plusieurs autres applications."

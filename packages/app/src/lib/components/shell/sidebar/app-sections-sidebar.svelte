@@ -1,8 +1,7 @@
 <script lang="ts">
   /**
    * The shell sidebar for the non-map pages (issues #497, #499, #500, #613): the Logbook and
-   * Settings entries, then the Grade comparison tool, then the Docs entry (its children only show
-   * while browsing the docs), then the Blog entry, then the About page, whose child is the
+   * Settings entries, then the Grade comparison tool, then the Blog entry, then the About page, whose child is the
    * changelog (issue #708; it shows on the About page too, otherwise it could not be found).
    * A back entry leads to the map (issue #590) — to the last visited world page, not the world
    * root (issue #634).
@@ -11,7 +10,6 @@
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import * as Sidebar from "#components/ui/sidebar/index.js";
-  import { DOC_SECTIONS, type DocSectionId } from "#lib/data/docs-sections.js";
   import { BLOG_POSTS } from "#lib/data/blog.js";
   import { getSettingsReturnPath } from "#lib/data/settings-return.js";
   import { online } from "svelte/reactivity/window";
@@ -22,7 +20,6 @@
   // structure directly (page.route is only null on the prerendered 404 fallback, which is not
   // linked from here)
   const routeId = $derived(page.route?.id ?? "");
-  const inDocs = $derived(routeId.startsWith("/docs"));
   const inBlog = $derived(routeId.startsWith("/blog"));
   const inAbout = $derived(routeId === "/about");
   const inChangelog = $derived(routeId === "/changelog");
@@ -42,14 +39,6 @@
       backHref = stored as typeof backHref;
     }
   });
-
-  const docIcons: Record<DocSectionId, string> = {
-    "how-it-works": "icon-[lucide--info]",
-    "offline-data": "icon-[lucide--database]",
-    osm: "icon-[lucide--map]",
-    wikimedia: "icon-[lucide--image]",
-    lexicons: "icon-[lucide--at-sign]",
-  };
 
   /** Whether the current route is the given route id, with the given params when given */
   function isRoute(id: string, routeParams?: Record<string, string>): boolean {
@@ -109,35 +98,14 @@
           </Sidebar.MenuItem>
           <Sidebar.Separator />
           <!-- Grade comparison is a standalone tool: the scales navigate with the in-page tabs of
-               the layout, so a single entry is enough. It is fully offline, like the docs. -->
+               the layout, so a single entry is enough. It is fully offline. -->
           <Sidebar.MenuItem>
             <Sidebar.MenuButton size="lg" href={resolve("/grade-comparison")} isActive={isRouteIn("/grade-comparison")}>
               <span class="icon-[lucide--signal] shrink-0 size-4"></span>
               Grade comparison
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
-          <!-- The docs are a single entry, with the doc pages as children that only appear while
-               browsing the docs (issue #613) -->
-          <Sidebar.MenuItem>
-            <Sidebar.MenuButton size="lg" href={resolve("/docs")} isActive={inDocs}>
-              <span class="icon-[lucide--book-open] shrink-0 size-4"></span>
-              Docs
-            </Sidebar.MenuButton>
-          </Sidebar.MenuItem>
-          {#if inDocs}
-            <Sidebar.MenuSub>
-              {#each DOC_SECTIONS as section (section.id)}
-                <Sidebar.MenuSubItem>
-                  <Sidebar.MenuSubButton href={resolve("/docs/[section]", { section: section.id })} isActive={isRoute("/docs/[section]", { section: section.id })}>
-                    <!-- @wc-ignore -->
-                    <span class="{docIcons[section.id]} shrink-0 size-3.5"></span>
-                    {section.title}
-                  </Sidebar.MenuSubButton>
-                </Sidebar.MenuSubItem>
-              {/each}
-            </Sidebar.MenuSub>
-          {/if}
-          <!-- The blog sits next to the docs, but it is online-only: greyed out while offline -->
+          <!-- The blog is online-only: greyed out while offline -->
           <Sidebar.MenuItem>
             <Sidebar.MenuButton
               size="lg"

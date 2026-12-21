@@ -12,7 +12,6 @@
   <h1>Blog</h1>
   <p>
     News from the Bloknote development: new features, how they work, and what is coming next.
-    Looking for the app itself? The <a href={resolve("/docs")}>docs</a> cover how everything works.
   </p>
   <ul>
     {#each BLOG_POSTS as post (post.slug)}

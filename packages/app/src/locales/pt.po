@@ -1279,9 +1279,7 @@ msgid "Profile & settings"
 msgstr "Perfil e configurações"
 
 #. 0: sectionName
-#. 0: data.section.title
 #: src/lib/components/shell/app-shell.svelte
-#: src/routes/docs/[section]/+page.svelte
 msgid "{0} | Bloknote"
 msgstr "{0} | Bloknote"
 
@@ -1424,10 +1422,8 @@ msgstr "Escalador"
 msgid "Comments ({0})"
 msgstr "Comentários ({0})"
 
-#: src/lib/components/shell/app-shell.svelte
-#: src/routes/+page.svelte
-msgid "Docs"
-msgstr "Docs"
+#~ msgid "Docs"
+#~ msgstr "Docs"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Your climbing stats"
@@ -2666,14 +2662,11 @@ msgstr "<0/> Explorador da separação de zonas"
 #~ msgid "How climbing areas are carved out of the world map."
 #~ msgstr "Como as zonas de escalada são recortadas do mapa do mundo."
 
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-#: src/routes/+page.svelte
-msgid "<0/> Docs"
-msgstr "<0/> Documentação"
+#~ msgid "<0/> Docs"
+#~ msgstr "<0/> Documentação"
 
-#: src/routes/+page.svelte
-msgid "How the app works and how to contribute."
-msgstr "Como a aplicação funciona e como contribuir."
+#~ msgid "How the app works and how to contribute."
+#~ msgstr "Como a aplicação funciona e como contribuir."
 
 #: src/routes/+page.svelte
 msgid "Explore further"
@@ -4323,10 +4316,8 @@ msgstr "Eliminado do OpenStreetMap — o registo mantém o último nome e grau c
 msgid "Possible matches found in the map data for {0} unmatched {1}."
 msgstr "Possíveis correspondências encontradas nos dados do mapa para {0} {1} sem correspondência."
 
-#. 0: section.title
-#: src/lib/components/shell/app-shell.svelte
-msgid "Docs · {0}"
-msgstr "Documentação · {0}"
+#~ msgid "Docs · {0}"
+#~ msgstr "Documentação · {0}"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "Grade comparison"
@@ -5133,9 +5124,8 @@ msgstr "Está subscrito: as escaladas e edições recentes desta região aparece
 msgid "Connected as <0/> · <1>Profile</1> · <2>Changesets</2>"
 msgstr "Ligado como <0/> · <1>Perfil</1> · <2>Changesets</2>"
 
-#: src/routes/about/+page.svelte
-msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
-msgstr "Um diretório de escalada livre e de código aberto construído sobre o OpenStreetMap. Os seus dados continuam seus, e as melhorias que faz aqui ficam visíveis em direto em várias outras aplicações. Leia a <0>documentação</0> para os detalhes."
+#~ msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps. Read the <0>documentation</0> for the details."
+#~ msgstr "Um diretório de escalada livre e de código aberto construído sobre o OpenStreetMap. Os seus dados continuam seus, e as melhorias que faz aqui ficam visíveis em direto em várias outras aplicações. Leia a <0>documentação</0> para os detalhes."
 
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 msgid "Logged by you"
@@ -5170,7 +5160,7 @@ msgstr ""
 #: src/routes/world/[...slug]/route-activity.svelte
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Remove your rating"
-msgstr ""
+msgstr "Remover a sua avaliação"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "About"
@@ -5458,7 +5448,7 @@ msgstr ""
 #: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Climbing style"
-msgstr ""
+msgstr "Estilo de escalada"
 
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0/> Only climbs without a star rating"
@@ -5871,3 +5861,7 @@ msgstr "<0/> Refazer"
 #: src/lib/components/topo/topo-path-editor.svelte
 msgid "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
 msgstr "Toque para adicionar pontos à via, arraste um ponto para movê-lo, arraste um ponto intermédio para inserir um"
+
+#: src/routes/about/+page.svelte
+msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
+msgstr "Um diretório de escalada livre e de código aberto construído sobre o OpenStreetMap. Os seus dados continuam seus, e as melhorias que faz aqui ficam visíveis em direto em várias outras aplicações."

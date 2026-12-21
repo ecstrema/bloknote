@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The application shell (issue #497): the sidebar and the header, shared by the map pages and
-   * the settings/docs/diagnostics/grade-comparison/explore pages. The map pages show the place
+   * the settings/diagnostics/grade-comparison/explore pages. The map pages show the place
    * tree and the breadcrumbs; the other ones show the sections sidebar and the section name.
    */
   import type { Snippet } from "svelte";
@@ -25,7 +25,6 @@
   import { searchState } from "#components/shell/sidebar/search-state.svelte.js";
   import KeyboardShortcuts from "#components/shell/keyboard-shortcuts.svelte";
   import { pageTitle } from "#lib/page-title.js";
-  import { DOC_SECTIONS } from "#lib/data/docs-sections.js";
 import { BLOG_POSTS } from "#lib/data/blog.js";
 
   const { children }: WithChildren = $props();
@@ -37,17 +36,13 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
       page.url.pathname.startsWith(`${resolve("/world/[...slug]", { slug: "" })}/`),
   );
 
-  /** The name of the current section or docs page, shown in the header (issue #497) */
+  /** The name of the current section, shown in the header (issue #497) */
   const sectionName = $derived.by(() => {
     const id = page.route?.id ?? "";
     if (id === "/settings/logbook") return "Logbook";
     if (id === "/settings/lists") return "Lists";
     if (id === "/settings") return "Settings";
     if (id === "/about") return "About";
-    if (id === "/docs/[section]") {
-      const section = DOC_SECTIONS.find((s) => s.id === (page.params as { section?: string }).section);
-      return section ? `Docs · ${section.title}` : "Docs";
-    }
     if (id === "/blog") return "Blog";
     if (id === "/blog/[post]") {
       const post = BLOG_POSTS.find((p) => p.slug === (page.params as { post?: string }).post);

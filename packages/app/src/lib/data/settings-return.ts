@@ -1,6 +1,6 @@
 /**
  * Where the back controls of the non-map pages lead (issues #500, #634): the last page visited
- * outside of the settings/docs sections, remembered across navigations so "back" always goes
+ * outside of the settings sections, remembered across navigations so "back" always goes
  * there instead of walking back through the section history or landing on the world root.
  */
 const RETURN_STORAGE_KEY = "bloknote:settings-return";

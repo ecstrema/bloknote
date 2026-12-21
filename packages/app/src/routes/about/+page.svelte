@@ -1,7 +1,6 @@
 <script lang="ts">
   import { browser, version } from "$app/env";
   import { page, updated } from "$app/state";
-  import { resolve } from "$app/paths";
   import { Chart, Layer, Rect } from "layerchart/svg";
   import { scaleBand, scaleLinear } from "d3-scale";
   import { Button } from "#components/ui/button/index.js";
@@ -339,10 +338,7 @@
     <p class="mt-1 text-sm text-muted-foreground">
       A free and open-source climbing directory built on OpenStreetMap. Your
       data stays yours, and improvements you make here are live across
-      multiple other apps. Read the
-      <a class="text-primary hover:underline" href={resolve("/docs")}>
-        documentation
-      </a> for the details.
+      multiple other apps.
     </p>
 
     <div class="mt-4 grid gap-2 text-sm">

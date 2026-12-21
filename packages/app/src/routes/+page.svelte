@@ -114,12 +114,6 @@
         >
           All routes
         </a>
-        <a
-          href={resolve("/docs")}
-          class="text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          Docs
-        </a>
       </nav>
     </div>
   </header>
@@ -238,23 +232,6 @@
             </span>
             <span class="text-sm text-muted-foreground">
               How we split geographical points into their areas.
-            </span>
-          </a>
-        </li>
-        <li>
-          <a
-            href={resolve("/docs")}
-            class="flex h-full flex-col gap-1 rounded-md border p-4 transition hover:border-foreground/30"
-          >
-            <span class="flex items-center gap-2 text-sm font-medium">
-              <span
-                aria-hidden="true"
-                class="icon-[lucide--book-open] size-4 shrink-0 text-primary"
-              ></span>
-              Docs
-            </span>
-            <span class="text-sm text-muted-foreground">
-              How the app works and how to contribute.
             </span>
           </a>
         </li>

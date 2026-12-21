@@ -1,6 +1,6 @@
 /**
  * The blog (issue: "add a blog for 1.0"): mdsvex posts in src/routes/blog/content, listed by
- * blog/+page.svelte and rendered by blog/[post]. Unlike the docs, the blog is online-only: the
+ * blog/+page.svelte and rendered by blog/[post]. The blog is online-only: the
  * service worker never caches it, and the sidebar entry greys out while offline.
  *
  * The metadata lives here — the single source of truth for the sidebar, the listing page and the
