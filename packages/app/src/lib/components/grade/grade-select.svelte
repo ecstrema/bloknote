@@ -8,29 +8,51 @@
   /**
    * Compact grade picker (issue #684): a popover listing the grades of one scale, like the full
    * grade picker of the editable grade value. Clicking the selected grade again clears it.
+   * With `scales`, typing filters the grades of every given scale, each result labeled with it,
+   * and `onpick` reports the picked entry's scale.
    */
   let {
     value = $bindable(""),
     scale,
+    scales,
     placeholder,
+    onpick,
   }: {
     value?: string;
     scale: Scale;
+    /** When set, typing filters the grades of every given scale, each result labeled with it */
+    scales?: Scale[];
     placeholder: string;
+    /** When set, picking reports the entry's scale instead of toggling the value */
+    onpick?: (scale: Scale, name: string) => void;
   } = $props();
 
   let open = $state(false);
   let filter = $state("");
 
-  const grades = $derived([...scale.gradeMapping.keys()]);
+  const filtering = $derived(filter.trim() !== "");
+  const searchableScales = $derived(scales ?? [scale]);
   const filtered = $derived.by(() => {
     const query = filter.trim().toLowerCase();
-    return query ? grades.filter((name) => name.toLowerCase().startsWith(query)) : grades;
+    if (!query) return [...scale.gradeMapping.keys()].map((name) => ({ scale, name }));
+    const results: { scale: Scale; name: string }[] = [];
+    for (const searchable of searchableScales) {
+      for (const name of searchable.gradeMapping.keys()) {
+        if (name.toLowerCase().startsWith(query)) results.push({ scale: searchable, name });
+        if (results.length >= 40) return results;
+      }
+    }
+    return results;
   });
 
-  function pick(name: string) {
-    value = value === name ? "" : name;
+  function pick(entry: { scale: Scale; name: string }) {
+    filter = "";
     open = false;
+    if (onpick) {
+      onpick(entry.scale, entry.name);
+      return;
+    }
+    value = value === entry.name ? "" : entry.name;
   }
 </script>
 
@@ -50,18 +72,20 @@
   <Popover.Content class="w-auto p-2" align="start">
     <Input bind:value={filter} placeholder="Filter grades" class="mb-1 h-7 w-full text-xs" aria-label="Filter grades" />
     <div class="flex max-h-60 min-w-28 flex-col gap-0.5 overflow-y-auto pr-1" role="listbox" aria-label="{placeholder}s">
-      {#each filtered as name (name)}
-        {@const selected = value === name}
+      {#each filtered as entry (entry.scale.id + entry.name)}
+        {@const selected = !filtering && value === entry.name}
         <Button
           variant={selected ? "secondary" : "ghost"}
           size="sm"
-          class="w-full justify-between px-2 font-normal"
+          class="w-full justify-between gap-2 px-2 font-normal"
           role="option"
           aria-selected={selected}
-          onclick={() => pick(name)}
+          onclick={() => pick(entry)}
         >
-          <HolyGrade grade={{ v: name, scale: scale.id }} convert={true} />
-          {#if selected}
+          <HolyGrade grade={{ v: entry.name, scale: entry.scale.id }} convert={true} />
+          {#if filtering && scales}
+            <span class="text-[11px] text-muted-foreground">{entry.scale.id}</span>
+          {:else if selected}
             <span class="icon-[lucide--check] shrink-0 size-3.5 text-muted-foreground"></span>
           {/if}
         </Button>

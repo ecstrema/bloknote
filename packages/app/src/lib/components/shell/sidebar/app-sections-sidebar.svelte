@@ -2,7 +2,8 @@
   /**
    * The shell sidebar for the non-map pages (issues #497, #499, #500, #613): the Logbook and
    * Settings entries, then the Grade comparison tool, then the Docs entry (its children only show
-   * while browsing the docs), then the About page, whose child is the changelog (issue #708).
+   * while browsing the docs), then the Blog entry, then the About page, whose child is the
+   * changelog (issue #708; it shows on the About page too, otherwise it could not be found).
    * A back entry leads to the map (issue #590) — to the last visited world page, not the world
    * root (issue #634).
    */
@@ -20,6 +21,7 @@
   const pathname = $derived(page.url.pathname);
   const inDocs = $derived(pathname.startsWith(resolve("/docs")));
   const inBlog = $derived(pathname.startsWith(resolve("/blog")));
+  const inAbout = $derived(pathname === resolve("/about"));
   const inChangelog = $derived(pathname.startsWith(resolve("/changelog")));
   // Strictly false, like the offline indicator: `online.current` is undefined on the server and
   // during the first render, and the entry must not start greyed out before the state is known
@@ -148,16 +150,18 @@
               {/each}
             </Sidebar.MenuSub>
           {/if}
+          <Sidebar.Separator />
           <!-- The changelog is a child of the About page (issue #708), like the docs and blog
                children above: it is generated from the GitHub releases at deploy time, so it stays
-               available offline like the docs -->
+               available offline like the docs. It shows on the About page too: a child that only
+               appears on its own page could never be found. -->
           <Sidebar.MenuItem>
             <Sidebar.MenuButton size="lg" href={resolve("/about")} isActive={isActive(resolve("/about"), false)}>
               <span class="icon-[lucide--info] shrink-0 size-4"></span>
               About Bloknote
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
-          {#if inChangelog}
+          {#if inAbout || inChangelog}
             <Sidebar.MenuSub>
               <Sidebar.MenuSubItem>
                 <Sidebar.MenuSubButton href={resolve("/changelog")} isActive={inChangelog}>

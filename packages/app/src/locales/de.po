@@ -209,7 +209,6 @@ msgstr "Unbenannt"
 
 #: src/lib/components/location-map.svelte
 #: src/routes/grade-comparison/+layout.svelte
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "Route"
 msgstr "Route"
@@ -220,14 +219,12 @@ msgstr "Route"
 #: src/lib/components/map-legend.svelte
 #: src/lib/components/shell/osm-changes.svelte
 #: src/routes/grade-comparison/+layout.svelte
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/world/[...slug]/area-kind-picker.svelte
 msgid "Boulder"
 msgstr "Boulder"
 
 #: src/lib/components/map-legend.svelte
 #: src/routes/grade-comparison/+layout.svelte
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Ice"
 msgstr "Eis"
 
@@ -238,7 +235,6 @@ msgstr "Eis"
 #: src/lib/components/map-legend.svelte
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/+layout.svelte
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Aid"
 msgstr "Technoklettern"
@@ -1743,7 +1739,6 @@ msgstr "Logbuch"
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/routes/explore/+page.svelte
 #: src/routes/grade-comparison/+layout.svelte
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Via ferrata"
 msgstr "Klettersteig"
 
@@ -3345,7 +3340,6 @@ msgstr "<0/> Dem Chat beitreten"
 #: src/lib/components/charts/discipline-meta.svelte.ts
 #: src/lib/components/cluster-chart-preview.svelte
 #: src/routes/grade-comparison/+layout.svelte
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Alpinism"
 msgstr "Alpinismus"
 
@@ -5718,25 +5712,21 @@ msgstr ""
 msgid "<0/> Blog"
 msgstr ""
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Danger"
-msgstr ""
+#~ msgid "Danger"
+#~ msgstr ""
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Grading scale"
-msgstr ""
+#~ msgid "Grading scale"
+#~ msgstr ""
 
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Pick a grade"
-msgstr ""
+msgstr "Grad auswählen"
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Move the pointer over the chart to compare a level across these scales; click to freeze it."
-msgstr ""
+#~ msgid "Move the pointer over the chart to compare a level across these scales; click to freeze it."
+#~ msgstr ""
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Move the pointer over the chart to see a level's equivalents across all displayed scales; click to freeze it."
-msgstr ""
+#~ msgid "Move the pointer over the chart to see a level's equivalents across all displayed scales; click to freeze it."
+#~ msgstr ""
 
 #: src/routes/about/+page.svelte
 msgid "<0/> used"
@@ -5849,3 +5839,10 @@ msgstr ""
 #: src/routes/about/+page.svelte
 msgid "The update check could not reach the server (offline?). Try again when connected."
 msgstr ""
+
+#~ msgid "Pick a grade to convert it"
+#~ msgstr ""
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Move the pointer over the chart to compare a level across these scales; click to freeze it, or pick a grade here."
+msgstr "Bewegen Sie den Zeiger über das Diagramm, um eine Schwierigkeit über diese Skalen hinweg zu vergleichen; klicken Sie, um sie zu fixieren, oder wählen Sie hier einen Grad aus."

@@ -2,23 +2,18 @@
   import { Axis, Chart, Layer, Text } from "layerchart/svg";
   import { scaleBand, scaleLinear } from "d3-scale";
   import {
-    allScales,
     getGradeFromReference,
     getReference,
     getScale,
-    type GradeType,
     type Scale,
     type ScaleId,
   } from "@bloknote/holy-grade";
-  import { goto } from "$app/navigation";
   import { building } from "$app/env";
   import { page } from "$app/state";
-  import { resolve } from "$app/paths";
   import { mode } from "#lib/data/mode.svelte.js";
   import { getColorFromGrade } from "#lib/data/network/grade.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import { gradingScales } from "#lib/data/grading-scales.svelte.js";
-  import { Select } from "#components/ui/select/index.js";
   import GradeSelect from "#components/grade/grade-select.svelte";
 
   let { scales }: { scales: Scale<T>[] } = $props();
@@ -26,15 +21,13 @@
   let usage = $state<Record<string, number>>();
   let width = $state(0);
 
-  /** Deep link (?ref=&scale=): a grade picked on another comparison tab lands on this one (issue #699) */
+  /** Deep link (?ref=): a level selected on another comparison tab lands on this one (issue #699) */
   function referenceFromUrl(): number | undefined {
     const reference = Number(page.url.searchParams.get("ref"));
     return Number.isFinite(reference) && reference > 0 ? reference : undefined;
   }
   // The query params cannot be read while prerendering: the deep links resolve once hydrated
   let selectedReference = $state<number | undefined>(building ? undefined : referenceFromUrl());
-  let pickedScaleId = $state<string>(building ? "" : (page.url.searchParams.get("scale") ?? ""));
-  let pickedGrade = $state("");
 
   /**
    * The scale labelling the shared difficulty axis (issue #478): difficulty references are plain
@@ -53,56 +46,8 @@
     return scales[0]!;
   });
 
-  /** The comparison tab serving each grade type (issue #699) */
-  type ComparisonTab =
-    | "grade-comparison/route"
-    | "grade-comparison/boulder"
-    | "grade-comparison/ice"
-    | "grade-comparison/alpinism"
-    | "grade-comparison/via-ferrata"
-    | "grade-comparison/aid"
-    | "grade-comparison/danger";
-  const TAB_OF_TYPE: Record<GradeType, ComparisonTab> = {
-    route: "grade-comparison/route",
-    boulder: "grade-comparison/boulder",
-    ice: "grade-comparison/ice",
-    alpinism: "grade-comparison/alpinism",
-    viaFerrata: "grade-comparison/via-ferrata",
-    aid: "grade-comparison/aid",
-    danger: "grade-comparison/danger",
-  };
-  const TYPE_LABEL: Record<GradeType, string> = {
-    route: "Route",
-    boulder: "Boulder",
-    ice: "Ice",
-    alpinism: "Alpinism",
-    viaFerrata: "Via ferrata",
-    aid: "Aid",
-    danger: "Danger",
-  };
-  const PICKER_TYPE_ORDER: GradeType[] = ["route", "boulder", "ice", "alpinism", "viaFerrata", "aid", "danger"];
-  const SCALES_BY_TYPE = new Map<GradeType, Scale[]>();
-  for (const scale of allScales) {
-    const list = SCALES_BY_TYPE.get(scale.gradeType) ?? [];
-    list.push(scale);
-    SCALES_BY_TYPE.set(scale.gradeType, list);
-  }
-
-  const currentTab = $derived(TAB_OF_TYPE[scales[0]!.gradeType]);
-  /** The scale the picker above the chart shows; defaults to the axis label scale (issue #699) */
-  const pickerScaleId = $derived(pickedScaleId || labelScale.id);
-  const pickerScale = $derived(getScale(pickerScaleId as ScaleId) ?? labelScale);
-
   const references = $derived(
     [...new Set(scales.flatMap((scale) => [...scale.gradeMapping.values()]))].sort((a, b) => a - b),
-  );
-  const rows = $derived(
-    references.map((reference) => ({
-      reference,
-      grades: Object.fromEntries(
-        scales.map((scale) => [scale.id, getGradeFromReference(reference, scale) ?? ""]),
-      ) as Record<T, string>,
-    })),
   );
   /** One point per grade of every scale: x = scale, y = absolute difficulty reference (issue #366) */
   const points = $derived(
@@ -118,7 +63,6 @@
   const padding = { top: 12, right: 12, bottom: 44, left: 40 };
   // A selected level is frozen: the pointer cannot move the highlight until it is released (issue #699)
   const activeReference = $derived(selectedReference ?? hoveredReference);
-  const selected = $derived(rows.find((row) => row.reference === activeReference));
 
   /** One grade label per scale on the guide line: alternates overlap there and live in the summary (issue #699) */
   const activeLabels = $derived.by(() => {
@@ -132,19 +76,16 @@
     return labels;
   });
 
-  /** All grades of each scale at the frozen difficulty: alternates are shown in the summary only
-   * once a level is selected, not while it merely follows the pointer (issue #699) */
-  const selectedAlternates = $derived.by(() => {
-    const alternates = new Map<string, string[]>();
-    if (selectedReference !== undefined) {
-      for (const point of points) {
-        if (point.ref !== selectedReference) continue;
-        const grades = alternates.get(point.scaleId) ?? [];
-        grades.push(point.grade);
-        alternates.set(point.scaleId, grades);
+  /** The equivalent grade each summary input shows: the hovered or selected difficulty, per scale;
+   * empty until a level is hovered or selected (issue #699) */
+  const equivalentGrades = $derived.by(() => {
+    const grades = new Map<string, string>();
+    if (activeReference !== undefined) {
+      for (const scale of scales) {
+        grades.set(scale.id, getGradeFromReference(activeReference, scale) ?? "");
       }
     }
-    return alternates;
+    return grades;
   });
 
   $effect(() => {
@@ -172,32 +113,18 @@
     selectedReference = selectedReference === reference ? undefined : reference;
   }
 
-  /** Applies a grade picked in the picker above the chart: selects it on this chart, or switches
-   * to the tab serving the picked scale and selects it there (issue #699) */
-  function applyPickedGrade(grade: string) {
-    pickedGrade = grade;
-    if (!grade) {
+  /** Applies a grade picked in one of the equivalent-grade inputs: freezes that difficulty level,
+   * which updates the chart selection and every other input (issue #699) */
+  function chooseEquivalent(scale: Scale, name: string) {
+    // Clicking the shown grade again clears the selection, like everywhere else
+    if (name === equivalentGrades.get(scale.id)) {
       selectedReference = undefined;
       return;
     }
-    const reference = getReference(grade, pickerScale);
+    const reference = getReference(name, scale);
     if (reference === undefined) return;
-    const tab = TAB_OF_TYPE[pickerScale.gradeType];
-    if (tab === currentTab) {
-      selectedReference = reference;
-    } else {
-      void goto(resolve(tab) + `?ref=${reference}&scale=${pickerScale.id}`);
-    }
+    selectedReference = reference;
   }
-
-  // The picker mirrors the grade selected on the chart, in the scale it shows (issue #699)
-  $effect(() => {
-    if (selectedReference === undefined) {
-      pickedGrade = "";
-      return;
-    }
-    pickedGrade = getGradeFromReference(selectedReference, pickerScale) ?? "";
-  });
 
   /** Snaps a pointer position on the chart to the nearest difficulty reference (issue #699) */
   function hoverFromPointer(event: PointerEvent, yScale: { invert?: (value: number) => number }): number | undefined {
@@ -216,26 +143,6 @@
 </script>
 
 <div class="flex min-w-0 flex-col gap-5">
-  <div class="flex flex-wrap items-center gap-2">
-    <Select
-      aria-label="Grading scale"
-      class="h-8 w-auto py-0 text-xs"
-      bind:value={() => pickerScaleId, (id) => {
-        pickedScaleId = id;
-        pickedGrade = "";
-      }}
-    >
-      {#each PICKER_TYPE_ORDER as type (type)}
-        <optgroup label={TYPE_LABEL[type]}>
-          {#each SCALES_BY_TYPE.get(type) ?? [] as pickerScaleOption (pickerScaleOption.id)}
-            <option value={pickerScaleOption.id}>{pickerScaleOption.id}</option>
-          {/each}
-        </optgroup>
-      {/each}
-    </Select>
-    <GradeSelect bind:value={() => pickedGrade, applyPickedGrade} scale={pickerScale} placeholder="Pick a grade" />
-  </div>
-
   <div class="max-h-[70vh] min-w-0 overflow-auto rounded-md border" aria-label="Grade comparison chart">
     <div bind:clientWidth={width} style:min-width={`${scales.length * 112}px`}>
       {#if width > 0}
@@ -354,29 +261,27 @@
     </div>
   </div>
 
-  {#if selected}
-    <section class="rounded-md border p-4" aria-live="polite">
-      <p class="text-xs font-semibold uppercase text-muted-foreground">Equivalent grades</p>
-      <p class="mt-1 text-sm text-muted-foreground">
-        Move the pointer over the chart to compare a level across these scales; click to freeze it.
-      </p>
-      <div class="mt-3 grid gap-2 sm:grid-cols-2">
-        {#each scales as scale (scale.id)}
-          <div class="flex items-center justify-between gap-3 rounded bg-muted/40 px-3 py-2">
-            <span class="text-xs text-muted-foreground">{scale.name}</span>
-            <!-- Alternate grades of a scale appear only once the level is frozen (issue #699) -->
-            <span class="font-semibold">
-              {selectedAlternates.get(scale.id)?.join(" / ") ?? selected.grades[scale.id]}
-            </span>
-          </div>
-        {/each}
-      </div>
-    </section>
-  {:else}
-    <p class="text-xs text-muted-foreground">
-      Move the pointer over the chart to see a level's equivalents across all displayed scales; click to freeze it.
+  <!-- Always visible (issue #699): each input is fixed to its scale, picking a grade in one freezes
+       that level on the chart and updates every other input -->
+  <section class="rounded-md border p-4" aria-live="polite">
+    <p class="text-xs font-semibold uppercase text-muted-foreground">Equivalent grades</p>
+    <p class="mt-1 text-sm text-muted-foreground">
+      Move the pointer over the chart to compare a level across these scales; click to freeze it, or pick a grade here.
     </p>
-  {/if}
+    <div class="mt-3 grid gap-2 sm:grid-cols-2">
+      {#each scales as scale (scale.id)}
+        <div class="flex items-center justify-between gap-3 rounded bg-muted/40 px-3 py-2">
+          <span class="text-xs text-muted-foreground">{scale.name}</span>
+          <GradeSelect
+            value={equivalentGrades.get(scale.id) ?? ""}
+            {scale}
+            onpick={chooseEquivalent}
+            placeholder="Pick a grade"
+          />
+        </div>
+      {/each}
+    </div>
+  </section>
 
   <section class="flex flex-col gap-3" aria-label="About these scales">
     <h2 class="text-lg font-semibold">About these scales</h2>
