@@ -13,6 +13,7 @@
   import { Button } from "./ui/button/index.js";
   import { getAppState } from "#lib/data/app-state.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
+  import { barsFromStats, statBarsCache, statStatsCache, storeStatBars } from "#lib/data/stat-bars-cache.js";
   import { sectorChartFilter } from "#lib/data/sector-chart-filter.svelte.js";
   import { showToast } from "#components/toasts.svelte.js";
   import { errorText } from "#lib/helpers/errors.js";
@@ -88,15 +89,26 @@
       return;
     }
     void revision;
-    stats = localDb.cachedSubtreeStats(slug)?.stats;
+    // A persisted copy stands in for the whole subtree walk after a reload (issue #709, the same
+    // policy as the area-table bars of issue #635): the walk only re-runs once the dataset version
+    // changed or a local edit invalidated the subtree caches. Resolved into a local before the
+    // writes: the effect must not read the stats it assigns, a freshly parsed persisted object
+    // would retrigger it forever.
+    const version = localDb.dataVersion;
+    const resolved = localDb.cachedSubtreeStats(slug)?.stats
+      ?? (version ? statStatsCache(version, slug) : undefined);
+    stats = resolved;
     let cancelled = false;
-    loading = !stats;
+    loading = !resolved;
     error = undefined;
+    if (resolved) return;
     localDb
       .getSubtreeStats(slug)
       .then((result) => {
         if (cancelled) return;
         stats = result.stats;
+        // Persisted for the next reload: the charts then render without the walk
+        if (version) storeStatBars(version, slug, { ...barsFromStats(result.stats), stats: result.stats });
       })
       .catch((cause: unknown) => {
         if (cancelled) return;

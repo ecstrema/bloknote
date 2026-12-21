@@ -5,7 +5,7 @@
   import type { SectorStats } from "@bloknote/osm-climbing";
   import { STAT_STYLE_COLORS } from "@bloknote/osm-climbing";
   import { registerStatTotal, statTotalMax } from "./mini-sector-stats-shared.svelte.js";
-  import { statBarsCache, storeStatBars, type CachedStatBars } from "#lib/data/stat-bars-cache.js";
+  import { BAND_SIZE, barsFromStats, statBarsCache, storeStatBars } from "#lib/data/stat-bars-cache.js";
 
   let {
     slug,
@@ -54,26 +54,6 @@
 
   const version = $derived(localDb.ready ? localDb.dataVersion : undefined);
 
-  /** Bands and total from full stats; the ice-family climbs are counted apart, so the bar can
-   * color them with the ice color instead of the route difficulty colors (issue #700) */
-  function barsFromStats(s: SectorStats): CachedStatBars {
-    const bands = new Array<number>(BAND_COUNT).fill(0);
-    const iceBands = new Array<number>(BAND_COUNT).fill(0);
-    for (const discipline of s.disciplines) {
-      for (const style of discipline.styles) {
-        const ice = style.style === "ice" || style.style === "mixed" || style.style === "dry";
-        for (const [rank, count] of Object.entries(style.grades)) {
-          const band = Math.floor(Number(rank) / BAND_SIZE);
-          if (band >= 0 && band < BAND_COUNT) {
-            bands[band] = (bands[band] ?? 0) + count;
-            if (ice) iceBands[band] = (iceBands[band] ?? 0) + count;
-          }
-        }
-      }
-    }
-    return { total: s.total, bands, iceBands };
-  }
-
   const cachedBars = $derived.by(() => {
     if (providedStats || stats || !version || !localDb.ready) return undefined;
     return statBarsCache(version, slug);
@@ -103,12 +83,6 @@
     if (total === 0 || maxTotal <= 0) return 100;
     return Math.max((Math.log(total) / Math.log(maxTotal)) * 100, 4);
   });
-
-  // Fixed shared axis (issue #502): grades are aggregated into the same reference-rank bands for
-  // every chart, so all bars have the same width and position from row to row. The axis spans
-  // 0..120, covering every route and boulder scale (DIFFICULTY_RANGE max, with headroom).
-  const BAND_SIZE = 5;
-  const BAND_COUNT = 24;
 
   // Single stacked bar colored by difficulty (issue #591): a vertical histogram is unreadable at
   // this size, and the easy→hard colors make the grade distribution readable at a glance. The

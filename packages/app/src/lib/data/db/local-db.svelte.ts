@@ -18,6 +18,7 @@ import type {
 } from "./types";
 import { createDbTransport, type DbTransport } from "./db-transport";
 import { invalidateStatBars } from "#lib/data/stat-bars-cache.js";
+import { getParentSlug } from "#lib/helpers/slug.js";
 
 type LocalDbStatus = "unknown" | "empty" | "downloading" | "ready" | "error";
 
@@ -325,8 +326,12 @@ class LocalDb {
   }
 
   #invalidateSubtreeStats(slug: string) {
-    for (const cached of this.#subtreeStats.keys()) {
-      if (slug === cached || slug.startsWith(`${cached}/`)) this.#subtreeStats.delete(cached);
+    // The ancestors fold the subtree into their aggregates: every cached level recomputes instead
+    // of serving the stale numbers (the worker invalidates them the same way)
+    let current: string | undefined = slug;
+    while (current !== undefined) {
+      this.#subtreeStats.delete(current);
+      current = getParentSlug(current);
     }
     // The persisted bars of the areas table cover the same subtree (issue #635)
     invalidateStatBars(slug);

@@ -1,8 +1,14 @@
 /**
- * Persistent cache of the tiny stat bars of the areas table (issue #635): the bar of each area
- * (total + per-band counts) is kept in localStorage keyed by the dataset version, so reloading
- * the page shows the bars right away instead of recomputing every subtree walk.
+ * Persistent cache of the subtree statistics (issue #635): the tiny stat bars of the areas table
+ * (total + per-band counts) are kept in localStorage keyed by the dataset version, so reloading
+ * the page shows the bars right away instead of recomputing every subtree walk. The page charts
+ * persist their full SectorStats the same way (issue #709): after a reload they render without
+ * the walk, which only re-runs once the dataset version changed or a local edit invalidated the
+ * subtree.
  */
+import { getParentSlug } from "#lib/helpers/slug.js";
+import type { SectorStats } from "@bloknote/osm-climbing";
+
 export interface CachedStatBars {
   /** Number of climbs in the subtree */
   total: number;
@@ -11,6 +17,41 @@ export interface CachedStatBars {
   /** Ice-family climbs (ice, mixed, dry tooling) per band, colored apart from the difficulty
    * colors (issue #700); undefined in bars persisted before it existed */
   iceBands?: number[];
+  /** Full subtree stats, persisted by the page charts: they render from it after a reload
+   * instead of recomputing the walk */
+  stats?: SectorStats;
+}
+
+/** Fixed shared axis (issue #502): grades are aggregated into the same reference-rank bands for
+ * every chart, so all bars have the same width and position from row to row. The axis spans
+ * 0..120, covering every route and boulder scale (DIFFICULTY_RANGE max, with headroom). */
+export const BAND_SIZE = 5;
+export const BAND_COUNT = 24;
+
+/** Bands and total from full stats; the ice-family climbs are counted apart, so the bar can
+ * color them with the ice color instead of the route difficulty colors (issue #700) */
+export function barsFromStats(s: SectorStats): CachedStatBars {
+  const bands = new Array<number>(BAND_COUNT).fill(0);
+  const iceBands = new Array<number>(BAND_COUNT).fill(0);
+  for (const discipline of s.disciplines) {
+    for (const style of discipline.styles) {
+      const ice = style.style === "ice" || style.style === "mixed" || style.style === "dry";
+      for (const [rank, count] of Object.entries(style.grades)) {
+        const band = Math.floor(Number(rank) / BAND_SIZE);
+        if (band >= 0 && band < BAND_COUNT) {
+          bands[band] = (bands[band] ?? 0) + count;
+          if (ice) iceBands[band] = (iceBands[band] ?? 0) + count;
+        }
+      }
+    }
+  }
+  return { total: s.total, bands, iceBands };
+}
+
+/** The persisted full stats of a slug for the given dataset version, when the page charts stored
+ * them (issue #709) */
+export function statStatsCache(version: string, slug: string): SectorStats | undefined {
+  return load()[version]?.[slug]?.stats;
 }
 
 const STORAGE_KEY = "bloknote:stat-bars";
@@ -38,7 +79,8 @@ export function storeStatBars(version: string, slug: string, bars: CachedStatBar
   }
 }
 
-/** Drops the persisted bars of a subtree: the local working copy changed under it */
+/** Drops the persisted stats of a subtree, and of its ancestors which fold it into their
+ * aggregates: the local working copy changed under them */
 export function invalidateStatBars(slug: string) {
   try {
     const all = load();
@@ -47,6 +89,9 @@ export function invalidateStatBars(slug: string) {
     const entries = all[version]!;
     for (const key of Object.keys(entries)) {
       if (key === slug || key.startsWith(`${slug}/`)) delete entries[key];
+    }
+    for (let parent = getParentSlug(slug); parent !== undefined; parent = getParentSlug(parent)) {
+      delete entries[parent];
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ [version]: entries }));
   } catch {
