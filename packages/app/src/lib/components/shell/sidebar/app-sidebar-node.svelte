@@ -42,7 +42,7 @@
 
   /** One already-positioned row of the windowed tree (issue #529): no children of its own, the
    * flat row list is computed by the sidebar from the shared open set */
-  let { row }: { row: SidebarTreeRow } = $props();
+  let { row, tabStop = false }: { row: SidebarTreeRow; tabStop?: boolean } = $props();
   const slug = $derived(row.slug);
   const item = $derived(row.item);
   const treeDepth = $derived(row.depth);
@@ -64,6 +64,14 @@
   // Open state lives in the shared set (issue #529): the row list is computed from it, so this
   // row can unmount with the scroll viewport without losing which folders are open
   const open = $derived(sidebarOpenNodes.has(slug));
+  /** WAI-ARIA tree item (issue #718): one tab stop for the whole tree, the arrows move inside it */
+  const treeItemProps = $derived({
+    role: "treeitem",
+    tabindex: tabStop ? 0 : -1,
+    "aria-level": treeDepth + 1,
+    "aria-expanded": isTreeBranch(item) ? open : undefined,
+    "aria-selected": isCurrentPage,
+  });
 
   const link = $derived.by(() => {
     return resolve("/world/[...slug]", { slug });
@@ -356,6 +364,7 @@
     </div>
   {:else if itemType === "route" || itemType === "gym"}
     <Sidebar.MenuButton
+      {...treeItemProps}
       isActive={isCurrentPage}
       data-sidebar-slug={slug}
       href={link}
@@ -411,6 +420,7 @@
       onmouseleave={() => !sidebar.isMobile && sidebarChartPreview.scheduleClose()}
     >
       <Sidebar.MenuButton
+        {...treeItemProps}
         isActive={isCurrentPage}
         data-sidebar-slug={itemType !== "geographic" ? slug : undefined}
         data-tree-open={open}

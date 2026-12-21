@@ -68,13 +68,17 @@
     if (!sidebar.isMobile && !sidebar.open) sidebar.setOpen(true);
   });
 
-  let collapseVersion = $state(0);
+  // Clearing the search closes everything except the active path
   let handledClearRevision = searchState.clearRevision;
   $effect(() => {
     const revision = searchState.clearRevision;
     if (revision === handledClearRevision) return;
     handledClearRevision = revision;
-    collapseVersion++;
+    untrack(() => {
+      sidebarOpenNodes.clear();
+      sidebarOpenNodes.add(page.params.slug ?? "");
+      for (const slug of appState.breadcrumbs.slugs) sidebarOpenNodes.add(slug);
+    });
   });
 
   /** Called by the search dialog: close it and show the results in the sidebar (also on mobile) */
@@ -204,9 +208,6 @@
       if (!result || result.matches.size > EXPAND_LIMIT) return false;
       return result.expand.has(slug);
     },
-    get collapseVersion() {
-      return collapseVersion;
-    },
   };
 
   setSearchFilter({
@@ -251,18 +252,27 @@
     for (const i of stack) end[i] = rows.length;
     return { end, parent };
   });
-  const isSection = (index: number) => spans.end[index]! > index + 1;
   const windowRows = $derived.by(() =>
     rows
       .slice(windowStart, windowEnd)
       .map((row, i) => ({ row, index: windowStart + i }))
-      .filter(({ index }) => !isSection(index)),
+      .filter(({ row }) => row.kind !== "node"),
   );
-  /** The open folders of the window and the ancestors of its first row, rendered as sticky headers */
+  /** The single tab stop of the tree (issue #718): the last focused row, else the current place,
+   * else the first mounted row, so Tab always enters the tree once */
+  let focusedSlug = $state<string>();
+  const tabStopIndex = $derived.by(() => {
+    const slug = focusedSlug ?? page.params.slug ?? "";
+    const index = rows.findIndex((row) => row.kind === "node" && row.slug === slug);
+    return index >= windowStart && index < windowEnd ? index : windowStart;
+  });
+  /** The item rows of the window and the ancestors of its first row, all rendered as sticky section
+   * headers: a closed folder is a one-row section that never moves, and opening or closing one does
+   * not remount it, so it keeps the focus (issue #718) */
   const sections = $derived.by(() => {
     const result: number[] = [];
     for (let i = spans.parent[windowStart] ?? -1; i >= 0; i = spans.parent[i]!) result.unshift(i);
-    for (let i = windowStart; i < windowEnd; i++) if (isSection(i)) result.push(i);
+    for (let i = windowStart; i < windowEnd; i++) if (rows[i]!.kind === "node") result.push(i);
     return result;
   });
 
@@ -271,19 +281,6 @@
   $effect(() => {
     sidebarOpenNodes.add(page.params.slug ?? "");
     for (const slug of appState.breadcrumbs.slugs) sidebarOpenNodes.add(slug);
-  });
-
-  // Clearing the tree (collapse button, cleared search) closes everything except the active path
-  let seenCollapseVersion = searchFilter.collapseVersion;
-  $effect(() => {
-    const version = searchFilter.collapseVersion;
-    if (version === seenCollapseVersion) return;
-    seenCollapseVersion = version;
-    untrack(() => {
-      sidebarOpenNodes.clear();
-      sidebarOpenNodes.add(page.params.slug ?? "");
-      for (const slug of appState.breadcrumbs.slugs) sidebarOpenNodes.add(slug);
-    });
   });
 
   // Opening a folder whose children are not loaded yet fetches them (the recursive renderer did
@@ -452,7 +449,7 @@
     const base = unindentDepth;
     lastStuck = sections.findLast((index) => {
       const slot = scrolled + (rows[index]!.depth - base) * ROW_HEIGHT;
-      return rows[index]!.depth >= base && index * ROW_HEIGHT < slot && spans.end[index]! * ROW_HEIGHT > slot;
+      return rows[index]!.depth >= base && spans.end[index]! > index + 1 && index * ROW_HEIGHT < slot && spans.end[index]! * ROW_HEIGHT > slot;
     });
     // While the tree is unindented, the static path above the list shows where in the tree we
     // are: world › continent › sub › sub down to the last hidden row (issue #436) — the parent
@@ -511,7 +508,8 @@
   function focusRowIndex(index: number) {
     if (!contentRef) return;
     const clamped = Math.max(0, Math.min(index, rows.length - 1));
-    const top = clamped * ROW_HEIGHT;
+    // The row must clear the sticky headers of its ancestors (issue #715)
+    const top = (clamped - Math.max(0, rows[clamped]!.depth - unindentDepth)) * ROW_HEIGHT;
     const bottom = top + ROW_HEIGHT;
     if (top < scrollTop) contentRef.scrollTop = top;
     else if (bottom > scrollTop + viewportHeight) contentRef.scrollTop = bottom - viewportHeight;
@@ -557,11 +555,12 @@
         focusItem(rows.length - 1);
         break;
       case "ArrowRight":
+        // Opening and closing keep the focus on the folder (issue #718): its row remounts as a
+        // sticky section header, so it is focused again
         if (isTreeBranch(row.item) && !sidebarOpenNodes.has(row.slug)) {
           event.preventDefault();
           sidebarOpenNodes.add(row.slug);
-          // The first child appears right below the opened folder
-          focusRowIndex(index + 1);
+          focusRowIndex(index);
         } else if (rows[index + 1]?.kind === "node" && rows[index + 1]!.depth > currentDepth) {
           focusItem(index + 1);
         }
@@ -570,6 +569,7 @@
         if (isTreeBranch(row.item) && sidebarOpenNodes.has(row.slug)) {
           event.preventDefault();
           sidebarOpenNodes.delete(row.slug);
+          focusRowIndex(index);
         } else {
           for (let i = index - 1; i >= 0; i--) {
             if (rows[i]!.kind === "node" && rows[i]!.depth < currentDepth) {
@@ -754,7 +754,7 @@
             size="icon-xs"
             aria-label="Collapse all"
             title="Collapse all"
-            onclick={() => collapseVersion++}
+            onclick={() => sidebarOpenNodes.clear()}
           >
             <span class="icon-[lucide--chevrons-down-up] size-3.5"></span>
           </Button>
@@ -772,6 +772,8 @@
                   tabindex="-1"
                   class="relative"
                   onpointerover={trackHoveredRow}
+                  onfocusin={(e) =>
+                    (focusedSlug = (e.target as HTMLElement).closest<HTMLElement>("[data-tree-slug]")?.dataset.treeSlug ?? focusedSlug)}
                   onpointerleave={() => !rowMenuOpen && (hoveredIndex = undefined)}
                   onkeydown={handleTreeKeydown}
                   oncontextmenu={(e) =>
@@ -786,11 +788,9 @@
                     style:width="calc(100% + {maxUnindentPx}px)"
                     style:transform="translateX(-{unindentPx}px)"
                   >
-                    {#each windowRows as { row, index } (row.kind === "node" ? row.slug : `${row.kind}:${row.slug}`)}
+                    {#each windowRows as { row, index } (`${row.kind}:${row.slug}`)}
                       <div class="absolute inset-x-0" style:top="{index * ROW_HEIGHT}px" data-row-index={index}>
-                        {#if row.kind === "node"}
-                          <AppSidebarNode {row} />
-                        {:else if row.kind === "addButtons"}
+                        {#if row.kind === "addButtons"}
                           <!-- Aligned with the sibling rows, not indented like a child of the last item (issue #301) -->
                           <div
                             class="flex h-6.5 items-center gap-1 px-1.5"
@@ -822,7 +822,7 @@
                         {/if}
                       </div>
                     {/each}
-                    <!-- Open folders are sections whose header sticks below the shallower ones
+                    <!-- Item rows are sections whose header sticks below the shallower ones
                          (issue #715): the browser sticks and pushes them out, nothing runs per
                          scroll frame. The levels pushed back by the unindent stick above the
                          viewport, in the compacted path. Shallower sections paint above deeper ones,
@@ -840,7 +840,7 @@
                           data-row-index={index}
                           data-stuck={lastStuck === index || undefined}
                         >
-                          <AppSidebarNode row={rows[index]!} />
+                          <AppSidebarNode row={rows[index]!} tabStop={index === tabStopIndex} />
                         </div>
                       </div>
                     {/each}

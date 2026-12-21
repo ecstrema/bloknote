@@ -270,8 +270,6 @@ export interface SearchFilter {
   matches: (slug: string, d: DataTree) => boolean;
   /** Whether the node holds a match, so it is opened to show it */
   shouldExpand: (slug: string) => boolean;
-  /** Increments each time the user asks to collapse the whole tree */
-  collapseVersion: number;
 }
 
 const [, setSearchFilter] = createContext<FromCurrent<SearchFilter>>();
