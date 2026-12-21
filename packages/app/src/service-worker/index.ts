@@ -1,8 +1,6 @@
 import { self } from "$app/service-worker";
 import { immutable, assets } from "$app/manifest";
 import { resolve } from "$app/paths";
-import { version } from "$app/environment";
-import { isPackedWorldPagePath, packedWorldPageKeys } from "#lib/data/packed-world-pages.js";
 
 // Caches have stable names: an app update only downloads what actually changed. Immutable assets
 // are content-hashed, so unchanged chunks (like the maplibre bundle) keep their url and their
@@ -27,13 +25,6 @@ const API_FILES_LIMIT = 600;
 const API_PRUNE_EVERY = 25;
 const PMTILES_ARCHIVE_LIMIT = 12;
 
-// The packed world pages (issue #701): visited pages are cached decompressed in a version-scoped
-// cache, dropped by the activate handler on every app update (a new deployment ships new page
-// contents, like the content-hashed immutable bundles)
-const WORLD_PAGES_CACHE = `world-pages-${version}`;
-const WORLD_PAGES_LIMIT = 400;
-const WORLD_PAGES_PRUNE_EVERY = 25;
-
 const isPmtilesArchive = (request: Request) => new URL(request.url).pathname.endsWith(".pmtiles");
 
 /**
@@ -56,20 +47,10 @@ function fifoPruner(
 const pruneCommonsImages = fifoPruner(COMMONS_IMAGES_CACHE, COMMONS_IMAGES_LIMIT, COMMONS_PRUNE_EVERY);
 const pruneMapTiles = fifoPruner(MAP_TILES_CACHE, MAP_TILES_LIMIT, MAP_TILES_PRUNE_EVERY);
 const pruneApiFiles = fifoPruner(API_CACHE, API_FILES_LIMIT, API_PRUNE_EVERY, (request) => !isPmtilesArchive(request));
-// The world-pages cache also holds the archive indexes (`.json?v=...`): never pruned, dropped as a
-// whole by the activate handler on app updates
-const pruneWorldPages = fifoPruner(
-  WORLD_PAGES_CACHE,
-  WORLD_PAGES_LIMIT,
-  WORLD_PAGES_PRUNE_EVERY,
-  (request) => !new URL(request.url).pathname.endsWith(".json"),
-);
 
 const KEPT_CACHES = new Set([APP_CACHE, MAP_TILES_CACHE, API_CACHE, COMMONS_IMAGES_CACHE]);
 const IMMUTABLE_PATH = `${resolve("/").replace(/\/$/, "")}/_app/immutable/`;
 const CLIENT_METADATA_PATH = `${resolve("/").replace(/\/$/, "")}/client-metadata.json`;
-const WORLD_PATH = resolve("/world");
-const WORLD_PAGES_PATH = resolve("/world-pages");
 
 const ASSETS = [
   ...immutable.map((a) => resolve(a.path)), // the app itself
@@ -189,13 +170,6 @@ self.addEventListener("fetch", (event) => {
   // Content-hashed bundles never change: answer from the cache without a request
   if (url.pathname.startsWith(IMMUTABLE_PATH)) {
     event.respondWith(handleImmutableFile(event.request));
-    return;
-  }
-
-  // The packed world pages (crags and below, issue #701): answered from the per-continent archives
-  // through HTTP range requests, like the cliff tile archives (issue #616)
-  if (isPackedWorldPagePath(decodeUrlPathname(url.pathname), WORLD_PATH)) {
-    event.respondWith(handleWorldPage(event.request, url.pathname));
     return;
   }
 
@@ -326,87 +300,6 @@ async function handlePmtilesArchive(request: Request, pathname: string): Promise
       ...(full.headers.get("etag") ? { etag: full.headers.get("etag")! } : {}),
     },
   });
-}
-
-// The packed world pages (issue #701): the HTML of each deep page lives inside
-// `<continent>.pack` at the byte range recorded in `<continent>.json`. A visit loads the index
-// (cache-first: its URL carries the app version, so a cached copy is never stale), fetches its
-// single range through a range request, decompresses the gzip member and caches the page. Offline
-// before the first online visit, the page falls back to the SPA shell like any unknown page.
-async function handleWorldPage(request: Request, rawPathname: string): Promise<Response> {
-  const pathname = decodeUrlPathname(rawPathname);
-  if (import.meta.env.DEV) {
-    try {
-      return await safeFetch(request);
-    } catch {
-      return new Response(undefined, { status: 504, statusText: "page fetch failed" });
-    }
-  }
-  const cache = await caches.open(WORLD_PAGES_CACHE);
-  const cached = await cache.match(pathname);
-  if (cached) return cached;
-  const relative = pathname.slice(WORLD_PATH.length + 1).replace(/\/$/, "");
-  const continent = relative.split("/")[0]!;
-  const index = await loadWorldPagesIndex(cache, continent);
-  if (!index) return handleAppFile(request, pathname);
-  const [htmlKey, indexKey] = packedWorldPageKeys(pathname, WORLD_PATH);
-  const entry = index[htmlKey] ?? index[indexKey];
-  // A path missing from the index (e.g. a non-page asset or a stale URL): standard page handling
-  if (!entry) return handleAppFile(request, pathname);
-  try {
-    const range = `bytes=${entry[0]}-${entry[0] + entry[1] - 1}`;
-    const res = await safeFetch(new Request(`${WORLD_PAGES_PATH}/${continent}.pack`, { headers: { range } }));
-    if (!res.ok) throw new Error(`pack range request failed: ${res.status}`);
-    const buffer = await res.arrayBuffer();
-    const slice = buffer.slice(0, entry[1]);
-    const gunzipped = new Response(slice).body!.pipeThrough(new DecompressionStream("gzip"));
-    const html = await new Response(gunzipped).text();
-    const response = new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
-    // do not await: the cache write happens in the background
-    void cache.put(pathname, response.clone()).then(() => pruneWorldPages());
-    return response;
-  } catch {
-    // Offline or the archive moved: the same fallback as any other page (SPA shell when cached)
-    return handleAppFile(request, pathname);
-  }
-}
-
-// The world-pages indexes, memoized for the lifetime of the service worker (they are keyed by the
-// app version, so they can never be stale)
-const worldPagesIndexes = new Map<string, Record<string, [number, number]>>();
-
-async function loadWorldPagesIndex(cache: Cache, continent: string): Promise<Record<string, [number, number]> | undefined> {
-  const memoized = worldPagesIndexes.get(continent);
-  if (memoized) return memoized;
-  const url = `${WORLD_PAGES_PATH}/${continent}.json?v=${version}`;
-  const cached = await cache.match(url);
-  if (cached) {
-    const index = await cached.json();
-    worldPagesIndexes.set(continent, index);
-    return index;
-  }
-  try {
-    const res = await safeFetch(new Request(url));
-    if (!res.ok) return undefined;
-    const index = await res.json();
-    worldPagesIndexes.set(continent, index);
-    // do not await: the cache write happens in the background
-    void cache.put(url, res.clone());
-    return index;
-  } catch {
-    // Offline and never downloaded: the packed pages simply stay on the SPA shell fallback
-    return undefined;
-  }
-}
-
-// The prerendered slugs are plain ASCII filenames, but a browser may still percent-encode parts of
-// the URL: decode before matching the paths against the archive index and the cache keys
-function decodeUrlPathname(pathname: string): string {
-  try {
-    return decodeURIComponent(pathname);
-  } catch {
-    return pathname;
-  }
 }
 
 // Content-hashed bundles never change: answered from the cache, downloaded only once

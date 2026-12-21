@@ -152,14 +152,3 @@ background (`nohup ... &` with output redirected to a log file) and poll the log
 backoff sleeps**: 30 s, 1 min, 2 min, 4 min — expect the "Prerendering" phase to sit silently for
 several minutes before the adapter finishes. Do not use short fixed sleeps (30 s tool timeouts will
 kill your polling loop), and do not assume the build is stuck during prerendering.
-
-### Packed world pages (issue #701)
-
-The deep world pages (crags and below, ~75k HTML files, ~5 GB) are not written as individual files:
-the adapter packs them into `build/world-pages/<continent>.pack` (concatenated per-page gzip
-members) plus a `<continent>.json` index (page path -> byte range), while the shallow tree
-(continents, countries, regions, subregions) stays prerendered for search engines. The service
-worker answers navigations to packed pages with a single HTTP range request into the archive (same
-mechanism as the cliff tile archives, issue #616) and caches the decompressed pages in a
-version-scoped cache. The packing logic lives in `pack-world-pages.ts` and
-`src/lib/data/packed-world-pages.ts`.

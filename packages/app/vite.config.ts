@@ -3,8 +3,6 @@ import { cpSync, createReadStream, existsSync, mkdirSync, readdirSync, statSync 
 import { link as linkAsync, readdir as readdirAsync, unlink as unlinkAsync } from "fs/promises";
 import { basename, dirname, join, normalize, relative, resolve } from "path";
 import { fileURLToPath } from "url";
-import { packWorldPages } from "./pack-world-pages.js";
-import { isPackedWorldPageFile } from "./src/lib/data/packed-world-pages.js";
 import adapter from "@sveltejs/adapter-static";
 import tailwindcss from "@tailwindcss/vite";
 import devtoolsJson from "vite-plugin-devtools-json";
@@ -206,9 +204,6 @@ export default defineConfig({
           // adapter-static copies every prerendered page with copyFileSync (~95k files, ~2 GB, about
           // a minute of sync syscalls): hardlink them instead, prerendered files are never modified
           let prerenderedLinks: Promise<void[]> | undefined;
-          // The deep world pages (crags and below) are not written at all: they are packed into
-          // per-continent archives served by the service worker through range requests (issue #701)
-          const packedPages: string[] = [];
           builder.writePrerendered = (dest) => {
             const files: string[] = [];
             const tasks: Promise<void>[] = [];
@@ -220,10 +215,6 @@ export default defineConfig({
                 const from = join(entry.parentPath, entry.name);
                 const file = relative(source, from);
                 files.push(file);
-                if (category === "pages" && isPackedWorldPageFile(file)) {
-                  packedPages.push(file);
-                  continue;
-                }
                 const to = join(dest, file);
                 mkdirSync(dirname(to), { recursive: true });
                 tasks.push(linkOrCopy(from, to));
@@ -234,11 +225,6 @@ export default defineConfig({
           };
           await staticAdapter.adapt(builder);
           if (prerenderedLinks) await prerenderedLinks;
-          if (packedPages.length > 0) {
-            const pagesDir = join(builder.config.outDir, "output", "prerendered", "pages");
-            const packed = await packWorldPages(packedPages, pagesDir, join("build", "world-pages"));
-            builder.log.info(`Packed ${packed} world pages into build/world-pages`);
-          }
           if (existsSync(HIERARCHY_INDEX_FILE)) {
             cpSync(HIERARCHY_INDEX_FILE, join("build", "api", "hierarchy-index.json"));
           }
