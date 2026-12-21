@@ -720,6 +720,7 @@ fn write_static_api_metadata(world_directory: &Path, cache_file: &Path) {
         ndjson.push('\n');
     }
     let _ = std::fs::write(world_directory.join("download.ndjson"), &ndjson);
+    fold_subtrees(world_directory, &download);
     // The version is the generation date, so clients can show how old their downloaded data is.
     let generated_at = chrono::Utc::now();
     use chrono::Datelike;
@@ -735,6 +736,37 @@ fn write_static_api_metadata(world_directory: &Path, cache_file: &Path) {
             "ndjson_bytes": ndjson.len(),
         }),
     );
+}
+
+/// Depth in slug segments of the deepest data.json and children.json (europe/spain/andalucia/malaga):
+/// the nodes below live in the subtree.json of their ancestor at this depth. Keeps the deployment
+/// at ~24k files instead of ~200k, while a page still downloads one small file. Keep in sync with
+/// SUBTREE_DEPTH in packages/common.
+pub const SUBTREE_DEPTH: usize = 4;
+
+/// Replaces the data.json and children.json of the nodes deeper than SUBTREE_DEPTH by one
+/// subtree.json per ancestor at that depth, mapping the slug relative to it to the node's data
+/// (children are the entries one segment deeper). The emptied directories are removed; the ones
+/// holding a feed.xml stay.
+fn fold_subtrees(world_directory: &Path, download: &serde_json::Map<String, Value>) {
+    let mut subtrees: BTreeMap<&str, serde_json::Map<String, Value>> = BTreeMap::new();
+    let mut folded: Vec<&str> = Vec::new();
+    for (slug, data) in download {
+        let Some((cut, _)) = slug.match_indices('/').nth(SUBTREE_DEPTH - 1) else { continue };
+        subtrees.entry(&slug[..cut]).or_default().insert(slug[cut + 1..].to_string(), data.clone());
+        folded.push(slug);
+    }
+    // Deepest first, so a directory is empty once its children are gone
+    folded.sort_by_key(|slug| std::cmp::Reverse(slug.matches('/').count()));
+    for slug in folded {
+        let directory = world_directory.join(slug);
+        let _ = std::fs::remove_file(directory.join("data.json"));
+        let _ = std::fs::remove_file(directory.join("children.json"));
+        let _ = std::fs::remove_dir(&directory);
+    }
+    for (ancestor, subtree) in subtrees {
+        write_json(&world_directory.join(ancestor).join("subtree.json"), &Value::Object(subtree));
+    }
 }
 
 /// Recursive walk writing children.json and feed.xml in every directory (the `visit` closure).
@@ -824,6 +856,31 @@ mod tests {
         for slug in ["", "region", "region/crag"] {
             assert!(download.contains_key(slug), "{slug} is missing from the download dataset");
         }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn folds_the_nodes_below_the_subtree_depth_into_their_ancestor() {
+        let dir = std::env::temp_dir().join(format!("bloknote-fold-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let deep = ["a", "a/b", "a/b/c", "a/b/c/d", "a/b/c/d/crag", "a/b/c/d/crag/route"];
+        let mut download = serde_json::Map::new();
+        for slug in deep {
+            std::fs::create_dir_all(dir.join(slug)).unwrap();
+            std::fs::write(dir.join(slug).join("data.json"), "{}").unwrap();
+            std::fs::write(dir.join(slug).join("children.json"), "{}").unwrap();
+            download.insert(slug.to_string(), serde_json::json!({ "name": slug }));
+        }
+        std::fs::write(dir.join("a/b/c/d/crag/feed.xml"), "<rss/>").unwrap();
+        fold_subtrees(&dir, &download);
+
+        assert!(dir.join("a/b/c/d/data.json").exists() && dir.join("a/b/c/d/children.json").exists());
+        let subtree: Value = serde_json::from_slice(&std::fs::read(dir.join("a/b/c/d/subtree.json")).unwrap()).unwrap();
+        assert_eq!(subtree, serde_json::json!({ "crag": { "name": "a/b/c/d/crag" }, "crag/route": { "name": "a/b/c/d/crag/route" } }));
+        assert!(!dir.join("a/b/c/d/crag/data.json").exists() && !dir.join("a/b/c/d/crag/children.json").exists());
+        // The feed keeps its directory, the emptied one is gone
+        assert!(dir.join("a/b/c/d/crag/feed.xml").exists());
+        assert!(!dir.join("a/b/c/d/crag/route").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

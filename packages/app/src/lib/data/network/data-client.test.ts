@@ -25,3 +25,18 @@ describe("dataClient.getNode", () => {
     expect(await dataClient.getNode("")).toEqual(onlineRoot);
   });
 });
+
+describe("nodes below the subtree depth", () => {
+  it("are read from the subtree.json of their ancestor, downloaded once", async () => {
+    readApiJsonMock.mockReset();
+    const crag = { type: "node", id: 1 };
+    const sector = { type: "node", id: 2 };
+    readApiJsonMock.mockImplementation(async (slug, file) =>
+      slug === "a/b/c/d" && file === "subtree.json" ? { crag, "crag/sector": sector } : undefined,
+    );
+    expect(await dataClient.getNode("a/b/c/d/crag")).toEqual(crag);
+    expect(await dataClient.getChildren("a/b/c/d/crag")).toEqual({ "a/b/c/d/crag/sector": sector });
+    expect(await dataClient.getNode("a/b/c/d/missing")).toBeUndefined();
+    expect(readApiJsonMock.mock.calls).toEqual([["a/b/c/d", "subtree.json"]]);
+  });
+});

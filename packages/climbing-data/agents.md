@@ -21,9 +21,12 @@ Overpass API (sport=climbing) + OSM replication diffs (issue #416)
           |
           v
   build/
-    |-- world/.../<region>/
+    |-- world/.../<region>/  (down to SUBTREE_DEPTH = 4 slug segments, e.g. europe/spain/andalucia/malaga)
     |     |-- data.json      (clustered climbing feature for this region)
     |     |-- children.json  (direct children, used for tree navigation)
+    |     |-- subtree.json   (only at depth 4: every deeper node by its slug relative to this one,
+    |     |                   replacing their own data.json/children.json; the app derives the
+    |     |                   children from it: ~24k files instead of ~200k)
     |     |-- feed.xml       (RSS feed of recent subtree edits, one post per OpenStreetMap changeset, only written when recent items exist)
     |-- world/download.json  (flat record of every feature, keyed by slug)
     |-- world/data-version.json (date-based version number (YYYYMMDD) and generation timestamp, used for client change detection and data age display)

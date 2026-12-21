@@ -55,6 +55,39 @@ export function osmIndexFile(type: BasicOsmType, id: number): string {
   return `osm-index/${type}-${id % OSM_INDEX_BUCKETS}.json`;
 }
 
+/**
+ * Depth in slug segments of the deepest data.json and children.json of the static API: the nodes
+ * below live in the subtree.json of their ancestor at this depth (SUBTREE_DEPTH in
+ * crates/data-gen/src/static_api.rs).
+ */
+export const SUBTREE_DEPTH = 4;
+
+/** For a node below SUBTREE_DEPTH: the ancestor holding its subtree.json, and its slug relative to it */
+export function subtreeLocation(slug: string): { ancestor: string; relative: string } | undefined {
+  const segments = slug.split("/");
+  if (!slug || segments.length <= SUBTREE_DEPTH) return undefined;
+  return { ancestor: segments.slice(0, SUBTREE_DEPTH).join("/"), relative: segments.slice(SUBTREE_DEPTH).join("/") };
+}
+
+/**
+ * The data.json or children.json content of a node, read from the subtree.json of its ancestor
+ * (relative slug -> node data). Children are the entries one segment deeper, keyed by full slug.
+ */
+export function readSubtree<T>(
+  subtree: Record<string, T>,
+  { ancestor, relative }: { ancestor: string; relative: string },
+  file: "data.json" | "children.json",
+): T | Record<string, T> | undefined {
+  if (file === "data.json") return subtree[relative];
+  if (!(relative in subtree)) return undefined;
+  const prefix = `${relative}/`;
+  const children: Record<string, T> = {};
+  for (const [key, value] of Object.entries(subtree)) {
+    if (key.startsWith(prefix) && !key.includes("/", prefix.length)) children[`${ancestor}/${key}`] = value;
+  }
+  return children;
+}
+
 /** Earth radius in meters, used by {@link haversineMeters} */
 const EARTH_RADIUS_M = 6_371_000;
 const DEG2RAD = Math.PI / 180;

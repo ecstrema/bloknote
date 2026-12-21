@@ -24,6 +24,7 @@ const HIERARCHY_INDEX_PATH = `${BASE}/api/hierarchy-index.json`;
 const API_FILES = new Set([
   "data.json",
   "children.json",
+  "subtree.json",
   "cliffs.pmtiles",
   "download.json",
   "download.ndjson",
@@ -165,9 +166,9 @@ async function linkOrCopyTree(source: string, target: string) {
   await runPool(entries, 16, async (entry) => {
     const from = join(entry.parentPath, entry.name);
     const to = join(target, relative(source, from));
-    if (entry.isDirectory()) {
-      await mkdirSync(to, { recursive: true });
-    } else if (API_FILES.has(entry.name)) {
+    // Only the directories holding an API file are created: below the subtree depth, the source
+    // directories only hold feed.xml files, which are copied next to the pages instead
+    if (entry.isFile() && API_FILES.has(entry.name)) {
       mkdirSync(dirname(to), { recursive: true });
       await linkOrCopy(from, to);
     }

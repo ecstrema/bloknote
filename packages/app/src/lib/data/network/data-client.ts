@@ -1,6 +1,6 @@
 import { browser } from "$app/env";
 import { apiUrl, type ApiFile } from "./api-url";
-import type { DataJSON } from "@bloknote/common";
+import { readSubtree, subtreeLocation, type DataJSON } from "@bloknote/common";
 import type { DataJSONRecord } from "#lib/types.js";
 import { localDb } from "../db/local-db.svelte";
 import type { TopLevelPoint } from "../db/types";
@@ -148,7 +148,31 @@ class DataClient {
     return localDb.whenReady(timeoutMs);
   }
 
-  private async fetchJson<T>(slug: string, file: ApiFile, customFetch: typeof fetch): Promise<T | undefined> {
+  /** The subtree.json files recently read, by ancestor slug: a page and its neighbors share one */
+  #subtrees = new Map<string, Promise<Record<string, DataJSON> | undefined>>();
+
+  private subtree(ancestor: string, customFetch: typeof fetch): Promise<Record<string, DataJSON> | undefined> {
+    let pending = this.#subtrees.get(ancestor);
+    if (!pending) {
+      pending = this.fetchFile<Record<string, DataJSON>>(ancestor, "subtree.json", customFetch).catch(() => undefined);
+      // A failed read (offline) is retried by the next call
+      void pending.then((subtree) => subtree || this.#subtrees.delete(ancestor));
+      this.#subtrees.set(ancestor, pending);
+      if (this.#subtrees.size > 4) this.#subtrees.delete(this.#subtrees.keys().next().value!);
+    }
+    return pending;
+  }
+
+  /** The nodes below SUBTREE_DEPTH have no data.json and children.json of their own: they are
+   * read from the subtree.json of their ancestor at that depth */
+  private async fetchJson<T>(slug: string, file: "data.json" | "children.json", customFetch: typeof fetch): Promise<T | undefined> {
+    const location = subtreeLocation(slug);
+    if (!location) return this.fetchFile<T>(slug, file, customFetch);
+    const subtree = await this.subtree(location.ancestor, customFetch);
+    return subtree && (readSubtree(subtree, location, file) as T | undefined);
+  }
+
+  private async fetchFile<T>(slug: string, file: ApiFile, customFetch: typeof fetch): Promise<T | undefined> {
     if (import.meta.env.SSR) {
       const { readApiJson } = await import("./server-files");
       return readApiJson<T>(slug, file);
