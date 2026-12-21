@@ -43,6 +43,32 @@ describe("route-styles", () => {
     expect(contour[0]).toEqual(contour[contour.length - 1]);
   });
 
+  it("rounds the sector contour around every point (issue #726)", () => {
+    const inside = (ring: [number, number][], [x, y]: [number, number]) =>
+      ring.slice(1).some((b, i) => {
+        const a = ring[i]!;
+        return a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1]);
+      });
+    const pts: [number, number][] = [
+      [6.0, 46.0],
+      [6.002, 46.0],
+      [6.001, 46.0005],
+      [6.0005, 46.0001],
+      [6.002, 46.0],
+    ];
+    const contour = buildSectorContour(pts);
+    expect(contour[0]).toEqual(contour[contour.length - 1]);
+    for (const p of pts) expect(inside(contour, p)).toBe(true);
+    // Rounded: many vertices, while the hull itself has only three
+    expect(contour.length).toBeGreaterThan(20);
+    // A single point gets a circle, two points a stadium, both still one closed ring
+    for (const few of [pts.slice(0, 1), pts.slice(0, 2)]) {
+      const ring = buildSectorContour(few);
+      expect(ring[0]).toEqual(ring[ring.length - 1]);
+      for (const p of few) expect(inside(ring, p)).toBe(true);
+    }
+  });
+
   it("identifies trad and mixed-rock routes for cam symbol display", () => {
     expect(isTradRoute({ "climbing:trad": "yes" })).toBe(true);
     expect(isTradRoute({ "climbing:mixed": "yes" })).toBe(false);

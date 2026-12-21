@@ -106,67 +106,57 @@ function cross2D(o: [number, number], a: [number, number], b: [number, number]):
   return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 }
 
+/** Convex hull via Monotone Chain, counterclockwise, without duplicates; collinear points collapse to the two ends */
+function convexHull(points: [number, number][]): [number, number][] {
+  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]).filter((p, i, all) => i === 0 || p[0] !== all[i - 1]![0] || p[1] !== all[i - 1]![1]);
+  const chain = (ordered: [number, number][]) => {
+    const out: [number, number][] = [];
+    for (const p of ordered) {
+      while (out.length >= 2 && cross2D(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop();
+      out.push(p);
+    }
+    out.pop();
+    return out;
+  };
+  const hull = chain(pts).concat(chain(pts.reverse()));
+  return hull.length > 0 ? hull : pts.slice(0, 1);
+}
+
 export const SECTOR_BUFFER_1M = 0.00001; // ~1 meter in degrees
 
-export function buildSectorContour(points: [number, number][], bufferDist = SECTOR_BUFFER_1M): [number, number][] {
+/**
+ * The outline of a sector (issue #726): one rounded shape enclosing every point, the convex
+ * hull grown by a circle. The radius scales with the sector (a fifth of its size, at least
+ * `bufferDist`) so the rounding shows at any zoom, and the work happens in a local projection
+ * (longitudes scaled by cos(latitude)) so the corners are round on the map, not stretched.
+ */
+export function buildSectorContour(points: [number, number][], bufferDist = 5 * SECTOR_BUFFER_1M): [number, number][] {
   if (points.length === 0) return [];
-  if (points.length === 1) {
-    const [cx, cy] = points[0]!;
-    const ring: [number, number][] = [];
-    for (let i = 0; i <= 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      ring.push([cx + bufferDist * Math.cos(a), cy + bufferDist * Math.sin(a)]);
+  const k = Math.cos(((points.reduce((s, p) => s + p[1], 0) / points.length) * Math.PI) / 180) || 1;
+  const hull = convexHull(points.map(([x, y]) => [x * k, y]));
+  const xs = hull.map((p) => p[0]);
+  const ys = hull.map((p) => p[1]);
+  const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const r = Math.max(bufferDist, size / 5);
+  // Every hull vertex gets the arc between the outward normals of its two edges; a single point
+  // gets a whole circle (its "edges" are degenerate)
+  const normalAngle = (a: [number, number], b: [number, number]) => Math.atan2(-(b[0] - a[0]), b[1] - a[1]);
+  const step = Math.PI / 16;
+  const ring: [number, number][] = [];
+  hull.forEach((p, i) => {
+    const prev = hull[(i - 1 + hull.length) % hull.length]!;
+    const next = hull[(i + 1) % hull.length]!;
+    const from = hull.length === 1 ? 0 : normalAngle(prev, p);
+    let to = hull.length === 1 ? 2 * Math.PI : normalAngle(p, next);
+    while (to <= from) to += 2 * Math.PI;
+    for (let a = from; ; a += step) {
+      const angle = Math.min(a, to);
+      ring.push([(p[0] + r * Math.cos(angle)) / k, p[1] + r * Math.sin(angle)]);
+      if (angle === to) break;
     }
-    return ring;
-  }
-  if (points.length === 2) {
-    const [p1, p2] = points;
-    const dx = p2![0] - p1![0];
-    const dy = p2![1] - p1![1];
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = (-dy / len) * bufferDist;
-    const ny = (dx / len) * bufferDist;
-    return [
-      [p1![0] + nx, p1![1] + ny],
-      [p2![0] + nx, p2![1] + ny],
-      [p2![0] - nx, p2![1] - ny],
-      [p1![0] - nx, p1![1] - ny],
-      [p1![0] + nx, p1![1] + ny],
-    ];
-  }
-
-  const pts = [...points].sort((a, b) => (a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]));
-  const lower: [number, number][] = [];
-  for (const p of pts) {
-    while (lower.length >= 2 && cross2D(lower[lower.length - 2]!, lower[lower.length - 1]!, p) <= 0) {
-      lower.pop();
-    }
-    lower.push(p);
-  }
-  const upper: [number, number][] = [];
-  for (let i = pts.length - 1; i >= 0; i--) {
-    const p = pts[i]!;
-    while (upper.length >= 2 && cross2D(upper[upper.length - 2]!, upper[upper.length - 1]!, p) <= 0) {
-      upper.pop();
-    }
-    upper.push(p);
-  }
-  upper.pop();
-  lower.pop();
-  const hull = lower.concat(upper);
-
-  const cx = points.reduce((s, p) => s + p[0], 0) / points.length;
-  const cy = points.reduce((s, p) => s + p[1], 0) / points.length;
-  const expanded: [number, number][] = hull.map(([x, y]) => {
-    const vx = x - cx;
-    const vy = y - cy;
-    const dist = Math.hypot(vx, vy) || 1;
-    return [x + (vx / dist) * bufferDist, y + (vy / dist) * bufferDist];
   });
-  if (expanded.length > 0) {
-    expanded.push([expanded[0]![0], expanded[0]![1]]);
-  }
-  return expanded;
+  ring.push([...ring[0]!]);
+  return ring;
 }
 
 export const FEATURE_COLORS = {
