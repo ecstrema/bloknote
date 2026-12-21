@@ -10,7 +10,7 @@
   import { resolve } from "$app/paths";
   import EditableTag from "#components/editable/editable-tag.svelte";
   import { classifyClimbStyle } from "@bloknote/osm-climbing";
-  import { tagLink, wikipediaLink } from "#lib/data/parse/tag-links.js";
+  import { bleauLink, wikipediaLink } from "#lib/data/parse/tag-links.js";
   import { i18n } from "#lib/i18n.svelte.js";
 
   let {
@@ -30,7 +30,7 @@
   // Boulders have no bolts: do not offer to set their number (issue #551)
   const boulder = $derived(classifyClimbStyle(tags) === "boulder");
   const wikipedia = $derived(wikipediaLink(tags, i18n.locale));
-  const bleau = $derived(tagLink("ref:bleau.info", tags["ref:bleau.info"]));
+  const bleau = $derived(bleauLink(tags));
   let weatherExpanded = $state(false);
   let previousSlug = $state<string>();
 

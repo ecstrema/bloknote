@@ -111,7 +111,7 @@
     </Table.Row>
   {/if}
   {#each specialTags as { key, message } (key)}
-    {@const link = tagLink(key, tags[key])}
+    {@const link = tagLink(key, tags[key], tags)}
     <Table.Row class={className}>
       <Table.Cell class="whitespace-normal">
         <div>{key}</div>
