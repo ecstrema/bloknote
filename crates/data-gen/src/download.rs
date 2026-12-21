@@ -154,14 +154,32 @@ pub fn post_overpass_with_retries(subject: &str, query: &str, overpass_ch: bool)
     unreachable!()
 }
 
-/// Writes JSON compactly (like `JSON.stringify`, no spaces), atomically via a `.tmp` file.
-pub fn write_atomic(path: &std::path::Path, value: &impl serde::Serialize) -> Result<(), String> {
-    let json = serde_json::to_string(value).map_err(|e| e.to_string())?;
+/// Writes a raw Overpass cache atomically via a `.tmp` file, as valid JSON with one element per
+/// line: the header line ends with the opening bracket of the elements array, so the cliffs scan
+/// streams the file back line by line instead of parsing the whole document.
+pub fn write_overpass_atomic(path: &std::path::Path, root: &Obj) -> Result<(), String> {
+    use std::io::Write;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     let temporary = path.with_extension("json.tmp");
-    std::fs::write(&temporary, json).map_err(|e| e.to_string())?;
+    let mut writer = std::io::BufWriter::with_capacity(1 << 20, std::fs::File::create(&temporary).map_err(|e| e.to_string())?);
+    let empty = Vec::new();
+    let elements = root.get("elements").and_then(Value::as_array).unwrap_or(&empty);
+    let written = (|| -> Result<(), Box<dyn std::error::Error>> {
+        write!(writer, "{{\n")?;
+        for (key, value) in root.iter().filter(|(key, _)| *key != "elements") {
+            write!(writer, "{}:{},", serde_json::to_string(key)?, serde_json::to_string(value)?)?;
+        }
+        write!(writer, "\"elements\":[")?;
+        for (index, element) in elements.iter().enumerate() {
+            write!(writer, "\n{}{}", serde_json::to_string(element)?, if index + 1 < elements.len() { "," } else { "" })?;
+        }
+        write!(writer, "\n]\n}}\n")?;
+        writer.flush()?;
+        Ok(())
+    })();
+    written.map_err(|e| e.to_string())?;
     std::fs::rename(&temporary, path).map_err(|e| e.to_string())
 }
 
@@ -198,7 +216,7 @@ pub fn download_overpass_data(
             println!("Filtered {subject}: keeping {} of {before} elements", elements.len());
         }
     }
-    write_atomic(output_path, &data)?;
+    write_overpass_atomic(output_path, &data)?;
     let count = data.get("elements").and_then(|e| e.as_array()).map(Vec::len).unwrap_or(0);
     println!("Saved {count} elements to {}", output_path.display());
     Ok(())

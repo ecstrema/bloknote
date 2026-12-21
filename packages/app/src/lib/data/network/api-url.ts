@@ -3,7 +3,6 @@ import { resolve } from "$app/paths";
 export type ApiFile =
   | "data.json"
   | "children.json"
-  | "cliffs.json"
   | "cliffs.pmtiles"
   | "download.json"
   | "download.ndjson"

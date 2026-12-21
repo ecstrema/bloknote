@@ -103,7 +103,7 @@ fn main() {
 
         // Cliffs are auxiliary data (issue #55): a failed download must not break the build, the
         // generation proceeds without them
-        if let Err(error) = cliffs::update_cliffs_caches(&geo_index_file, &cliffs_cache, redownload_cliffs) {
+        if let Err(error) = cliffs::update_cliffs_cache(&cliffs_cache, redownload_cliffs) {
             println!("warning: Skipping the cliffs update (issue #55): {error}");
         }
     }
@@ -127,22 +127,19 @@ fn main() {
     };
     let elements = static_api::read_osm_data(&[climbing_cache]);
 
-    // Cliffs are auxiliary data (issue #55): a failed refresh must not break the climbing API,
-    // which was already generated above. The merged cliffs cache carries the whole geometry of
-    // every cliff way, which the climbing cache (`out center`) lacks: the static API injects the
-    // real path of the tree cliff ways from it (issue #441). The cache is refreshed from the zone
-    // caches (purely local) and scanned in one streaming pass (its parsed values do not fit in
-    // the CI runner's memory whole) collecting both the decimated way geometries and the regional
-    // cliff points.
-    let cliff_scan = cliffs::refresh_merged_cliffs_cache(&geo_index_file, &cliffs_cache)
-        .and_then(|()| cliffs::scan_cliffs(&cliffs_cache, &geo_index_file, &reverse_geocoding_data_directory))
-        .inspect_err(|error| println!("warning: Skipping the cliffs files (issue #55): {error}"))
+    // Cliffs are auxiliary data (issue #55): a failed scan must not break the climbing API. The
+    // cliffs cache carries the whole geometry of every cliff way, which the climbing cache (`out
+    // center`) lacks: the static API injects the real path of the tree cliff ways from it (issue
+    // #441). It is read in one streaming pass, then tiled into the worldwide archive (issue #616).
+    let cliff_scan = cliffs::scan_cliffs(&cliffs_cache)
+        .inspect_err(|error| println!("warning: Skipping the cliffs (issue #55): {error}"))
         .ok();
     static_api::write_static_api(&options, &elements, cliff_scan.as_ref().map(|scan| &scan.geometries).unwrap_or(&Default::default()));
 
     if let Some(scan) = cliff_scan {
-        if let Err(error) = cliffs::write_cliff_files(scan, &out_api_directory) {
-            println!("warning: Skipping the cliffs files (issue #55): {error}");
+        match vectile::write_archive(&out_api_directory.join("world/cliffs.pmtiles"), &scan.cliffs) {
+            Ok(size) => println!("cliffs: {} cliffs tiled into world/cliffs.pmtiles ({:.1} MB)", scan.cliffs.len(), size as f64 / 1e6),
+            Err(error) => println!("warning: Skipping the cliff tiles (issue #55): {error}"),
         }
     }
 }

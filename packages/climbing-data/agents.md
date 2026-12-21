@@ -12,7 +12,7 @@ location of its raw caches and of its output, plus the documentation of the pipe
 Overpass API (sport=climbing) + OSM replication diffs (issue #416)
           |
           v
-  src/climbing.json (cached raw OSM response, kept current with the diffs)
+  src/climbing.json, src/cliffs.json (cached raw OSM responses, kept current with the diffs)
           |
           +<-- @bloknote/reverse-geocoding-data (output/hierarchy-index.json)
           |
@@ -28,13 +28,12 @@ Overpass API (sport=climbing) + OSM replication diffs (issue #416)
     |-- world/download.json  (flat record of every feature, keyed by slug)
     |-- world/data-version.json (date-based version number (YYYYMMDD) and generation timestamp, used for client change detection and data age display)
     |-- world/diagnostics.json (generation diagnostics (issue #420): places outside every region, duplicate paths and roots without coordinates; read by the /diagnostics page of the app, which re-queries every impacted place from OSM on open)
-    |-- world/.../<region>/cliffs.json (natural=cliff points of the region; cliff ways carry their decimated line geometry so the map draws them as lines, thinned to a per-region coordinate budget; only written in regions holding climbing data; superseded by cliffs.pmtiles for the map, kept as the editable-geometry reference, issue #55)
-    |-- world/.../<region>/cliffs.pmtiles (the same cliff data tiled into a PMTiles vector archive at zoom 14: the map fetches only the tiles of its viewport through HTTP range requests, and the tile properties carry the node ids and the exact decimated geometry so cliff ways stay editable from the tiles alone; written by the hand-rolled encoder in vectile.rs, issue #616)
+    |-- world/cliffs.pmtiles (every natural=cliff of the world, tiled into one PMTiles vector archive at zoom 14: the map fetches only the tiles of its viewport through HTTP range requests, cached block by block by the service worker, and the tile properties carry the node ids and the whole way geometry so cliff ways stay editable from the tiles alone; written by the hand-rolled encoder in vectile.rs, issues #55, #616)
     `-- osm-index/node-*.json   (sharded OSM node index for live OSM lookups; route parts are not indexed: an OSM id never resolves to a part)
 ```
 
-`src/` also holds the raw cliff caches: the merged `src/cliffs.json` and one cache per download
-zone, `src/cliffs-<zone>.json` (issue #416).
+Raw caches are written with one element per line (`download::write_overpass_atomic`), so the
+cliffs scan streams `src/cliffs.json` instead of parsing it whole.
 
 ## 2. The Rust pipeline (`crates/data-gen`)
 
@@ -43,7 +42,8 @@ Run with `bun run build:climbing-data` from the repository root (or
 and #418):
 
 - **Bootstrap**: a full Overpass download happens only when a raw cache is missing, or explicitly
-  via `--redownload` (or `--redownload-climbing` / `--redownload-cliffs`). Use it when the cache
+  via `--redownload` (or `--redownload-climbing` / `--redownload-cliffs`). The cliffs bootstrap is
+  one worldwide query (~4 min) on the official instance, beyond the overpass.ch free plan. Use it when the cache
   drifted away (a bug in the incremental path): the diffs must be able to recompute the latest
   state, so a stale cache is a hard error instead of a silent re-download.
 - **Diff updates** (default): the hourly (fresh caches) or daily (older caches) `.osc` change
@@ -67,20 +67,18 @@ Key modules (crates/data-gen/src):
 - **`rss.rs`**: one post per OpenStreetMap changeset, grouped from the Overpass metadata, with
   change summaries diffed against the previous version (persisted in
   `src/rss-previous-versions.json`, issue #228).
-- **`cliffs.rs`**: the worldwide cliff download split into per-zone queries derived from the
-  hierarchy index (bbox ≤ 20°, issue #416), per-zone caches (`src/cliffs-<zone>.json`) merged
-  with a by-id dedup into `src/cliffs.json`, and the regional `cliffs.json` files with the
-  geometry thinning of issue #415. A failed cliffs download only logs a warning: the climbing
-  API is already generated at that point.
-- **CI caching**: `src/climbing.json`, `src/cliffs.json` and the per-zone `src/cliffs-*.json` are
-  gitignored and cached in `.github/workflows/deploy.yml` with a weekly key. A missing cache is
+- **`cliffs.rs`**: the worldwide cliffs cache (`src/cliffs.json`, bootstrap + diffs) and its
+  streaming scan, which collects every cliff for `vectile.rs` and the decimated way geometries
+  injected into the tree cliff ways (issue #441). A failed cliffs update or scan only logs a
+  warning: the climbing API is generated without them.
+- **CI caching**: `src/climbing.json` and `src/cliffs.json` are gitignored and cached in `.github/workflows/deploy.yml` with a weekly key. A missing cache is
   bootstrapped automatically; bump the cache key suffix to force a refresh.
 
 ---
 
 ## 3. TypeScript surface moved to where it is used
 
-The static API types (`DataJSON`, `GeographicFolderElement`, `Coordinates`, `RegionCliffs`, ...)
+The static API types (`DataJSON`, `GeographicFolderElement`, `Coordinates`, `CliffPoint`, ...)
 live in **`@bloknote/common`** (`packages/common/src/types.ts`). The boundary-editor helpers
 (`world-points.ts`, `world.ts`, `replication.ts`, `osc.ts`) live in
 **`packages/app/src/routes/edit-map/`** (paths config in `packages/app/src/lib/server/config.ts`).
@@ -91,7 +89,7 @@ sync with `crates/data-gen/src/world_points.rs`.
 
 ## 4. Agent Warnings
 
-- **Large Datasets**: `src/climbing.json` is tens of MB, the cliff zone caches are gigabytes, and
+- **Large Datasets**: `src/climbing.json` is tens of MB, `src/cliffs.json` hundreds of MB, and
   the `build/` output directory contains hundreds of thousands of files across gigabytes. Never
   run unfiltered file searches or recursive grep over this directory.
 - **Deterministic Placement**: A climbing place is assigned to the first sibling by alphabetical

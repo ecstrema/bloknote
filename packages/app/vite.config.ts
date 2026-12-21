@@ -24,7 +24,6 @@ const HIERARCHY_INDEX_PATH = `${BASE}/api/hierarchy-index.json`;
 const API_FILES = new Set([
   "data.json",
   "children.json",
-  "cliffs.json",
   "cliffs.pmtiles",
   "download.json",
   "download.ndjson",

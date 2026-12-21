@@ -67,8 +67,8 @@ jobs:
       - name: Cache raw OSM data
         uses: actions/cache@v6
         with:
-          # Raw Overpass responses: the worldwide climbing download plus every cliff zone and the
-          # merged cache (~2 GB together, issue #415/#416). Downloading them can take a long time,
+          # Raw Overpass responses: the worldwide climbing and cliffs downloads (~300 MB together,
+          # issue #415/#416). Downloading them can take a long time,
           # and a failed download must not break the build (issue #55), so the raw caches are
           # persisted between runs and kept fresh with the OSM replication diffs (issue #416). A
           # corrupt cache falls back to a fresh download; bump the key suffix to force a refresh
@@ -82,7 +82,6 @@ jobs:
           path: |
             packages/climbing-data/src/climbing.json
             packages/climbing-data/src/cliffs.json
-            packages/climbing-data/src/cliffs-*.json
           key: ${{ runner.os }}-raw-osm-v3-${{ steps.raw_key.outputs.week }}-${{ github.run_id }}
           restore-keys: ${{ runner.os }}-raw-osm-v3-
 
@@ -92,7 +91,7 @@ jobs:
       # otherwise hand `--redownload` to cargo itself). The download step is the only network
       # access of the build: the raw caches are saved right after it, so a failure of any later
       # step (merge, scan, tests, site build) never costs the expensive Overpass downloads.
-      - name: Update the raw OSM caches (OSM diffs + at most 8 cliff zone bootstraps)
+      - name: Update the raw OSM caches (OSM diffs)
         id: download
         run: >-
           cargo run --release --manifest-path crates/data-gen/Cargo.toml --
@@ -109,7 +108,6 @@ jobs:
           path: |
             packages/climbing-data/src/climbing.json
             packages/climbing-data/src/cliffs.json
-            packages/climbing-data/src/cliffs-*.json
           key: ${{ runner.os }}-raw-osm-v3-${{ steps.raw_key.outputs.week }}-${{ github.run_id }}
 
       - name: Generate the static API from the caches

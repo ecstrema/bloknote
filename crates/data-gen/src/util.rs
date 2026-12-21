@@ -90,24 +90,6 @@ pub fn encode_uri_component(s: &str) -> String {
     out
 }
 
-/** JS `n.toString(36)`, used by the cliff zone name hash. */
-pub fn to_base36(n: i64) -> String {
-    if n == 0 {
-        return "0".to_string();
-    }
-    let negative = n < 0;
-    let mut n = n.unsigned_abs();
-    let mut digits = Vec::new();
-    while n > 0 {
-        digits.push(std::char::from_digit((n % 36) as u32, 36).unwrap());
-        n /= 36;
-    }
-    if negative {
-        digits.push('-');
-    }
-    digits.into_iter().rev().collect()
-}
-
 /// Runs `f` over `items` with at most `limit` concurrent invocations, collecting the first error.
 pub fn run_pool<T: Sync>(items: &[T], limit: usize, f: impl Fn(&T) -> Result<(), String> + Sync) -> Result<(), String> {
     let next = std::sync::atomic::AtomicUsize::new(0);

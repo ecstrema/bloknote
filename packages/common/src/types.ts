@@ -28,7 +28,7 @@ export interface GeographicFolderElement {
 
 export type DataJSON = OsmFeature | GeographicFolderElement;
 
-/** One cliff of a region cliffs.json file, keyed by its OSM reference (`w123`) */
+/** One cliff, keyed by its OSM reference (`w123`) */
 export interface CliffPoint {
   /** `n123`, `w123` or `r123` */
   id: string;
@@ -42,14 +42,7 @@ export interface CliffPoint {
   geometry?: [number, number][];
   /**
    * Way node ids in the same order as the geometry points (issue #473): they let the app draw and
-   * edit cliff ways from the static files alone, without downloading them from the OSM API.
+   * edit cliff ways from the static tiles alone, without downloading them from the OSM API.
    */
   nodes?: number[];
-}
-
-/** Content of the cliffs.json file of a region, downloaded by the app at high zoom (issue #55) */
-export interface RegionCliffs {
-  /** ISO date of the OSM data */
-  timestamp: string;
-  cliffs: CliffPoint[];
 }

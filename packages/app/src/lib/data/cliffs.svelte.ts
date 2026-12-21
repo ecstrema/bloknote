@@ -1,4 +1,3 @@
-import type { RegionCliffs } from "@bloknote/common";
 import { getFeature, type OsmFeature, type OsmNode } from "osm-api";
 import type { OsmUser } from "./network/osm.svelte.js";
 import { SvelteMap } from "svelte/reactivity";
@@ -10,7 +9,6 @@ import type { Undoable } from "./undo/types.js";
  * here. They never reach the data tree or the sidebar: they only live on the map, as a background
  * the user can edit.
  */
-type CliffPoint = RegionCliffs["cliffs"][number];
 
 /** Cliff nodes created on the map but not uploaded to OSM yet, by cliff slug (`cliff/n<temp id>`) */
 export const createdCliffs = new SvelteMap<string, OsmNode>();

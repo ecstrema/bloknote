@@ -67,12 +67,6 @@
     type CliffWayGeometry,
   } from "#lib/data/cliff-ways.svelte.js";
   import { getFallbackCoordinates } from "#lib/data/route-location.js";
-  import { getParentSlugs } from "#lib/helpers/slug.js";
-  import {
-    findCandidateRegionSlugs,
-    loadHierarchyIndex,
-    pickBestRegionSlug,
-  } from "#lib/data/region-locator.svelte.js";
   import { cliffSelection, setSelectedCliff, setSelectedCliffNode } from "./selected-cliff.svelte.js";
   import MapLegend from "./map-legend.svelte";
   import ClusterChartPreview from "./cluster-chart-preview.svelte";
@@ -269,96 +263,25 @@
     map.getSource<GeoJSONSource>("cliff-edit-nodes")?.setData(cliffEditNodeFeatures());
   }
 
-  /** Region whose cliff tiles are loaded, to avoid re-pointing the source on every move */
-  let cliffTilesRegion = "";
-
   /** Way ids that are members of a climbing area of the open place (issue #572): cliff ways
    * outside of this set are drawn dashed. Mirrored from the prop, which is declared below. */
   let currentAttachedWayIds: Set<number> | undefined;
 
-  /** Resolves the region slug under the map center, reusing the previous answer while the camera
-   * barely moved: the hierarchy walk runs on every moveend otherwise (issue #536) */
-  let regionResolution: { lon: number; lat: number; slug: string | undefined } | undefined;
-
-  async function regionUnderMapCenter(map: MapLibreMap): Promise<string | undefined> {
-    const center = map.getCenter();
-    const previous = regionResolution;
-    if (previous && Math.abs(previous.lon - center.lng) < 0.02 && Math.abs(previous.lat - center.lat) < 0.02) {
-      return previous.slug;
+  /** Adds the worldwide cliff tile source the first time the camera is deep enough (issue #616):
+   * MapLibre then fetches only the tiles of the visited viewports through range requests, which
+   * the service worker caches block by block. The layers are moved below the GeoJSON cliff
+   * sources, so pending edits draw on top of the untouched tiles. */
+  function updateCliffTileSource(map: MapLibreMap) {
+    if (!cliffLayerEnabled || map.getZoom() < CLIFFS_MIN_ZOOM || map.getSource("cliff-tiles")) return;
+    map.addSource("cliff-tiles", { type: "vector", url: `pmtiles://${apiUrl("", "cliffs.pmtiles")}` });
+    for (const layer of TILE_CLIFF_LAYERS) {
+      if (!map.getLayer(layer.id)) map.addLayer(layer);
     }
-    const index = await loadHierarchyIndex();
-    const candidates = index ? findCandidateRegionSlugs(index, center.lng, center.lat) : [];
-    const slug = index ? pickBestRegionSlug(candidates, index) : undefined;
-    regionResolution = { lon: center.lng, lat: center.lat, slug };
-    return slug;
-  }
-
-  /** Memoized probes of the regional cliff archives: a HEAD is cheap and repeated on every moveend */
-  const cliffArchiveProbes = new Map<string, Promise<boolean>>();
-
-  /** True when the region holds a cliffs.pmtiles: only the regions holding climbing data got one,
-   * so a fine-grained region often has none (a 404 resolves to false). Offline the HEAD fails and
-   * a plain GET falls back to the service worker cache. */
-  async function cliffArchiveExists(region: string): Promise<boolean> {
-    const url = apiUrl(region, "cliffs.pmtiles");
-    try {
-      if ((await fetch(url, { method: "HEAD" })).ok) return true;
-    } catch {
-      try {
-        return (await fetch(url)).ok;
-      } catch {
-        return false;
-      }
+    // Restore the z-order: the GeoJSON cliff sources (pending edits) draw above the tiles
+    for (const layer of ["cliff-tile-way-labels", "cliff-tile-ways-detached", "cliff-tile-ways", "cliff-tile-points"]) {
+      map.moveLayer(layer, "cliff-points");
     }
-    return false;
-  }
-
-  function cliffArchiveProbe(region: string): Promise<boolean> {
-    let pending = cliffArchiveProbes.get(region);
-    if (!pending) {
-      pending = cliffArchiveExists(region);
-      cliffArchiveProbes.set(region, pending);
-    }
-    return pending;
-  }
-
-  /** Resolves the region whose archive actually exists: the region under the camera can be finer
-   * than the regions holding cliff data, so the ancestors are tried deepest-first, like the
-   * cliffs.json downloads were (issues #55, #616) */
-  async function cliffArchiveRegion(region: string): Promise<string | undefined> {
-    for (const slug of [region, ...getParentSlugs(region).reverse()]) {
-      if (slug && (await cliffArchiveProbe(slug))) return slug;
-    }
-    return undefined;
-  }
-
-  /** Points the cliff tile source at the archive of the region under the camera (issue #616):
-   * MapLibre then fetches only the tiles of the visited viewports through range requests. The
-   * source and its layers are created on the first resolved region — the layers are moved below
-   * the GeoJSON cliff sources, so pending edits draw on top of the untouched tiles. */
-  async function updateCliffTileSource(map: MapLibreMap) {
-    if (!cliffLayerEnabled || map.getZoom() < CLIFFS_MIN_ZOOM) return;
-    // The cliffs of the region the camera is zoomed into are shown, whether or not a crag is
-    // selected (issue #536): the region is resolved from the region boundaries
-    const region = await regionUnderMapCenter(map);
-    if (!region) return;
-    const archive = await cliffArchiveRegion(region);
-    if (!archive) return;
-    const url = `pmtiles://${apiUrl(archive, "cliffs.pmtiles")}`;
-    if (!map.getSource("cliff-tiles")) {
-      map.addSource("cliff-tiles", { type: "vector", url });
-      for (const layer of TILE_CLIFF_LAYERS) {
-        if (!map.getLayer(layer.id)) map.addLayer(layer);
-      }
-      // Restore the z-order: the GeoJSON cliff sources (pending edits) draw above the tiles
-      for (const layer of ["cliff-tile-way-labels", "cliff-tile-ways-detached", "cliff-tile-ways", "cliff-tile-points"]) {
-        map.moveLayer(layer, "cliff-points");
-      }
-      applyCliffTileFilters(map);
-    } else if (cliffTilesRegion !== archive) {
-      (map.getSource("cliff-tiles") as { setUrl: (url: string) => void } | undefined)?.setUrl(url);
-    }
-    cliffTilesRegion = archive;
+    applyCliffTileFilters(map);
   }
 
   /** Refs of the cliffs drawn by the GeoJSON sources (working copies, created and moved points):
@@ -1731,10 +1654,10 @@
         }
       });
 
-      // The cliffs come from the PMTiles archive of the region under the camera (issue #616):
-      // the source points at it as soon as the camera is deep enough, and the map overzooms
+      // The cliffs come from the worldwide PMTiles archive (issue #616): the source is added as
+      // soon as the camera is deep enough, and the map overzooms
       map.on("moveend", () => {
-        void updateCliffTileSource(map);
+        updateCliffTileSource(map);
         // Elements are (re)loaded for the viewport the camera landed on (issue #518)
         void loadMapElements(map);
         // The cliff/boulder entries of the Add menu follow the cliffs being shown (issue #536)
@@ -2359,7 +2282,7 @@
     }
     if (attached && shared?.map) {
       updateCliffLayerVisibility();
-      void updateCliffTileSource(shared.map);
+      updateCliffTileSource(shared.map);
     }
   });
 

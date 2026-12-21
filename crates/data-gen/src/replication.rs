@@ -182,34 +182,6 @@ fn diff_memo() -> &'static Mutex<HashMap<String, OscChanges>> {
     &MEMO
 }
 
-/// Explicit-id re-fetch responses by query text, shared within one build run (issue #687): every
-/// zone cache of a split download applies the same worldwide diffs, so all their re-fetch queries
-/// carry the same ids — without the memo each of the ~200 zones ran its own Overpass query per
-/// build, exhausting the overpass.ch free plan. The first zone fills the memo, the other ones
-/// reuse it.
-fn refetch_memo() -> &'static Mutex<HashMap<String, Obj>> {
-    static MEMO: LazyLock<Mutex<HashMap<String, Obj>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
-    &MEMO
-}
-
-/// Cap on the memoized re-fetch responses: they carry the full geometry of the re-fetched
-/// elements, and an unbounded memo on a mass-import day could outrun the CI runner's memory.
-const REFETCH_MEMO_MAX_ENTRIES: usize = 16;
-
-/// Runs one Overpass re-fetch query through `fetch`, reusing the response of an identical earlier
-/// query of the same build run. Failures are not memoized: the next caller retries.
-pub(crate) fn memoized_refetch(query: &str, fetch: impl FnOnce() -> Result<Obj, String>) -> Result<Obj, String> {
-    if let Some(data) = refetch_memo().lock().unwrap().get(query) {
-        return Ok(data.clone());
-    }
-    let data = fetch()?;
-    let mut memo = refetch_memo().lock().unwrap();
-    if memo.len() < REFETCH_MEMO_MAX_ENTRIES {
-        memo.insert(query.to_string(), data.clone());
-    }
-    Ok(data)
-}
-
 /// Downloads and parses one replication diff, keeping only the created/modified elements matching
 /// `selector` (the diffs hold the whole planet's edits, and are shared between caches using the
 /// same selector through `filter_key`). Deletions are kept whole and pruned by id on application.
@@ -328,9 +300,7 @@ pub fn update_cache_with_diffs(cache_path: &std::path::Path, options: &DiffUpdat
     }
 
     // One Overpass query per chunk re-fetches the changed elements with their geometry (cliffs) or
-    // center (climbing): explicit id queries are cheap even for thousands of elements. The
-    // responses are shared between the zone caches (issue #687): they all apply the same
-    // worldwide diffs, so their re-fetch queries are identical and only the first one runs.
+    // center (climbing): explicit id queries are cheap even for thousands of elements.
     let mut refetched = 0usize;
     let keys: Vec<&String> = refetch.keys().collect();
     for chunk in keys.chunks(REFETCH_IDS_PER_QUERY) {
@@ -371,9 +341,7 @@ pub fn update_cache_with_diffs(cache_path: &std::path::Path, options: &DiffUpdat
                 .join(";"),
             out = options.out
         );
-        let data = match memoized_refetch(&query, || {
-            post_overpass_with_retries(&format!("{} (changed elements)", options.subject), &query, true)
-        }) {
+        let data = match post_overpass_with_retries(&format!("{} (changed elements)", options.subject), &query, true) {
             Ok(data) => data,
             Err(error) => {
                 println!("warning: The failed Overpass re-fetch query: {query}");
@@ -406,6 +374,6 @@ pub fn update_cache_with_diffs(cache_path: &std::path::Path, options: &DiffUpdat
         osm3s.insert("timestamp_osm_base".into(), window.timestamp.into());
     }
     root.insert("elements".into(), serde_json::Value::Array(merged.into_iter().map(serde_json::Value::Object).collect()));
-    crate::download::write_atomic(cache_path, &root)?;
+    crate::download::write_overpass_atomic(cache_path, &root)?;
     Ok(())
 }

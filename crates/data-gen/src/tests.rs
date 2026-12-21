@@ -130,36 +130,6 @@ fn ignores_deletions_of_unknown_or_newer_elements() {
 }
 
 #[test]
-fn shares_identical_refetch_queries_and_retries_the_failures() {
-    // The memo is process-global: unique query names keep the test independent of the others
-    let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let fetches = std::cell::Cell::new(0u32);
-    let fail = std::cell::Cell::new(false);
-    let fetch = || -> Result<Obj, String> {
-        fetches.set(fetches.get() + 1);
-        if fail.get() {
-            Err("overpass down".to_string())
-        } else {
-            Ok(json!({ "elements": [] }).as_object().cloned().unwrap())
-        }
-    };
-    // Identical queries of one build run share one response: the ~200 zone caches of a split
-    // download must not each run their own Overpass query (issue #687)
-    let query = format!("[out:json];memo-hit-{unique};");
-    let first = crate::replication::memoized_refetch(&query, fetch).unwrap();
-    let second = crate::replication::memoized_refetch(&query, fetch).unwrap();
-    assert_eq!(first, second);
-    assert_eq!(fetches.get(), 1);
-    // A failed fetch is not memoized: the next caller retries
-    let query = format!("[out:json];memo-fail-{unique};");
-    fail.set(true);
-    assert!(crate::replication::memoized_refetch(&query, fetch).is_err());
-    fail.set(false);
-    assert!(crate::replication::memoized_refetch(&query, fetch).is_ok());
-    assert_eq!(fetches.get(), 3);
-}
-
-#[test]
 fn escapes_xml_special_characters() {
     assert_eq!(escape_xml("A & B < \"C\" > 'D'"), "A &amp; B &lt; &quot;C&quot; &gt; &apos;D&apos;");
 }
@@ -320,8 +290,7 @@ fn keeps_the_full_geometry_and_node_ids_of_cliff_ways() {
 
 #[test]
 fn rounds_cliff_coordinates_to_six_decimals() {
-    // The regional cliffs.json files are the biggest per-visit download: coordinates beyond
-    // ~1 cm of precision only bloat them (issues #519, #521)
+    // Coordinates beyond ~1 cm of precision only bloat the cliff tiles (issues #519, #521)
     let way = json!({
         "type": "way", "id": 71, "nodes": [11, 12],
         "tags": { "natural": "cliff" },
@@ -338,98 +307,28 @@ fn rounds_cliff_coordinates_to_six_decimals() {
 }
 
 #[test]
-fn merges_zone_caches_and_streams_them_back() {
-    let directory = std::env::temp_dir().join(format!("data-gen-merge-test-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&directory);
-    std::fs::create_dir_all(&directory).unwrap();
-    let write_zone = |name: &str, timestamp: &str, elements: serde_json::Value| {
-        std::fs::write(
-            directory.join(format!("cliffs-{name}.json")),
-            json!({ "version": 0.6, "osm3s": { "timestamp_osm_base": timestamp }, "elements": elements }).to_string(),
-        )
-        .unwrap();
-    };
-    write_zone(
-        "a",
-        "2026-12-13T10:00:00Z",
-        json!([
-            { "type": "node", "id": 1, "lat": 48.4, "lon": 2.6, "tags": { "natural": "cliff" } },
-            { "type": "way", "id": 2, "nodes": [3, 4], "tags": { "natural": "cliff" }, "geometry": [{ "lon": 2.6, "lat": 48.4 }, { "lon": 2.61, "lat": 48.41 }] }
-        ]),
-    );
-    // The second zone overlaps on node 1 (the last zone wins) and holds a newer timestamp; its
-    // node 5 falls outside of every region
-    write_zone(
-        "b",
-        "2026-12-13T11:00:00Z",
-        json!([
+fn writes_the_raw_cache_one_element_per_line_and_streams_it_back() {
+    let path = std::env::temp_dir().join(format!("data-gen-scan-test-{}.json", std::process::id()));
+    let root = json!({
+        "version": 0.6,
+        "osm3s": { "timestamp_osm_base": "2026-12-13T11:00:00Z" },
+        "elements": [
             { "type": "node", "id": 1, "lat": 48.5, "lon": 2.7, "tags": { "natural": "cliff" } },
-            { "type": "node", "id": 5, "lat": 48.6, "lon": 4.5, "tags": { "natural": "cliff" } }
-        ]),
-    );
-    let output = directory.join("cliffs.json");
-    crate::cliffs::merge_zone_caches(&["a".to_string(), "b".to_string()], &directory, &output).unwrap();
+            { "type": "way", "id": 2, "nodes": [3, 4], "tags": { "natural": "cliff" }, "geometry": [{ "lon": 2.6, "lat": 48.4 }, { "lon": 2.61, "lat": 48.41 }] }
+        ]
+    });
+    crate::download::write_overpass_atomic(&path, root.as_object().unwrap()).unwrap();
 
-    // One element per line: the header carries the newest timestamp, and the streaming scan reads
-    // the merged cache back with the last-zone-wins duplicates resolved
-    assert_eq!(crate::cliffs::peek_timestamp(&output), "2026-12-13T11:00:00Z");
-    assert!(crate::cliffs::is_streamable_cache(&output));
-    let index = directory.join("hierarchy-index.json");
-    std::fs::write(
-        &index,
-        json!({ "world": { "_bbox": { "x0": 0.0, "x1": 10.0, "y0": 40.0, "y1": 50.0 }, "testland": { "_bbox": { "x0": 2.0, "x1": 3.0, "y0": 48.0, "y1": 49.0 } } } }).to_string(),
-    )
-    .unwrap();
-    let data = directory.join("data");
-    std::fs::create_dir_all(data.join("world")).unwrap();
-    std::fs::write(
-        data.join("world/testland.geojson"),
-        json!({ "type": "FeatureCollection", "features": [{ "type": "Feature", "properties": {}, "geometry": { "type": "Polygon", "coordinates": [[[2.0, 48.0], [2.0, 49.0], [3.0, 49.0], [3.0, 48.0], [2.0, 48.0]]] } }] }).to_string(),
-    )
-    .unwrap();
-    let scan = crate::cliffs::scan_cliffs(&output, &index, &data).unwrap();
-    assert_eq!(scan.timestamp, "2026-12-13T11:00:00Z");
+    // Still the same valid JSON document, with one element per line for the streaming scan
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&text).unwrap(), root);
+    assert_eq!(text.lines().count(), 6);
+    let scan = crate::cliffs::scan_cliffs(&path).unwrap();
     assert_eq!(scan.geometries.get(&2), Some(&vec![[2.6, 48.4], [2.61, 48.41]]));
-    let points = &scan.by_region["world/testland"];
-    assert_eq!(points.len(), 2);
-    assert_eq!([points[0].lon, points[0].lat], [2.7, 48.5]);
-    assert_eq!([points[1].lon, points[1].lat], [2.61, 48.41]);
-    assert_eq!(scan.outside, 1);
+    assert_eq!(scan.cliffs.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["n1", "w2"]);
+    assert_eq!(scan.cliffs[1].nodes, Some(vec![3, 4]));
 
-    // A merged cache written by an older data-gen on one compact line is not streamable
-    std::fs::write(&output, r#"{"version":0.6,"elements":[]}"#).unwrap();
-    assert!(!crate::cliffs::is_streamable_cache(&output));
-
-    std::fs::remove_dir_all(&directory).unwrap();
-}
-
-#[test]
-fn bootstraps_at_most_the_cap_of_missing_zones() {
-    let directory = std::env::temp_dir().join(format!("data-gen-select-test-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&directory);
-    std::fs::create_dir_all(&directory).unwrap();
-    // Two existing zones (y is the stalest) and ten missing ones: at most 8 of the missing zones
-    // may be bootstrapped, and the existing zones keep their cheap diff update
-    for (name, timestamp) in [("x", "2026-12-10T00:00:00Z"), ("y", "2026-12-09T00:00:00Z")] {
-        std::fs::write(
-            directory.join(format!("cliffs-{name}.json")),
-            json!({ "version": 0.6, "osm3s": { "timestamp_osm_base": timestamp }, "elements": [] }).to_string(),
-        )
-        .unwrap();
-    }
-    let zone = |name: &str| (name.to_string(), "[out:json]".to_string(), directory.join(format!("cliffs-{name}.json")));
-    let mut zone_paths = vec![zone("x"), zone("y")];
-    for index in 0..10 {
-        zone_paths.push(zone(&format!("m{index}")));
-    }
-    let selected = crate::cliffs::select_zone_updates(zone_paths, 8);
-    let names: Vec<&str> = selected.iter().map(|(name, _, _)| name.as_str()).collect();
-    // 8 missing zones bootstrapped + every existing zone, stalest first
-    assert_eq!(names.len(), 10);
-    assert_eq!(names.iter().filter(|name| name.starts_with('m')).count(), 8);
-    assert_eq!(&names[8..], ["y", "x"]);
-
-    std::fs::remove_dir_all(&directory).unwrap();
+    std::fs::remove_file(&path).unwrap();
 }
 
 fn way(id: i64, nodes: &[i64], tags: &[(&str, &str)]) -> Obj {

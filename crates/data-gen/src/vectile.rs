@@ -1,11 +1,8 @@
 //! Vector tiles and PMTiles archives for the cliff data (issue #616).
 //!
-//! The regional `cliffs.json` downloads carry every cliff of a region at once (up to the
-//! coordinate budget), while the map only shows the cliffs of one viewport at high zoom. This
-//! module tiles the same cliff data into a `cliffs.pmtiles` archive per region: MapLibre then
-//! fetches only the tiles of the viewport through HTTP range requests, and the editable geometry
-//! (with the node ids) travels in the tile properties, so the map works exactly like the
-//! cliffs.json download but a hundred times lighter per view.
+//! Every cliff of the world is tiled into one `world/cliffs.pmtiles` archive: the map fetches only
+//! the tiles of its viewport through HTTP range requests (cached block by block by the service
+//! worker), and the editable geometry (with the node ids) travels in the tile properties.
 //!
 //! Both formats are written by hand to keep the pipeline free of external tools: Mapbox Vector
 //! Tile (spec 2.1) protobufs and the PMTiles v3 archive layout. The implementations are checked
@@ -352,18 +349,21 @@ impl PmtilesArchive {
             root_entries = compress(&serialize_entries(&entries));
             leaves = Vec::new();
         } else {
-            let mut root: Vec<u8> = Vec::new();
+            // The root is a regular (column-strided) directory whose run_length 0 entries point
+            // at the leaf directories
+            let mut root: Vec<DirectoryEntry> = Vec::new();
             let mut leaf_blobs: Vec<u8> = Vec::new();
             for chunk in entries.chunks(LEAF_DIRECTORY_ENTRIES) {
                 let compressed = compress(&serialize_entries(chunk));
-                let offset = leaf_blobs.len() as u64;
+                root.push(DirectoryEntry {
+                    tile_id: chunk[0].tile_id,
+                    offset: leaf_blobs.len() as u64,
+                    length: compressed.len() as u64,
+                    run_length: 0,
+                });
                 leaf_blobs.extend_from_slice(&compressed);
-                write_varint(&mut root, chunk[0].tile_id);
-                write_varint(&mut root, offset);
-                write_varint(&mut root, compressed.len() as u64);
-                write_varint(&mut root, 0); // run_length 0: a leaf directory pointer
             }
-            root_entries = compress(&root);
+            root_entries = compress(&serialize_entries(&root));
             leaves = leaf_blobs;
         }
 
@@ -390,7 +390,7 @@ impl PmtilesArchive {
             leaves.len() as u64,
             tile_data_offset,
             tile_data.len() as u64,
-            entries.len() as u64, // numAddressedTiles
+            self.tiles.len() as u64, // numAddressedTiles
             entries.len() as u64, // numTileEntries
             blobs.len() as u64,   // numTileContents
         ] {
@@ -421,7 +421,7 @@ impl PmtilesArchive {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Regional cliff archive (issue #616)
+// Worldwide cliff archive (issue #616)
 // ---------------------------------------------------------------------------------------------
 
 /// Projects lon/lat into tile-extent units of the tile at z/x/y
@@ -489,18 +489,10 @@ fn clip_line(coordinates: &[[i32; 2]], rect: [i32; 4]) -> Vec<Vec<[i32; 2]>> {
     parts
 }
 
-/// One cliff line or point ready to be encoded into a tile
-struct TileFeature<'a> {
-    id: u64,
-    point: bool,
-    ref_value: &'a str,
-    name: String,
-    /// Line features: the node ids ("id,id,…") and the exact decimated geometry
-    /// ("lon,lat;lon,lat;…") travel in the tile properties, so the map builds editable working
-    /// copies from the tiles alone, exactly like it did from the cliffs.json downloads (issue
-    /// #473) — the drawn line geometry is the tile-clipped one, the properties hold the whole way
-    nodes: Option<String>,
-    geom: String,
+/// The part of one cliff drawn in one tile: the cliff's properties are encoded from the cliff
+/// itself when the tile is written, so the long property strings are never held per tile.
+struct TileFeature {
+    cliff: usize,
     coordinates: Vec<[i32; 2]>,
 }
 
@@ -508,13 +500,23 @@ fn encode_geometry(geometry: &[[f64; 2]]) -> String {
     geometry.iter().map(|[lon, lat]| format!("{lon:.6},{lat:.6}")).collect::<Vec<_>>().join(";")
 }
 
-/// Builds the `cliffs.pmtiles` archive of one region from its (decimated) cliff points: the same
-/// data as the cliffs.json file, tiled for the viewport-scoped range-request fetching (issue #616)
-pub fn write_region_archive(region: &Path, cliffs: &[CliffPoint]) -> Result<usize, String> {
+/// The geometry and node ids of a cliff drawn as a line: ways with their whole geometry
+fn line_of(cliff: &CliffPoint) -> Option<(&[[f64; 2]], &[i64])> {
+    match (&cliff.geometry, &cliff.nodes) {
+        (Some(geometry), Some(nodes)) if geometry.len() == nodes.len() && geometry.len() > 1 => Some((geometry, nodes)),
+        _ => None,
+    }
+}
+
+/// Builds the worldwide `cliffs.pmtiles` archive (issue #616). Line features carry the node ids
+/// ("id,id,…") and the whole way geometry ("lon,lat;lon,lat;…") in their properties, so the map
+/// builds editable working copies from the tiles alone (issue #473): the drawn line is the
+/// tile-clipped one, the properties hold the whole way.
+pub fn write_archive(target: &Path, cliffs: &[CliffPoint]) -> Result<usize, String> {
     let mut archive = PmtilesArchive::new(
         serde_json::json!({
             "name": "cliffs",
-            "description": "Cliff lines and points of the region, editable on the map (issues #55, #616)",
+            "description": "Cliff lines and points of the world, editable on the map (issues #55, #616)",
             "version": 2,
             "vector_layers": [{
                 "id": LAYER_NAME,
@@ -528,57 +530,34 @@ pub fn write_region_archive(region: &Path, cliffs: &[CliffPoint]) -> Result<usiz
     let z = TILE_ZOOM;
     let tiles = 1u32 << z;
     let mut tile_features: BTreeMap<(u32, u32), Vec<TileFeature>> = BTreeMap::new();
-    for cliff in cliffs {
-        let Ok(id) = cliff.id[1..].parse::<u64>() else { continue };
-        let name = cliff.name.clone().unwrap_or_default();
-        match (&cliff.geometry, &cliff.nodes) {
-            (Some(geometry), Some(nodes)) if geometry.len() == nodes.len() && geometry.len() > 1 => {
-                let min_lon = geometry.iter().map(|p| p[0]).fold(f64::INFINITY, f64::min);
-                let max_lon = geometry.iter().map(|p| p[0]).fold(f64::NEG_INFINITY, f64::max);
-                let min_lat = geometry.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
-                let max_lat = geometry.iter().map(|p| p[1]).fold(f64::NEG_INFINITY, f64::max);
-                archive.extend_bounds(min_lon, min_lat);
-                archive.extend_bounds(max_lon, max_lat);
-                let x0 = (lon_to_tile_x(z, min_lon).floor() as i64).max(0) as u32;
-                let x1 = (lon_to_tile_x(z, max_lon).floor() as i64).min(tiles as i64 - 1) as u32;
-                let y0 = (lat_to_tile_y(z, max_lat).floor() as i64).max(0) as u32;
-                let y1 = (lat_to_tile_y(z, min_lat).floor() as i64).min(tiles as i64 - 1) as u32;
-                let nodes_string = nodes.iter().map(|id| id.to_string()).collect::<Vec<_>>().join(",");
-                let geom_string = encode_geometry(geometry);
-                for x in x0..=x1 {
-                    for y in y0..=y1 {
-                        let projected: Vec<[i32; 2]> =
-                            geometry.iter().map(|[lon, lat]| project_to_tile(z, x, y, *lon, *lat)).collect();
-                        let rect = [-TILE_BUFFER, -TILE_BUFFER, EXTENT + TILE_BUFFER, EXTENT + TILE_BUFFER];
-                        for part in clip_line(&projected, rect) {
-                            tile_features.entry((x, y)).or_default().push(TileFeature {
-                                id,
-                                point: false,
-                                ref_value: &cliff.id,
-                                name: name.clone(),
-                                nodes: Some(nodes_string.clone()),
-                                geom: geom_string.clone(),
-                                coordinates: part,
-                            });
-                        }
+    for (index, cliff) in cliffs.iter().enumerate() {
+        if let Some((geometry, _)) = line_of(cliff) {
+            let min_lon = geometry.iter().map(|p| p[0]).fold(f64::INFINITY, f64::min);
+            let max_lon = geometry.iter().map(|p| p[0]).fold(f64::NEG_INFINITY, f64::max);
+            let min_lat = geometry.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+            let max_lat = geometry.iter().map(|p| p[1]).fold(f64::NEG_INFINITY, f64::max);
+            archive.extend_bounds(min_lon, min_lat);
+            archive.extend_bounds(max_lon, max_lat);
+            let x0 = (lon_to_tile_x(z, min_lon).floor() as i64).max(0) as u32;
+            let x1 = (lon_to_tile_x(z, max_lon).floor() as i64).min(tiles as i64 - 1) as u32;
+            let y0 = (lat_to_tile_y(z, max_lat).floor() as i64).max(0) as u32;
+            let y1 = (lat_to_tile_y(z, min_lat).floor() as i64).min(tiles as i64 - 1) as u32;
+            let rect = [-TILE_BUFFER, -TILE_BUFFER, EXTENT + TILE_BUFFER, EXTENT + TILE_BUFFER];
+            for x in x0..=x1 {
+                for y in y0..=y1 {
+                    let projected: Vec<[i32; 2]> = geometry.iter().map(|[lon, lat]| project_to_tile(z, x, y, *lon, *lat)).collect();
+                    for part in clip_line(&projected, rect) {
+                        tile_features.entry((x, y)).or_default().push(TileFeature { cliff: index, coordinates: part });
                     }
                 }
             }
-            _ => {
-                archive.extend_bounds(cliff.lon, cliff.lat);
-                let x = lon_to_tile_x(z, cliff.lon).floor() as u32;
-                let y = lat_to_tile_y(z, cliff.lat).floor() as u32;
-                if x < tiles && y < tiles {
-                    tile_features.entry((x, y)).or_default().push(TileFeature {
-                        id,
-                        point: true,
-                        ref_value: &cliff.id,
-                        name,
-                        nodes: None,
-                        geom: String::new(),
-                        coordinates: vec![project_to_tile(z, x, y, cliff.lon, cliff.lat)],
-                    });
-                }
+        } else {
+            archive.extend_bounds(cliff.lon, cliff.lat);
+            let x = lon_to_tile_x(z, cliff.lon).floor() as u32;
+            let y = lat_to_tile_y(z, cliff.lat).floor() as u32;
+            if x < tiles && y < tiles {
+                let coordinates = vec![project_to_tile(z, x, y, cliff.lon, cliff.lat)];
+                tile_features.entry((x, y)).or_default().push(TileFeature { cliff: index, coordinates });
             }
         }
     }
@@ -586,21 +565,19 @@ pub fn write_region_archive(region: &Path, cliffs: &[CliffPoint]) -> Result<usiz
     for ((x, y), features) in tile_features {
         let mut tile = MvtTile::new();
         for feature in features {
-            let mut properties = vec![(KEY_REF, feature.ref_value.to_string()), (KEY_NAME, feature.name.clone())];
-            if let Some(nodes) = &feature.nodes {
-                properties.push((KEY_NODES, nodes.clone()));
+            let cliff = &cliffs[feature.cliff];
+            let Ok(id) = cliff.id[1..].parse::<u64>() else { continue };
+            let mut properties = vec![(KEY_REF, cliff.id.clone()), (KEY_NAME, cliff.name.clone().unwrap_or_default())];
+            let line = line_of(cliff);
+            if let Some((geometry, nodes)) = line {
+                properties.push((KEY_NODES, nodes.iter().map(|id| id.to_string()).collect::<Vec<_>>().join(",")));
+                properties.push((KEY_GEOM, encode_geometry(geometry)));
             }
-            if !feature.point {
-                properties.push((KEY_GEOM, feature.geom.clone()));
-            }
-            tile.add_feature(feature.id, feature.point, &feature.coordinates, &properties);
+            tile.add_feature(id, line.is_none(), &feature.coordinates, &properties);
         }
         archive.add_tile(z, x, y, tile.finish());
     }
-
-    let target = region.join("cliffs.pmtiles");
-    let size = archive.write(&target)?;
-    Ok(size)
+    archive.write(target)
 }
 
 #[cfg(test)]
@@ -686,7 +663,7 @@ mod tests {
         ];
         let out = std::env::temp_dir().join("bloknote-vectile-test");
         std::fs::create_dir_all(&out).unwrap();
-        let size = write_region_archive(&out, &cliffs).expect("archive");
+        let size = write_archive(&out.join("cliffs.pmtiles"), &cliffs).expect("archive");
         let bytes = std::fs::read(out.join("cliffs.pmtiles")).expect("archive file");
         assert!(size > 200, "archive suspiciously small: {size}");
         assert_eq!(size, bytes.len());
@@ -700,19 +677,70 @@ mod tests {
         assert!(entries >= 1);
     }
 
-    /// Regenerates the verification archives of a real region into /tmp: run with
-    /// `cargo test generate_verification_archives -- --ignored` and read them with the
-    /// reference `pmtiles` npm package (issue #616)
-    #[test]
-    #[ignore]
-    fn generate_verification_archives() {
-        for region in ["europe/spain/andalucia/malaga", "africa/chad/tibesti"] {
-            let path = format!("../../packages/climbing-data/build/world/{region}/cliffs.json");
-            let data = std::fs::read_to_string(&path).expect("regional cliffs.json");
-            let data: crate::types::RegionCliffs = serde_json::from_str(&data).expect("parse");
-            let out = std::path::Path::new("../../packages/climbing-data/build/world").join(region);
-            let size = write_region_archive(&out, &data.cliffs).expect("archive");
-            println!("{region}: {} cliffs -> {} bytes", data.cliffs.len(), size);
+    /// Reads a column-strided directory back (deserializeIndex of the reference implementation)
+    fn deserialize_entries(gzipped: &[u8]) -> Vec<(u64, u64, u64, u64)> {
+        use std::io::Read;
+        let mut bytes = Vec::new();
+        flate2::read::GzDecoder::new(gzipped).read_to_end(&mut bytes).unwrap();
+        let mut position = 0usize;
+        let mut varint = || {
+            let (mut value, mut shift) = (0u64, 0);
+            loop {
+                let byte = bytes[position];
+                position += 1;
+                value |= u64::from(byte & 0x7f) << shift;
+                shift += 7;
+                if byte & 0x80 == 0 {
+                    return value;
+                }
+            }
+        };
+        let count = varint() as usize;
+        let mut ids = Vec::with_capacity(count);
+        let mut last = 0u64;
+        for _ in 0..count {
+            last += varint();
+            ids.push(last);
         }
+        let runs: Vec<u64> = (0..count).map(|_| varint()).collect();
+        let lengths: Vec<u64> = (0..count).map(|_| varint()).collect();
+        let mut offsets: Vec<u64> = Vec::with_capacity(count);
+        for i in 0..count {
+            let raw = varint();
+            offsets.push(if raw == 0 { offsets[i - 1] + lengths[i - 1] } else { raw - 1 });
+        }
+        (0..count).map(|i| (ids[i], runs[i], lengths[i], offsets[i])).collect()
+    }
+
+    #[test]
+    fn large_archives_point_the_root_at_leaf_directories() {
+        // Points far enough apart to land in distinct z14 tiles: the root directory overflows
+        let cliffs: Vec<CliffPoint> = (0..6000)
+            .map(|i| CliffPoint {
+                id: format!("n{}", i + 1),
+                lon: -170.0 + f64::from(i % 100) * 0.05,
+                lat: 10.0 + f64::from(i / 100) * 0.05,
+                name: None,
+                geometry: None,
+                nodes: None,
+            })
+            .collect();
+        let path = std::env::temp_dir().join(format!("bloknote-vectile-leaves-{}.pmtiles", std::process::id()));
+        write_archive(&path, &cliffs).unwrap();
+        let bytes = std::fs::read(&path).unwrap();
+        let read_u64 = |offset: usize| u64::from_le_bytes(bytes[offset..offset + 8].try_into().unwrap()) as usize;
+        let (root_offset, root_length, leaf_offset) = (read_u64(8), read_u64(16), read_u64(40));
+        assert_eq!(read_u64(72), 6000, "numAddressedTiles");
+        let root = deserialize_entries(&bytes[root_offset..root_offset + root_length]);
+        assert!(root.len() > 1 && root.iter().all(|&(_, run, _, _)| run == 0), "the root must only point at leaves");
+        let mut tiles = 0;
+        for &(first_id, _, length, offset) in &root {
+            let start = leaf_offset + offset as usize;
+            let leaf = deserialize_entries(&bytes[start..start + length as usize]);
+            assert_eq!(leaf[0].0, first_id);
+            tiles += leaf.len();
+        }
+        assert_eq!(tiles, 6000);
+        std::fs::remove_file(&path).unwrap();
     }
 }

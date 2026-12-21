@@ -1,6 +1,7 @@
 import { self } from "$app/service-worker";
 import { immutable, assets } from "$app/manifest";
 import { resolve } from "$app/paths";
+import { cliffTilesRange } from "./cliff-tiles.js";
 
 // Caches have stable names: an app update only downloads what actually changed. Immutable assets
 // are content-hashed, so unchanged chunks (like the maplibre bundle) keep their url and their
@@ -8,6 +9,8 @@ import { resolve } from "$app/paths";
 const APP_CACHE = "app-v1";
 const MAP_TILES_CACHE = "map-tiles-v1";
 const API_CACHE = "api-v1";
+// Blocks of the worldwide cliff tile archive (issue #616), keyed by archive version and offset
+const CLIFF_TILES_CACHE = "cliff-tiles-v1";
 
 // Wikimedia Commons topo images: cached apart from the app and the data, so they survive app and
 // dataset updates. Unreferenced images are pruned with a simple FIFO cap: the least recently
@@ -17,13 +20,14 @@ const COMMONS_IMAGES_LIMIT = 500;
 const COMMONS_PRUNE_EVERY = 25;
 
 // Every cache grows with usage (issue #657): map tiles with browsing, the static-API files with
-// the pages visited, the cliff tile archives with the regions opened. Each cache prunes its
-// oldest entries first once it exceeds its cap, like the Commons images.
+// the pages visited, the cliff tile blocks with the areas viewed. Each cache prunes its oldest
+// entries first once it exceeds its cap, like the Commons images.
 const MAP_TILES_LIMIT = 8000;
 const MAP_TILES_PRUNE_EVERY = 250;
 const API_FILES_LIMIT = 600;
 const API_PRUNE_EVERY = 25;
-const PMTILES_ARCHIVE_LIMIT = 12;
+const CLIFF_BLOCKS_LIMIT = 3000; // 32 KiB blocks: ~100 MB
+const CLIFF_BLOCKS_PRUNE_EVERY = 100;
 
 const isPmtilesArchive = (request: Request) => new URL(request.url).pathname.endsWith(".pmtiles");
 
@@ -47,8 +51,10 @@ function fifoPruner(
 const pruneCommonsImages = fifoPruner(COMMONS_IMAGES_CACHE, COMMONS_IMAGES_LIMIT, COMMONS_PRUNE_EVERY);
 const pruneMapTiles = fifoPruner(MAP_TILES_CACHE, MAP_TILES_LIMIT, MAP_TILES_PRUNE_EVERY);
 const pruneApiFiles = fifoPruner(API_CACHE, API_FILES_LIMIT, API_PRUNE_EVERY, (request) => !isPmtilesArchive(request));
+const isCliffBlock = (request: Request) => new URL(request.url).searchParams.has("block");
+const pruneCliffBlocks = fifoPruner(CLIFF_TILES_CACHE, CLIFF_BLOCKS_LIMIT, CLIFF_BLOCKS_PRUNE_EVERY, isCliffBlock);
 
-const KEPT_CACHES = new Set([APP_CACHE, MAP_TILES_CACHE, API_CACHE, COMMONS_IMAGES_CACHE]);
+const KEPT_CACHES = new Set([APP_CACHE, MAP_TILES_CACHE, API_CACHE, CLIFF_TILES_CACHE, COMMONS_IMAGES_CACHE]);
 const IMMUTABLE_PATH = `${resolve("/").replace(/\/$/, "")}/_app/immutable/`;
 const CLIENT_METADATA_PATH = `${resolve("/").replace(/\/$/, "")}/client-metadata.json`;
 
@@ -106,7 +112,10 @@ self.addEventListener("activate", (event) => {
     await Promise.all([
       pruneCacheFifo(MAP_TILES_CACHE, MAP_TILES_LIMIT),
       pruneCacheFifo(API_CACHE, API_FILES_LIMIT, (request) => !isPmtilesArchive(request)),
-      pruneCacheFifo(API_CACHE, PMTILES_ARCHIVE_LIMIT, isPmtilesArchive),
+      // The whole regional cliff archives cached by previous versions (the cliffs are one
+      // worldwide archive now, cached block by block)
+      pruneCacheFifo(API_CACHE, 0, isPmtilesArchive),
+      pruneCacheFifo(CLIFF_TILES_CACHE, CLIFF_BLOCKS_LIMIT, isCliffBlock),
     ]);
   }
 
@@ -149,8 +158,8 @@ self.addEventListener("fetch", (event) => {
     if (file === "download.json" || file === "download.ndjson" || file === "changes.ndjson" || file === "data-version.json")
       return;
     if (url.pathname.includes("/api/edit-map")) return; // the edit-map tool is online-only (issue #176)
-    // The cliff tile archives are whole files fetched through range requests (issue #616): the
-    // archive is cached whole, and the ranges are answered from the cached copy offline
+    // The cliff tile archive is only ever read through range requests (issue #616): the ranges
+    // are answered from cached blocks, and only the missing blocks are downloaded
     if (file.endsWith(".pmtiles")) {
       event.respondWith(handlePmtilesArchive(event.request, url.pathname));
       return;
@@ -272,45 +281,11 @@ async function handleApiFile(request: Request, pathname: string): Promise<Respon
   }
 }
 
-// The cliff tile archives (issue #616): PMTiles fetches them through range requests, so the
-// archive is cached whole on the first visit and every range is answered from the cached copy —
-// online and offline alike, which also keeps the responses consistent (the client pins the etag).
+// The cliff tile archive (issue #616): ranges answered from cached blocks, see cliff-tiles.ts
 async function handlePmtilesArchive(request: Request, pathname: string): Promise<Response> {
-  const cache = await caches.open(API_CACHE);
-  let full = await cache.match(pathname);
-  if (!full) {
-    try {
-      // Without a Range header: the plain GET stores the whole archive
-      const res = await safeFetch(new Request(pathname));
-      if (res.ok) {
-        await cache.put(pathname, res.clone());
-        // A new archive can push the older ones past the cap: they are several megabytes each
-        void pruneCacheFifo(API_CACHE, PMTILES_ARCHIVE_LIMIT, isPmtilesArchive);
-        full = res;
-      }
-    } catch {
-      // Offline and not cached yet: the cliffs simply stay hidden until a visit online
-    }
-  }
-  if (!full) return new Response(undefined, { status: 504, statusText: "archive fetch failed" });
-  const range = request.headers.get("range");
-  if (!range) return full.clone();
-  const buffer = await full.arrayBuffer();
-  const match = /bytes=(\d+)-(\d*)/.exec(range);
-  const start = match ? Number(match[1]) : 0;
-  const end = Math.min(match && match[2] ? Number(match[2]) : buffer.byteLength - 1, buffer.byteLength - 1);
-  if (start >= buffer.byteLength || start > end) {
-    return new Response(undefined, { status: 416, statusText: "range not satisfiable" });
-  }
-  const slice = buffer.slice(start, end + 1);
-  return new Response(slice, {
-    status: 206,
-    headers: {
-      "content-range": `bytes ${start}-${end}/${buffer.byteLength}`,
-      "content-length": String(end - start + 1),
-      ...(full.headers.get("etag") ? { etag: full.headers.get("etag")! } : {}),
-    },
-  });
+  const response = await cliffTilesRange(request, pathname, await caches.open(CLIFF_TILES_CACHE), safeFetch);
+  void pruneCliffBlocks();
+  return response;
 }
 
 // Content-hashed bundles never change: answered from the cache, downloaded only once

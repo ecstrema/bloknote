@@ -116,7 +116,7 @@ pub struct GeographicFolderElement {
     pub bbox: Option<BBox>,
 }
 
-/// One cliff of a region cliffs.json file (types.ts CliffPoint).
+/// One cliff of the worldwide tile archive (vectile.rs).
 #[derive(Clone, Serialize, Deserialize)]
 pub struct CliffPoint {
     pub id: String,
@@ -127,14 +127,8 @@ pub struct CliffPoint {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub geometry: Option<Vec<[f64; 2]>>,
     /// Way node ids in the same order as the geometry points: the app draws and edits cliff ways
-    /// from the static files alone, without downloading them from the OSM API (issue #473).
+    /// from the static tiles alone, without downloading them from the OSM API (issue #473).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nodes: Option<Vec<i64>>,
 }
 
-/// Content of the cliffs.json file of a region (types.ts RegionCliffs).
-#[derive(Serialize, Deserialize)]
-pub struct RegionCliffs {
-    pub timestamp: String,
-    pub cliffs: Vec<CliffPoint>,
-}

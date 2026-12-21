@@ -498,7 +498,7 @@ const SELECTED_RING_PAINT: SharedLayerStyle = {
 
 export const TILE_CLIFF_LAYERS: LayerSpecification[] = [
   {
-    // Untouched cliff points straight from the region's PMTiles archive (issue #616): the tiles
+    // Untouched cliff points straight from the worldwide PMTiles archive (issue #616): the tiles
     // carry the OSM state at the data build, pending edits are drawn by the GeoJSON sources above
     id: "cliff-tile-points",
     type: "circle",
@@ -514,7 +514,7 @@ export const TILE_CLIFF_LAYERS: LayerSpecification[] = [
     },
   },
   {
-    // Untouched cliff ways of the region archive, drawn as lines (issue #246). Attached ways (the
+    // Untouched cliff ways of the archive, drawn as lines (issue #246). Attached ways (the
     // members of a climbing area of the open place) draw solid; the filter is maintained at
     // runtime together with the pending-edit hiding (issue #572)
     id: "cliff-tile-ways",

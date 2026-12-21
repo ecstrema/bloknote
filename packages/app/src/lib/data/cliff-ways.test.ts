@@ -335,7 +335,7 @@ describe("edited cliff ways", () => {
     expect(osmUser.changes.size).toBe(0);
   });
 
-  it("registers a static working copy from the cliffs.json data and upgrades it on edit", async () => {
+  it("registers a static working copy from the cliff tile data and upgrades it on edit", async () => {
     const key = "cliff/w80";
     registerStaticCliffWay(key, {
       id: "w80",
