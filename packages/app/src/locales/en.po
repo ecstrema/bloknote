@@ -5886,3 +5886,11 @@ msgstr "Route paths: drag points to move them, drag on the image to select point
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "<0/> bleau.info"
 msgstr "<0/> bleau.info"
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all your pending edits? The page reloads with the data as it was before them."
+msgstr "Discard all your pending edits? The page reloads with the data as it was before them."
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all"
+msgstr "Discard all"

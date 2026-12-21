@@ -1,13 +1,12 @@
 import sqlite3InitModule, { type Database } from "@sqlite.org/sqlite-wasm";
 import type { DataJSON } from "@bloknote/common";
 import { featureToType, getName } from "#lib/data/parse/data.js";
-import { getParentSlug, isRoutePartSlug } from "#lib/helpers/slug.js";
+import { getParentSlug } from "#lib/helpers/slug.js";
 import {
   computeClimbStats,
   emptySectorStats,
   getCoordinates,
   getGrade,
-  getGradeReference,
   gradeTags,
   mergeSectorStats,
   type SectorStats,
@@ -31,10 +30,21 @@ import {
   type GlobalDiagnosticsResult,
 } from "#lib/data/parse/diagnostics.js";
 import { scanAllDiagnostics } from "./all-diagnostics.js";
+import {
+  applyLocalEdits,
+  ELEMENT_TABLES_SQL,
+  INSERT_ELEMENT_SQL,
+  insertDatasetRecord,
+  LOCAL_EDITS_TABLE_SQL,
+  restoreDataset,
+  writeElement,
+} from "./dataset-rows.js";
 import { buildFilterQuery, toMatchQuery } from "./filter-query.js";
 
 /** Bump when the tables change: the database is then downloaded again */
-const SCHEMA = 9;
+// 10: the local_edits table. The rebuild also drops the edits older versions wrote into the
+// dataset rows without keeping the original row
+const SCHEMA = 10;
 
 let dbPromise: Promise<{ db: Database; persistent: boolean; opfsUsable: boolean }> | undefined;
 const subtreeStatsCache = new Map<string, SectorStats>();
@@ -119,6 +129,7 @@ function openDb() {
       db = new sqlite3.oo1.DB(":memory:");
     }
     db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)");
+    db.exec(LOCAL_EDITS_TABLE_SQL);
     return { db, persistent, opfsUsable };
   })();
   return dbPromise;
@@ -157,32 +168,7 @@ function createSchema(db: Database) {
   subtreeStatsCache.clear();
   diagnosticsStatusCache.clear();
   allMapElementsCache = undefined;
-  db.exec(`
-    DROP TABLE IF EXISTS elements;
-    DROP TABLE IF EXISTS places;
-    CREATE TABLE elements (
-      slug TEXT PRIMARY KEY, parent_slug TEXT NOT NULL, data TEXT NOT NULL, type TEXT NOT NULL, grade_ref REAL,
-      discipline TEXT, stat_style TEXT,
-      osm_ref TEXT,
-      lat REAL, lon REAL
-    );
-    CREATE INDEX elements_parent ON elements (parent_slug);
-    CREATE INDEX elements_osm_ref ON elements (osm_ref);
-    -- Bbox columns for the viewport-scoped map queries (issue #518): a lat/lon index turns them
-    -- into range scans instead of a json_extract pass over every row
-    CREATE INDEX elements_geo ON elements (lat, lon);
-    CREATE VIRTUAL TABLE places USING fts5(
-      name, slug UNINDEXED,
-      tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3'
-    );
-  `);
-}
-
-/** Representative coordinates of an element for the lat/lon columns (null for regions) */
-function elementCoords(feature: DataJSON): [number | null, number | null] {
-  if (feature.type === "geographic") return [null, null];
-  const coords = getCoordinates(feature);
-  return [coords?.lat ?? null, coords?.lon ?? null];
+  db.exec(ELEMENT_TABLES_SQL);
 }
 
 /** Caps the SQLite page cache in low-data mode, paired with the existing low-data setting (issue #518) */
@@ -224,42 +210,6 @@ async function buildDatabase(
   } finally {
     buildIds.delete(id);
   }
-}
-
-const INSERT_ELEMENT_SQL =
-  "INSERT INTO elements (slug, parent_slug, data, type, grade_ref, discipline, stat_style, osm_ref, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-/** Inserts one dataset record into the prepared statements, computing the indexed columns */
-function insertDatasetRecord(
-  slug: string,
-  feature: DataJSON,
-  data: string,
-  insertElement: ReturnType<Database["prepare"]>,
-  insertPlace: ReturnType<Database["prepare"]>,
-) {
-  const gradeRef = feature.type === "geographic" ? undefined : getGradeReference(feature.tags ?? {});
-  // computeClimbStats is the most expensive part of the build: compute it once per element
-  // and reuse it for both indexed columns
-  const stats = feature.type === "geographic" ? undefined : computeClimbStats(feature);
-  const [lat, lon] = elementCoords(feature);
-  insertElement
-    .bind([
-      slug,
-      getParentSlug(slug) ?? "",
-      data,
-      featureToType(feature) ?? "other",
-      gradeRef ?? null,
-      stats?.disciplines.map((entry) => entry.type).join(",") || null,
-      stats?.disciplines.flatMap((entry) => entry.styles.map((style) => style.style)).join(",") || null,
-      feature.type === "geographic" ? null : `${feature.type}-${feature.id}`,
-      lat,
-      lon,
-    ])
-    .stepReset();
-  const name = getName(feature);
-  // Route parts (positional slugs under a route) are not searchable: they have no page of
-  // their own, and matching one by name (ticks, logbook areas) would link to nothing
-  if (name && !isRoutePartSlug(slug)) insertPlace.bind([name, slug]).stepReset();
 }
 
 /** Drops the tables and prepares the insert statements, inside an open transaction */
@@ -415,6 +365,9 @@ async function applyChanges(db: Database, changes: { url: string; bytes?: number
   let loaded = 0;
   db.exec("BEGIN");
   try {
+    // The changeset applies to the dataset, not to the local edits: they are re-applied by the
+    // main thread once the database is ready again
+    for (const slug of restoreDataset(db)) invalidateStats(slug);
     const deleteElement = db.prepare("DELETE FROM elements WHERE slug = ?");
     const deletePlace = db.prepare("DELETE FROM places WHERE slug = ?");
     const insertElement = db.prepare(INSERT_ELEMENT_SQL);
@@ -1323,47 +1276,19 @@ async function handle(req: DbRequest): Promise<DbResponse> {
     case "matchAreaChain": {
       return { id: req.id, type: "areaChain", chain: matchAreaChain(db, req.segments) };
     }
-    case "upsertElement": {
-      // Insert local edits (including temporary elements) into the working dataset.
-      const { slug, feature } = req;
-      const type = featureToType(feature) ?? "other";
-      const parentSlug = slug.includes("/") ? slug.slice(0, slug.lastIndexOf("/")) : "";
-      const [lat, lon] = elementCoords(feature);
-      const upsert = db.prepare(
-        `INSERT INTO elements (slug, parent_slug, data, type, grade_ref, discipline, stat_style, osm_ref, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(slug) DO UPDATE SET parent_slug = excluded.parent_slug, data = excluded.data,
-           type = excluded.type, grade_ref = excluded.grade_ref, discipline = excluded.discipline,
-           stat_style = excluded.stat_style, osm_ref = excluded.osm_ref, lat = excluded.lat, lon = excluded.lon`,
-      );
-      const name = getName(feature);
-      upsert
-        .bind([
-          slug,
-          parentSlug,
-          JSON.stringify(feature),
-          type,
-          getGradeReference(feature.tags ?? {}) ?? null,
-          computeClimbStats(feature)
-            .disciplines.map((entry) => entry.type)
-            .join(",") || null,
-          computeClimbStats(feature)
-            .disciplines.flatMap((entry) => entry.styles.map((style) => style.style))
-            .join(",") || null,
-          `${feature.type}-${feature.id}`,
-          lat,
-          lon,
-        ])
-        .stepReset();
-      db.exec({ sql: "DELETE FROM places WHERE slug = ?", bind: [slug] });
-      if (name) db.exec({ sql: "INSERT INTO places (name, slug) VALUES (?, ?)", bind: [name, slug] });
-      invalidateStats(slug);
+    case "upsertElement":
+      writeElement(db, req.slug, req.feature);
+      invalidateStats(req.slug);
       return { id: req.id, type: "elementUpserted" };
-    }
-    case "deleteElement": {
-      db.exec({ sql: "DELETE FROM elements WHERE slug = ?", bind: [req.slug] });
-      db.exec({ sql: "DELETE FROM places WHERE slug = ?", bind: [req.slug] });
+    case "deleteElement":
+      writeElement(db, req.slug, null);
       invalidateStats(req.slug);
       return { id: req.id, type: "elementDeleted" };
+    case "syncLocalEdits":
+    case "acceptLocalEdits": {
+      const slugs = applyLocalEdits(db, req.edits, req.type === "syncLocalEdits" ? "sync" : "accept");
+      for (const slug of slugs) invalidateStats(slug);
+      return { id: req.id, type: "localEditsSynced", slugs };
     }
     case "getNearbyElements": {
       // Degrees per meter: 111320m per latitude degree, longitude shrinks with cos(latitude)

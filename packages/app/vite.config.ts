@@ -178,6 +178,23 @@ async function linkOrCopyTree(source: string, target: string) {
 // The fallback lets unknown URLs load the app client-side, which renders the "not found" page
 const staticAdapter = adapter({ fallback: "404.html" });
 
+/**
+ * wuchale rewrites its compiled catalogs (src/locales) whenever a translation changes, from the
+ * dev server or from a CLI extract. They accept no hot update, so Vite reloaded the whole page in
+ * the middle of an edit: their updates are dropped instead, new translations show on the next
+ * load. Must come after wuchale(), which still reads its own files from the update.
+ */
+function noReloadOnCatalogUpdates(): Plugin {
+  const localesDir = `${resolve(fileURLToPath(import.meta.url), "../src/locales")}/`;
+  return {
+    name: "bloknote-no-catalog-reload",
+    // Client only: the server modules are still invalidated, so the next load renders the new catalogs
+    hotUpdate({ file }) {
+      if (this.environment.name === "client" && file.startsWith(localesDir)) return [];
+    },
+  };
+}
+
 export default defineConfig({
   // Vite DevTools dock, only in the dev server (issue #241)
   // devtools: { apply: "serve" },
@@ -194,6 +211,7 @@ export default defineConfig({
     mdsvex({ extensions: [".mdx"] }),
     tailwindcss(),
     wuchale({ hmrDelayThreshold: 5000 }),
+    noReloadOnCatalogUpdates(),
     sveltekit({
       // Consult https://kit.svelte.dev/docs/integrations#preprocessors
       // for more information about preprocessors

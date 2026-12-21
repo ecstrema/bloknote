@@ -5898,3 +5898,11 @@ msgstr "Traçados das vias: arraste os pontos para movê-los, arraste na imagem 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "<0/> bleau.info"
 msgstr "<0/> bleau.info"
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all your pending edits? The page reloads with the data as it was before them."
+msgstr "Descartar todas as suas edições pendentes? A página é recarregada com os dados de antes delas."
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all"
+msgstr "Descartar tudo"

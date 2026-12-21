@@ -24,6 +24,7 @@ import type { TypedMap } from "#lib/helpers/types.js";
 import { snapshot } from "#lib/helpers/svelte.svelte.js";
 import { getParentSlug } from "#lib/helpers/slug.js";
 import { localDb } from "#lib/data/db/local-db.svelte.js";
+import type { LocalEdit } from "#lib/data/db/types.js";
 import { dataClient } from "./data-client.js";
 import { atproto } from "./atproto.svelte.js";
 
@@ -193,6 +194,9 @@ export class OsmUser {
   refreshedFeatureStates: Record<OsmIdentifier, RefreshedFeature | "pending"> = $state({});
 
   constructor() {
+    // The local database holds the dataset plus exactly these edits (the latest instance's: the
+    // app has one, tests make their own)
+    localDb.pendingEdits = () => this.#localEdits();
     $effect.root(() => {
       this.loggedIn = isLoggedIn();
 
@@ -246,6 +250,26 @@ export class OsmUser {
       }
       dataClient.registerLocalNode(slug, node);
     }
+  }
+
+  /** The pending edits of these slugs (all by default), as the local database applies them */
+  #localEdits(slugs: Iterable<string> = this.changes.keys()): LocalEdit[] {
+    return [...slugs].flatMap((slug) => {
+      const { initial, final } = this.changes.get(slug) ?? {};
+      const element = final ?? initial;
+      return element ? [[slug, final ? snapshot(final) : null, `${element.type}-${element.id}`] as LocalEdit] : [];
+    });
+  }
+
+  /**
+   * Drops every pending edit: the local database goes back to the dataset, and the page reloads
+   * so the tree, the map and the undo stack are rebuilt from it, as before any edit
+   */
+  async discardAll() {
+    this.changes.clear();
+    localStorage.setItem(PENDING_EDITS_KEY, "[]");
+    if (localDb.ready) await localDb.syncLocalEdits();
+    location.reload();
   }
 
   /** Writes the whole changes map to localStorage. The undo stack is not persisted. */
@@ -533,9 +557,13 @@ export class OsmUser {
         }
       }
       // Only the submitted changes are dropped: the ones left unchecked stay pending for a
-      // separate changeset (issue #400)
-      if (only) for (const slug of only) this.changes.delete(slug);
-      else this.changes.clear();
+      // separate changeset (issue #400). The pushed ones become the local dataset rows, or the
+      // next sync would put the pre-push rows back until the dataset catches up.
+      const pushed = [...this.changes.keys()].filter((slug) => !only || only.has(slug));
+      void localDb.acceptLocalEdits(this.#localEdits(pushed)).catch((error) => {
+        console.error("Failed to keep the pushed edits in the local database", error);
+      });
+      for (const slug of pushed) this.changes.delete(slug);
       // Created elements have their real OSM ids now: the local database mirror is refreshed
       // (the ticks list resolves against it) and the ticks pointing at the temporary ids are
       // updated on the PDS — they could not reference the elements before the push (issue #154)

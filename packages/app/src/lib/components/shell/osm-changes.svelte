@@ -315,6 +315,19 @@
 
       {#if error}<p class="mt-2 text-sm text-destructive">{error}</p>{/if}
       <Dialog.Footer>
+        <!-- Back to the data as it was before any edit, whatever was restored after reloads -->
+        <Button
+          variant="destructive"
+          class="sm:mr-auto"
+          disabled={!!appState.osmUser.submitting}
+          onclick={() => {
+            if (confirm("Discard all your pending edits? The page reloads with the data as it was before them.")) {
+              void appState.osmUser.discardAll();
+            }
+          }}
+        >
+          Discard all
+        </Button>
         <Dialog.Close>
           {#snippet child({ props })}
             <Button {...props} variant="outline">Cancel</Button>

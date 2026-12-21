@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OsmNode, OsmRelation, OsmWay } from "osm-api";
-import { orderCreatedForDiffUpload, remapTemporaryRefs } from "./osm.svelte.js";
+import { OsmUser, orderCreatedForDiffUpload, remapTemporaryRefs } from "./osm.svelte.js";
+import { localDb } from "#lib/data/db/local-db.svelte.js";
 
 function node(id: number, name: string): OsmNode {
   return {
@@ -150,5 +151,24 @@ describe("remapTemporaryRefs", () => {
     expect(remapTemporaryRefs(route, remaps)).toBe(false);
     expect(remapTemporaryRefs(crag, remaps)).toBe(false);
     expect(remapTemporaryRefs(cliff, remaps)).toBe(false);
+  });
+});
+
+describe("pending edits in the local database", () => {
+  it("hands the pending edits to the local database, with the element each was made on", () => {
+    const user = new OsmUser();
+    const edited = { ...node(1, "A"), tags: { ...node(1, "A").tags, name: "A edited" } };
+    user.markAsDirty(node(1, "A"), "fr/n1", edited);
+    user.markAsDirty(node(2, "B"), "fr/n2", undefined);
+    user.markAsDirty(undefined, "fr/n-3", node(-3, "C"));
+    // Back to the original: no longer pending, so the database sync puts the dataset row back
+    user.markAsDirty(node(4, "D"), "fr/n4", { ...node(4, "D"), lat: 46 });
+    user.markAsDirty(node(4, "D"), "fr/n4", node(4, "D"));
+
+    expect(localDb.pendingEdits()).toEqual([
+      ["fr/n1", edited, "node-1"],
+      ["fr/n2", null, "node-2"],
+      ["fr/n-3", node(-3, "C"), "node--3"],
+    ]);
   });
 });

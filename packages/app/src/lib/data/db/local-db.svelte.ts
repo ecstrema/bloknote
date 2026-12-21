@@ -6,6 +6,7 @@ import type { OsmFeature } from "osm-api";
 import type { SectorStats } from "@bloknote/osm-climbing";
 import type { DiagnosticStatus, GlobalDiagnosticsResult } from "#lib/data/parse/diagnostics.js";
 import type {
+  LocalEdit,
   DbRequest,
   DbResponse,
   MapElementFeatureCollection,
@@ -62,6 +63,36 @@ class LocalDb {
 
   get ready(): boolean {
     return this.status === "ready";
+  }
+
+  /**
+   * The pending OSM edits, registered by OsmUser which owns them: the database only ever holds
+   * the dataset plus exactly these edits
+   */
+  pendingEdits: () => LocalEdit[] = () => [];
+
+  /**
+   * Puts the dataset back under every local edit, then applies the pending ones. Runs before the
+   * database is announced ready (opened, downloaded, refreshed), so no read sees an edit that
+   * is no longer pending, nor misses one that a reload or a dataset update dropped.
+   */
+  async syncLocalEdits(): Promise<void> {
+    try {
+      const { slugs } = await this.send({ type: "syncLocalEdits", edits: this.pendingEdits() }, "localEditsSynced");
+      for (const slug of slugs) this.#invalidateSubtreeStats(slug);
+      if (slugs.length > 0) this.#gradeUsage = undefined;
+    } catch (err) {
+      console.error("Failed to sync the pending edits into the local database:", err);
+    }
+  }
+
+  /** Makes pushed edits the new dataset rows, until the next dataset update brings them */
+  async acceptLocalEdits(edits: LocalEdit[]): Promise<void> {
+    await this.init();
+    if (!(await this.whenReady())) return;
+    const { slugs } = await this.send({ type: "acceptLocalEdits", edits }, "localEditsSynced");
+    for (const slug of slugs) this.#invalidateSubtreeStats(slug);
+    this.#gradeUsage = undefined;
   }
 
   private send<T extends DbResponse["type"]>(
@@ -141,9 +172,10 @@ class LocalDb {
       { type: "status", version: this.dataVersion ?? version, lowData: settings.lowData },
       "status",
     )
-      .then((res) => {
+      .then(async (res) => {
         this.persistent = res.persistent;
         this.opfsAvailable = res.opfsUsable;
+        if (res.ready || res.hasData) await this.syncLocalEdits();
         // Offline, a populated database is always better than nothing (issue #580): serve the
         // possibly stale dataset, the data-age banner asks for a refresh once back online.
         // Only a database without any data invalidates the marker: removing it on a mere version
@@ -226,6 +258,7 @@ class LocalDb {
       localStorage.setItem(MARKER_KEY, version);
       this.#subtreeStats.clear();
       this.#gradeUsage = undefined;
+      await this.syncLocalEdits();
       this.lastError = undefined;
       this.status = "ready";
     } catch (err) {
@@ -267,11 +300,12 @@ class LocalDb {
       this.#subtreeStats.clear();
       this.#gradeUsage = undefined;
       this.upstreamChanged = false;
-      this.status = "ready";
     } catch (err) {
       console.error("Failed to refresh the local database:", err);
-      this.status = "ready";
     }
+    // A failed refresh may have rolled back halfway through: resync either way
+    await this.syncLocalEdits();
+    this.status = "ready";
   }
 
   async getNode(slug: string): Promise<DataJSON | undefined> {

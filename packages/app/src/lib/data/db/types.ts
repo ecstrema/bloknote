@@ -130,6 +130,13 @@ export type DbRequest =
   | { id: number; type: "getAllDiagnostics" }
   /** Removes a locally created element from the database (e.g. the creation was undone) */
   | { id: number; type: "deleteElement"; slug: string }
+  /**
+   * Puts the dataset rows back under every local edit, then applies these pending edits: the
+   * database then holds the dataset plus exactly them
+   */
+  | { id: number; type: "syncLocalEdits"; edits: LocalEdit[] }
+  /** Writes pushed edits as the new dataset rows: syncing no longer puts the old rows back */
+  | { id: number; type: "acceptLocalEdits"; edits: LocalEdit[] }
   /** Wipes the whole local database: the next load rebuilds it from the static API (issue #369) */
   | { id: number; type: "destroy" }
   | { id: number; type: "filterStart"; searchId: number; filters: SearchFilters; budgetMs: number }
@@ -192,6 +199,8 @@ export type DbResponse =
   | { id: number; type: "areaChain"; chain: ({ slug: string; data: DataJSON } | null)[] }
   | { id: number; type: "elementUpserted" }
   | { id: number; type: "elementDeleted" }
+  /** The slugs whose rows changed */
+  | { id: number; type: "localEditsSynced"; slugs: string[] }
   | { id: number; type: "destroyed" }
   /** Streamed while a search runs, without being a reply to a request */
   | { type: "matchBatch"; searchId: number; slugs: string[] }
@@ -199,3 +208,6 @@ export type DbResponse =
   | { id: number; type: "matchPause"; exhausted: boolean }
   | { id: number; type: "progress"; loaded: number; total: number | undefined; phase?: "download" | "parsing" }
   | { id: number; type: "error"; message: string };
+
+/** A pending edit for the local database: [slug, final feature or null when deleted, `type-id` of the edited element] */
+export type LocalEdit = [string, OsmFeature | null, string];

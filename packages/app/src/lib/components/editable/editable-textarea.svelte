@@ -14,6 +14,7 @@
     onblur,
     onkeydown,
     onpaste,
+    oninput,
     ...props
   }: HTMLTextareaAttributes & {
     /**
@@ -43,6 +44,11 @@
     onkeydown?.(e);
   }
 
+  function handleInput(e: Event & { currentTarget: HTMLTextAreaElement }) {
+    value = e.currentTarget.value;
+    oninput?.(e);
+  }
+
   function handlePaste(e: ClipboardEvent & { currentTarget: HTMLTextAreaElement }) {
     const text = e.clipboardData?.getData("text/plain");
     if (singleLine && text && /[\r\n]/.test(text)) {
@@ -55,6 +61,12 @@
   }
 </script>
 
+<!--
+  Not bind:value: hydrating a bound field writes back whatever the browser restored into it on
+  reload (form state is restored by position, so another tag's value), and every write here is
+  a pending OSM edit. The value only flows out on input events; autocomplete="off" also keeps
+  the browser from restoring the field at all.
+-->
 <EditableTooltip>
   {#snippet children(tooltipProps)}
     <textarea
@@ -68,15 +80,17 @@
         singleLine && "whitespace-nowrap overflow-hidden",
         className,
       )}
-      bind:value
+      value={value ?? ""}
       disabled={!appState.osmUser.loggedIn}
       rows={singleLine ? 1 : undefined}
       enterkeyhint={singleLine ? "done" : undefined}
+      autocomplete="off"
       {...tooltipProps}
       {...props}
       onfocus={handleFocus}
       onblur={handleBlur}
       onkeydown={handleKeydown}
-      onpaste={handlePaste}></textarea>
+      onpaste={handlePaste}
+      oninput={handleInput}></textarea>
   {/snippet}
 </EditableTooltip>

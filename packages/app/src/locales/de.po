@@ -5886,3 +5886,11 @@ msgstr "Routenpfade: Punkte ziehen, um sie zu verschieben, auf dem Bild ziehen, 
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "<0/> bleau.info"
 msgstr "<0/> bleau.info"
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all your pending edits? The page reloads with the data as it was before them."
+msgstr "Alle ausstehenden Änderungen verwerfen? Die Seite wird mit den Daten von vor diesen Änderungen neu geladen."
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all"
+msgstr "Alle verwerfen"

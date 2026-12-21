@@ -5898,3 +5898,11 @@ msgstr "Tracciati delle vie: trascina i punti per spostarli, trascina sull’imm
 #: src/routes/world/[...slug]/overview-card.svelte
 msgid "<0/> bleau.info"
 msgstr "<0/> bleau.info"
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all your pending edits? The page reloads with the data as it was before them."
+msgstr "Scartare tutte le modifiche in sospeso? La pagina si ricarica con i dati di prima delle modifiche."
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Discard all"
+msgstr "Scarta tutto"
