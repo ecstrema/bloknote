@@ -126,18 +126,18 @@ export const SECTOR_BUFFER_1M = 0.00001; // ~1 meter in degrees
 
 /**
  * The outline of a sector (issue #726): one rounded shape enclosing every point, the convex
- * hull grown by a circle. The radius scales with the sector (a fifth of its size, at least
+ * hull grown by a circle. The radius scales with the sector (a twentieth of its size, at least
  * `bufferDist`) so the rounding shows at any zoom, and the work happens in a local projection
  * (longitudes scaled by cos(latitude)) so the corners are round on the map, not stretched.
  */
-export function buildSectorContour(points: [number, number][], bufferDist = 5 * SECTOR_BUFFER_1M): [number, number][] {
+export function buildSectorContour(points: [number, number][], bufferDist = 2 * SECTOR_BUFFER_1M): [number, number][] {
   if (points.length === 0) return [];
   const k = Math.cos(((points.reduce((s, p) => s + p[1], 0) / points.length) * Math.PI) / 180) || 1;
   const hull = convexHull(points.map(([x, y]) => [x * k, y]));
   const xs = hull.map((p) => p[0]);
   const ys = hull.map((p) => p[1]);
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-  const r = Math.max(bufferDist, size / 5);
+  const r = Math.max(bufferDist, size / 20);
   // Every hull vertex gets the arc between the outward normals of its two edges; a single point
   // gets a whole circle (its "edges" are degenerate)
   const normalAngle = (a: [number, number], b: [number, number]) => Math.atan2(-(b[0] - a[0]), b[1] - a[1]);
