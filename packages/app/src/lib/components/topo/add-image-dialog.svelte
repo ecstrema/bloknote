@@ -18,18 +18,19 @@
     CommonsApiError,
   } from "#lib/data/network/commons.js";
   import { onMount } from "svelte";
-  import { commonsTitleFromUrl, directCommonsImage, type CommonsImage, type ResolvedImage } from "./topo-helpers.js";
+  import { commonsTitleFromUrl, directCommonsImage, type CommonsImage } from "./topo-helpers.js";
 
   let {
     open = $bindable(false),
     reusableImages = [],
-    resolvedCategories = {},
+    categoryFiles = {},
     ownImages = [],
     onadd,
   }: {
     open: boolean;
     reusableImages?: CommonsImage[];
-    resolvedCategories?: Record<string, ResolvedImage | undefined>;
+    /** The files of the Commons categories, for their previews (issue #722) */
+    categoryFiles?: Record<string, string[] | undefined>;
     ownImages?: CommonsImage[];
     onadd: (title: string) => void;
   } = $props();
@@ -192,7 +193,7 @@
           <p class="text-xs font-medium text-muted-foreground">Use an existing image from this area</p>
           <div class="flex gap-2 overflow-x-auto pb-1">
             {#each reusableImages as img (img.normalizedTitle)}
-              {@const resolved = directCommonsImage(img, resolvedCategories)}
+              {@const resolved = directCommonsImage(img, categoryFiles)}
               {#if resolved}
                 <button
                   type="button"

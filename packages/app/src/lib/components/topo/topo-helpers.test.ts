@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   commonsImageKey,
   commonsTitleFromUrl,
+  directCommonsImage,
+  expandCommonsCategories,
   findMatchingImageTag,
   findNextImageTagKey,
   formatPath,
@@ -80,5 +82,19 @@ describe("topo-helpers", () => {
     ]);
     expect(formatPath(parsed)).toBe(raw);
     expect(parsePath("2.0,0.5")).toEqual([]);
+  });
+
+  it("replaces a loaded Commons category by its files (issue #722)", () => {
+    const images = getImagesFromTags({ wikimedia_commons: "Category:Crag", "wikimedia_commons:2": "File:Wall.jpg" });
+    expect(expandCommonsCategories(images, {})).toEqual(images);
+    expect(directCommonsImage(images[0]!, {})).toBeUndefined();
+    const files = { "Category:Crag": ["File:A b.jpg", "File:C.jpg"] };
+    const expanded = expandCommonsCategories(images, files);
+    expect(expanded.map((img) => [img.key, img.title, img.drawable])).toEqual([
+      ["wikimedia_commons#0", "File:A b.jpg", true],
+      ["wikimedia_commons#1", "File:C.jpg", true],
+      ["wikimedia_commons:2", "File:Wall.jpg", true],
+    ]);
+    expect(directCommonsImage(images[0]!, files)?.src).toContain("Special:FilePath/A%20b.jpg");
   });
 });

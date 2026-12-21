@@ -248,12 +248,16 @@ export function getReusableTreeImages(
   return result;
 }
 
-/** Resolves direct image URL + page URL for a Wikimedia Commons title (non-category) or uses cached category resolution. */
+/** Resolves direct image URL + page URL for a Wikimedia Commons title; a category shows its first
+ * loaded file (issue #722) */
 export function directCommonsImage(
   image: CommonsImage,
-  resolvedCategories: Record<string, ResolvedImage | undefined>,
+  categoryFiles: Record<string, string[] | undefined>,
 ): ResolvedImage | undefined {
-  if (/^category:/i.test(image.normalizedTitle)) return resolvedCategories[image.key];
+  if (isCommonsCategory(image)) {
+    const [file] = expandCommonsCategories([image], categoryFiles);
+    return file && file !== image ? directCommonsImage(file, {}) : undefined;
+  }
   if (!image.drawable && /^https?:\/\//i.test(image.title)) return { src: image.title, page: image.title };
   const file = image.normalizedTitle.replace(/^(file|image):/i, "");
   const page = `https://commons.wikimedia.org/wiki/${encodeURIComponent(image.normalizedTitle.replaceAll(" ", "_"))}`;
@@ -283,29 +287,41 @@ export function topoPathColor(slug: string): string {
   return TOPO_PATH_COLORS[(hash >>> 0) % TOPO_PATH_COLORS.length]!;
 }
 
-export async function resolveCommonsCategoryImage(title: string): Promise<ResolvedImage | undefined> {
-  const normalized = normalizeCommonsTitle(title);
-  if (!/^category:/i.test(normalized)) return undefined;
-  const page = `https://commons.wikimedia.org/wiki/${encodeURIComponent(normalized.replaceAll(" ", "_"))}`;
+/** The files of a Wikimedia Commons category (issue #722): the first 50, without the subcategories */
+export async function fetchCommonsCategoryFiles(title: string): Promise<string[]> {
   const params = new URLSearchParams({
     action: "query",
-    generator: "categorymembers",
-    gcmtitle: normalized,
-    gcmtype: "file",
-    gcmlimit: "1",
-    prop: "imageinfo",
-    iiprop: "url",
-    iiurlwidth: "1600",
+    list: "categorymembers",
+    cmtitle: normalizeCommonsTitle(title),
+    cmtype: "file",
+    cmlimit: "50",
     format: "json",
     origin: "*",
   });
   const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
-  if (!response.ok) return undefined;
-  const data = await response.json();
-  const pages = Object.values(data.query?.pages ?? []) as {
-    imageinfo?: { thumburl?: string; url?: string }[];
-  }[];
-  const imageInfo = pages[0]?.imageinfo?.[0];
-  const src = imageInfo?.thumburl ?? imageInfo?.url;
-  return src ? { src, page } : undefined;
+  if (!response.ok) throw new Error(`Commons category ${title}: HTTP ${response.status}`);
+  const data = (await response.json()) as { query?: { categorymembers?: { title: string }[] } };
+  return (data.query?.categorymembers ?? []).map((member) => member.title);
+}
+
+export const isCommonsCategory = (image: CommonsImage) => /^category:/i.test(image.normalizedTitle);
+
+/** Replaces each loaded category by its files (issue #722): they are images of their own, paths can
+ * be drawn on them like on tagged files. Their key is not a tag key: they are not removable one by
+ * one. A category that is not loaded stays, to show its loading or unavailable state. */
+export function expandCommonsCategories(
+  images: CommonsImage[],
+  categoryFiles: Record<string, string[] | undefined>,
+): CommonsImage[] {
+  return images.flatMap((image) => {
+    const titles = isCommonsCategory(image) ? categoryFiles[image.normalizedTitle] : undefined;
+    if (!titles?.length) return [image];
+    return titles.map((title, index) => ({
+      key: `${image.key}#${index}`,
+      pathKey: "",
+      title,
+      normalizedTitle: normalizeCommonsTitle(title),
+      drawable: true,
+    }));
+  });
 }

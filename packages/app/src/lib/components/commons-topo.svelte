@@ -5,13 +5,15 @@
   import {
     commonsImageKey,
     directCommonsImage,
+    expandCommonsCategories,
+    fetchCommonsCategoryFiles,
     findMatchingImageTag,
     findNextImageTagKey,
     getImagesFromTags,
     getRelatedTreeRoutes,
     getReusableTreeImages,
+    isCommonsCategory,
     parsePath,
-    resolveCommonsCategoryImage,
     topoPathColor,
     type CommonsImage,
     type ResolvedImage,
@@ -21,6 +23,7 @@
   import TopoViewer from "./topo/topo-viewer.svelte";
   import plural from "../../locales/plural.js";
   import { i18n } from "#lib/i18n.svelte.js";
+  import { untrack } from "svelte";
 
   let {
     feature,
@@ -38,20 +41,44 @@
   const treeRoutes = $derived(getRelatedTreeRoutes(appState.tree, featureSlug));
   const reusableImages = $derived(getReusableTreeImages(appState.tree, featureSlug, ownImages));
 
-  const carouselImages = $derived.by(() => {
-    const result: CommonsImage[] = [...ownImages];
-    const seen = new Set(ownImages.map((img) => commonsImageKey(img.title)));
-    if (treeRoutes.some((r) => r.slug !== featureSlug)) {
-      for (const route of treeRoutes) {
-        for (const img of getImagesFromTags(route.feature.tags)) {
-          const k = commonsImageKey(img.title);
-          if (seen.has(k)) continue;
-          seen.add(k);
-          result.push(img);
-        }
+  const routeImages = $derived(
+    treeRoutes.some((r) => r.slug !== featureSlug)
+      ? treeRoutes.flatMap((route) => getImagesFromTags(route.feature.tags))
+      : [],
+  );
+
+  /** The files of the Commons categories (issue #722), by normalized category title */
+  let categoryFiles = $state<Record<string, string[] | undefined>>({});
+  let loadingCategories = $state<Record<string, boolean>>({});
+
+  // Each category is fetched once. The loading state is written untracked: the effect re-ran on
+  // it and its cleanup dropped the fetch in flight, so categories stayed "Loading…" (issue #722).
+  // A failed fetch (offline) is retried when the images change.
+  $effect(() => {
+    const titles = new Set(
+      [...ownImages, ...routeImages, ...reusableImages].filter(isCommonsCategory).map((img) => img.normalizedTitle),
+    );
+    untrack(() => {
+      for (const title of titles) {
+        if (categoryFiles[title] || loadingCategories[title]) continue;
+        loadingCategories[title] = true;
+        fetchCommonsCategoryFiles(title)
+          .then((files) => (categoryFiles[title] = files))
+          .catch(() => {})
+          .finally(() => (loadingCategories[title] = false));
       }
-    }
-    return result;
+    });
+  });
+
+  /** The images of the feature then of its routes, each category replaced by its files */
+  const carouselImages = $derived.by(() => {
+    const seen = new Set<string>();
+    return expandCommonsCategories([...ownImages, ...routeImages], categoryFiles).filter((img) => {
+      const key = commonsImageKey(img.title);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   });
 
   /** The embedded card shows the image with the most traces: it is likely the most informative one (issue #686) */
@@ -68,35 +95,11 @@
     return best;
   });
 
-  let resolvedCategories = $state<Record<string, ResolvedImage | undefined>>({});
-  let loadingCategories = $state<Record<string, boolean>>({});
   let ratios = $state<Record<string, number | undefined>>({});
   let failedImages = $state<Record<string, boolean>>({});
 
   let expandedImage = $state<CommonsImage>();
   let addOpen = $state(false);
-
-  $effect(() => {
-    let cancelled = false;
-    for (const image of [...carouselImages, ...reusableImages]) {
-      if (!/^category:/i.test(image.normalizedTitle)) continue;
-      if (resolvedCategories[image.key] || loadingCategories[image.key]) continue;
-      loadingCategories[image.key] = true;
-      void resolveCommonsCategoryImage(image.title)
-        .then((resolved) => {
-          if (!cancelled) resolvedCategories[image.key] = resolved;
-        })
-        .catch(() => {
-          if (!cancelled) resolvedCategories[image.key] = undefined;
-        })
-        .finally(() => {
-          if (!cancelled) loadingCategories[image.key] = false;
-        });
-    }
-    return () => {
-      cancelled = true;
-    };
-  });
 
   function overlayPathsFor(image: CommonsImage): RouteOverlayPath[] {
     const paths: RouteOverlayPath[] = [];
@@ -164,7 +167,7 @@
         <TopoOverlay {ratio} paths={overlayPathsFor(image)} compact />
       {/if}
     </div>
-  {:else if loadingCategories[image.key]}
+  {:else if loadingCategories[image.normalizedTitle]}
     <span class="px-3 text-xs text-muted-foreground">Loading…</span>
   {:else}
     <span class="px-3 text-xs text-muted-foreground">Image unavailable</span>
@@ -172,7 +175,7 @@
 {/snippet}
 
 {#snippet imageButton(image: CommonsImage)}
-  {@const imageData = directCommonsImage(image, resolvedCategories)}
+  {@const imageData = directCommonsImage(image, categoryFiles)}
   <button
     type="button"
     class="group relative flex h-40 shrink-0 snap-start items-center justify-center overflow-hidden text-left transition sm:h-44"
@@ -187,7 +190,7 @@
 {#if embedded}
   {@const image = embeddedImage}
   {#if image}
-    {@const imageData = directCommonsImage(image, resolvedCategories)}
+    {@const imageData = directCommonsImage(image, categoryFiles)}
     <button
       type="button"
       class="group relative flex aspect-square w-full items-center justify-center overflow-hidden bg-muted text-left"
@@ -236,7 +239,7 @@
 
 <TopoViewer
   bind:image={expandedImage}
-  imageData={expandedImage ? directCommonsImage(expandedImage, resolvedCategories) : undefined}
+  imageData={expandedImage ? directCommonsImage(expandedImage, categoryFiles) : undefined}
   bind:ratio={
     () => (expandedImage ? ratios[expandedImage.normalizedTitle] : undefined),
     (v) => {
@@ -248,7 +251,7 @@
   canRemoveOwnImage={expandedImage ? ownImages.some((img) => img.key === expandedImage?.key) : false}
   {treeRoutes}
   images={carouselImages}
-  thumbSrc={(image) => directCommonsImage(image, resolvedCategories)?.src}
+  thumbSrc={(image) => directCommonsImage(image, categoryFiles)?.src}
   pathsFor={overlayPathsFor}
   onaddimage={() => {
     expandedImage = undefined;
@@ -259,7 +262,7 @@
 <AddImageDialog
   bind:open={addOpen}
   {reusableImages}
-  {resolvedCategories}
+  {categoryFiles}
   {ownImages}
   onadd={attachImageToFeature}
 />
