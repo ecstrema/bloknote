@@ -4101,9 +4101,8 @@ msgstr "Añadir una imagen existente de Wikimedia Commons"
 msgid "Edit items"
 msgstr "Editar elementos"
 
-#: src/routes/world/[...slug]/+page.svelte
-msgid "All diagnostics worldwide…"
-msgstr "Todos los diagnósticos del mundo…"
+#~ msgid "All diagnostics worldwide…"
+#~ msgstr "Todos los diagnósticos del mundo…"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "For the tagging diagnostics scanned over the whole dataset, see <0>Tagging diagnostics</0>."
@@ -5860,4 +5859,8 @@ msgstr "Mueve el cursor sobre el gráfico para comparar un nivel entre estas esc
 
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "No account yet? <0>Create one on Eurosky</0> or use any other Atmosphere provider."
-msgstr ""
+msgstr "¿Aún no tienes cuenta? <0>Crea una en Eurosky</0> o usa cualquier otro proveedor de Atmosphere."
+
+#: src/routes/world/[...slug]/+page.svelte
+msgid "Worldwide diagnostics stats…"
+msgstr "Estadísticas mundiales de diagnósticos…"

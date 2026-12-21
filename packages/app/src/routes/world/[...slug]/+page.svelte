@@ -812,7 +812,7 @@
     {#if effectiveTab === "diagnostics"}
       <!-- World overview of every diagnostic the app runs (issue #468) -->
       <a class="self-end text-sm text-primary hover:underline" href={resolve("/diagnostics/tagging")}>
-        All diagnostics worldwide…
+        Worldwide diagnostics stats…
       </a>
       <DiagnosticsPanel {item} slug={itemSlug} />
     {/if}

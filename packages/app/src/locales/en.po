@@ -4094,9 +4094,8 @@ msgstr "Add an existing image from Wikimedia Commons"
 msgid "Edit items"
 msgstr "Edit items"
 
-#: src/routes/world/[...slug]/+page.svelte
-msgid "All diagnostics worldwide…"
-msgstr "All diagnostics worldwide…"
+#~ msgid "All diagnostics worldwide…"
+#~ msgstr "All diagnostics worldwide…"
 
 #: src/routes/diagnostics/+page.svelte
 msgid "For the tagging diagnostics scanned over the whole dataset, see <0>Tagging diagnostics</0>."
@@ -5849,3 +5848,7 @@ msgstr "Move the pointer over the chart to compare a level across these scales; 
 #: src/lib/components/login-prompt-dialog.svelte
 msgid "No account yet? <0>Create one on Eurosky</0> or use any other Atmosphere provider."
 msgstr "No account yet? <0>Create one on Eurosky</0> or use any other Atmosphere provider."
+
+#: src/routes/world/[...slug]/+page.svelte
+msgid "Worldwide diagnostics stats…"
+msgstr "Worldwide diagnostics stats…"
