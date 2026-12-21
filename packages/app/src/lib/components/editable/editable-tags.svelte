@@ -6,6 +6,7 @@
   import { cn, INLINE_INPUT_CLASS } from "#lib/utils.js";
   import { getAppState } from "#lib/data/app-state.js";
   import { Button } from "#components/ui/button/index.js";
+  import { tagLink } from "#lib/data/parse/tag-links.js";
 
   const {
     feature,
@@ -110,6 +111,7 @@
     </Table.Row>
   {/if}
   {#each specialTags as { key, message } (key)}
+    {@const link = tagLink(key, tags[key])}
     <Table.Row class={className}>
       <Table.Cell class="whitespace-normal">
         <div>{key}</div>
@@ -118,7 +120,18 @@
         {/if}
       </Table.Cell>
       <Table.Cell>
-        <EditableTextarea bind:value={() => tags[key], (v) => appState.setTag(featureSlug, key, v)} />
+        <!-- A value that is a link (Wikipedia, website, …) opens next to its editor (issue #723) -->
+        <div class="flex items-start gap-1">
+          <EditableTextarea
+            class="min-w-0 flex-1"
+            bind:value={() => tags[key], (v) => appState.setTag(featureSlug, key, v)}
+          />
+          {#if link}
+            <Button size="icon-sm" variant="ghost" href={link} target="_blank" rel="noopener noreferrer" title="Open {key}">
+              <span class="icon-[lucide--external-link] shrink-0 size-4" aria-hidden="true"></span>
+            </Button>
+          {/if}
+        </div>
       </Table.Cell>
       {#if appState.osmUser.loggedIn}
         <Table.Cell>

@@ -2522,7 +2522,9 @@ msgstr "Repor o zoom"
 #~ msgid "Opacity <0/>"
 #~ msgstr "Opacidade <0/>"
 
+#. 0: key
 #. 0: routePath.label || "route"
+#: src/lib/components/editable/editable-tags.svelte
 #: src/lib/components/topo/topo-overlay.svelte
 msgid "Open {0}"
 msgstr "Abrir {0}"
@@ -5889,3 +5891,7 @@ msgstr "A desenhar: {0}. Toque na imagem para colocar o início."
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Drawing: {0}. Drag points to adjust; add points with the + at either end or by dragging a midpoint."
 msgstr "A desenhar: {0}. Arraste os pontos para ajustá-los; adicione pontos com o + em cada extremidade ou arrastando um ponto intermédio."
+
+#: src/routes/world/[...slug]/overview-card.svelte
+msgid "<0/> Wikipedia"
+msgstr "<0/> Wikipédia"

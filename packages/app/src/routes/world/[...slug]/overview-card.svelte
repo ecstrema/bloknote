@@ -10,6 +10,8 @@
   import { resolve } from "$app/paths";
   import EditableTag from "#components/editable/editable-tag.svelte";
   import { classifyClimbStyle } from "@bloknote/osm-climbing";
+  import { wikipediaLink } from "#lib/data/parse/tag-links.js";
+  import { i18n } from "#lib/i18n.svelte.js";
 
   let {
     feature,
@@ -27,6 +29,7 @@
   const tags = $derived(feature.tags ?? {});
   // Boulders have no bolts: do not offer to set their number (issue #551)
   const boulder = $derived(classifyClimbStyle(tags) === "boulder");
+  const wikipedia = $derived(wikipediaLink(tags, i18n.locale));
   let weatherExpanded = $state(false);
   let previousSlug = $state<string>();
 
@@ -95,14 +98,23 @@
       {/if}
     </div>
 
-    <div class="col-span-2 border-t p-3.5 sm:col-span-1 sm:border-t-0 sm:border-l">
+    <div
+      class="col-span-2 flex flex-wrap items-start gap-2 border-t p-3.5 sm:col-span-1 sm:flex-col sm:border-t-0 sm:border-l"
+    >
       {#if coordinates}
         <MapLinks {coordinates} name={tags.name} {feature} {onshowmap} />
+      {/if}
+      {#if wikipedia}
+        <!-- The article in the reader's language when it is tagged (issue #723) -->
+        <Button href={wikipedia} target="_blank" rel="noopener noreferrer" variant="outline" size="sm">
+          <span class="icon-[lucide--book-open] shrink-0 size-4" aria-hidden="true"></span>
+          Wikipedia
+        </Button>
       {/if}
       {#if !route}
         <a
           href={resolve(`/print?slug=${encodeURIComponent(featureSlug)}`)}
-          class="mt-2 inline-flex size-8 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
+          class="inline-flex size-8 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
           aria-label="Print this sector"
           title="Print"
         >
