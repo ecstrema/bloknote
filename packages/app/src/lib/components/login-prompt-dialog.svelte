@@ -49,11 +49,11 @@
           No account yet?
           <a
             class="underline underline-offset-2 hover:text-foreground"
-            href="https://bsky.app/"
+            href="https://eurosky.social/"
             target="_blank"
             rel="noreferrer"
           >
-            Create one on Bluesky
+            Create one on Eurosky
           </a>
           or use any other Atmosphere provider.
         </p>

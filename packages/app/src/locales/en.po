@@ -4443,9 +4443,8 @@ msgstr "Show more ({0} remaining)"
 msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
 msgstr "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
 
-#: src/lib/components/login-prompt-dialog.svelte
-msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
-msgstr "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
+#~ msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
+#~ msgstr "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
 
 #: src/lib/components/atproto-login.svelte
 msgid "You will be redirected to your Atmosphere provider to log in and authorize Bloknote."
@@ -5846,3 +5845,7 @@ msgstr "The update check could not reach the server (offline?). Try again when c
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Move the pointer over the chart to compare a level across these scales; click to freeze it, or pick a grade here."
 msgstr "Move the pointer over the chart to compare a level across these scales; click to freeze it, or pick a grade here."
+
+#: src/lib/components/login-prompt-dialog.svelte
+msgid "No account yet? <0>Create one on Eurosky</0> or use any other Atmosphere provider."
+msgstr "No account yet? <0>Create one on Eurosky</0> or use any other Atmosphere provider."

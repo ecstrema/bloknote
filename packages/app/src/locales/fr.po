@@ -4450,9 +4450,8 @@ msgstr "Voir plus ({0} restants)"
 msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
 msgstr "Vos escalades, notes et favoris vivent sur votre propre identité Atmosphere : les données vous suivent d'application en application."
 
-#: src/lib/components/login-prompt-dialog.svelte
-msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
-msgstr "Pas encore de compte ? <0>Créez-en un sur Bluesky</0> ou utilisez n'importe quel autre fournisseur Atmosphere."
+#~ msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
+#~ msgstr "Pas encore de compte ? <0>Créez-en un sur Bluesky</0> ou utilisez n'importe quel autre fournisseur Atmosphere."
 
 #: src/lib/components/atproto-login.svelte
 msgid "You will be redirected to your Atmosphere provider to log in and authorize Bloknote."
@@ -5858,3 +5857,7 @@ msgstr ""
 #: src/routes/grade-comparison/GradeComparisonChart.svelte
 msgid "Move the pointer over the chart to compare a level across these scales; click to freeze it, or pick a grade here."
 msgstr "Déplacez le pointeur sur le graphique pour comparer un niveau entre ces échelles ; cliquez pour le figer, ou choisissez une cotation ici."
+
+#: src/lib/components/login-prompt-dialog.svelte
+msgid "No account yet? <0>Create one on Eurosky</0> or use any other Atmosphere provider."
+msgstr ""
