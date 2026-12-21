@@ -7,9 +7,10 @@
 
   /**
    * Editing of a route path on its image with Terra Draw, like the cliff ways on the map (issue
-   * #716): drag a point to move it, drag a midpoint to insert one, tap a point to select it and
-   * tap anywhere else to extend the path. The points look like the map's. `onchange` receives
-   * every change, with `commit` false while a drag is still in progress.
+   * #716): drag a point to move it, drag a midpoint to insert one, tap a point to select it, tap
+   * the "+" past either end to extend the path there (issue #724; a tap elsewhere only places the
+   * first point). The points look like the map's. `onchange` receives every change, with `commit`
+   * false while a drag is still in progress.
    */
   let {
     points,
@@ -109,7 +110,7 @@
     return () => draw?.stop();
   });
 
-  /** A tap (not a drag) selects the point under it, else extends the path */
+  /** A tap (not a drag) selects the point under it; on an empty path it places the first point */
   let pressed: { x: number; y: number } | undefined;
   function onpointerup(event: PointerEvent) {
     const start = pressed;
@@ -124,18 +125,43 @@
       if (distance(point) < hit && (nearest < 0 || distance(point) < distance(points[nearest]!))) nearest = index;
     });
     if (nearest >= 0) selectedPoint = nearest;
-    else if (!midPoints.some((p) => distance(p) < hit)) {
-      selectedPoint = points.length;
-      onchange([...points, { x: clamp(at.x), y: clamp(at.y), marker: "", dottedAfter: false }], true);
-    }
+    else if (points.length === 0) addPoint(0, at);
   }
+
+  function addPoint(index: number, at: { x: number; y: number }) {
+    const point = { x: clamp(at.x), y: clamp(at.y), marker: "", dottedAfter: false };
+    selectedPoint = index;
+    onchange([...points.slice(0, index), point, ...points.slice(index)], true);
+  }
+
+  /** The layout size of the image (without the zoom), to place the "+" handles in screen pixels */
+  let width = $state(0);
+  let height = $state(0);
+  /** A "+" handle 28 screen pixels past an end of the path, away from its neighbor point (issue
+   * #724): a lone point gets one below (before) and one above (after), routes going up */
+  function endHandle(end: RoutePoint, neighbor: RoutePoint | undefined, up: number) {
+    const dx = neighbor ? (end.x - neighbor.x) * width : 0;
+    const dy = neighbor ? (end.y - neighbor.y) * height : -up;
+    const step = 28 / zoom / (Math.hypot(dx, dy) || 1);
+    return { x: clamp(end.x + (dx * step) / width), y: clamp(end.y + (dy * step) / height) };
+  }
+  const endHandles = $derived(
+    points.length === 0 || !width
+      ? []
+      : [
+          { index: 0, ...endHandle(points[0]!, points[1], -1) },
+          { index: points.length, ...endHandle(points.at(-1)!, points.at(-2), 1) },
+        ],
+  );
 </script>
 
 <div
   bind:this={element}
+  bind:clientWidth={width}
+  bind:clientHeight={height}
   class="absolute inset-0 cursor-crosshair touch-none"
   role="application"
-  aria-label="Tap to add route points, drag a point to move it, drag a midpoint to insert one"
+  aria-label="Drag a point to move it, drag a midpoint to insert one, tap a plus to extend the path"
   onpointerdown={(event) => (pressed = { x: event.clientX, y: event.clientY })}
   {onpointerup}
 >
@@ -163,3 +189,21 @@
     {/each}
   </svg>
 </div>
+<!-- Outside the Terra Draw element, so their taps never reach its select mode -->
+{#each endHandles as handle (handle.index)}
+  <button
+    type="button"
+    class="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-sm"
+    style:left="{handle.x * 100}%"
+    style:top="{handle.y * 100}%"
+    style:width="{20 / zoom}px"
+    style:height="{20 / zoom}px"
+    style:border-color={EDIT_HANDLES.midPointColor}
+    style:color={EDIT_HANDLES.midPointColor}
+    title={handle.index === 0 ? "Add a point before the start" : "Add a point after the end"}
+    aria-label={handle.index === 0 ? "Add a point before the start" : "Add a point after the end"}
+    onclick={() => addPoint(handle.index, handle)}
+  >
+    <span class="icon-[lucide--plus] size-[70%]" aria-hidden="true"></span>
+  </button>
+{/each}

@@ -356,6 +356,49 @@
     redoStack = redoStack.slice(1);
   }
 
+  /** A node pressed outside the editing mode starts editing its route and is dragged right away,
+   * without a first click to select the route (issue #724) */
+  let nodeDrag = $state<{ index: number; moved: boolean }>();
+
+  function startNodeDrag(event: PointerEvent): boolean {
+    if (editingRouteSlug || !appState.osmUser.loggedIn || !image?.drawable || event.button !== 0) return false;
+    const target = event.currentTarget as HTMLElement;
+    const at = eventPosition(event.clientX, event.clientY, target);
+    const { width, height } = target.getBoundingClientRect();
+    let nearest: { slug: string; index: number; distance: number } | undefined;
+    for (const path of imagePaths) {
+      for (const [index, point] of path.points.entries()) {
+        const distance = Math.hypot((point.x - at.x) * width, (point.y - at.y) * height);
+        if (distance < (event.pointerType === "touch" ? 24 : 14) && (!nearest || distance < nearest.distance)) {
+          nearest = { slug: path.slug, index, distance };
+        }
+      }
+    }
+    if (!nearest) return false;
+    startEditingRoute(nearest.slug);
+    if (editingRouteSlug !== nearest.slug) return false;
+    event.preventDefault();
+    selectedPoint = nearest.index;
+    nodeDrag = { index: nearest.index, moved: false };
+    target.setPointerCapture(event.pointerId);
+    return true;
+  }
+
+  function moveNode(event: PointerEvent) {
+    const drag = nodeDrag!;
+    const position = eventPosition(event.clientX, event.clientY, event.currentTarget as HTMLElement);
+    drag.moved = true;
+    setPoints(
+      draftPoints.map((point, index) => (index === drag.index ? { ...point, ...position } : point)),
+      false,
+    );
+  }
+
+  function endNodeDrag() {
+    if (nodeDrag?.moved) setPoints(draftPoints, true);
+    nodeDrag = undefined;
+  }
+
   function handleImageDrop(event: DragEvent) {
     if (!appState.osmUser.loggedIn) return;
     event.preventDefault();
@@ -655,10 +698,10 @@
               style:transform={`translate(${pan.x}px, ${pan.y}px) scale(${zoom})`}
               role="application"
               aria-label="Image viewport, scroll to zoom, drag to pan"
-              onpointerdown={startPan}
-              onpointermove={movePan}
-              onpointerup={endPan}
-              onpointercancel={endPan}
+              onpointerdown={(event) => startNodeDrag(event) || startPan(event)}
+              onpointermove={(event) => (nodeDrag ? moveNode(event) : movePan(event))}
+              onpointerup={() => (nodeDrag ? endNodeDrag() : endPan())}
+              onpointercancel={() => (nodeDrag ? endNodeDrag() : endPan())}
             >
               {#if invalidImage}
                 <div
@@ -765,9 +808,11 @@
           >
             <div class="flex flex-col gap-1.5 sm:absolute sm:inset-0 sm:ps-3">
               <p class="text-xs text-muted-foreground">
-                {editingRouteSlug
-                  ? `Drawing: ${editingRoute?.name}. Tap on the image to add points, drag points to adjust.`
-                  : "Drag a route onto the image to place its start, or tap a route to draw its path:"}
+                {!editingRouteSlug
+                  ? "Drag a point of a path to adjust it, drag a route onto the image to place its start, or tap a route to draw its path:"
+                  : draftPoints.length === 0
+                    ? `Drawing: ${editingRoute?.name}. Tap on the image to place the start.`
+                    : `Drawing: ${editingRoute?.name}. Drag points to adjust; add points with the + at either end or by dragging a midpoint.`}
               </p>
               <!-- On mobile the pills take their full height and the dialog scrolls: a capped box
                    let them spill under the carousel (issue #719). On desktop they scroll within the
