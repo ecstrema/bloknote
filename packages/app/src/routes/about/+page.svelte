@@ -33,6 +33,8 @@
   let checking = $state(false);
   /** Result of the last "Check for updates" (issue #230) */
   let appUpdate = $state(false);
+  /** Whether the last app update check could not reach the server: it must not be reported as "up to date" */
+  let appCheckFailed = $state(false);
   let dataUpdate = $state<{ version: string; bytes?: number }>();
   let checkedLabel = $state<string>();
 
@@ -86,12 +88,31 @@
     checking = true;
     try {
       appUpdate = false;
+      appCheckFailed = false;
       dataUpdate = undefined;
       try {
         // The service worker checks for a newer deployment of the app itself
         appUpdate = await updated.check();
       } catch {
         // Offline or the browser denied the check: treated as "no update" below
+      }
+      if (!appUpdate) {
+        // updated.check() also answers false when the version.json fetch fails (offline, a
+        // captive portal or a proxy blocking the file): confirm with a direct fetch that bypasses
+        // the HTTP cache, so a failed check is never reported as "everything is up to date"
+        try {
+          // The app is always built at the site root (base = "" in vite.config.ts): the version
+          // document lives at the absolute /_app/version.json
+          const response = await fetch("/_app/version.json", { cache: "no-store" });
+          if (response.ok) {
+            const data = (await response.json()) as { version?: string };
+            appUpdate = !!data.version && data.version !== version;
+          } else {
+            appCheckFailed = true;
+          }
+        } catch {
+          appCheckFailed = true;
+        }
       }
       // The climbing dataset is versioned separately from the app
       try {
@@ -372,9 +393,15 @@
       {/if}
     </div>
     {#if checkedLabel && !appUpdate && !dataUpdate}
-      <p class="mt-2 text-xs text-muted-foreground">
-        Everything is up to date (checked at {checkedLabel}).
-      </p>
+      {#if appCheckFailed}
+        <p class="mt-2 text-xs text-destructive">
+          The update check could not reach the server (offline?). Try again when connected.
+        </p>
+      {:else}
+        <p class="mt-2 text-xs text-muted-foreground">
+          Everything is up to date (checked at {checkedLabel}).
+        </p>
+      {/if}
     {/if}
 
     <div class="mt-4 flex flex-wrap items-center gap-2 border-t pt-3">

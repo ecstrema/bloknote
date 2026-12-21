@@ -5845,3 +5845,7 @@ msgstr "About · Changelog"
 #: src/routes/about/+page.svelte
 msgid "from {0}"
 msgstr "from {0}"
+
+#: src/routes/about/+page.svelte
+msgid "The update check could not reach the server (offline?). Try again when connected."
+msgstr "The update check could not reach the server (offline?). Try again when connected."

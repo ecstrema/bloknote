@@ -159,8 +159,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // SvelteKit's update check must always hit the network, a cached copy makes it report stale versions.
-  if (url.pathname.endsWith("/_app/version.json")) return;
+  // SvelteKit's update check must always see a fresh version.json: a cached copy makes it report
+  // stale versions and the app gets stuck on an old deployment. The client fetch carries a
+  // `cache-control: no-cache` request header, but a plain pass-through still consults the HTTP
+  // cache (and some browsers ignore that request header): answer with a cache-bypassing network
+  // fetch instead.
+  if (url.pathname.endsWith("/_app/version.json")) {
+    event.respondWith(
+      safeFetch(event.request, { cache: "reload" }).catch(
+        () => new Response(undefined, { status: 504, statusText: "version fetch failed" }),
+      ),
+    );
+    return;
+  }
 
   // The OAuth client-metadata document must always come live from the network: the authorization
   // server fetches and validates it on its side, so a stale cached copy makes the requested scope
@@ -343,8 +354,8 @@ async function pruneCacheFifo(cacheName: string, limit: number, filter?: (reques
 }
 
 /** if we're offline, fetch can return a value that is not a Response instead of throwing - and we can't pass this non-Response to respondWith, so we throw here */
-async function safeFetch(request: Request) {
-  const res = await fetch(request);
+async function safeFetch(request: Request, init?: RequestInit) {
+  const res = await fetch(request, init);
   if (!(res instanceof Response)) {
     throw new Error("invalid response from fetch");
   }
