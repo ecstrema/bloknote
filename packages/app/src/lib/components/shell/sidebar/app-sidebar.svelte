@@ -23,6 +23,7 @@
   import type { DataTree } from "#lib/types.js";
   import { restoreSidebarOrders, setSearchFilter, getBrowserUrl, addRouteFromSidebar, getItemUrl, getSidebarChildren, type SearchFilter } from "./utils";
   import AppSidebarNode from "./app-sidebar-node.svelte";
+  import TreeRowMenu from "./tree-row-menu.svelte";
   import SearchDialog from "./search-dialog.svelte";
   import { searchState } from "./search-state.svelte.js";
   import { registerSearchInput } from "../sidebar-search-focus.js";
@@ -368,7 +369,27 @@
 
 
   let contentRef = $state<HTMLElement | null>(null);
+  let treeListRef = $state<HTMLElement | null>(null);
   let unindentPx = $state(0);
+  /** The tree layer is wider than the sidebar by its deepest indentation, so the rows still reach
+   * the sidebar edge once translated: it changes with the rows, never on scroll (issue #714) */
+  const maxUnindentPx = $derived(rows.reduce((max, row) => Math.max(max, row.depth), 0) * INDENT_STEP_PX);
+
+  /** The row under the pointer, for the shared "…" menu (issue #714); kept while the menu is open */
+  let hoveredIndex = $state<number>();
+  let rowMenuOpen = $state(false);
+  const menuRow = $derived.by(() => {
+    const row = hoveredIndex === undefined ? undefined : rows[hoveredIndex];
+    if (row?.kind !== "node") return undefined;
+    const type = featureToType(row.item.feature);
+    return type === "route" || type === "gym" ? undefined : row;
+  });
+
+  function trackHoveredRow(event: PointerEvent) {
+    if (rowMenuOpen) return;
+    const index = (event.target as HTMLElement).closest<HTMLElement>("[data-row-index]")?.dataset.rowIndex;
+    if (index !== undefined) hoveredIndex = Number(index);
+  }
   /** Path of the shallowest visible tree row, shown above the list while it is unindented (issue #436) */
   let pathSegments = $state<{ slug: string; name: string }[]>();
   let unindentRaf: number | undefined;
@@ -379,19 +400,17 @@
     const containerRect = contentRef.getBoundingClientRect();
     if (containerRect.height <= 0) return;
 
+    // The visible rows come from the row list and the list position (issue #714): no per-row
+    // layout reads on scroll. The list is only translated, so its top stays put.
+    const listTop = treeListRef?.getBoundingClientRect().top ?? containerRect.top;
+    const first = Math.max(0, Math.floor((containerRect.top - listTop) / ROW_HEIGHT));
+    const last = Math.min(rows.length, Math.ceil((containerRect.bottom - listTop) / ROW_HEIGHT));
     let minDepth = Infinity;
     let minSlug: string | undefined;
-    for (const el of contentRef.querySelectorAll<HTMLElement>("[data-tree-depth]")) {
-      const rect = el.getBoundingClientRect();
-      if (rect.height <= 0) continue;
-      if (rect.bottom > containerRect.top && rect.top < containerRect.bottom) {
-        const depth = Number(el.dataset.treeDepth);
-        if (Number.isFinite(depth) && depth < minDepth) {
-          minDepth = depth;
-          // data-tree-slug covers every row, including the geographic ones which have no
-          // data-sidebar-slug because they cannot be bulk-selected
-          minSlug = el.dataset.treeSlug;
-        }
+    for (let index = first; index < last; index++) {
+      if (rows[index]!.depth < minDepth) {
+        minDepth = rows[index]!.depth;
+        minSlug = rows[index]!.slug;
       }
     }
     unindentPx = Number.isFinite(minDepth) && minDepth > 0 ? minDepth * INDENT_STEP_PX : 0;
@@ -409,6 +428,11 @@
           }))
         : undefined;
   }
+
+  $effect(() => {
+    void rows;
+    scheduleUnindent();
+  });
 
   function scheduleUnindent() {
     if (unindentRaf !== undefined) return;
@@ -434,11 +458,8 @@
       scheduleUnindent();
     });
     ro.observe(el);
-    const mo = new MutationObserver(scheduleUnindent);
-    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-tree-open"] });
     return () => {
       ro.disconnect();
-      mo.disconnect();
       if (unindentRaf !== undefined) {
         cancelAnimationFrame(unindentRaf);
         unindentRaf = undefined;
@@ -702,22 +723,29 @@
           <ContextMenu.Root>
             <ContextMenu.Trigger>
               {#snippet child({ props })}
-                <!-- A negative margin, not a transform: the container must grow by the offset so the
-                     deeper rows really gain that room (their truncation point moves right). A
-                     translateX would only shift the box, leaving the text clipped at the old width. -->
+                <!-- The unindent is a transform (issue #714): it never relayouts the tree. The names
+                     are not truncated, so translating reveals more of them; the layer is wider by
+                     the deepest indentation so the rows still reach the sidebar edge. -->
                 <div
                   {...props}
                   role="tree"
                   tabindex="-1"
-                  style:margin-left="-{unindentPx}px"
-                  class="transition-[margin-left] duration-200 ease-out"
+                  class="relative"
+                  onpointerover={trackHoveredRow}
+                  onpointerleave={() => !rowMenuOpen && (hoveredIndex = undefined)}
                   onkeydown={handleTreeKeydown}
                   oncontextmenu={(e) =>
                     handleTreeContextMenu(e, props.oncontextmenu as ((ev: MouseEvent) => void) | undefined)}
                 >
                   <!-- Windowed rows of the flattened tree (issue #529): absolute rows over a
                        spacer of the full list height, only the viewport ± overscan is mounted -->
-                  <div class="relative w-full" style:height="{rows.length * ROW_HEIGHT}px">
+                  <div
+                    bind:this={treeListRef}
+                    class="relative transition-transform duration-200 ease-out"
+                    style:height="{rows.length * ROW_HEIGHT}px"
+                    style:width="calc(100% + {maxUnindentPx}px)"
+                    style:transform="translateX(-{unindentPx}px)"
+                  >
                     {#each windowRows as { row, index } (row.kind === "node" ? row.slug : `${row.kind}:${row.slug}`)}
                       <div class="absolute inset-x-0" style:top="{index * ROW_HEIGHT}px" data-row-index={index}>
                         {#if row.kind === "node"}
@@ -755,6 +783,9 @@
                       </div>
                     {/each}
                   </div>
+                  {#if menuRow}
+                    <TreeRowMenu row={menuRow} top={hoveredIndex! * ROW_HEIGHT} bind:open={rowMenuOpen} />
+                  {/if}
                 </div>
               {/snippet}
             </ContextMenu.Trigger>

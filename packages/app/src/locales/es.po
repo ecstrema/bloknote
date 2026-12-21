@@ -483,11 +483,11 @@ msgstr "Zonas"
 msgid "No name"
 msgstr "Sin nombre"
 
-#: src/lib/components/shell/sidebar/app-sidebar-node.svelte
+#: src/lib/components/shell/sidebar/tree-row-menu.svelte
 msgid "Add sector"
 msgstr "Añadir sector"
 
-#: src/lib/components/shell/sidebar/app-sidebar-node.svelte
+#: src/lib/components/shell/sidebar/tree-row-menu.svelte
 msgid "Add route"
 msgstr "Añadir vía"
 
@@ -1385,8 +1385,8 @@ msgstr "Coordenadas movidas ({0}, {1})"
 msgid "Members: {0} → {1}"
 msgstr "Miembros: {0} → {1}"
 
-#. 0: item.feature.type !== "geographic" && item.feature.tags?.climbing === "crag" ? "crag" \\: "area"
-#: src/lib/components/shell/sidebar/app-sidebar-node.svelte
+#. 0: isCrag ? "crag" \\: "area"
+#: src/lib/components/shell/sidebar/tree-row-menu.svelte
 msgid "Delete {0}"
 msgstr "Eliminar {0}"
 
@@ -4673,7 +4673,7 @@ msgstr "Quitar {0} de la lista"
 msgid "Drag the point on the map to move the route."
 msgstr "Arrastra el punto en el mapa para mover la vía."
 
-#: src/lib/components/shell/sidebar/app-sidebar-node.svelte
+#: src/lib/components/shell/sidebar/tree-row-menu.svelte
 msgid "Add area"
 msgstr "Añadir una zona"
 

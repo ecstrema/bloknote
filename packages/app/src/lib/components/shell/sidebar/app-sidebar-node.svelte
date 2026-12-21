@@ -2,7 +2,6 @@
   import { resolve } from "$app/paths";
   import * as Sidebar from "#components/ui/sidebar/index.js";
   import { useSidebar } from "#components/ui/sidebar/index.js";
-  import * as DropdownMenu from "#components/ui/dropdown-menu/index.js";
   import type { DataTree } from "#lib/types.js";
 
   import { featureToType } from "#lib/data/parse/data.js";
@@ -14,7 +13,6 @@
   import clsx from "clsx";
   import { getAppState } from "#lib/data/app-state.js";
   import {
-    addRouteFromSidebar,
     canDropSidebarInto,
     canDropSidebarOrder,
     clearSidebarDropPosition,
@@ -73,10 +71,6 @@
   const name = $derived(getLocalizedName(item.feature));
 
   const itemType = $derived(featureToType(item.feature));
-  const isLeafRegion = $derived(
-    itemType === "geographic" &&
-      !Object.values(item.children ?? {}).some((child) => child.feature.type === "geographic"),
-  );
   const reorderType = $derived<ReorderableType | undefined>(
     itemType === "route" ? "route" : itemType === "area" ? "area" : undefined,
   );
@@ -90,8 +84,6 @@
 
   let ref = $state<HTMLElement | null>(null);
 
-  // The action menu is costly to mount for every node, so it only exists once the node is hovered or focused.
-  let interacted = $state(false);
   let expandTimer: ReturnType<typeof setTimeout> | undefined;
 
   function clearExpandTimer() {
@@ -270,18 +262,6 @@
     el.addEventListener("bloknote:tree-toggle", onTreeToggle);
     return () => el.removeEventListener("bloknote:tree-toggle", onTreeToggle);
   });
-  function addRoute() {
-    addRouteFromSidebar(appState, item, slug);
-  }
-
-  async function addArea(climbing: "area" | "crag" = "area") {
-    const newSlug = appState.createArea(item, slug, undefined, climbing);
-    const feature = item.children?.[newSlug]?.feature;
-    if (feature && feature.type !== "geographic") {
-      void goto(getItemUrl(slug, feature), { state: page.state, shallow: true, replace: true });
-    }
-  }
-
   let renaming = $state(false);
   let renameValue = $state("");
   let renameInput = $state<HTMLInputElement | null>(null);
@@ -388,7 +368,8 @@
       ondrop={onDrop}
       ondragend={onDragEnd}
       class={clsx(
-        "data-[active=true]:bg-accent truncate w-full",
+        // Names are not truncated (issue #714): they run under the sidebar edge, which clips them
+        "data-[active=true]:bg-accent w-full [&>span:last-child]:text-clip",
         isSelected && "bg-primary/15 text-primary ring-1 ring-inset ring-primary/40",
         dropPosition && "relative",
       )}
@@ -418,18 +399,16 @@
       {:else if itemType === "gym"}
         <span class="icon-[lucide--building] shrink-0 size-4"></span>
       {/if}
-      <span class="truncate">{name || "No name"}</span>
+      <span>{name || "No name"}</span>
     </Sidebar.MenuButton>
   {:else}
     <div
       role="presentation"
       class="relative w-full"
       onmouseenter={() => {
-        interacted = true;
         if (!sidebar.isMobile && ref) sidebarChartPreview.show(item, slug, ref);
       }}
       onmouseleave={() => !sidebar.isMobile && sidebarChartPreview.scheduleClose()}
-      onfocusin={() => (interacted = true)}
     >
       <Sidebar.MenuButton
         isActive={isCurrentPage}
@@ -445,9 +424,9 @@
         ondrop={onDrop}
         ondragend={onDragEnd}
         class={clsx(
-          // Always reserve the badge / "more" menu slot so the name truncates before the
-          // route count right away, instead of only once the menu action mounts on hover
-          "pr-7",
+          // Names are not truncated (issue #714): they run under the sidebar edge and the shared
+          // "…" menu of the sidebar, which clip them
+          "[&>span:last-child]:text-clip",
           isSelected && "bg-primary/15 text-primary ring-1 ring-inset ring-primary/40",
           dropPosition === "into" && "bg-primary/15 ring-2 ring-inset ring-primary",
           dropPosition && "relative",
@@ -472,49 +451,8 @@
           <span class="icon-[lucide--earth] shrink-0 size-4"></span>
         {/if}
 
-        <span class="truncate grow">{name || "No name"}</span>
+        <span class="grow">{name || "No name"}</span>
       </Sidebar.MenuButton>
-
-      {#if interacted || sidebar.isMobile}
-        <!-- Always mounted on mobile: touch hover only registers on the first tap, which
-             otherwise gets swallowed by the appearing menu instead of selecting (issue #457) -->
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger
-            onclick={(e) => {
-              // Opening the menu must not also fold the node (issue #174)
-              e.stopPropagation();
-            }}
-          >
-            {#snippet child({ props })}
-              <Sidebar.MenuAction showOnHover {...props}>
-                <span class="icon-[lucide--ellipsis] shrink-0 size-4"></span>
-              </Sidebar.MenuAction>
-            {/snippet}
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Content side="right" align="start">
-            {#if appState.osmUser.loggedIn && (itemType === "area" || isLeafRegion)}
-              {#if item.feature.type !== "geographic" && item.feature.tags?.climbing !== "crag"}
-                <DropdownMenu.Item onclick={() => addArea()}>Add sector</DropdownMenu.Item>
-              {/if}
-              {#if isLeafRegion}
-                <!-- No crag choice (issue #571): areas holding only routes become crags
-                     automatically, so every new place starts as a plain area -->
-                <DropdownMenu.Item onclick={() => addArea()}>Add area</DropdownMenu.Item>
-              {/if}
-              {#if itemType === "area"}
-                <DropdownMenu.Item onclick={addRoute}>Add route</DropdownMenu.Item>
-              {/if}
-              <DropdownMenu.Separator />
-            {/if}
-            <DropdownMenu.Item onclick={() => appState.deleteNodes([slug])}>
-              Delete {item.feature.type !== "geographic" && item.feature.tags?.climbing === "crag"
-                ? "crag"
-                : "area"}
-            </DropdownMenu.Item>
-          </DropdownMenu.Content>
-        </DropdownMenu.Root>
-      {/if}
-
     </div>
   {/if}
 </div>
