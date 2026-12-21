@@ -21,6 +21,7 @@
     topoPathColor,
   } from "./topo-helpers.js";
   import TopoOverlay from "./topo-overlay.svelte";
+  import TopoPathEditor from "./topo-path-editor.svelte";
 
   let {
     image = $bindable<CommonsImage | undefined>(undefined),
@@ -58,7 +59,11 @@
   let editingRouteSlug = $state<string>();
   let draftPoints = $state<RoutePoint[]>([]);
   let selectedPoint = $state<number>();
-  let draggingPoint = $state<number>();
+  /** Undo and redo of the path being drawn (issue #716): every edit, markers and dotted included */
+  let undoStack = $state.raw<RoutePoint[][]>([]);
+  let redoStack = $state.raw<RoutePoint[][]>([]);
+  /** The points of the last undo step: a drag only becomes one when it ends */
+  let committedPoints: RoutePoint[] = [];
   let editError = $state("");
   let hoveredRouteSlug = $state<string>();
   let showAddPlaceholder = $state(false);
@@ -86,7 +91,8 @@
     editingRouteSlug = undefined;
     draftPoints = [];
     selectedPoint = undefined;
-    draggingPoint = undefined;
+    undoStack = [];
+    redoStack = [];
     editError = "";
     hoveredRouteSlug = undefined;
   }
@@ -196,6 +202,15 @@
 
   /** Arrow keys navigate the images while the viewer is open (issue #446) */
   function onViewerKeydown(event: KeyboardEvent) {
+    // Ctrl/Cmd+Z undoes and Ctrl/Cmd+Shift+Z or Ctrl+Y redoes the path being drawn (issue #716)
+    if (editingRouteSlug && (event.ctrlKey || event.metaKey)) {
+      const key = event.key.toLowerCase();
+      if (key === "z" || key === "y") {
+        event.preventDefault();
+        if (key === "y" || event.shiftKey) redo();
+        else undo();
+      }
+    }
     if (!isOpen || editingRouteSlug) return;
     const target = event.target as HTMLElement | null;
     if (
@@ -258,6 +273,9 @@
         ? [{ ...initialPoint, marker: "", dottedAfter: false }]
         : [...existing, { ...initialPoint, marker: "", dottedAfter: false }]
       : existing;
+    committedPoints = draftPoints;
+    undoStack = [];
+    redoStack = [];
     selectedPoint = draftPoints.length > 0 ? draftPoints.length - 1 : undefined;
     editError = "";
   }
@@ -308,50 +326,34 @@
     };
   }
 
-  function startPointDrag(event: PointerEvent) {
-    const target = event.currentTarget as HTMLButtonElement;
-    const position = eventPosition(event.clientX, event.clientY, target);
-    const hitRadius = event.pointerType === "touch" ? 0.055 : 0.035;
-    let nearest = -1;
-    let nearestDistance = hitRadius;
-    for (let index = 0; index < draftPoints.length; index++) {
-      const point = draftPoints[index]!;
-      const distance = Math.hypot(point.x - position.x, point.y - position.y);
-      if (distance < nearestDistance) {
-        nearest = index;
-        nearestDistance = distance;
-      }
+  function setPoints(next: RoutePoint[], commit = true) {
+    if (commit && next !== committedPoints) {
+      undoStack = [...undoStack, committedPoints];
+      redoStack = [];
+      committedPoints = next;
     }
-
-    event.preventDefault();
-    if (nearest >= 0) {
-      selectedPoint = nearest;
-      draggingPoint = nearest;
-    } else {
-      draftPoints = [
-        ...draftPoints,
-        { ...position, marker: "", dottedAfter: false },
-      ];
-      selectedPoint = draftPoints.length - 1;
-      draggingPoint = selectedPoint;
-    }
-    target.setPointerCapture(event.pointerId);
+    draftPoints = next;
   }
 
-  function movePoint(event: PointerEvent) {
-    if (draggingPoint === undefined) return;
-    const position = eventPosition(
-      event.clientX,
-      event.clientY,
-      event.currentTarget as HTMLButtonElement,
-    );
-    draftPoints = draftPoints.map((point, index) =>
-      index === draggingPoint ? { ...point, ...position } : point,
-    );
+  function restorePoints(points: RoutePoint[]) {
+    draftPoints = committedPoints = points;
+    if (selectedPoint !== undefined && selectedPoint >= points.length) {
+      selectedPoint = points.length > 0 ? points.length - 1 : undefined;
+    }
   }
 
-  function finishPointDrag() {
-    draggingPoint = undefined;
+  function undo() {
+    if (undoStack.length === 0) return;
+    redoStack = [draftPoints, ...redoStack];
+    restorePoints(undoStack.at(-1)!);
+    undoStack = undoStack.slice(0, -1);
+  }
+
+  function redo() {
+    if (redoStack.length === 0) return;
+    undoStack = [...undoStack, draftPoints];
+    restorePoints(redoStack[0]!);
+    redoStack = redoStack.slice(1);
   }
 
   function handleImageDrop(event: DragEvent) {
@@ -375,33 +377,29 @@
   function setSelectedMarker(event: Event) {
     if (selectedPoint === undefined) return;
     const marker = (event.currentTarget as HTMLSelectElement).value;
-    draftPoints = draftPoints.map((point, index) =>
+    setPoints(draftPoints.map((point, index) =>
       index === selectedPoint ? { ...point, marker } : point,
-    );
+    ));
   }
 
   function toggleSelectedDotted() {
     if (selectedPoint === undefined) return;
-    draftPoints = draftPoints.map((point, index) =>
-      index === selectedPoint
-        ? { ...point, dottedAfter: !point.dottedAfter }
-        : point,
+    setPoints(
+      draftPoints.map((point, index) =>
+        index === selectedPoint
+          ? { ...point, dottedAfter: !point.dottedAfter }
+          : point,
+      ),
     );
   }
 
   function removeSelectedPoint() {
     if (selectedPoint === undefined) return;
-    draftPoints = draftPoints.filter((_, index) => index !== selectedPoint);
+    setPoints(draftPoints.filter((_, index) => index !== selectedPoint));
     selectedPoint =
       draftPoints.length > 0
         ? Math.min(selectedPoint, draftPoints.length - 1)
         : undefined;
-  }
-
-  function undoLastPoint() {
-    if (draftPoints.length === 0) return;
-    draftPoints = draftPoints.slice(0, -1);
-    selectedPoint = draftPoints.length > 0 ? draftPoints.length - 1 : undefined;
   }
 
   function stepPoint(delta: number) {
@@ -426,7 +424,7 @@
         label: editingRoute?.name ?? "",
         points: draftPoints,
         active: true,
-        selectedPoint,
+        editing: true,
         color:
           imagePaths.find((path) => path.slug === editingRouteSlug)?.color ??
           topoPathColor(editingRouteSlug),
@@ -538,10 +536,18 @@
         <Button
           size="sm"
           variant="outline"
-          onclick={undoLastPoint}
-          disabled={draftPoints.length === 0}
+          onclick={undo}
+          disabled={undoStack.length === 0}
         >
           <span class="icon-[lucide--undo-2] shrink-0 size-4"></span> Undo
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onclick={redo}
+          disabled={redoStack.length === 0}
+        >
+          <span class="icon-[lucide--redo-2] shrink-0 size-4"></span> Redo
         </Button>
         <Button
           size="icon-sm"
@@ -713,15 +719,12 @@
                   />
                 {/if}
                 {#if editingRouteSlug && ratio}
-                  <button
-                    type="button"
-                    class="absolute inset-0 h-full w-full cursor-crosshair touch-none bg-transparent p-0"
-                    aria-label="Tap or drag to add or move route points"
-                    onpointerdown={startPointDrag}
-                    onpointermove={movePoint}
-                    onpointerup={finishPointDrag}
-                    onpointercancel={finishPointDrag}
-                  ></button>
+                  <TopoPathEditor
+                    points={draftPoints}
+                    bind:selectedPoint
+                    {zoom}
+                    onchange={setPoints}
+                  />
                 {/if}
               {/if}
             </div>

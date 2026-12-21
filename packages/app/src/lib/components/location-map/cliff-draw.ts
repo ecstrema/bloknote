@@ -1,6 +1,7 @@
 import { TerraDraw, TerraDrawSelectMode } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import type { Map as MapLibreMap } from "#lib/maplibre.js";
+import { EDIT_HANDLES } from "#components/edit-handles.js";
 
 /**
  * Vertex editing of the selected cliff way with Terra Draw (issues #616, #617): the way is loaded
@@ -75,13 +76,13 @@ export function startCliffDraw(
       },
       // The handle colors match the cliff-edit-nodes layer, so the overlapping circles read as one
       styles: {
-        selectedPointColor: "#2563eb",
+        selectedPointColor: EDIT_HANDLES.selectedColor,
         selectedPointWidth: 4,
-        selectedPointOutlineColor: "#ffffff",
+        selectedPointOutlineColor: EDIT_HANDLES.outlineColor,
         selectedPointOutlineWidth: 1,
-        midPointColor: "#16a34a",
-        midPointOutlineColor: "#ffffff",
-        midPointWidth: 3.5,
+        midPointColor: EDIT_HANDLES.midPointColor,
+        midPointOutlineColor: EDIT_HANDLES.outlineColor,
+        midPointWidth: EDIT_HANDLES.midPointRadius,
       },
     });
     draw = new TerraDraw({

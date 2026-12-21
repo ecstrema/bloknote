@@ -8,6 +8,7 @@ import type { LayerSpecification } from "#lib/maplibre.js";
 import type { Map as MapLibreMap } from "maplibre-gl";
 
 import { getParentSlug } from "#lib/helpers/slug.js";
+import { EDIT_HANDLES } from "#components/edit-handles.js";
 
 export const VECTOR_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -763,21 +764,21 @@ export const CLIMBING_LAYERS: LayerSpecification[] = [
       "circle-radius": [
         "case",
         ["boolean", ["get", "selected"], false],
-        5.5,
+        EDIT_HANDLES.selectedRadius,
         ["boolean", ["get", "pending"], false],
-        4,
-        3.5,
+        EDIT_HANDLES.pendingRadius,
+        EDIT_HANDLES.nodeRadius,
       ],
       "circle-color": [
         "case",
         ["boolean", ["get", "selected"], false],
-        "#2563eb",
+        EDIT_HANDLES.selectedColor,
         ["boolean", ["get", "pending"], false],
-        "#d97706",
-        "#78350f",
+        EDIT_HANDLES.pendingColor,
+        EDIT_HANDLES.nodeColor,
       ],
-      "circle-stroke-color": "#ffffff",
-      "circle-stroke-width": 1.5,
+      "circle-stroke-color": EDIT_HANDLES.outlineColor,
+      "circle-stroke-width": EDIT_HANDLES.outlineWidth,
     },
   },
   {

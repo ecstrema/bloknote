@@ -884,9 +884,8 @@ msgstr "Bild"
 msgid "Expanded image"
 msgstr "Vergrößertes Bild"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Tap or drag to add or move route points"
-msgstr "Tippe oder ziehe, um Routenpunkte hinzuzufügen oder zu verschieben"
+#~ msgid "Tap or drag to add or move route points"
+#~ msgstr "Tippe oder ziehe, um Routenpunkte hinzuzufügen oder zu verschieben"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Previous point"
@@ -5852,3 +5851,11 @@ msgstr "Noch kein Konto? <0>Erstelle eines auf Eurosky</0> oder nutze einen ande
 #: src/routes/world/[...slug]/+page.svelte
 msgid "Worldwide diagnostics stats…"
 msgstr "Weltweite Diagnosestatistiken…"
+
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "<0/> Redo"
+msgstr "<0/> Wiederholen"
+
+#: src/lib/components/topo/topo-path-editor.svelte
+msgid "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
+msgstr "Tippe, um Routenpunkte hinzuzufügen, ziehe einen Punkt, um ihn zu verschieben, oder einen Mittelpunkt, um einen einzufügen"

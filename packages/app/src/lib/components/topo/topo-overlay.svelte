@@ -79,18 +79,16 @@
           {/if}
 
           {#each points as point, index (`${index}-${point.x}-${point.y}`)}
-            <circle
-              cx={point.x}
-              cy={point.y * h}
-              r={point.marker ? (compact ? 0.017 : 0.013) : compact ? 0.011 : 0.008}
-              fill={routePath.active && routePath.selectedPoint === index
-                ? "#f59e0b"
-                : point.marker
-                  ? "#2563eb"
-                  : strokeColor}
-              stroke="white"
-              stroke-width={compact ? 0.005 : 0.004}
-            />
+            {#if !routePath.editing}
+              <circle
+                cx={point.x}
+                cy={point.y * h}
+                r={point.marker ? (compact ? 0.017 : 0.013) : compact ? 0.011 : 0.008}
+                fill={point.marker ? "#2563eb" : strokeColor}
+                stroke="white"
+                stroke-width={compact ? 0.005 : 0.004}
+              />
+            {/if}
             <!-- Bolts (B) and anchors (A) are implied on every route: their letters are noise
                  on the image and are not rendered (issue #167) -->
             {#if !compact && point.marker && point.marker !== "B" && point.marker !== "A"}
