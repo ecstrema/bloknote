@@ -297,7 +297,7 @@
             width={CELL}
             height={CELL}
             rx={2}
-            fill={inSelection ? LOGO_GREEN : color(day.count)}
+            fill={color(day.count)}
             stroke={inSelection ? "var(--foreground)" : undefined}
             stroke-width={1}
             class={day.count > 0 ? "cursor-pointer outline-none" : "outline-none"}
