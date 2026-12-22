@@ -30,7 +30,7 @@ type Main = { $type: "org.bloknote.logbook.tick";
   "sendStyle"?:SendStyle;
 
   /**
-   * Attempt style: a generic attempt (`attempt` — whether the top was reached is unknown) by default; `to top` says the climber topped out on hangs, `bailed` that they gave up before the top. Only valid when outcome is attempt.
+   * Attempt style: `attempt` (the default) is a generic attempt where whether the top was reached is unknown; `to top` says the climber topped out on hangs, `bailed` that they gave up before the top. Only valid when outcome is attempt.
    */
   "attemptStyle"?:AttemptStyle;
 
@@ -128,12 +128,12 @@ const sendStyle = /*#__PURE__*/ l.string<{"knownValues":["redpoint","onsight","f
 
 export { sendStyle };
 
-/** Attempt style detail: an attempt is generic (`attempt`, working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
+/** Attempt style detail: `attempt` (the default) records a generic attempt — the route was worked, possibly with hangs, and whether the top was reached is unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
 type AttemptStyle = "attempt" | "to top" | "bailed" | l.UnknownString;
 
 export type { AttemptStyle };
 
-/** Attempt style detail: an attempt is generic (`attempt`, working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
+/** Attempt style detail: `attempt` (the default) records a generic attempt — the route was worked, possibly with hangs, and whether the top was reached is unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
 const attemptStyle = /*#__PURE__*/ l.string<{"knownValues":["attempt","to top","bailed"]}>();
 
 export { attemptStyle };
