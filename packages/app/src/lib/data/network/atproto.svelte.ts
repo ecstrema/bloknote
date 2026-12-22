@@ -39,6 +39,8 @@ const OPINIONS_STORAGE_KEY = "bloknote:atproto-opinions";
 const TICK_EDITS_STORAGE_KEY = "bloknote:atproto-tick-edits";
 /** URIs of ticks deleted while offline, deleted from the PDS on the next sync (issue #282) */
 const TICK_DELETES_STORAGE_KEY = "bloknote:atproto-tick-deletes";
+/** URIs of bookmark lists deleted while offline, deleted from the PDS on the next sync (issue #783) */
+const LIST_DELETES_STORAGE_KEY = "bloknote:atproto-list-deletes";
 
 const TICK_COLLECTION = "org.bloknote.logbook.tick";
 const STAR_COLLECTION = "org.bloknote.osm.bookmark";
@@ -453,6 +455,8 @@ class AtProtoClient {
   #pendingTickEdits = new Set<string>(readJson<string[]>(TICK_EDITS_STORAGE_KEY, []));
   /** URIs of ticks deleted while offline: deleted from the PDS by the next #hydrate (issue #282) */
   #pendingTickDeletes = new Set<string>(readJson<string[]>(TICK_DELETES_STORAGE_KEY, []));
+  /** URIs of bookmark lists deleted while offline: deleted from the PDS by the next #hydrate (issue #783) */
+  #pendingListDeletes = new Set<string>(readJson<string[]>(LIST_DELETES_STORAGE_KEY, []));
   /** Set after a settings write fails (e.g. a session authorized before the settings permission existed) */
   #settingsWriteFailed = false;
   /** When the user last changed a synced setting locally, and when the running settings read started:
@@ -723,7 +727,10 @@ class AtProtoClient {
       // localId, and a render with pending (undefined) ids between the awaits would crash it
       this.ticks = ensureTickLocalIds(mergedTicks);
       this.stars = merge(this.stars, remoteStars as LocalStarEntry[]);
-      this.lists = merge(this.lists, remoteLists as LocalListEntry[]);
+      this.lists = merge(this.lists, remoteLists as LocalListEntry[])
+        // Lists deleted while offline (or with a failed write) stay deleted: the PDS copy is
+        // removed by #replayPendingListDeletes (issue #783)
+        .filter((entry) => !entry.uri || !this.#pendingListDeletes.has(entry.uri));
       this.comments = merge(this.comments, remoteComments as LocalCommentEntry[]);
       this.ratings = merge(this.ratings, remoteRatings as LocalRatingEntry[]);
       this.opinions = merge(this.opinions, remoteOpinions as LocalOpinionEntry[]);
@@ -736,8 +743,10 @@ class AtProtoClient {
         this.#uploadPending(RATING_COLLECTION, this.ratings),
         this.#uploadPending(OPINION_COLLECTION, this.opinions),
       ]);
-      // Then replay the ticks edited or deleted while offline (issue #282)
+      // Then replay the ticks edited or deleted while offline (issue #282), and the lists deleted
+      // while offline or whose delete failed (issue #783)
       await this.#replayPendingTickWrites();
+      await this.#replayPendingListDeletes();
       this.#persistTicks();
       this.#persistStars();
       this.#persistLists();
@@ -1394,6 +1403,29 @@ class AtProtoClient {
     if (browser) localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(this.lists));
   }
 
+  /** Persists the pending offline list deletes so they survive a page reload (issue #783) */
+  #persistPendingListDeletes() {
+    if (browser) localStorage.setItem(LIST_DELETES_STORAGE_KEY, JSON.stringify([...this.#pendingListDeletes]));
+  }
+
+  /**
+   * Replays the bookmark list deletes made while offline (or rejected by the PDS, e.g. a session
+   * missing the private-space scope) to the PDS (issue #783). A failed delete keeps the uri
+   * pending for the next sync.
+   */
+  async #replayPendingListDeletes() {
+    if (this.#pendingListDeletes.size === 0) return;
+    for (const uri of [...this.#pendingListDeletes]) {
+      try {
+        await this.#deleteRecord(LIST_COLLECTION, uri);
+        this.#pendingListDeletes.delete(uri);
+      } catch {
+        if (!this.#oauthSession) return;
+      }
+    }
+    this.#persistPendingListDeletes();
+  }
+
   #persistComments() {
     if (browser) localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(this.comments));
   }
@@ -1928,17 +1960,32 @@ class AtProtoClient {
     return list;
   }
 
+  /**
+   * Deletes a list optimistically (issue #283): the list disappears right away, and the remote
+   * record is deleted when a session is available. A failed delete (offline, or a session missing
+   * the private-space scope) keeps the uri pending for the next sync, so the deletion is not lost
+   * and the list does not come back on reload (issue #783). Works without a session too: the
+   * locally cached lists stay deletable while the session is down.
+   */
   async deleteList(list: LocalListEntry): Promise<void> {
-    if (!this.session) throw new Error("Atmosphere is not configured");
-    if (list.uri) await this.#deleteRecord(LIST_COLLECTION, list.uri);
     this.lists = this.lists.filter((l) => l !== list);
     this.#persistLists();
+    if (list.uri) {
+      try {
+        await this.#deleteRecord(LIST_COLLECTION, list.uri);
+      } catch {
+        this.#pendingListDeletes.add(list.uri);
+        this.#persistPendingListDeletes();
+      }
+    }
   }
 
   /** Restores a deleted list: the record is written back at its previous uri (issue #489) */
   async restoreList(list: LocalListEntry): Promise<void> {
-    if (!this.session) throw new Error("Atmosphere is not configured");
     if (list.uri) {
+      // An undo of a list whose delete is still pending: writing the record back supersedes it
+      this.#pendingListDeletes.delete(list.uri);
+      this.#persistPendingListDeletes();
       try {
         await this.#putRecord(LIST_COLLECTION, list.uri, remoteListRecord(list));
       } catch (error) {
