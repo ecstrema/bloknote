@@ -91,7 +91,10 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
   {/if}
 
   <Sidebar.Inset class="min-w-0">
-    <header class="flex h-12 shrink-0 items-center gap-2 border-b px-3 max-w-screen overflow-auto no-scrollbar">
+    <!-- Sticky: the header stays reachable while scrolling, on mobile above all (issue #737) -->
+    <header
+      class="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 max-w-screen overflow-auto no-scrollbar"
+    >
       <Sidebar.Trigger class="-ms-1" />
       <a href={resolve("/")} aria-label="Go back to the home page" title="Go back to the home page" class="shrink-0">
         <BloknoteLogo class="size-5" />

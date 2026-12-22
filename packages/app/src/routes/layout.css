@@ -124,6 +124,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Scrolled-to anchors clear the sticky header (issue #737) */
+  html {
+    scroll-padding-top: 3rem;
+  }
   body {
     @apply bg-background text-foreground;
   }
