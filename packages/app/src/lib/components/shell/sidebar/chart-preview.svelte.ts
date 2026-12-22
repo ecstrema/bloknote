@@ -17,10 +17,17 @@ class SidebarChartPreview {
     const bounds = anchor.getBoundingClientRect();
     this.item = item;
     this.slug = slug;
-    // w-80 popup + 16px margin: keep it inside the viewport even when the anchor is a wide
-    // children-table row that reaches the right edge of the window
-    this.left = Math.min(bounds.right + 8, window.innerWidth - 336);
-    this.top = Math.min(bounds.top, window.innerHeight - 520);
+    // The popup opens to the left of its anchor when there is room (issue #762: the area tables
+    // of the world pages), falling back to the right beside the narrow sidebar rows
+    const POPUP_WIDTH = 336; // w-80 (20rem) + border
+    const GAP = 8;
+    this.left =
+      bounds.left - POPUP_WIDTH - GAP >= GAP
+        ? bounds.left - POPUP_WIDTH - GAP
+        : Math.min(bounds.right + GAP, window.innerWidth - POPUP_WIDTH - GAP);
+    // Top-aligned with the anchor and never above it (issue #762): the renderer caps the popup
+    // height to the space below the anchor instead of jumping up over the row
+    this.top = Math.max(16, bounds.top - GAP);
   }
 
   scheduleClose() {

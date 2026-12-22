@@ -3,8 +3,6 @@
   import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
   import { getColorFromReference } from "#lib/data/network/grade.js";
   import type { SectorStats } from "@bloknote/osm-climbing";
-  import type { ScaleId } from "@bloknote/holy-grade";
-  import { gradingScales } from "#lib/data/grading-scales.svelte.js";
   import { registerStatTotal, statTotalMax } from "./mini-sector-stats-shared.svelte.js";
   import { BAND_SIZE, barsFromStats, statBarsCache, storeStatBars } from "#lib/data/stat-bars-cache.js";
 
@@ -86,31 +84,23 @@
   });
 
   // Single stacked bar colored by difficulty (issue #591): a vertical histogram is unreadable at
-  // this size, and the easy→hard colors make the grade distribution readable at a glance. The
-  // region's route scale maps the shared reference ranks to the difficulty colors (route and
-  // boulder ranges overlap enough for a preview). Ice climbs and via ferratas are ranked on their
-  // own scales: they are colored on the difficulty range of those (issues #700, #730).
-  const families = $derived<{ scale: ScaleId; bands: number[] }[]>([
-    { scale: "WI", bands: bars?.iceBands ?? [] },
-    { scale: gradingScales.effective("viaFerrata") as ScaleId, bands: bars?.viaFerrataBands ?? [] },
-  ]);
-
+  // this size, and the easy→hard colors make the grade distribution readable at a glance. One
+  // single low→high gradient runs across the whole bar (issue #762): every climb — routes,
+  // boulders, ice climbs, via ferratas — counts into the same shared reference-rank band and is
+  // colored by the region's route scale, instead of each family carrying its own color scale,
+  // which read as several mismatched bars glued together.
   const segments = $derived.by(() => {
     const total = bars?.total ?? 0;
     if (total === 0) return [];
     const route = getDefaultGradingScales(slug).route;
-    return (bars?.bands ?? []).flatMap((count, band) => {
-      const reference = band * BAND_SIZE + BAND_SIZE / 2;
-      const parts = families.map(({ scale, bands }) => ({ scale, count: bands[band] ?? 0 }));
-      parts.unshift({ scale: route, count: count - parts.reduce((sum, part) => sum + part.count, 0) });
-      return parts
-        .filter((part) => part.count > 0)
-        .map((part) => ({
-          key: `${band}-${part.scale}`,
-          share: (part.count / total) * 100,
-          color: getColorFromReference(reference, part.scale),
-        }));
-    });
+    return (bars?.bands ?? [])
+      .map((count, band) => ({ band, count, reference: band * BAND_SIZE + BAND_SIZE / 2 }))
+      .filter((segment) => segment.count > 0)
+      .map((segment) => ({
+        key: String(segment.band),
+        share: (segment.count / total) * 100,
+        color: getColorFromReference(segment.reference, route),
+      }));
   });
 
   /** The family most of the climbs belong to, shown as a symbol next to the count (issue #730) */

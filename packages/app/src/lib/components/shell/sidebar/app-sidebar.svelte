@@ -1123,9 +1123,10 @@
   <div
     role="region"
     aria-label="Place chart preview"
-    class="fixed z-50 max-h-[min(32rem,calc(100vh-2rem))] w-80 overflow-y-auto rounded-lg border bg-popover p-3 shadow-lg"
+    class="fixed z-50 w-80 overflow-y-auto rounded-lg border bg-popover p-3 shadow-lg"
     style:left="{sidebarChartPreview.left}px"
-    style:top="{Math.max(16, sidebarChartPreview.top)}px"
+    style:top="{sidebarChartPreview.top}px"
+    style:max-height="calc(100vh - {sidebarChartPreview.top}px - 1rem)"
     onmouseenter={() => sidebarChartPreview.keepOpen()}
     onmouseleave={() => sidebarChartPreview.scheduleClose()}
   >
