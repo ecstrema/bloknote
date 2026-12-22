@@ -6265,3 +6265,10 @@ msgstr "Drag points to move them, drag a midpoint or a + to add one. Shift+drag 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Remove image"
 msgstr "Remove image"
+
+#: src/routes/settings/logbook/logbook-style-bar.svelte
+msgid "<0/> logs"
+msgstr "<0/> logs"
+
+#~ msgid "height={0} {1} padding={2} >"
+#~ msgstr "height={0} {1} padding={2} >"

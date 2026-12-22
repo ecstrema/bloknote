@@ -6277,3 +6277,10 @@ msgstr ""
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Remove image"
 msgstr ""
+
+#: src/routes/settings/logbook/logbook-style-bar.svelte
+msgid "<0/> logs"
+msgstr ""
+
+#~ msgid "height={0} {1} padding={2} >"
+#~ msgstr ""

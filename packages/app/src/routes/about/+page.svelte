@@ -3,6 +3,7 @@
   import { page, updated } from "$app/state";
   import { Chart, Layer, Rect } from "layerchart/svg";
   import { scaleBand, scaleLinear } from "d3-scale";
+  import StackedBarLabel from "#components/charts/stacked-bar-label.svelte";
   import { Button } from "#components/ui/button/index.js";
   import { Input } from "#components/ui/input/index.js";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
@@ -460,6 +461,7 @@
       <div class="mt-4 flex flex-col gap-3">
         <div class="relative w-full" bind:clientWidth={width} role="presentation">
           {#if width > 0}
+            <!-- Same height as the logbook charts (issue #778) -->
             <Chart
               data={segments}
               x="bytes"
@@ -468,7 +470,7 @@
               yDomain={["all"]}
               xScale={scaleLinear()}
               yScale={scaleBand()}
-              height={22}
+              height={34}
               {width}
               padding={{ top: 2, right: 0, bottom: 2, left: 0 }}
             >
@@ -484,20 +486,15 @@
                       height={context.yScale.bandwidth?.()}
                       fill={segment.color}
                     />
-                    {#if segmentWidth >= 40}
-                      <!-- Each usage is written on its own segment, not only in the legend below (issue #695) -->
-                      <text
-                        x={x + segmentWidth / 2}
-                        y={(context.yScale("all") ?? 0) + (context.yScale.bandwidth?.() ?? 0) / 2}
-                        text-anchor="middle"
-                        dominant-baseline="central"
-                        font-size="10"
-                        fill="white"
-                        style="paint-order:stroke;stroke:rgb(0 0 0 / 0.35);stroke-width:2px"
-                      >
-                        {formatBytes(segment.bytes)}
-                      </text>
-                    {/if}
+                    <!-- Same inline labels as the logbook charts (issue #778): the size alone when
+                         the segment is narrow, "Type · size" when the type fits too -->
+                    <StackedBarLabel
+                      x={x + segmentWidth / 2}
+                      y={(context.yScale("all") ?? 0) + (context.yScale.bandwidth?.() ?? 0) / 2}
+                      width={segmentWidth}
+                      label={segment.label}
+                      value={formatBytes(segment.bytes)}
+                    />
                   {/each}
                 </Layer>
               {/snippet}
