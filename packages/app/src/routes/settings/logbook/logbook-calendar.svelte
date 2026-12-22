@@ -264,11 +264,13 @@
       <Layer role="img" aria-label="Climbing activity in {year}">
         {#each monthMarks as mark (mark.month)}
           {@const span = monthSpans.get(mark.month)}
+          <!-- The children are drawn relative to the padded grid origin (issue #753): -8 puts the
+               baseline 8px above the top row of cells -->
           <text
             x={span
               ? ((context.xScale(span.first) ?? 0) + (context.xScale(span.last) ?? 0) + CELL) / 2
               : (context.xScale(mark.week) ?? 0) + 1}
-            y={LABEL_SPACE - 8}
+            y={-8}
             text-anchor="middle"
             class="fill-muted-foreground text-[9px]"
           >
