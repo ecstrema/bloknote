@@ -635,7 +635,8 @@ export class UndoableReparentNode extends OsmUndoable implements Undoable {
         : oldChildSlug;
       this.tree.deleteReactiveNode(oldChildSlug);
       dataClient.unregisterLocalNode(oldChildSlug);
-      this.osmUser.renameChangeSlug(oldChildSlug, nextChildSlug);
+      // The descendants move with it: their new slugs are kept for the reload (issue #728)
+      this.osmUser.recordMove(oldChildSlug, nextChildSlug, child.feature);
       this.#rekeySubtree(child, fromPrefix, toPrefix);
       updated[nextChildSlug] = child;
     }
@@ -670,7 +671,7 @@ export class UndoableReparentNode extends OsmUndoable implements Undoable {
     dataClient.registerLocalNode(toSlug, reactiveNode);
     if (fromParent.childrenFetched) dataClient.registerLocalNode(fromParentSlug, fromParent);
     if (toParent.childrenFetched) dataClient.registerLocalNode(toParentSlug, toParent);
-    this.osmUser.renameChangeSlug(fromSlug, toSlug);
+    this.osmUser.recordMove(fromSlug, toSlug, this.node.feature);
 
     if (fromParent.feature.type === "relation") {
       const rel = fromParent.feature;

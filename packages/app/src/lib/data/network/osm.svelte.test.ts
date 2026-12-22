@@ -171,4 +171,23 @@ describe("pending edits in the local database", () => {
       ["fr/n-3", node(-3, "C"), "node--3"],
     ]);
   });
+
+  it("keeps the moves of unmodified elements, without making them changes (issue #728)", () => {
+    const user = new OsmUser();
+    user.recordMove("fr/a/n1", "fr/b/n1", node(1, "A"));
+    const edited = { ...node(2, "B"), tags: { ...node(2, "B").tags, name: "B edited" } };
+    user.markAsDirty(node(2, "B"), "fr/a/n2", edited);
+    user.recordMove("fr/a/n2", "fr/b/n2", edited);
+    // Moved there and back: nothing left to keep
+    user.recordMove("fr/a/n3", "fr/b/n3", node(3, "C"));
+    user.recordMove("fr/b/n3", "fr/a/n3", node(3, "C"));
+
+    expect([...user.changes.keys()]).toEqual(["fr/b/n2"]);
+    expect(localDb.pendingEdits()).toEqual([
+      ["fr/a/n1", null, "node-1"],
+      ["fr/a/n2", null, "node-2"],
+      ["fr/b/n1", node(1, "A"), "node-1"],
+      ["fr/b/n2", edited, "node-2"],
+    ]);
+  });
 });

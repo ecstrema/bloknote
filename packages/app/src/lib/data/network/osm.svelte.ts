@@ -14,7 +14,7 @@ import "@bloknote/common/polyfills";
 
 import { isLoggedIn, login, logout, uploadChangeset, getFeature as getFeatureOsm } from "osm-api";
 
-import { getStaticIdentifier, sameRelationMember, type OsmIdentifier } from "@bloknote/common";
+import { getStaticIdentifier, sameRelationMember, type DataJSON, type OsmIdentifier } from "@bloknote/common";
 import { asset } from "$app/paths";
 import { online } from "svelte/reactivity/window";
 import type { DataTree } from "#lib/types.js";
@@ -26,6 +26,7 @@ import { getParentSlug } from "#lib/helpers/slug.js";
 import { localDb } from "#lib/data/db/local-db.svelte.js";
 import type { LocalEdit } from "#lib/data/db/types.js";
 import { dataClient } from "./data-client.js";
+import { parsePendingEdits, serializePendingEdits } from "./pending-edits.js";
 import { atproto } from "./atproto.svelte.js";
 
 /**
@@ -184,6 +185,17 @@ export class OsmUser {
   /** The changes currently applied by the user. Modify via {@link markAsDirty} */
   changes: FeatureChanges = new SvelteMap();
 
+  /**
+   * Elements moved to another parent (issue #728), by their current slug: the slug they come from
+   * and the element. A move is no OSM change of the element itself (only of the relations it
+   * left and joined), so it stays out of {@link changes} and the changeset: it only re-keys the
+   * element in the local database, which must keep it after a reload. Modify via {@link recordMove}.
+   */
+  moves = new SvelteMap<string, { from: string; feature: OsmFeature }>();
+
+  /** The last value this tab wrote to the pending edits storage, to ignore its own echo */
+  #lastPersisted?: string;
+
   // TODO: we might want to stage some changes so the user can choose which changes to submit at a time.
 
   submitting: false | UploadProgress = $state(false);
@@ -205,9 +217,19 @@ export class OsmUser {
       this.#restorePersistedChanges();
       if (browser) {
         $effect(() => this.#persistChanges());
+        // The edits are shared among tabs (issue #728): another tab's edit replaces the pending
+        // edits here right away, so a push never sends a stale list, and the tab reloads as soon
+        // as it is used again, rebuilding its tree, map and undo stack from them
+        let stale = false;
         window.addEventListener("storage", (event) => {
-          if (event.key === PENDING_EDITS_KEY) this.#restorePersistedChanges();
+          if (event.key !== PENDING_EDITS_KEY || event.newValue === this.#lastPersisted) return;
+          this.#restorePersistedChanges();
+          stale = true;
+          if (document.hasFocus()) location.reload();
         });
+        const reloadIfStale = () => stale && document.visibilityState === "visible" && location.reload();
+        window.addEventListener("focus", reloadIfStale);
+        document.addEventListener("visibilitychange", reloadIfStale);
       }
     });
   }
@@ -220,19 +242,15 @@ export class OsmUser {
    */
   #restorePersistedChanges() {
     if (!browser) return;
-    let stored: unknown;
-    try {
-      stored = JSON.parse(localStorage.getItem(PENDING_EDITS_KEY) ?? "null");
-    } catch {
-      return;
-    }
-    if (!Array.isArray(stored)) return;
+    const raw = localStorage.getItem(PENDING_EDITS_KEY);
+    this.#lastPersisted = raw ?? undefined;
+    const stored = parsePendingEdits(raw);
+    if (!stored) return;
     this.changes.clear();
+    this.moves.clear();
+    for (const [slug, from, feature] of stored.moves) this.moves.set(slug, { from, feature });
     const createdNodes = new Map<string, DataTree>();
-    for (const entry of stored) {
-      if (!Array.isArray(entry) || entry.length !== 3 || typeof entry[0] !== "string") continue;
-      const [slug, initial, final] = entry as [string, OsmFeature | undefined, OsmFeature | undefined];
-      if (initial === undefined && final === undefined) continue;
+    for (const [slug, initial, final] of stored.changes) {
       if (initial === undefined && final && final.id < 0) {
         const node = { feature: final } as DataTree;
         createdNodes.set(slug, node);
@@ -252,13 +270,39 @@ export class OsmUser {
     }
   }
 
-  /** The pending edits of these slugs (all by default), as the local database applies them */
-  #localEdits(slugs: Iterable<string> = this.changes.keys()): LocalEdit[] {
-    return [...slugs].flatMap((slug) => {
-      const { initial, final } = this.changes.get(slug) ?? {};
-      const element = final ?? initial;
-      return element ? [[slug, final ? snapshot(final) : null, `${element.type}-${element.id}`] as LocalEdit] : [];
+  /**
+   * The pending edits of these slugs (all by default), as the local database applies them: the
+   * moved elements leave their original slug first, then every element is written at its slug
+   */
+  #localEdits(slugs: Iterable<string> = new Set([...this.moves.keys(), ...this.changes.keys()])): LocalEdit[] {
+    const list = [...slugs];
+    const ref = (element: OsmFeature) => `${element.type}-${element.id}`;
+    const leaving = list.flatMap((slug) => {
+      const move = this.moves.get(slug);
+      return move ? [[move.from, null, ref(move.feature)] as LocalEdit] : [];
     });
+    const written = list.flatMap((slug) => {
+      const change = this.changes.get(slug);
+      if (!change) {
+        const move = this.moves.get(slug);
+        return move ? [[slug, snapshot(move.feature), ref(move.feature)] as LocalEdit] : [];
+      }
+      const element = change.final ?? change.initial;
+      return element ? [[slug, change.final ? snapshot(change.final) : null, ref(element)] as LocalEdit] : [];
+    });
+    return [...leaving, ...written];
+  }
+
+  /**
+   * Records that the element at `fromSlug` now lives at `toSlug` (issue #728): its pending change
+   * follows it, and the move is kept for the local database. Moving it back drops the move.
+   */
+  recordMove(fromSlug: string, toSlug: string, feature: DataJSON) {
+    if (fromSlug === toSlug) return;
+    this.renameChangeSlug(fromSlug, toSlug);
+    const from = this.moves.get(fromSlug)?.from ?? fromSlug;
+    this.moves.delete(fromSlug);
+    if (from !== toSlug && feature.type !== "geographic") this.moves.set(toSlug, { from, feature: snapshot(feature) as OsmFeature });
   }
 
   /**
@@ -267,7 +311,8 @@ export class OsmUser {
    */
   async discardAll() {
     this.changes.clear();
-    localStorage.setItem(PENDING_EDITS_KEY, "[]");
+    this.moves.clear();
+    localStorage.setItem(PENDING_EDITS_KEY, serializePendingEdits([], []));
     if (localDb.ready) await localDb.syncLocalEdits();
     location.reload();
   }
@@ -277,8 +322,10 @@ export class OsmUser {
     // Iterating subscribes this effect to the map version: markAsDirty always sets or deletes
     // entries, so every edit flows through here
     for (const change of this.changes.values()) void change;
+    for (const move of this.moves.values()) void move;
     try {
-      localStorage.setItem(PENDING_EDITS_KEY, JSON.stringify([...this.changes]));
+      this.#lastPersisted = serializePendingEdits(this.changes, this.moves);
+      localStorage.setItem(PENDING_EDITS_KEY, this.#lastPersisted);
     } catch {
       // Storage full or unavailable: the edits only live in memory
     }
@@ -559,11 +606,14 @@ export class OsmUser {
       // Only the submitted changes are dropped: the ones left unchecked stay pending for a
       // separate changeset (issue #400). The pushed ones become the local dataset rows, or the
       // next sync would put the pre-push rows back until the dataset catches up.
+      // The moves go with the push: the relations they changed are pushed with it, or they were
+      // moves OSM does not record at all.
       const pushed = [...this.changes.keys()].filter((slug) => !only || only.has(slug));
-      void localDb.acceptLocalEdits(this.#localEdits(pushed)).catch((error) => {
+      void localDb.acceptLocalEdits(this.#localEdits(new Set([...this.moves.keys(), ...pushed]))).catch((error) => {
         console.error("Failed to keep the pushed edits in the local database", error);
       });
       for (const slug of pushed) this.changes.delete(slug);
+      this.moves.clear();
       // Created elements have their real OSM ids now: the local database mirror is refreshed
       // (the ticks list resolves against it) and the ticks pointing at the temporary ids are
       // updated on the PDS — they could not reference the elements before the push (issue #154)
