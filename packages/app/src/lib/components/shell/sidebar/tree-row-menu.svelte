@@ -9,14 +9,16 @@
   import type { SidebarTreeRow } from "./tree-rows.svelte.js";
 
   /**
-   * The "…" menu of the folder rows (issue #714): one instance for the whole tree, placed over
-   * the hovered row by the sidebar, outside of the translated tree so the unindent never moves it.
+   * The "…" menu of the folder rows (issue #714): one instance for the whole tree, fixed to the
+   * viewport by the sidebar so it always sits at the right of the sidebar — not at the right of
+   * the tree container, which drifts left with the unindent — outside of the translated tree.
    */
   let {
     row,
     top,
+    left,
     open = $bindable(false),
-  }: { row: SidebarTreeRow; top: number; open?: boolean } = $props();
+  }: { row: SidebarTreeRow; top: number; left: number; open?: boolean } = $props();
 
   const appState = getAppState();
   const item = $derived(row.item);
@@ -39,8 +41,9 @@
 <DropdownMenu.Root bind:open>
   <DropdownMenu.Trigger>
     {#snippet child({ props })}
-      <!-- Above the row text, which is no longer truncated: the background keeps it readable -->
-      <Sidebar.MenuAction {...props} class="z-10 bg-sidebar" style="top: {top + 2}px">
+      <!-- Fixed to the viewport: top follows the hovered row, left pins the dots at the right of
+           the sidebar whatever the tree scroll (right: auto overrides the MenuAction right-1) -->
+      <Sidebar.MenuAction {...props} class="z-10 bg-sidebar fixed" style="top: {top + 2}px; left: {left}px; right: auto">
         <span class="icon-[lucide--ellipsis] shrink-0 size-4"></span>
       </Sidebar.MenuAction>
     {/snippet}

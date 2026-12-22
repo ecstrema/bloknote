@@ -403,8 +403,11 @@
 
   /** The row under the pointer, for the shared "…" menu (issue #714); kept while the menu is open */
   let hoveredIndex = $state<number>();
-  /** Where the hovered row is drawn: a stuck header is not at its index position (issue #715) */
+  /** Viewport position of the hovered row: the "…" dots are fixed to the viewport, so their top
+   * follows the row while their horizontal spot stays at the right of the sidebar, whatever the
+   * tree scroll (issue #715) */
   let hoveredTop = $state(0);
+  let hoveredLeft = $state(0);
   let rowMenuOpen = $state(false);
   const menuRow = $derived.by(() => {
     const row = hoveredIndex === undefined ? undefined : rows[hoveredIndex];
@@ -418,7 +421,16 @@
     const rowEl = (event.target as HTMLElement).closest<HTMLElement>("[data-row-index]");
     if (!rowEl) return;
     hoveredIndex = Number(rowEl.dataset.rowIndex);
-    hoveredTop = rowEl.getBoundingClientRect().top - (event.currentTarget as HTMLElement).getBoundingClientRect().top;
+    updateHoveredPosition(rowEl);
+  }
+  /** The "…" dots are `fixed`, placed from the viewport: the top tracks the hovered row and the
+   * left pins them at the right of the sidebar (the same 10px inset as the group padding), not at
+   * the right of the tree container, whose edge drifts left with the unindent (issue #714) */
+  function updateHoveredPosition(rowEl: HTMLElement) {
+    if (!contentRef) return;
+    hoveredTop = rowEl.getBoundingClientRect().top;
+    const visibleRight = contentRef.getBoundingClientRect().left + contentRef.clientWidth;
+    hoveredLeft = visibleRight - 30; // 20px dot (w-5) + 10px inset
   }
   /** Path of the shallowest visible tree row, shown above the list while it is unindented (issue #436) */
   let pathSegments = $state<{ slug: string; name: string }[]>();
@@ -525,6 +537,11 @@
     // recompute via scheduleUnindent. The scroll position drives the row window (issue #529).
     if (contentRef) scrollTop = contentRef.scrollTop;
     lastScrollAt = performance.now();
+    // The dots are fixed to the viewport: keep them on the hovered row while it scrolls by
+    if (hoveredIndex !== undefined && !rowMenuOpen) {
+      const rowEl = contentRef?.querySelector<HTMLElement>(`[data-row-index="${hoveredIndex}"]`);
+      if (rowEl) updateHoveredPosition(rowEl);
+    }
     scheduleUnindent();
   }
 
@@ -875,7 +892,7 @@
                     {/each}
                   </div>
                   {#if menuRow}
-                    <TreeRowMenu row={menuRow} top={hoveredTop} bind:open={rowMenuOpen} />
+                    <TreeRowMenu row={menuRow} top={hoveredTop} left={hoveredLeft} bind:open={rowMenuOpen} />
                   {/if}
                 </div>
               {/snippet}
