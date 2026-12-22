@@ -29,6 +29,11 @@
     onselectungraded,
     compact = false,
     chartHeight,
+    /** One column per individual grade instead of the coarse bins (issue #760): shown when a
+     * narrow range is filtered or the chart is expanded, so the smaller steps become visible */
+    fine = false,
+    /** Displayed grade of each reference ranking value, labeling the fine columns */
+    gradeLabels,
   }: {
     stats: StatDisciplineSummary;
     scale: ScaleId;
@@ -43,9 +48,24 @@
     compact?: boolean;
     /** Resizable height in px (issue #508); falls back to the natural size */
     chartHeight?: number;
+    fine?: boolean;
+    gradeLabels?: Record<number, string>;
   } = $props();
 
-  const bins = $derived(getGradeBins(scale));
+  const bins = $derived.by(() => {
+    if (!fine) return getGradeBins(scale);
+    // The fine columns are the grades actually present, each counting exactly its reference value
+    const refs = new Set<number>();
+    for (const style of stats.styles) for (const rank of Object.keys(style.grades)) refs.add(Number(rank));
+    return [...refs]
+      .sort((a, b) => a - b)
+      .map((ref) => ({
+        id: `${scale}:${ref}`,
+        label: gradeLabels?.[ref] ?? String(ref),
+        min: ref - 0.5,
+        max: ref + 0.5,
+      }));
+  });
   const styles = $derived.by(() => {
     const result: Partial<Record<StatStyleKey, (typeof stats.styles)[number]>> = {};
     for (const style of stats.styles) {
@@ -199,7 +219,11 @@
     {/if}
   </div>
   <div
-    class={compact ? "relative w-full max-w-72 min-w-0" : "relative w-full max-w-md min-w-0"}
+    class={fine
+      ? "relative w-full min-w-0"
+      : compact
+        ? "relative w-full max-w-72 min-w-0"
+        : "relative w-full max-w-md min-w-0"}
     bind:clientWidth={width}
     role="presentation"
     onpointerleave={hideChartTooltip}

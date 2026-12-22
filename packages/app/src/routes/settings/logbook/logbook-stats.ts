@@ -34,7 +34,10 @@ export function styleCounts(data: LogbookTickDatum[]): CountDatum[] {
     const style = item.routeStyle ?? "unknown";
     counts.set(style, (counts.get(style) ?? 0) + 1);
   }
-  return [...counts].map(([key, count]) => ({ key, label: key.replaceAll("_", " "), count }));
+  // "unknown" last (issue #754); the known styles keep their insertion order
+  return [...counts]
+    .map(([key, count]) => ({ key, label: key.replaceAll("_", " "), count }))
+    .sort((a, b) => (a.key === "unknown" ? 1 : 0) - (b.key === "unknown" ? 1 : 0));
 }
 
 export function weekdayCounts(data: LogbookTickDatum[]): CountDatum[] {

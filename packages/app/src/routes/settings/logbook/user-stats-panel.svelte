@@ -51,17 +51,42 @@
     type LogbookFilter,
   } from "./logbook-filter.js";
   import { displayLogbookGrade } from "./logbook-grade.js";
+  import type {
+    LocalTickEntry,
+    LocalStarEntry,
+    LocalRatingEntry,
+    LocalCommentEntry,
+  } from "#lib/data/network/atproto.svelte.js";
 
   let {
     filter,
     onfilter,
     onlength,
+    data,
   }: {
     filter?: LogbookFilter;
     onfilter: (filter: LogbookFilter) => void;
     /** Clicking the climbed distance opens the ticks ordered and editable by length (issue #398) */
     onlength: () => void;
+    /** Another climber's public logs (issue #759): replaces the local ticks, stars, ratings and
+     * comments, so the same charts and stats show for remote logbooks */
+    data?: {
+      ticks: LocalTickEntry[];
+      stars: LocalStarEntry[];
+      ratings: LocalRatingEntry[];
+      comments: LocalCommentEntry[];
+    };
   } = $props();
+
+  /** The records the panel shows: the provided remote data, or the local account's */
+  const view = $derived(
+    data ?? {
+      ticks: atproto.ticks,
+      stars: atproto.stars,
+      ratings: atproto.ratings,
+      comments: atproto.comments,
+    },
+  );
 
   type ResolvedRef = {
     slug: string;
@@ -77,10 +102,10 @@
   let resolvedRefs = $state<Record<string, ResolvedRef>>({});
 
   /** Ticks pointing at an OSM element: subject-less ticks (routes not on OSM yet) are excluded */
-  const osmTicks = $derived(atproto.ticks.filter((t) => t.subject));
+  const osmTicks = $derived(view.ticks.filter((t) => t.subject));
 
   const osmRefs = $derived([
-    ...new Set([...osmTicks, ...atproto.stars].map((entry) => `${entry.subject!.type}-${entry.subject!.id}`)),
+    ...new Set([...osmTicks, ...view.stars].map((entry) => `${entry.subject!.type}-${entry.subject!.id}`)),
   ]);
 
   $effect(() => {
@@ -118,7 +143,7 @@
     return { scale: displayed.scale, value: displayed.v };
   }
 
-  const stats = $derived(computeUserStats(atproto.ticks, gradeLookup));
+  const stats = $derived(computeUserStats(view.ticks, gradeLookup));
 
   function refHref(subject: OsmElementRef): string {
     return worldRefHref(resolvedRefs[refKey(subject)], refKey(subject));
@@ -126,7 +151,7 @@
 
   const sessionCount = $derived(
     new Set(
-      atproto.ticks
+      view.ticks
         .map((t) => t.climbedAt)
         .filter((day): day is string => !!day)
         .map((day) => day.slice(0, 10)),
@@ -134,9 +159,9 @@
   );
   const routeCount = $derived(new Set(osmTicks.map((t) => refKey(t.subject!))).size);
   /** Subjects carrying a star rating (issue #514) */
-  const ratedSubjects = $derived(new Set(atproto.ratings.map((rating) => refKey(rating.subject))));
+  const ratedSubjects = $derived(new Set(view.ratings.map((rating) => refKey(rating.subject))));
   const tickData = $derived(
-    atproto.ticks.map((tick) => {
+    view.ticks.map((tick) => {
       const resolved = tick.subject ? resolvedRefs[refKey(tick.subject)] : undefined;
       const parsedGrade = resolved?.grade ?? getGrade({ "climbing:grade": tick.grade } as Tags)?.v;
       const grade = parsedGrade ? displayLogbookGrade(parsedGrade) : undefined;
@@ -188,7 +213,7 @@
   });
 
   /** Climbs not matched to any OSM element (issue #620): the subject-less ticks */
-  const unmatchedCount = $derived(atproto.ticks.filter((t) => !t.subject).length);
+  const unmatchedCount = $derived(view.ticks.filter((t) => !t.subject).length);
 
   /** Ascended routes without a star rating (issue #514) */
   const unratedCount = $derived.by(() => {
@@ -321,6 +346,34 @@
     else if (filter) onfilter(filter);
   }
 
+  /** Charts currently expanded (issue #755): an expanded difficulty chart shows its finer grades */
+  let expandedCharts = $state<Set<string>>(new Set());
+  function setExpanded(key: string, expanded: boolean) {
+    const next = new Set(expandedCharts);
+    if (expanded) next.add(key);
+    else next.delete(key);
+    expandedCharts = next;
+  }
+
+  /** Displayed grade of every reference value per climbing style, labeling the fine columns (issue #760) */
+  const fineLabels = $derived.by(() => {
+    const labels = new Map<string, Record<number, string>>();
+    for (const datum of filteredData) {
+      if (!datum.grade || datum.gradeRef === undefined) continue;
+      const style = datum.routeStyle ?? "unknown";
+      const entry = labels.get(style) ?? {};
+      entry[datum.gradeRef] ??= datum.grade.v;
+      labels.set(style, entry);
+    }
+    return labels;
+  });
+
+  /** A difficulty chart shows the individual grades instead of the coarse bins when its style's
+   * bin is filtered (the narrow range can then be broken down) or the chart is expanded (issue #760) */
+  function isFine(style: string): boolean {
+    return expandedCharts.has(style) || (filter?.kind === "bin" && (filter.style ?? "unknown") === style);
+  }
+
   /** Short UTC date of an ISO day, for the streak's range (issue #747) */
   function shortDate(day: string): string {
     return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, {
@@ -332,11 +385,11 @@
   }
 </script>
 
-{#if atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0}
+{#if data ? view.ticks.length > 0 : (atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0)}
   <section class="flex flex-col gap-4 py-6">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 class="font-medium">Your climbing stats</h2>
+        <h2 class="font-medium">{data ? "Climbing stats" : "Your climbing stats"}</h2>
         <p class="mt-1 text-sm text-muted-foreground">
           {stats.totalTicks} logs ({stats.totalSends} sends,
           <button
@@ -361,8 +414,8 @@
             title="Show the bookmarked climbs"
             onclick={() => scrollTo("logbook-bookmarked")}
           >
-            {atproto.stars.length} bookmarked</button
-          > · {atproto.comments.length} comments · {atproto.ratings.length} ratings
+            {view.stars.length} bookmarked</button
+          > · {view.comments.length} comments · {view.ratings.length} ratings
         </p>
       </div>
     </div>
@@ -461,7 +514,10 @@
     <div class="grid min-w-0 gap-3 lg:grid-cols-2">
       {#each difficultyGroups as group (group.style)}
         {@const scale = displayScale(disciplineForStyle(group.style))}
-        <LogbookChartCard title="{styleLabel(group.style)} difficulty">
+        <LogbookChartCard
+          title="{styleLabel(group.style)} difficulty"
+          onexpand={(expanded) => setExpanded(group.style, expanded)}
+        >
           {#snippet children(h)}
             <GradeHistogram
               stats={group.stats}
@@ -471,6 +527,8 @@
               selectedStyle={filter?.kind === "bin" && (filter.style ?? "unknown") === group.style
                 ? group.style
                 : undefined}
+              fine={isFine(group.style)}
+              gradeLabels={fineLabels.get(group.style)}
               onselectall={() => pick({ kind: "style", value: group.style })}
               onselectstyle={() => pick({ kind: "style", value: group.style })}
               onselectungraded={() => {}}
@@ -564,11 +622,11 @@
       {/if}
     </div>
 
-    {#if atproto.stars.length > 0}
+    {#if view.stars.length > 0}
       <div id="logbook-bookmarked">
         <h3 class="text-xs font-semibold uppercase text-muted-foreground">Bookmarked climbs</h3>
         <ul class="mt-1.5 flex flex-wrap gap-2 text-sm">
-          {#each atproto.stars as star (star)}
+          {#each view.stars as star (star)}
             <li>
               <a
                 href={refHref(star.subject)}

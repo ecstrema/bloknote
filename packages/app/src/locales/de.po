@@ -4267,7 +4267,7 @@ msgstr "Aktivitätsdiagramm zeigen"
 msgid "Show the bookmarked climbs"
 msgstr "Mit Lesezeichen versehene Touren zeigen"
 
-#. 0: stats.totalTicks; 1: stats.totalSends; 0.0: stats.totalAttempts; 2: routeCount; 1.0: sessionCount; 2.0: atproto.stars.length; 3: atproto.comments.length; 4: atproto.ratings.length
+#. 0: stats.totalTicks; 1: stats.totalSends; 0.0: stats.totalAttempts; 2: routeCount; 1.0: sessionCount; 2.0: view.stars.length; 3: view.comments.length; 4: view.ratings.length
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
 msgstr "{0} Logs ({1} Begehungen, <0>{0} Versuche</0>) · {2} Routen · <1>{0} Sitzungen</1> · <2>{0} mit Lesezeichen</2> · {3} Kommentare · {4} Bewertungen"
@@ -4495,12 +4495,16 @@ msgid "No loaded sector matches."
 msgstr "Kein geladener Sektor passt."
 
 #. 0: label
+#. 0: title
 #: src/lib/components/cliff-parent-picker.svelte
+#: src/routes/settings/logbook/logbook-chart-card.svelte
 msgid "Collapse {0}"
 msgstr "{0} einklappen"
 
 #. 0: label
+#. 0: title
 #: src/lib/components/cliff-parent-picker.svelte
+#: src/routes/settings/logbook/logbook-chart-card.svelte
 msgid "Expand {0}"
 msgstr "{0} ausklappen"
 
@@ -5214,9 +5218,8 @@ msgstr ""
 msgid "Search a logbook by handle"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-user-search.svelte
-msgid "Your logbook"
-msgstr ""
+#~ msgid "Your logbook"
+#~ msgstr ""
 
 #~ msgid "Find someone else's public logbook — search their Atmosphere handle:"
 #~ msgstr ""
@@ -6213,4 +6216,20 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "No consecutive climbing days"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-user-search.svelte
+msgid "Other logbooks"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-chart-card.svelte
+msgid "Collapse the chart"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-chart-card.svelte
+msgid "Expand the chart"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Climbing stats"
 msgstr ""

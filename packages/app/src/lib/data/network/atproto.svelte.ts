@@ -134,7 +134,7 @@ interface AtProtoSession {
   handle?: string;
 }
 
-interface LocalStarEntry extends StarRecord {
+export interface LocalStarEntry extends StarRecord {
   uri?: string;
   label?: string;
 }

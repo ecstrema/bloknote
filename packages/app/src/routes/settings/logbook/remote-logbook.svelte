@@ -2,26 +2,37 @@
   /**
    * Read-only view of another climber's logbook (issue #516): the `?did=` param of the logbook
    * page points at an ATProto DID or handle. The public records are fetched without a session
-   * through the public Bluesky XRPC, resolved against the local dataset, and listed read-only.
+   * through the public Bluesky XRPC, resolved against the local dataset, and shown with the same
+   * stats panel as the local logbook (issue #759), plus the read-only list below.
    */
   import { resolve } from "$app/paths";
   import { getGrade } from "@bloknote/osm-climbing";
-  import type { TickRecord } from "@bloknote/common";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import { displayLogbookGrade } from "./logbook-grade.js";
   import { tickStyle } from "./logbook-filter.js";
+  import type { LogbookFilter } from "./logbook-filter.js";
+  import type { LocalTickEntry } from "#lib/data/network/atproto.svelte.js";
+  import UserStatsPanel from "./user-stats-panel.svelte";
   import Loader from "#components/ui/loader.svelte";
 
-  let { did }: { did: string } = $props();
+  let {
+    did,
+    filter,
+    onfilter,
+    onlength,
+  }: {
+    did: string;
+    filter?: LogbookFilter;
+    onfilter: (filter: LogbookFilter) => void;
+    onlength: () => void;
+  } = $props();
 
   const PUBLIC_XRPC = "https://public.api.bsky.app";
   const PLC_DIRECTORY = "https://plc.directory";
   const TICK_COLLECTION = "org.bloknote.logbook.tick";
 
-  type RemoteTick = TickRecord & { uri: string };
-
   let profile = $state<{ displayName?: string; handle?: string }>();
-  let ticks = $state<RemoteTick[]>([]);
+  let ticks = $state<LocalTickEntry[]>([]);
   let loading = $state(true);
   let failed = $state(false);
 
@@ -81,7 +92,7 @@
         const resolvedDid = await resolveDid(repo);
         const pds = await resolvePds(resolvedDid);
         // Public ticks, page by page until the repo is exhausted
-        const collected: RemoteTick[] = [];
+        const collected: LocalTickEntry[] = [];
         let cursor: string | undefined;
         do {
           const url = new URL(`${pds}/xrpc/com.atproto.repo.listRecords`);
@@ -91,8 +102,11 @@
           if (cursor) url.searchParams.set("cursor", cursor);
           const res = await fetch(url);
           if (!res.ok) throw new Error(`Could not load the logbook (${res.status})`);
-          const data = (await res.json()) as { records?: { uri: string; value: TickRecord }[]; cursor?: string };
-          for (const record of data.records ?? []) collected.push({ ...record.value, uri: record.uri });
+          const data = (await res.json()) as { records?: { uri: string; value: LocalTickEntry }[]; cursor?: string };
+          for (const record of data.records ?? []) {
+            // The deterministic local id keys the charts' each blocks (the uri is stable)
+            collected.push({ ...record.value, uri: record.uri, localId: record.uri });
+          }
           cursor = data.cursor;
         } while (cursor && !cancelled);
         if (!cancelled) {
@@ -168,6 +182,9 @@
   {:else if ticks.length === 0}
     <p class="text-sm text-muted-foreground">No public logs.</p>
   {:else}
+    <!-- The same charts and stats as the local logbook, fed with the remote logs (issue #759) -->
+    <UserStatsPanel data={{ ticks, stars: [], ratings: [], comments: [] }} {filter} onfilter={onfilter} onlength={onlength} />
+
     <ul class="flex flex-col gap-1">
       {#each ticks as tick (tick.uri)}
         {@const info = tick.subject ? resolved[`${tick.subject.type}-${tick.subject.id}`] : undefined}

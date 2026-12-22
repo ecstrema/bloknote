@@ -46,7 +46,7 @@
 </script>
 
 <section class="py-6" aria-label="Whose logbook">
-  <h2 class="font-medium">Your logbook</h2>
+  <h2 class="font-medium">Other logbooks</h2>
   <p class="mt-1 text-sm text-muted-foreground">
     Find someone else's public logbook — search their handle:
   </p>

@@ -227,7 +227,7 @@
     >
       {#snippet children()}
         <Layer role="img" aria-label="Sends over time">
-          <Axis placement="left" grid rule={false} format={gradeLabelFor} />
+          <Axis placement="left" ticks={8} grid rule={false} format={gradeLabelFor} />
           <Axis placement="bottom" rule={false} />
           {#each visible as point, i (i)}
             <Point d={point}>

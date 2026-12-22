@@ -51,10 +51,11 @@
       return;
     }
     // The URL stays the single source of truth (issue #407): a shallow goto updates the params
-    // without reloading, like the logbook page's own filter writes
+    // without reloading, like the logbook page's own filter writes. Pushed, not replaced, so
+    // the browser back arrow restores the previous filter (issue #761)
     const target = new URL(window.location.href);
     writeLogbookFilterToParams(next, target);
-    void goto(target, { replace: true, shallow: true });
+    void goto(target, { shallow: true });
   }
 
   function applyRange() {

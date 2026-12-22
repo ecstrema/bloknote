@@ -37,7 +37,9 @@
   function setFilter(next: LogbookFilter | undefined) {
     const target = new URL(window.location.href);
     writeLogbookFilterToParams(next, target);
-    void goto(target, { replace: true, shallow: true });
+    // A pushed history entry per change (issue #761): the browser back arrow restores the
+    // previous filter, the shallow target still updates the filter without a reload
+    void goto(target, { shallow: true });
   }
 
   /** Clicking a chart or stat toggles its filter (issue #406) */
@@ -47,7 +49,7 @@
 </script>
 
 {#if remoteDid}
-  <RemoteLogbook did={remoteDid} />
+  <RemoteLogbook did={remoteDid} {filter} onfilter={toggleFilter} onlength={() => {}} />
 {:else}
   {#if atproto.initializing && atproto.session}
     <!-- The session is restoring: a locally cached session may still connect, so showing the login

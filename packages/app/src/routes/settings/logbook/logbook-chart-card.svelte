@@ -7,11 +7,14 @@
     action,
     /** Only the map is resizable vertically (issue #565): the charts keep their natural height */
     resizable = false,
+    /** Told when the expand button toggles, so parents can react (e.g. finer grades, issue #760) */
+    onexpand,
     children,
   }: {
     title: string;
     action?: Snippet;
     resizable?: boolean;
+    onexpand?: (expanded: boolean) => void;
     /** Receives the dragged height in px, or undefined at the natural size (issue #508) */
     children: Snippet<[number | undefined]>;
   } = $props();
@@ -22,6 +25,14 @@
 
   const MIN_HEIGHT = 120;
   const MAX_HEIGHT = 640;
+
+  /** Expand button (issue #755): the chart grows to span the 2 grid columns at twice its height */
+  let expanded = $state(false);
+  function toggleExpand() {
+    expanded = !expanded;
+    height = expanded ? Math.min(MAX_HEIGHT, (body?.offsetHeight ?? 200) * 2) : undefined;
+    onexpand?.(expanded);
+  }
 
   /** Bottom resize handle (issue #508): drag changes the height, double-click resets it */
   function resizeHandle(node: HTMLElement) {
@@ -55,10 +66,23 @@
   }
 </script>
 
-<section class="flex min-w-0 flex-col gap-2 rounded-md border p-3.5">
+<section class={cn("flex min-w-0 flex-col gap-2 rounded-md border p-3.5", expanded && "lg:col-span-2")}>
   <div class="flex items-center justify-between gap-2">
     <h3 class="min-w-0 truncate text-sm font-semibold">{title}</h3>
-    {@render action?.()}
+    <div class="flex shrink-0 items-center gap-1">
+      {@render action?.()}
+      <button
+        type="button"
+        class="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        title={expanded ? "Collapse the chart" : "Expand the chart"}
+        aria-label={expanded ? `Collapse ${title}` : `Expand ${title}`}
+        aria-pressed={expanded}
+        onclick={toggleExpand}
+      >
+        <span class="icon-[lucide--maximize-2] size-3.5" class:hidden={expanded}></span>
+        <span class="icon-[lucide--minimize-2] size-3.5 hidden" class:hidden={!expanded}></span>
+      </button>
+    </div>
   </div>
   <div bind:this={body} style:height={height ? `${height}px` : undefined}>
     {@render children(height)}
