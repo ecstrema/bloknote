@@ -7,6 +7,9 @@
     action,
     /** Only the map is resizable vertically (issue #565): the charts keep their natural height */
     resizable = false,
+    /** Full-width charts (activity, climber type) cannot expand: spanning the 2 columns is
+     * already their expanded form (issue #770) */
+    expandable = true,
     /** Told when the expand button toggles, so parents can react (e.g. finer grades, issue #760) */
     onexpand,
     children,
@@ -14,6 +17,7 @@
     title: string;
     action?: Snippet;
     resizable?: boolean;
+    expandable?: boolean;
     onexpand?: (expanded: boolean) => void;
     /** Receives the dragged height in px, or undefined at the natural size (issue #508) */
     children: Snippet<[number | undefined]>;
@@ -75,17 +79,19 @@
     <h3 class="min-w-0 truncate text-sm font-semibold">{title}</h3>
     <div class="flex shrink-0 items-center gap-1">
       {@render action?.()}
-      <button
-        type="button"
-        class="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        title={expanded ? "Collapse the chart" : "Expand the chart"}
-        aria-label={expanded ? `Collapse ${title}` : `Expand ${title}`}
-        aria-pressed={expanded}
-        onclick={toggleExpand}
-      >
-        <span class="icon-[lucide--maximize-2] size-3.5" class:hidden={expanded}></span>
-        <span class="icon-[lucide--minimize-2] size-3.5 hidden" class:hidden={!expanded}></span>
-      </button>
+      {#if expandable}
+        <button
+          type="button"
+          class="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          title={expanded ? "Collapse the chart" : "Expand the chart"}
+          aria-label={expanded ? `Collapse ${title}` : `Expand ${title}`}
+          aria-pressed={expanded}
+          onclick={toggleExpand}
+        >
+          <span class="icon-[lucide--maximize-2] size-3.5" class:hidden={expanded}></span>
+          <span class="icon-[lucide--minimize-2] size-3.5 hidden" class:hidden={!expanded}></span>
+        </button>
+      {/if}
     </div>
   </div>
   <div bind:this={body} style:height={resizable && height ? `${height}px` : undefined}>

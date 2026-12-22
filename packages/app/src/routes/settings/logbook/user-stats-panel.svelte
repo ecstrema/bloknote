@@ -579,7 +579,7 @@
       </LogbookChartCard>
 
       <div class="lg:col-span-2" id="logbook-activity">
-        <LogbookChartCard title="Activity">
+        <LogbookChartCard title="Activity" expandable={false}>
           {#snippet children(h)}
             <LogbookCalendar data={filteredData} {filter} onpick={pickOrClear} />
           {/snippet}
@@ -587,7 +587,7 @@
       </div>
 
       <div class="lg:col-span-2">
-        <LogbookChartCard title="Climber type">
+        <LogbookChartCard title="Climber type" expandable={false}>
           {#snippet children(h)}
             <LogbookStyleBar
               data={styles}
