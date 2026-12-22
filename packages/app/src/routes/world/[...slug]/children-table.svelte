@@ -1,7 +1,14 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
-  import { extractRouteStyle, getGrade, isProjectRoute, isViaFerrata, ROUTE_STYLE_LABELS } from "@bloknote/osm-climbing";
+  import {
+    extractRouteStyle,
+    getGrade,
+    isMultipitchRoute,
+    isProjectRoute,
+    isViaFerrata,
+    ROUTE_STYLE_LABELS,
+  } from "@bloknote/osm-climbing";
   import { getAreaKindLabel } from "#lib/data/parse/diagnostics.js";
   import { isIceRoute, isTradRoute } from "@bloknote/osm-climbing";
   import TradCamIcon from "#components/trad-cam-icon.svelte";
@@ -116,11 +123,18 @@
   </p>
 {/if}
 
+{#snippet pitchLabel(short: string, long: string)}
+  <span class="text-xs text-muted-foreground" title={long}>
+    <span class="@md:hidden">{short}</span><span class="hidden @md:inline">{long}</span>
+  </span>
+{/snippet}
+
 {#snippet climbRow(slug: string, showStyle: boolean)}
   {const child = $derived(itemChildren[slug]!)}
   {const routeTags = $derived((child.feature as OsmFeature).tags || {})}
   {const grade = $derived(getGrade(routeTags))}
   {const routeStyle = $derived(extractRouteStyle(routeTags))}
+  {const pitches = $derived(Number(routeTags["climbing:pitches"]?.trim()))}
   <Table.Row
     class="cursor-pointer even:bg-muted/30"
     tabindex={0}
@@ -148,6 +162,12 @@
             aria-label="Ice / dry-tooling route"
             class="icon-[lucide--snowflake] shrink-0 size-3.5 text-cyan-500"
           ></span>
+        {/if}
+        <!-- Multi-pitch: "5 p", "5 pitches" when the table is wide enough, MP without a count (issue #729) -->
+        {#if Number.isInteger(pitches) && pitches > 1}
+          {@render pitchLabel(`${pitches} p`, `${pitches} pitches`)}
+        {:else if isMultipitchRoute(routeTags)}
+          {@render pitchLabel("MP", "Multi-pitch")}
         {/if}
         {#if showStyle && routeStyle}
           <span class="text-xs text-muted-foreground">

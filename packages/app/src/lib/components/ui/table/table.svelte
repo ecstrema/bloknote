@@ -10,7 +10,8 @@
   }: WithElementRef<HTMLTableAttributes> = $props();
 </script>
 
-<div data-slot="table-container" class="relative w-full overflow-x-auto">
+<!-- @container: cells can adapt to the width of the table (issue #729) -->
+<div data-slot="table-container" class="@container relative w-full overflow-x-auto">
   <table bind:this={ref} data-slot="table" class={cn("w-full caption-bottom text-sm", className)} {...restProps}>
     {@render children?.()}
   </table>

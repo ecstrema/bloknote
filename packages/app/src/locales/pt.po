@@ -578,6 +578,7 @@ msgid "Speed"
 msgstr "Velocidade"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/world/[...slug]/children-table.svelte
 msgid "Multi-pitch"
 msgstr "Várias enfiadas"
 
@@ -5906,3 +5907,16 @@ msgstr "Descartar todas as suas edições pendentes? A página é recarregada co
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Discard all"
 msgstr "Descartar tudo"
+
+#. 0: pitches
+#: src/routes/world/[...slug]/children-table.svelte
+msgid "{0} pitches"
+msgstr ""
+
+#. 0: pitches
+#: src/routes/world/[...slug]/children-table.svelte
+msgid "{0} p"
+msgstr ""
+
+#~ msgid "MP"
+#~ msgstr ""

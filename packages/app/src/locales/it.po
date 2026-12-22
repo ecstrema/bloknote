@@ -578,6 +578,7 @@ msgid "Speed"
 msgstr "Speed"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/world/[...slug]/children-table.svelte
 msgid "Multi-pitch"
 msgstr "Più tiri"
 
@@ -5906,3 +5907,16 @@ msgstr "Scartare tutte le modifiche in sospeso? La pagina si ricarica con i dati
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Discard all"
 msgstr "Scarta tutto"
+
+#. 0: pitches
+#: src/routes/world/[...slug]/children-table.svelte
+msgid "{0} pitches"
+msgstr ""
+
+#. 0: pitches
+#: src/routes/world/[...slug]/children-table.svelte
+msgid "{0} p"
+msgstr ""
+
+#~ msgid "MP"
+#~ msgstr ""
