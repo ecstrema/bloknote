@@ -199,6 +199,7 @@
             datum.tick,
             {
               grade: datum.grade,
+              gradeRef: datum.gradeRef,
               style: datum.routeStyle,
               coordinates: datum.coordinates,
               rated: datum.rated,
