@@ -20,7 +20,8 @@
   <meta name="description" content={data.post.description} />
 </svelte:head>
 
-<article class="prose prose-sm dark:prose-invert mx-auto max-w-3xl">
+<!-- min-w-0: a long code line scrolls inside its block instead of widening the page on small screens (issue #735) -->
+<article class="prose prose-sm dark:prose-invert mx-auto w-full min-w-0 max-w-3xl">
   <h1>{data.post.title}</h1>
   <p class="text-muted-foreground">{formatBlogDate(data.post.date)}</p>
   <Post />

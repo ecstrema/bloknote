@@ -13,10 +13,11 @@
   ];
 </script>
 
-<div class="not-prose rounded-lg border bg-sidebar">
+<!-- Scrolls sideways on small screens instead of widening the page (issue #735) -->
+<div class="not-prose overflow-x-auto rounded-lg border bg-sidebar">
   {#each rows as row (row.name)}
     <div
-      class="relative flex items-center gap-1 px-1.5"
+      class="relative flex w-max min-w-full items-center gap-1 px-1.5"
       style:height="{ROW_HEIGHT}px"
       style:padding-left="{row.depth * INDENT_STEP_PX}px"
     >

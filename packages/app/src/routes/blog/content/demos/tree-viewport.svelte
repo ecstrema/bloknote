@@ -71,11 +71,27 @@
     return min;
   });
 
-  /** Like the real sidebar: the offset is the shallowest visible depth × the indent step. No
-   * pinned stack takes space, so nothing else has to be accounted for. */
-  const unindentPx = $derived(
-    auto && Number.isFinite(minDepth) ? Math.max(0, minDepth * INDENT_STEP_PX) : 0,
-  );
+  /** Like the real sidebar: the offset is the shallowest visible depth × the indent step */
+  const unindentDepth = $derived(auto && Number.isFinite(minDepth) ? Math.max(0, minDepth) : 0);
+  const unindentPx = $derived(unindentDepth * INDENT_STEP_PX);
+  /** The layer is wider by the deepest indentation, so the rows still reach the edge once translated */
+  const maxUnindentPx = $derived(rows.reduce((max, row) => Math.max(max, row.depth), 0) * INDENT_STEP_PX);
+
+  /** Where the section of every row ends: the next row that is not one of its descendants */
+  const ends = $derived.by(() => {
+    const end: number[] = [];
+    const stack: number[] = [];
+    rows.forEach((row, i) => {
+      while (stack.length && rows[stack.at(-1)!]!.depth >= row.depth) end[stack.pop()!] = i;
+      stack.push(i);
+    });
+    for (const i of stack) end[i] = rows.length;
+    return end;
+  });
+
+  /** The row under the pointer, which gets the "…" button, and its top in the demo */
+  let hovered = $state<number>();
+  let hoveredTop = $state(0);
 
   /** The path to the last hidden item — the parent of the shallowest visible row, the deepest
    * parent of everything on screen — shown above the list while it is unindented */
@@ -103,14 +119,40 @@
   </button>
 {/snippet}
 
+{#snippet treeRow(row: DemoRow, index: number)}
+  <div
+    class="relative flex items-center gap-1 bg-sidebar pl-1.5 whitespace-nowrap"
+    style:height="{ROW_HEIGHT}px"
+    style:padding-left="{row.depth * INDENT_STEP_PX}px"
+    data-row-index={index}
+  >
+    <!-- One guide line per ancestor level, exactly like the real sidebar rows -->
+    {#each Array(row.depth) as _, level (level)}
+      <span
+        aria-hidden="true"
+        class="absolute top-0 bottom-0 w-px bg-sidebar-border"
+        style:left="{level * INDENT_STEP_PX + 10}px"
+      ></span>
+    {/each}
+    {#if row.route}
+      <span class="size-4 shrink-0"></span>
+    {:else}
+      {@render foldChevron(row)}
+    {/if}
+    <span class={row.route ? "text-muted-foreground" : ""}>{row.name}</span>
+  </div>
+{/snippet}
+
 <!-- @wc-ignore -->
-<div class="not-prose relative rounded-lg border bg-sidebar" style:width={width ? `${width}px` : undefined}>
+<div
+  class="not-prose relative max-w-full rounded-lg border bg-sidebar"
+  style:width={width ? `${width}px` : undefined}
+>
   {#if pathSegments}
-    <!-- The path floats above the list (absolutely positioned over it, like it pins over the
-         scrolled-away rows in the real sidebar): its appearance never changes the height of the
-         example, which would make the side-by-side cards jump while scrolling -->
+    <!-- The path floats above the list (absolutely positioned over it): its appearance never
+         changes the height of the example, which would make the side-by-side cards jump -->
     <div
-      class="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-x-1 rounded-t-lg border-b bg-sidebar px-3 py-1.5 text-xs leading-4 text-muted-foreground"
+      class="absolute inset-x-0 top-0 z-[200] flex flex-wrap items-center gap-x-1 rounded-t-lg border-b bg-sidebar px-3 py-1.5 text-xs leading-4 text-muted-foreground"
     >
       {#each pathSegments as segment, index (index)}
         {#if index > 0}<span aria-hidden="true">›</span>{/if}
@@ -120,41 +162,65 @@
   {/if}
   <div
     bind:this={scroller}
-    class="overflow-x-hidden overflow-y-auto"
+    role="tree"
+    tabindex="-1"
+    class="relative overflow-x-hidden overflow-y-auto"
     style:height="{height}px"
     onscroll={(event) => (scrollTop = (event.currentTarget as HTMLElement).scrollTop)}
+    onpointerover={(event) => {
+      const rowEl = (event.target as HTMLElement).closest<HTMLElement>("[data-row-index]");
+      if (!rowEl || !scroller?.parentElement) return;
+      hovered = Number(rowEl.dataset.rowIndex);
+      hoveredTop = rowEl.getBoundingClientRect().top - scroller.parentElement.getBoundingClientRect().top;
+    }}
+    onpointerleave={() => (hovered = undefined)}
   >
-    <!-- Same layout as the real sidebar: the shifted container has no width of its own, so the
-         negative margin grows it by the offset and the deep rows really gain that room (their
-         truncation point moves right) — a translateX would only shift the box. And like
-         Sidebar.MenuButton, every row reserves a badge slot on the right (pr-7), so the ellipsis
-         of a truncated name stays inside the visible area instead of being clipped away. -->
-    <div class="transition-[margin-left] duration-200 ease-out" style:margin-left="-{unindentPx}px">
-      {#each rows as row (row.id)}
-        <div
-          class="relative flex items-center gap-1 pr-7 pl-1.5"
-          style:height="{ROW_HEIGHT}px"
-          style:padding-left="{row.depth * INDENT_STEP_PX}px"
-          data-tree-depth={row.depth}
-        >
-          <!-- One guide line per ancestor level, exactly like the real sidebar rows -->
-          {#each Array(row.depth) as _, level (level)}
-            <span
-              aria-hidden="true"
-              class="absolute top-0 bottom-0 w-px bg-sidebar-border"
-              style:left="{level * INDENT_STEP_PX + 10}px"
-            ></span>
-          {/each}
-          {#if row.route}
-            <span class="size-4 shrink-0"></span>
-          {:else}
-            {@render foldChevron(row)}
-          {/if}
-          <span class="truncate {row.route ? 'text-muted-foreground' : ''}">{row.name}</span>
-        </div>
+    <!-- Same layout as the real sidebar: the unindent is a transform with a transition, so it
+         never relayouts the tree. Names are not truncated: the layer is wider by the deepest
+         indentation, translating it reveals more of them, and the sidebar clips the rest. -->
+    <div
+      class="relative transition-transform duration-350 ease-in-out"
+      style:height="{rows.length * ROW_HEIGHT}px"
+      style:width="calc(100% + {maxUnindentPx}px)"
+      style:transform="translateX(-{unindentPx}px)"
+    >
+      {#each rows as row, index (row.id)}
+        {#if row.route || !open.has(row.id)}
+          <div class="absolute inset-x-0" style:top="{index * ROW_HEIGHT}px">
+            {@render treeRow(row, index)}
+          </div>
+        {:else}
+          <!-- Folders are sections whose header sticks below the shallower ones: the browser
+               sticks and pushes them out. The levels pushed back by the unindent stick above the
+               viewport, they are in the path. -->
+          <div
+            class="pointer-events-none absolute inset-x-0"
+            style:top="{index * ROW_HEIGHT}px"
+            style:height="{(ends[index]! - index) * ROW_HEIGHT}px"
+            style:z-index={100 - row.depth}
+          >
+            <div
+              class="pointer-events-auto sticky transition-[top] duration-350 ease-in-out"
+              style:top="{(row.depth - unindentDepth) * ROW_HEIGHT}px"
+            >
+              {@render treeRow(row, index)}
+            </div>
+          </div>
+        {/if}
       {/each}
     </div>
   </div>
+  {#if hovered !== undefined && !rows[hovered]?.route}
+    <!-- The "…" menu button is laid over the hovered row, outside of the translated layer, so the
+         unindent never moves it and the names do not reserve room for it -->
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute right-2 z-[150] flex size-5 items-center justify-center rounded bg-sidebar text-muted-foreground"
+      style:top="{hoveredTop + 3}px"
+    >
+      <span class="icon-[lucide--ellipsis] size-3.5"></span>
+    </span>
+  {/if}
   {#if status || toggleable}
     <div class="flex items-center gap-2 border-t px-3 py-1.5 text-xs text-muted-foreground">
       {#if status}

@@ -17,12 +17,16 @@
     {/each}
   </div>
   <div class="overflow-hidden py-1">
-    <!-- Same layout as the real sidebar: a negative margin grows the container by the offset, so
-         the rows gain that room (see tree-viewport.svelte) -->
-    <div class="transition-[margin-left] duration-200 ease-out" style:margin-left="-{offset}px">
+    <!-- Same layout as the real sidebar: a translated layer, wider by the deepest indentation so
+         the rows still reach the edge (see tree-viewport.svelte) -->
+    <div
+      class="transition-transform duration-350 ease-in-out"
+      style:width="calc(100% + {(SPINE.length - 1) * INDENT_STEP_PX}px)"
+      style:transform="translateX(-{offset}px)"
+    >
       {#each visible as row (row.name)}
         <div
-          class="relative flex items-center gap-1 pr-7 pl-1.5"
+          class="relative flex items-center gap-1 pl-1.5 whitespace-nowrap"
           style:height="{ROW_HEIGHT}px"
           style:padding-left="{row.depth * INDENT_STEP_PX}px"
         >
@@ -35,7 +39,7 @@
             ></span>
           {/each}
           <span class="size-4 shrink-0"></span>
-          <span class="truncate {row.route ? 'text-muted-foreground' : ''}">{row.name}</span>
+          <span class={row.route ? "text-muted-foreground" : ""}>{row.name}</span>
         </div>
       {/each}
     </div>
