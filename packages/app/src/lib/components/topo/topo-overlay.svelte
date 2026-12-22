@@ -29,6 +29,9 @@
       {@const points = routePath.points}
       {@const strokeColor = routePath.color ?? (routePath.active ? "#e5484d" : "#2563eb")}
       {@const highlighted = highlightedSlug === routePath.slug}
+      <!-- The route of the open page is highlighted by default (issue #746), until another route
+           is hovered: the hovered one takes the highlight instead -->
+      {@const emphasized = highlighted || (!highlightedSlug && routePath.active)}
       {@const opacity = highlighted ? 1 : highlightedSlug ? 0.25 : routePath.active ? 1 : 0.85}
       {#if points.length > 0}
         <g {opacity}>
@@ -40,7 +43,7 @@
               x2={point.x}
               y2={point.y * h}
               stroke="white"
-              stroke-width={compact ? 0.013 : highlighted ? 0.012 : 0.0065}
+              stroke-width={compact ? 0.013 : emphasized ? 0.012 : 0.0065}
               stroke-dasharray={previous.dottedAfter ? "0.018 0.012" : undefined}
             />
             <line
@@ -48,8 +51,8 @@
               y1={previous.y * h}
               x2={point.x}
               y2={point.y * h}
-              stroke={highlighted ? "#facc15" : strokeColor}
-              stroke-width={compact ? 0.007 : highlighted ? 0.006 : 0.0032}
+              stroke={emphasized ? "#facc15" : strokeColor}
+              stroke-width={compact ? 0.007 : emphasized ? 0.006 : 0.0032}
               stroke-dasharray={previous.dottedAfter ? "0.018 0.012" : undefined}
             />
           {/each}

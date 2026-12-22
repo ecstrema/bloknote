@@ -197,7 +197,10 @@
   <svg class="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
     {#each shown as path (path.slug)}
       {@const highlighted = highlightedSlug === path.slug}
-      {@const color = highlighted ? "#facc15" : (path.color ?? "#2563eb")}
+      <!-- The route of the open page is highlighted by default (issue #746), until another route
+           is hovered: the hovered one takes the highlight instead -->
+      {@const emphasized = highlighted || (!highlightedSlug && path.active)}
+      {@const color = emphasized ? "#facc15" : (path.color ?? "#2563eb")}
       <g opacity={highlightedSlug && !highlighted ? 0.35 : 1}>
         {#each path.points.slice(1) as point, i (i)}
           {@const from = path.points[i]!}
@@ -210,7 +213,7 @@
               x2="{point.x * 100}%"
               y2="{point.y * 100}%"
               stroke={stroke === "color" ? color : stroke}
-              stroke-width={(highlighted && !hit ? size * 1.5 : size) / zoom}
+              stroke-width={(emphasized && !hit ? size * 1.5 : size) / zoom}
               stroke-dasharray={from.dottedAfter && !hit ? `${6 / zoom} ${4 / zoom}` : undefined}
               data-handle={hit ? "line" : undefined}
               data-slug={path.slug}
