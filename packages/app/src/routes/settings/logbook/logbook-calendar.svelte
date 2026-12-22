@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Chart, Layer, Rect, Text } from "layerchart/svg";
-  import { scaleBand } from "d3-scale";
+  import { scaleBand, scaleLinear } from "d3-scale";
   import type { LogbookTickDatum } from "./logbook-stats.js";
   import { calendarDays, calendarMonthMarks, calendarYears } from "./logbook-stats.js";
   import { hideChartTooltip, showChartTooltip } from "#components/charts/chart-tooltip-shared.svelte.js";
@@ -37,8 +37,15 @@
   let pickedYear = $state<string>();
   const year = $derived.by(() => {
     const picked = Number(pickedYear);
-    if (pickedYear !== undefined && Number.isInteger(picked) && picked >= 1900 && picked <= 2100) return picked;
+    if (pickedYear !== undefined && pickedYear !== null && Number.isInteger(picked) && picked >= 1900 && picked <= 2100) return picked;
     return years[0] ?? new Date().getUTCFullYear();
+  });
+
+  /** The input shows the year actually displayed: it starts at the latest year with logs, and is
+   * left alone once the user edits it (issue #753) */
+  let touchedYear = false;
+  $effect(() => {
+    if (!touchedYear && pickedYear === undefined && years.length > 0) pickedYear = String(years[0]);
   });
 
   // The grid is aligned on whole weeks (Mondays): the days of the previous year it starts with are
@@ -171,24 +178,43 @@
     }
   }
 
-  function opacity(count: number): number {
-    return count ? 0.3 + (count / max) * 0.7 : 0.08;
+  /** Green of the logo (issue #753): the cells interpolate from a pale green to it, by share of
+   * the busiest day */
+  const LOGO_GREEN = "#008000";
+  const PALE_GREEN = "#d6efd6";
+  const countColor = $derived(
+    scaleLinear<string>().domain([0, 1]).range([PALE_GREEN, LOGO_GREEN]).clamp(true),
+  );
+
+  function color(count: number): string {
+    return count ? countColor(count / max) : "var(--muted)";
   }
 
   /**
-   * The month separators drawn at once, as a single connected path (issue #747): a vertical line to
-   * the left of each month's first column except January (it would separate nothing at the left
-   * edge of the grid), and a horizontal line above the month's first day except when that day is a
-   * Monday (the vertical line already marks the month there).
+   * The month separators drawn at once (issue #747, reshaped in #753): each month's first column
+   * except January gets a staircase around the month start — the vertical line is in two parts,
+   * running along the previous month's stub days on their right down to a double horizontal step
+   * spanning the column, then along the month's first days on their left to the grid bottom. When
+   * the month starts on a Monday, it reduces to a single full-height vertical line.
    */
   function monthSeparatorPath(context: { xScale: (week: number) => number | undefined; yScale: (weekday: number) => number | undefined }): string {
     const top = context.yScale(0) ?? 0;
     const bottom = (context.yScale(6) ?? 0) + CELL;
     let d = "";
     for (const mark of monthMarks) {
-      const x = (context.xScale(mark.week) ?? 0) - GAP / 2;
-      if (mark.month !== 1) d += `M${x},${top}V${bottom}`;
-      if (mark.weekday !== 0) d += `M${x},${(context.yScale(mark.weekday) ?? 0) - GAP / 2}H${x + CELL + GAP}`;
+      if (mark.month === 1) continue;
+      const left = (context.xScale(mark.week) ?? 0) - GAP / 2;
+      const right = (context.xScale(mark.week) ?? 0) + CELL + GAP / 2;
+      if (mark.weekday === 0) {
+        d += `M${left},${top}V${bottom}`;
+        continue;
+      }
+      const stepTop = (context.yScale(mark.weekday - 1) ?? 0) + CELL;
+      const stepBottom = context.yScale(mark.weekday) ?? stepTop;
+      d += `M${right},${top}V${stepTop}`;
+      d += `M${left},${stepTop}H${right}`;
+      d += `M${left},${stepBottom}H${right}`;
+      d += `M${left},${stepBottom}V${bottom}`;
     }
     return d;
   }
@@ -203,6 +229,7 @@
     class="h-7 w-20 shrink-0 text-xs"
     aria-label="Activity year"
     bind:value={pickedYear}
+    oninput={() => (touchedYear = true)}
     min={1900}
     max={new Date().getUTCFullYear()}
   />
@@ -235,7 +262,7 @@
         {/each}
         {@const separators = monthSeparatorPath(context)}
         {#if separators}
-          <path d={separators} class="stroke-border" fill="none" stroke-width={1} />
+          <path d={separators} class="stroke-border/60" fill="none" stroke-width={1} />
         {/if}
         {#each days as day (day.key)}
           {@const active = selectedDays.has(day.key)}
@@ -273,8 +300,7 @@
               width={CELL}
               height={CELL}
               rx={2}
-              fill="var(--primary)"
-              opacity={inSelection ? 1 : opacity(day.count)}
+              fill={inSelection ? LOGO_GREEN : color(day.count)}
               stroke={inSelection ? "var(--foreground)" : undefined}
               stroke-width={1}
             />

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Axis, Chart, Layer, Point } from "layerchart/svg";
   import { scaleLinear, scaleUtc } from "d3-scale";
+  import { Tween } from "svelte/motion";
   import { STAT_STYLE_LABELS } from "@bloknote/osm-climbing";
   import { ascentColor, type SendPoint } from "./logbook-stats.js";
   import { hideChartTooltip, showChartTooltip } from "#components/charts/chart-tooltip-shared.svelte.js";
@@ -68,6 +69,14 @@
       (visible.length > 0 ? visibleMaximum : maximum) * 1.05,
     ] as [number, number],
   );
+
+  /** The y rescale is animated (issue #753): zooming and filtering glide to the new domain
+   * instead of jumping. Retargeting tweens from the current value, so rapid wheel steps stay
+   * smooth. */
+  const animatedYDomain = new Tween<[number, number]>([0, 1], { duration: 250 });
+  $effect(() => {
+    animatedYDomain.target = yDomain;
+  });
 
   /** Grade label of the nearest known reference, for the evenly spaced y ticks (issue #510) */
   function gradeLabelFor(value: number): string {
@@ -209,7 +218,7 @@
       x="date"
       y="reference"
       xDomain={xDomain}
-      {yDomain}
+      yDomain={animatedYDomain.current}
       xScale={scaleUtc()}
       yScale={scaleLinear()}
       {width}
