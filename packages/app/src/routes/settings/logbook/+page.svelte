@@ -6,7 +6,6 @@
   import TicksList from "./ticks-list.svelte";
   import RemoteLogbook from "./remote-logbook.svelte";
   import LogbookUserSearch from "./logbook-user-search.svelte";
-  import Loader from "#components/ui/loader.svelte";
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
   import {
@@ -51,13 +50,12 @@
 {#if remoteDid}
   <RemoteLogbook did={remoteDid} {filter} onfilter={toggleFilter} onlength={() => {}} />
 {:else}
-  {#if atproto.initializing && atproto.session}
-    <!-- The session is restoring: a locally cached session may still connect, so showing the login
-         form here would flash "not logged in" for logged-in users while the ticks hydrate (issue #668) -->
-    <section class="flex justify-center py-10" aria-label="Loading your logbook">
-      <Loader class="h-24" />
-    </section>
-  {:else if !atproto.configured}
+  {#if atproto.session}
+    <!-- Logged in, or the cached session is still restoring (issue #774): the manage-logs drawer
+         shows right away on top of the locally cached logs, and the PDS hydration updates the page
+         data in place when it responds. No loading gate: the cached data is usable while fetching. -->
+    <TickImport />
+  {:else}
     <!-- Not connected (issue #263): the same Atmosphere login form as the account page. The
          locally cached logs still show below: the session restore can hang or fail after an app
          update (issue #548), and the logs must not disappear behind the login form. -->
@@ -71,8 +69,6 @@
       </div>
       <AtprotoLogin />
     </section>
-  {:else}
-    <TickImport />
   {/if}
   {#if atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0}
     <LogbookUserSearch />
