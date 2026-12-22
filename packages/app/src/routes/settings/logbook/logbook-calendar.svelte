@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, Layer, Rect, Text } from "layerchart/svg";
+  import { Chart, Layer, Rect } from "layerchart/svg";
   import { scaleBand, scaleLinear } from "d3-scale";
   import type { LogbookTickDatum } from "./logbook-stats.js";
   import { calendarDays, calendarMonthMarks, calendarYears } from "./logbook-stats.js";
@@ -264,17 +264,16 @@
       <Layer role="img" aria-label="Climbing activity in {year}">
         {#each monthMarks as mark (mark.month)}
           {@const span = monthSpans.get(mark.month)}
-          <Text
+          <text
             x={span
               ? ((context.xScale(span.first) ?? 0) + (context.xScale(span.last) ?? 0) + CELL) / 2
               : (context.xScale(mark.week) ?? 0) + 1}
             y={LABEL_SPACE - 8}
-            font-size={9}
-            textAnchor="middle"
-            fill="var(--color-muted-foreground)"
+            text-anchor="middle"
+            class="fill-muted-foreground text-[9px]"
           >
             {mark.label}
-          </Text>
+          </text>
         {/each}
         {@const separators = monthSeparatorPath(context)}
         {#if separators}
