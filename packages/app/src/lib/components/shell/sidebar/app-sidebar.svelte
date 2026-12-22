@@ -763,7 +763,8 @@
           <ContextMenu.Root>
             <ContextMenu.Trigger>
               {#snippet child({ props })}
-                <!-- The unindent is a transform (issue #714): it never relayouts the tree. The names
+                <!-- The unindent is a transform (issue #714): it never relayouts the tree. It eases
+                     in and out over 350 ms, the sticky headers with it, so it can be followed (issue #732). The names
                      are not truncated, so translating reveals more of them; the layer is wider by
                      the deepest indentation so the rows still reach the sidebar edge. -->
                 <div
@@ -783,7 +784,7 @@
                        spacer of the full list height, only the viewport ± overscan is mounted -->
                   <div
                     bind:this={treeListRef}
-                    class="relative transition-transform duration-200 ease-out"
+                    class="relative transition-transform duration-350 ease-in-out"
                     style:height="{rows.length * ROW_HEIGHT}px"
                     style:width="calc(100% + {maxUnindentPx}px)"
                     style:transform="translateX(-{unindentPx}px)"
@@ -835,7 +836,7 @@
                         style:z-index={100 - rows[index]!.depth}
                       >
                         <div
-                          class="pointer-events-auto sticky bg-sidebar data-stuck:shadow-[0_1px_0_var(--color-sidebar-border)]"
+                          class="pointer-events-auto sticky bg-sidebar transition-[top] duration-350 ease-in-out data-stuck:shadow-[0_1px_0_var(--color-sidebar-border)]"
                           style:top="{(rows[index]!.depth - unindentDepth) * ROW_HEIGHT}px"
                           data-row-index={index}
                           data-stuck={lastStuck === index || undefined}
