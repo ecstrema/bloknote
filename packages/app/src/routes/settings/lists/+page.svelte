@@ -85,7 +85,7 @@
   }
 </script>
 
-<section class="flex flex-col gap-4 border-t py-6" aria-label="Bookmark lists">
+<section class="flex flex-col gap-4 py-6" aria-label="Bookmark lists">
   <div>
     <h2 class="font-medium">Lists</h2>
     <p class="mt-1 text-sm text-muted-foreground">
