@@ -4,11 +4,14 @@
    * #777): the same layout and criteria, targeting the logs — the log's route's type, image,
    * styles, grade range, length, place and tags all filter the logs like they filter the world
    * tree. The only difference is the "From your logbook" section: "Logged" is pre-ticked and
-   * frozen at true, since every entry of the logbook is a log. The logbook-specific criteria
-   * (climbed between, weekday, ascent, outcome, unrated, unmatched) stay under "Filters". Several
-   * criteria compose into one "search" filter; sub-filters the dialog does not edit (chart clicks:
-   * bins, days, the map area) are carried over untouched. Opened from the top sticky bar search
-   * (issue #752); without an `onapply` callback it reads and writes the URL params directly.
+   * frozen at true, since every entry of the logbook is a log, and the section always shows —
+   * the page keeps the cached logs usable while the session is down or expired (issues #548 and
+   * #379), so asking for a login would contradict the logs right next to the dialog. The
+   * logbook-specific criteria (climbed between, weekday, ascent, outcome, unrated, unmatched)
+   * stay under "Filters". Several criteria compose into one "search" filter; sub-filters the
+   * dialog does not edit (chart clicks: bins, days, the map area) are carried over untouched.
+   * Opened from the top sticky bar search (issue #752); without an `onapply` callback it reads
+   * and writes the URL params directly.
    */
   import { goto } from "$app/navigation";
   import { untrack } from "svelte";
@@ -26,8 +29,6 @@
   import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
   import { getScale } from "@bloknote/holy-grade";
   import { STAT_STYLE_LABELS } from "@bloknote/osm-climbing";
-  import { atproto } from "#lib/data/network/atproto.svelte.js";
-  import { loginPrompt } from "#lib/data/login-prompt.svelte.js";
   import {
     readLogbookFiltersFromParams,
     writeLogbookFilterToParams,
@@ -311,34 +312,23 @@
         <p class="text-xs font-semibold uppercase text-muted-foreground">
           From your logbook
         </p>
-        {#if atproto.configured}
-          <div class="flex flex-wrap gap-1.5">
-            {#each PREMADE_FILTERS as premade (premade.kind)}
-              <Button
-                size="xs"
-                variant={premades.includes(premade.kind) ? "default" : "outline"}
-                disabled={premade.kind === "ticked"}
-                title={premade.kind === "ticked" ? "Every entry of the logbook is a log" : undefined}
-                onclick={() => togglePremade(premade.kind)}
-              >
-                <!-- @wc-ignore -->
-                <span class="{premade.icon} shrink-0 size-3.5"></span>
-                {premade.label}
-              </Button>
-            {/each}
-          </div>
-        {:else}
-          <p class="text-xs text-muted-foreground">
-            <button
-              type="button"
-              class="text-primary underline underline-offset-2"
-              onclick={() => loginPrompt.open("atproto")}
+        <!-- Always shown: the logbook page keeps the cached logs usable while the session is
+             down or expired (issues #548 and #379), and the premades filter those records the same -->
+        <div class="flex flex-wrap gap-1.5">
+          {#each PREMADE_FILTERS as premade (premade.kind)}
+            <Button
+              size="xs"
+              variant={premades.includes(premade.kind) ? "default" : "outline"}
+              disabled={premade.kind === "ticked"}
+              title={premade.kind === "ticked" ? "Every entry of the logbook is a log" : undefined}
+              onclick={() => togglePremade(premade.kind)}
             >
-              Log in
-            </button>
-            to search among your logs, bookmarks, ratings and comments.
-          </p>
-        {/if}
+              <!-- @wc-ignore -->
+              <span class="{premade.icon} shrink-0 size-3.5"></span>
+              {premade.label}
+            </Button>
+          {/each}
+        </div>
       </section>
 
       <section class="flex flex-col gap-2">

@@ -5941,7 +5941,6 @@ msgid "Log in to log climbs"
 msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0>Log in</0> to search among your logs, bookmarks, ratings and comments."
 msgstr ""
 
