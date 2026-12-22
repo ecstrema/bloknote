@@ -9,7 +9,7 @@
 <p class="text-center text-muted-foreground">
   Redirecting to
 
-  <a href={resolve("grade-comparison/route")} class="underline">Route Grade Comparison</a>
+  <a href={resolve("grade-comparison/route")} class="underline">Route Grade Translator</a>
 
   ...
 </p>

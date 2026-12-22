@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The shell sidebar for the non-map pages (issues #497, #499, #500, #613): the Logbook and
-   * Settings entries, then the Grade comparison tool, then the Blog entry, then the About page, whose child is the
+   * Settings entries, then the Grade translator tool, then the Blog entry, then the About page, whose child is the
    * changelog (issue #708; it shows on the About page too, otherwise it could not be found).
    * A back entry leads to the map (issue #590) — to the last visited world page, not the world
    * root (issue #634).
@@ -97,12 +97,12 @@
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <Sidebar.Separator />
-          <!-- Grade comparison is a standalone tool: the scales navigate with the in-page tabs of
+          <!-- Grade translator is a standalone tool: the scales navigate with the in-page tabs of
                the layout, so a single entry is enough. It is fully offline. -->
           <Sidebar.MenuItem>
             <Sidebar.MenuButton size="lg" href={resolve("/grade-comparison")} isActive={isRouteIn("/grade-comparison")}>
               <span class="icon-[lucide--signal] shrink-0 size-4"></span>
-              Grade comparison
+              Grade translator
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
           <!-- The blog is online-only: greyed out while offline -->

@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-  <title>{pageTitle("Bloknote - Boulder Grade Comparison")}</title>
+  <title>{pageTitle("Bloknote - Boulder Grade Translator")}</title>
 </svelte:head>
 
 <GradeComparisonChart scales={allBoulderScales} />

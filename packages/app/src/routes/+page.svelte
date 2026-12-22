@@ -211,10 +211,10 @@
                 aria-hidden="true"
                 class="icon-[lucide--ruler] size-4 shrink-0 text-primary"
               ></span>
-              Grade comparison
+              Grade translator
             </span>
             <span class="text-sm text-muted-foreground">
-              Convert and compare every grading system in the world.
+              Translate grades between every grading system in the world.
             </span>
           </a>
         </li>

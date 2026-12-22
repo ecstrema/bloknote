@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-  <title>{pageTitle("Bloknote - Via Ferrata Grade Comparison")}</title>
+  <title>{pageTitle("Bloknote - Via Ferrata Grade Translator")}</title>
 </svelte:head>
 
 <GradeComparisonChart scales={UI_VIA_FERRATA_SCALES} />

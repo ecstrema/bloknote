@@ -239,9 +239,8 @@ msgstr "Hielo"
 msgid "Aid"
 msgstr "Artificial"
 
-#: src/routes/grade-comparison/+page.svelte
-msgid "Redirecting to <0>Route Grade Comparison</0> ..."
-msgstr "Redirigiendo a la <0>comparación de grados de vías</0> ..."
+#~ msgid "Redirecting to <0>Route Grade Comparison</0> ..."
+#~ msgstr "Redirigiendo a la <0>comparación de grados de vías</0> ..."
 
 #: src/routes/explore/+page.svelte
 msgid "<0/> Back"
@@ -342,6 +341,7 @@ msgstr "Esta etiqueta ya existe"
 #: src/routes/settings/lists/+page.svelte
 #: src/routes/settings/logbook/logbook-bar-chart.svelte
 #: src/routes/settings/logbook/logbook-calendar.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 #: src/routes/settings/logbook/logbook-user-search.svelte
@@ -2277,29 +2277,23 @@ msgstr "Todo está al día (comprobado a las {0})."
 msgid "Close"
 msgstr "Cerrar"
 
-#: src/routes/grade-comparison/aid/+page.svelte
-msgid "Bloknote - Aid Grade Comparison"
-msgstr "Bloknote - Comparación de grados aid"
+#~ msgid "Bloknote - Aid Grade Comparison"
+#~ msgstr "Bloknote - Comparación de grados aid"
 
-#: src/routes/grade-comparison/boulder/+page.svelte
-msgid "Bloknote - Boulder Grade Comparison"
-msgstr "Bloknote - Comparación de grados bloque"
+#~ msgid "Bloknote - Boulder Grade Comparison"
+#~ msgstr "Bloknote - Comparación de grados bloque"
 
-#: src/routes/grade-comparison/ice/+page.svelte
-msgid "Bloknote - Ice Grade Comparison"
-msgstr "Bloknote - Comparación de grados hielo"
+#~ msgid "Bloknote - Ice Grade Comparison"
+#~ msgstr "Bloknote - Comparación de grados hielo"
 
-#: src/routes/grade-comparison/route/+page.svelte
-msgid "Bloknote - Route Grade Comparison"
-msgstr "Bloknote - Comparación de grados vía"
+#~ msgid "Bloknote - Route Grade Comparison"
+#~ msgstr "Bloknote - Comparación de grados vía"
 
-#: src/routes/grade-comparison/via-ferrata/+page.svelte
-msgid "Bloknote - Via Ferrata Grade Comparison"
-msgstr "Bloknote - Comparación de grados vía ferrata"
+#~ msgid "Bloknote - Via Ferrata Grade Comparison"
+#~ msgstr "Bloknote - Comparación de grados vía ferrata"
 
-#: src/routes/grade-comparison/danger/+page.svelte
-msgid "Bloknote - Danger Grade Comparison"
-msgstr "Bloknote - Comparación de grados de peligro"
+#~ msgid "Bloknote - Danger Grade Comparison"
+#~ msgstr "Bloknote - Comparación de grados de peligro"
 
 #: src/routes/+layout.svelte
 msgid "New features need permissions that your current connection is missing. Disconnect and reconnect your account to grant them."
@@ -2600,14 +2594,11 @@ msgstr "Ve el <0>código fuente en GitHub</0>."
 msgid "Explore"
 msgstr "Explorar"
 
-#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
-#: src/routes/+page.svelte
-msgid "<0/> Grade comparison"
-msgstr "<0/> Comparación de grados"
+#~ msgid "<0/> Grade comparison"
+#~ msgstr "<0/> Comparación de grados"
 
-#: src/routes/+page.svelte
-msgid "Convert and compare every grading system in the world."
-msgstr "Convierte y compara todos los sistemas de graduación del mundo."
+#~ msgid "Convert and compare every grading system in the world."
+#~ msgstr "Convierte y compara todos los sistemas de graduación del mundo."
 
 #: src/routes/+page.svelte
 msgid "<0/> Area separation explorer"
@@ -2962,9 +2953,8 @@ msgstr "Racha más larga"
 msgid "{0} days"
 msgstr "{0} días"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Consecutive climbing days"
-msgstr "Días de escalada consecutivos"
+#~ msgid "Consecutive climbing days"
+#~ msgstr "Días de escalada consecutivos"
 
 #~ msgid "Mapped sends"
 #~ msgstr "Escaladas completas mapeadas"
@@ -3298,13 +3288,11 @@ msgstr "Mostrar solo resultados dentro del lugar que estás viendo"
 msgid "<0/> This place"
 msgstr "<0/> Este lugar"
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Grade comparison chart"
-msgstr "Gráfico de comparación de grados"
+#~ msgid "Grade comparison chart"
+#~ msgstr "Gráfico de comparación de grados"
 
-#: src/routes/grade-comparison/GradeComparisonChart.svelte
-msgid "Grade comparison point cloud"
-msgstr "Nube de puntos de comparación de grados"
+#~ msgid "Grade comparison point cloud"
+#~ msgstr "Nube de puntos de comparación de grados"
 
 #~ msgid "Hover or select a grade to compare it across these scales."
 #~ msgstr "Pasa el ratón o selecciona un grado para compararlo entre estas escalas."
@@ -3312,9 +3300,8 @@ msgstr "Nube de puntos de comparación de grados"
 #~ msgid "Hover or click a grade to see its equivalents across all displayed scales."
 #~ msgstr "Pasa el ratón o haz clic en un grado para ver sus equivalentes en todas las escalas mostradas."
 
-#: src/routes/grade-comparison/alpinism/+page.svelte
-msgid "Bloknote - Alpinism Grade Comparison"
-msgstr "Bloknote - Comparación de grados de alpinismo"
+#~ msgid "Bloknote - Alpinism Grade Comparison"
+#~ msgstr "Bloknote - Comparación de grados de alpinismo"
 
 #: src/lib/components/location-map.svelte
 msgid "Drag this pin to adjust the location"
@@ -3555,10 +3542,8 @@ msgstr "El grado {0} se importa del registro."
 msgid "You have logged routes in this area"
 msgstr "Has registrado vías en esta zona"
 
-#. 0: day.key; 1: day.count
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Filter {0}: {1} logs"
-msgstr "Filtro {0}: {1} registros"
+#~ msgid "Filter {0}: {1} logs"
+#~ msgstr "Filtro {0}: {1} registros"
 
 #~ msgid "Import logs from other platforms"
 #~ msgstr "Importar registros de otras plataformas"
@@ -3680,9 +3665,8 @@ msgstr "Polygon"
 #~ msgid "One year forward"
 #~ msgstr "Un año adelante"
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "Darker squares mean more logs. Drag to select a date range."
-msgstr "Los cuadrados más oscuros significan más registros. Arrastra para seleccionar un rango de fechas."
+#~ msgid "Darker squares mean more logs. Drag to select a date range."
+#~ msgstr "Los cuadrados más oscuros significan más registros. Arrastra para seleccionar un rango de fechas."
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Other"
@@ -4244,9 +4228,8 @@ msgstr "Posibles coincidencias encontradas en los datos del mapa para {0} {1} si
 #~ msgid "Docs · {0}"
 #~ msgstr "Documentación · {0}"
 
-#: src/lib/components/shell/app-shell.svelte
-msgid "Grade comparison"
-msgstr "Comparación de grados"
+#~ msgid "Grade comparison"
+#~ msgstr "Comparación de grados"
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "<0/> Bloknote"
@@ -4272,10 +4255,8 @@ msgstr "Restaurar"
 msgid "<0/> Remove bookmark"
 msgstr "<0/> Quitar el guardado"
 
-#: src/lib/components/shell/app-shell.svelte
-#: src/lib/components/shell/app-shell.svelte
-msgid "Go back"
-msgstr "Volver"
+#~ msgid "Go back"
+#~ msgstr "Volver"
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "<0/> About Bloknote"
@@ -4442,8 +4423,6 @@ msgstr "Estadísticas del clúster, activa para abrir este lugar"
 msgid "Unnamed sector"
 msgstr "Sector sin nombre"
 
-#: src/lib/components/shell/app-shell.svelte
-#: src/lib/components/shell/app-shell.svelte
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 msgid "Go back to the home page"
@@ -4551,9 +4530,8 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/routes/settings/logbook/logbook-calendar.svelte
-msgid "No named routes"
-msgstr "Sin vías con nombre"
+#~ msgid "No named routes"
+#~ msgstr "Sin vías con nombre"
 
 #: src/lib/components/editable/editable-grade-value.svelte
 msgid "Looking for scales for other styles?"
@@ -5364,6 +5342,7 @@ msgid "<0/> Clear the filter"
 msgstr ""
 
 #: src/routes/settings/logbook/logbook-filters.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Filter your logs"
 msgstr ""
 
@@ -6163,4 +6142,87 @@ msgstr ""
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Groups of climbs saved on your profile. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
+msgstr ""
+
+#: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
+#: src/routes/+page.svelte
+msgid "<0/> Grade translator"
+msgstr "Traductor de grados"
+
+#: src/routes/+page.svelte
+msgid "Translate grades between every grading system in the world."
+msgstr ""
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Grade translator chart"
+msgstr "Gráfico del traductor de grados"
+
+#: src/routes/grade-comparison/GradeComparisonChart.svelte
+msgid "Grade translator point cloud"
+msgstr "Nube de puntos del traductor de grados"
+
+#: src/routes/grade-comparison/+page.svelte
+msgid "Redirecting to <0>Route Grade Translator</0> ..."
+msgstr "Redirigiendo al <0>traductor de grados de vías</0> ..."
+
+#: src/lib/components/shell/app-shell.svelte
+msgid "Grade translator"
+msgstr "Traductor de grados"
+
+#: src/routes/grade-comparison/aid/+page.svelte
+msgid "Bloknote - Aid Grade Translator"
+msgstr "Bloknote - Traductor de grados aid"
+
+#: src/routes/grade-comparison/alpinism/+page.svelte
+msgid "Bloknote - Alpinism Grade Translator"
+msgstr "Bloknote - Traductor de grados alpinismo"
+
+#: src/routes/grade-comparison/boulder/+page.svelte
+msgid "Bloknote - Boulder Grade Translator"
+msgstr "Bloknote - Traductor de grados bloque"
+
+#: src/routes/grade-comparison/danger/+page.svelte
+msgid "Bloknote - Danger Grade Translator"
+msgstr "Bloknote - Traductor de grados de peligro"
+
+#: src/routes/grade-comparison/ice/+page.svelte
+msgid "Bloknote - Ice Grade Translator"
+msgstr "Bloknote - Traductor de grados hielo"
+
+#: src/routes/grade-comparison/via-ferrata/+page.svelte
+msgid "Bloknote - Via Ferrata Grade Translator"
+msgstr "Bloknote - Traductor de grados vía ferrata"
+
+#: src/routes/grade-comparison/route/+page.svelte
+msgid "Bloknote - Route Grade Translator"
+msgstr "Bloknote - Traductor de grados vía"
+
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "No routes that day"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "Click to select a day, ctrl+click to add days, shift+click or drag to select a range."
+msgstr ""
+
+#. 0: dayTitle(day.key); 1: day.count
+#: src/routes/settings/logbook/logbook-calendar.svelte
+msgid "{0}: {1} logs"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Clear the active filter"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-visibility.svelte
+msgid "Visibility"
+msgstr ""
+
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Import ticks"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "No consecutive climbing days"
 msgstr ""

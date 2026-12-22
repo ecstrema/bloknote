@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-  <title>{pageTitle("Bloknote - Danger Grade Comparison")}</title>
+  <title>{pageTitle("Bloknote - Danger Grade Translator")}</title>
 </svelte:head>
 
 <GradeComparisonChart scales={allDangerScales} />
