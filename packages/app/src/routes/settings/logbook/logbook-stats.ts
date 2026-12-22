@@ -22,10 +22,22 @@ export interface CountDatum {
   count: number;
 }
 
+/** Quality order of the ascent styles in the log types chart, from the cleanest send to the
+ * abandon (issue #771) */
+const ASCENT_ORDER = ["onsight", "flash", "redpoint", "pinkpoint", "hangdog", "bailed"];
+
+const ascentRank = (kind: string) => {
+  const index = ASCENT_ORDER.indexOf(kind);
+  return index === -1 ? ASCENT_ORDER.length : index;
+};
+
 export function ascentCounts(data: LogbookTickDatum[]): CountDatum[] {
   const counts = new Map<string, number>();
   for (const item of data) counts.set(tickStyle(item.tick), (counts.get(tickStyle(item.tick)) ?? 0) + 1);
-  return [...counts].map(([key, count]) => ({ key, label: key, count }));
+  // The bars keep the quality order whatever the logs' order (issue #771)
+  return [...counts]
+    .map(([key, count]) => ({ key, label: key, count }))
+    .sort((a, b) => ascentRank(a.key) - ascentRank(b.key));
 }
 
 export function styleCounts(data: LogbookTickDatum[]): CountDatum[] {
@@ -67,13 +79,17 @@ export interface SendPoint {
   name?: string;
 }
 
-/** Color of an ascent style dot, matching the ascent bar chart (issue #454) */
+/** Color of an ascent style dot, matching the ascent bar chart (issue #454). The quality order of
+ * the styles drives the hues (issue #771): first-try sends are green, the worked redpoint is red,
+ * the pre-aided pinkpoint blue, the hangdog amber, and the abandon red again. */
 export function ascentColor(kind: string): string {
   return kind === "onsight" || kind === "flash"
     ? "var(--color-emerald-500)"
-    : kind === "bailed" || kind === "hangdog"
+    : kind === "redpoint" || kind === "bailed"
       ? "var(--color-red-500)"
-      : "var(--color-blue-500)";
+      : kind === "hangdog"
+        ? "var(--color-amber-500)"
+        : "var(--color-blue-500)";
 }
 
 /** Scatter data (issue #454): every send placed at its own date, colored by ascent style, not
