@@ -262,7 +262,7 @@
         {/each}
         {@const separators = monthSeparatorPath(context)}
         {#if separators}
-          <path d={separators} class="stroke-border/60" fill="none" stroke-width={1} />
+          <path d={separators} class="stroke-muted-foreground/50" fill="none" stroke-width={1} />
         {/if}
         {#each days as day (day.key)}
           {@const active = selectedDays.has(day.key)}
