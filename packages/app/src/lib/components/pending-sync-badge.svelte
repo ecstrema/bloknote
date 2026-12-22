@@ -5,7 +5,7 @@
 <Badge
   variant="outline"
   class="border-dashed text-muted-foreground"
-  title="Saved on this device — not yet synced to your Atmosphere account"
+  title="Saved on this device — not yet synced to your profile"
 >
   <span aria-hidden="true" class="icon-[lucide--cloud-upload] shrink-0 size-4"
   ></span>

@@ -280,12 +280,12 @@
       <a class="underline underline-offset-2" href="https://openclimbing.org" target="_blank" rel="noreferrer"
         >OpenClimbing</a
       >, then import it here. Routes are searched inside the crag given by the export; routes that are not on
-      OpenStreetMap yet are imported anyway and can be added to OSM later from your logs list.
+      the map yet are imported anyway and can be added later from your logs list.
     </p>
 
     {#if !atproto.configured}
       <p class="text-xs text-muted-foreground">
-        Connect your Atmosphere account in the
+        Log in to your profile in the
         <a href={resolve("/settings")} class="text-primary underline underline-offset-2">Accounts</a>
         section of the settings to import logs.
       </p>
@@ -299,7 +299,7 @@
       <p class="text-xs text-emerald-600 dark:text-emerald-400">
         Imported {result.imported} log{result.imported === 1 ? "" : "s"} ({result.alreadyLogged}
         already logged,
-        {result.unmatched} without an OSM route).
+        {result.unmatched} not on the map).
       </p>
     {/if}
 
@@ -352,7 +352,7 @@
                 >
               {/if}
               <Select
-                aria-label="Matching OSM route for {row.tick.routeName}"
+                aria-label="Matching route for {row.tick.routeName}"
                 class="w-auto max-w-56"
                 value={row.selectedSlug}
                 onchange={(e) => onSelect(row, (e.target as HTMLSelectElement).value)}
@@ -413,8 +413,8 @@
         {#if counts.unmatched > 0}
           <li class="flex flex-wrap items-center gap-2 pt-1 text-sm">
             <span aria-hidden="true" class="icon-[lucide--map-pin-x] size-4 shrink-0 text-muted-foreground"></span>
-            and {counts.unmatched} route{counts.unmatched === 1 ? "" : "s"} not found on OSM. You can add them still, and
-            link them with OSM later from your logs list.
+            and {counts.unmatched} route{counts.unmatched === 1 ? "" : "s"} not found on the map. You can add them still, and
+            link them later from your logs list.
           </li>
         {/if}
       </ul>

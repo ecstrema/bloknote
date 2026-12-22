@@ -72,7 +72,7 @@
 </script>
 
 {#if appState.osmUser.loggedIn || deprecatedTags.length > 0 || knownTags.length > 0 || invalidTags.length > 0 || unknownTags.length > 0}
-  <h2 class="text-lg font-semibold">OpenStreetMap Data</h2>
+  <h2 class="text-lg font-semibold">Data</h2>
 
   <Table.Root class="max-w-lg">
     <Table.Header>
@@ -96,7 +96,7 @@
   </Table.Root>
 
 {:else}
-  <p class="text-sm text-muted-foreground">No OpenStreetMap tags.</p>
+  <p class="text-sm text-muted-foreground">No data.</p>
 {/if}
 
 {#snippet showTags(specialTags: TagEntry[], title: string, className: string)}

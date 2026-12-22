@@ -401,7 +401,7 @@
 
   {#if !appState.osmUser.loggedIn && counts.total > 0}
     <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      <span>Log in with OpenStreetMap to apply quick fixes and publish a changeset.</span>
+      <span>Log in to apply quick fixes and share them.</span>
       <!-- Opens the shared login popup like the other entry points (issue #429) -->
       <Button size="xs" variant="outline" onclick={() => loginPrompt.open("osm")}>Log in</Button>
     </div>

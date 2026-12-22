@@ -176,7 +176,7 @@ import AscentStyleOptions from "#components/ascent-style-options.svelte";
         ? routeTicks.length > 0
           ? "Edit your logs"
           : "Log this climb"
-        : "Connect Atmosphere to log climbs"}
+        : "Log in to log climbs"}
       <Button
         {...props}
         size="icon-sm"

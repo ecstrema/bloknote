@@ -143,7 +143,7 @@
     <Dialog.DialogTrigger>
       <Button
         class="fixed bottom-5 right-5 z-20 shadow-lg ring-2 ring-primary/30"
-        aria-label="Review pending edits and save them to OpenStreetMap"
+        aria-label="Review pending edits and share them"
       >
         <span class="icon-[lucide--upload] shrink-0 size-4"></span>
         <span>Save</span>
@@ -337,7 +337,7 @@
           onclick={submit}
           disabled={selected.size === 0 || commentMissing || !!appState.osmUser.submitting || !appState.osmUser.loggedIn}
         >
-          {appState.osmUser.submitting ? "Saving..." : `Save ${selected.size} to OpenStreetMap`}
+          {appState.osmUser.submitting ? "Saving..." : `Save ${selected.size} edits`}
         </Button>
       </Dialog.Footer>
       {#if appState.osmUser.submitting}

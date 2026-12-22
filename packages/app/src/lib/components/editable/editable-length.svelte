@@ -113,7 +113,7 @@
           size="xs"
           variant="outline"
           disabled={!appState.osmUser.loggedIn}
-          title={appState.osmUser.loggedIn ? "Rewrite the OSM length in meters" : "Log in to edit OSM tags"}
+          title={appState.osmUser.loggedIn ? "Rewrite the length in meters" : "Log in to edit"}
           onclick={rewriteFeetAsMeters}>Rewrite as meters</Button
         >
       </div>

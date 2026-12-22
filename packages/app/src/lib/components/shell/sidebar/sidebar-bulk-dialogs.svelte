@@ -375,7 +375,7 @@
         <Dialog.Header>
           <Dialog.Title>Delete {selection.size} item{selection.size === 1 ? "" : "s"}?</Dialog.Title>
           <Dialog.Description>
-            This removes the selected items from the tree and marks them for deletion in your pending OpenStreetMap
+            This removes the selected items from the tree and marks them for deletion in your pending
             changeset.
           </Dialog.Description>
         </Dialog.Header>

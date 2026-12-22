@@ -169,11 +169,11 @@
             </Button>
           {:else}
             <p class="text-xs text-muted-foreground">
-              Save the subscription to your Atmosphere repository, or get the
+              Save the subscription to your profile, or get the
               feed directly.
             </p>
             <Button size="xs" disabled={busy} onclick={toggleSubscription}>
-              Subscribe on Atmosphere
+              Subscribe on your profile
             </Button>
           {/if}
           <div class="flex items-center justify-between gap-2 border-t pt-2">

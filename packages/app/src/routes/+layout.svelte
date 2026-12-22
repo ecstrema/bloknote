@@ -214,7 +214,7 @@
 
   $effect(() => {
     if (atproto.session && atproto.needsNewPermissions && !permissionsDismissed) {
-      showToast("Reconnect your Atmosphere account", {
+      showToast("Reconnect your profile", {
         detail:
           "New features need permissions that your current connection is missing. Disconnect and reconnect your account to grant them.",
         timeout: 0,
@@ -227,7 +227,7 @@
   });
   $effect(() => {
     if (atproto.sessionExpired) {
-      showToast("Your Atmosphere session has expired", {
+      showToast("Your profile session has expired", {
         detail: "Your logs are still visible below, but syncing them needs you to reconnect your account.",
         timeout: 0,
         actions: [

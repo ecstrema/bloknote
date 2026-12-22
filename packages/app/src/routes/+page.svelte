@@ -33,12 +33,12 @@
     {
       icon: "icon-[lucide--pencil]",
       title: "Improve it in place",
-      text: "Everything comes from OpenStreetMap: fix errors, mistagging and missing routes directly on the page.",
+      text: "Fix errors and add missing routes directly on the page: every edit is shared with the other climbing apps.",
     },
     {
       icon: "icon-[lucide--share-2]",
       title: "Open data, shared",
-      text: "The data is linked back to OSM and Wikimedia Commons, so other apps can reuse everything.",
+      text: "The data and the photos are open, so other apps can reuse everything.",
     },
     {
       icon: "icon-[lucide--chart-column]",
@@ -48,7 +48,7 @@
     {
       icon: "icon-[lucide--notebook-pen]",
       title: "Your logs stay yours",
-      text: "Log your climbs on your Atmosphere identity: the data moves with you across apps.",
+      text: "Log your climbs on your own profile: your logbook moves with you across apps.",
     },
     {
       icon: "icon-[lucide--stethoscope]",
@@ -124,9 +124,9 @@
         The open climbing directory
       </h1>
       <p class="text-sm text-muted-foreground sm:text-base">
-        Every crag, sector and route in the world, mapped collaboratively on
-        OpenStreetMap. Explore it, improve it, and keep your logbook on your own
-        identity.
+        Every crag, sector and route in the world, mapped collaboratively and
+        shared with other apps. Explore it, improve it, and keep your logbook on
+        your own profile.
       </p>
       <Button size="lg" href={resolve("/world/[...slug]", { slug: "" })}>
         Start exploring
@@ -160,7 +160,7 @@
             </span>
             {#if feature.title === "Open data, shared"}
               <p class="text-sm text-muted-foreground">
-                The data is linked back to OSM and Wikimedia Commons, so
+                The data and the photos are open, so
                 <a
                   href="https://openclimbing.org"
                   target="_blank"

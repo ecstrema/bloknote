@@ -62,10 +62,10 @@
          update (issue #548), and the logs must not disappear behind the login form. -->
     <section class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start">
       <div>
-        <h2 class="font-medium">Atmosphere</h2>
+        <h2 class="font-medium">Profile</h2>
         <p class="mt-1 text-sm text-muted-foreground">
-          Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings,
-          and bookmarked climbs—in your own data repository, separate from OpenStreetMap.
+          Stores your personal climbing activity—logbook entries and ascents, comments, star ratings, and
+          bookmarked climbs—on your own profile, which moves with you across apps.
         </p>
       </div>
       <AtprotoLogin />

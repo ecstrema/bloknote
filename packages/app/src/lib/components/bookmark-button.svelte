@@ -105,12 +105,12 @@
           ? starred
             ? "Edit the lists with this climb"
             : "Add this climb to your to-do list"
-          : "Connect Atmosphere to add climbs to your to-do list"}
+          : "Log in to add climbs to your to-do list"}
         aria-label={atproto.configured
           ? starred
             ? "Edit the lists with this climb"
             : "Add this climb to your to-do list"
-          : "Connect Atmosphere to add climbs to your to-do list"}
+          : "Log in to add climbs to your to-do list"}
       >
         <span class="icon-[lucide--bookmark] shrink-0 size-4" class:text-amber-500={starred}></span>
         {#if labelled}{starred ? "On to-do list" : "To-do"}{/if}

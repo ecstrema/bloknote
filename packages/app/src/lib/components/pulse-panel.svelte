@@ -165,10 +165,10 @@
       {#if historyState === "loading"}
         <p class="flex items-center gap-2 text-muted-foreground">
           <span class="icon-[lucide--loader-circle] size-4 animate-spin" aria-hidden="true"></span>
-          Loading the history from OpenStreetMap…
+          Loading the history…
         </p>
       {:else if historyState === "error"}
-        <p class="text-muted-foreground">Could not load the edit history from OpenStreetMap.</p>
+        <p class="text-muted-foreground">Could not load the edit history.</p>
       {:else if itemHistory && itemHistory.length > 1}
         <ol class="flex flex-col gap-2">
           {#each itemHistory as entry (entry.version)}
@@ -248,9 +248,9 @@
       <span aria-hidden="true" class="icon-[lucide--activity] shrink-0 size-4"></span>
       <span>
         {#if stats.untimed > 0}
-          This item has no OSM edit timestamp yet (it has not been uploaded to OpenStreetMap).
+          This item has no edit timestamp yet (it has not been shared yet).
         {:else}
-          No OSM edit timestamps available.
+          No edit timestamps available.
         {/if}
       </span>
     </div>
@@ -259,7 +259,7 @@
       {#if selfTs === undefined}
         <div class="flex items-center gap-2 text-muted-foreground">
           <span class="icon-[lucide--activity] shrink-0 size-4" aria-hidden="true"></span>
-          <span>This item has no OSM edit timestamp yet (it has not been uploaded to OpenStreetMap).</span>
+          <span>This item has no edit timestamp yet (it has not been shared yet).</span>
         </div>
       {:else}
         <div class="flex flex-wrap items-center gap-2">

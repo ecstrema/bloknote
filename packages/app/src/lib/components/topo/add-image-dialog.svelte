@@ -183,7 +183,7 @@
 
     {#if !appState.osmUser.loggedIn}
       <div class="flex flex-col gap-2">
-        <p class="text-sm text-muted-foreground">Log in with OpenStreetMap to attach images to this feature.</p>
+        <p class="text-sm text-muted-foreground">Log in to attach images to this feature.</p>
         <!-- Opens the shared login popup with the signup link (issues #432 and #433) -->
         <Button size="sm" onclick={() => loginPrompt.open("osm")}>Log in with OpenStreetMap</Button>
       </div>

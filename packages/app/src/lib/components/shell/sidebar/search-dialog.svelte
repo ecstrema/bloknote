@@ -351,7 +351,7 @@
               class="text-primary underline underline-offset-2"
               onclick={() => loginPrompt.open("atproto")}
             >
-              Connect Atmosphere
+              Log in
             </button>
             to search among your logs, bookmarks, ratings and comments.
           </p>

@@ -43,7 +43,7 @@
       </button>
     </div>
     <p class="text-xs text-muted-foreground">
-      Bloknote is built on OpenStreetMap: fix a name, add a grade, or map a missing route — every climber benefits.
+      Fix a name, add a grade, or map a missing route: your edits are shared with other apps, and every climber benefits.
     </p>
     <Button size="sm" class="self-start" onclick={() => loginPrompt.open("osm")}>
       <span class="icon-[lucide--pencil] shrink-0 size-4"></span>

@@ -73,6 +73,8 @@ msgid "Signed in as {0}"
 msgstr "Signed in as {0}"
 
 #: src/lib/components/topo/add-image-dialog.svelte
+#: src/routes/settings/accounts-tab.svelte
+#: src/routes/settings/accounts-tab.svelte
 msgid "Log out"
 msgstr "Log out"
 
@@ -290,9 +292,8 @@ msgstr "<0/> Low data usage"
 msgid "Checking login status..."
 msgstr "Checking login status..."
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "Log out of OpenStreetMap"
-msgstr "Log out of OpenStreetMap"
+#~ msgid "Log out of OpenStreetMap"
+#~ msgstr "Log out of OpenStreetMap"
 
 #: src/lib/components/topo/add-image-dialog.svelte
 #: src/routes/settings/accounts-tab.svelte
@@ -307,13 +308,11 @@ msgstr "Add Grade"
 msgid "Route length"
 msgstr "Route length"
 
-#: src/lib/components/editable/editable-length.svelte
-msgid "Rewrite the OSM length in meters"
-msgstr "Rewrite the OSM length in meters"
+#~ msgid "Rewrite the OSM length in meters"
+#~ msgstr "Rewrite the OSM length in meters"
 
-#: src/lib/components/editable/editable-length.svelte
-msgid "Log in to edit OSM tags"
-msgstr "Log in to edit OSM tags"
+#~ msgid "Log in to edit OSM tags"
+#~ msgstr "Log in to edit OSM tags"
 
 #: src/lib/components/editable/editable-length.svelte
 msgid "Feet are not an officially supported length unit."
@@ -384,9 +383,8 @@ msgstr "Known tags"
 #~ msgid "<0/> New tag"
 #~ msgstr "<0/> New tag"
 
-#: src/lib/components/editable/editable-tags.svelte
-msgid "OpenStreetMap Data"
-msgstr "OpenStreetMap Data"
+#~ msgid "OpenStreetMap Data"
+#~ msgstr "OpenStreetMap Data"
 
 #. 0: key
 #: src/lib/components/editable/editable-tags.svelte
@@ -675,9 +673,8 @@ msgstr "Apply"
 msgid "LineString"
 msgstr "LineString"
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "OpenStreetMap"
-msgstr "OpenStreetMap"
+#~ msgid "OpenStreetMap"
+#~ msgstr "OpenStreetMap"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/topo/topo-viewer.svelte
@@ -815,9 +812,8 @@ msgstr "Trad / mixed route"
 msgid "Deprecated tags"
 msgstr "Deprecated tags"
 
-#: src/lib/components/editable/editable-tags.svelte
-msgid "No OpenStreetMap tags."
-msgstr "No OpenStreetMap tags."
+#~ msgid "No OpenStreetMap tags."
+#~ msgstr "No OpenStreetMap tags."
 
 #~ msgid "View on OpenStreetMap <0/>"
 #~ msgstr "View on OpenStreetMap <0/>"
@@ -944,9 +940,8 @@ msgstr "Add image"
 msgid "Images are hosted on Wikimedia Commons under a free license and linked to this climbing feature on OpenStreetMap."
 msgstr "Images are hosted on Wikimedia Commons under a free license and linked to this climbing feature on OpenStreetMap."
 
-#: src/lib/components/topo/add-image-dialog.svelte
-msgid "Log in with OpenStreetMap to attach images to this feature."
-msgstr "Log in with OpenStreetMap to attach images to this feature."
+#~ msgid "Log in with OpenStreetMap to attach images to this feature."
+#~ msgstr "Log in with OpenStreetMap to attach images to this feature."
 
 #: src/lib/components/topo/add-image-dialog.svelte
 msgid "Use an existing image from this area"
@@ -1125,9 +1120,8 @@ msgstr "Filter by issue type"
 msgid "All issue types"
 msgstr "All issue types"
 
-#: src/lib/components/diagnostics-panel.svelte
-msgid "Log in with OpenStreetMap to apply quick fixes and publish a changeset."
-msgstr "Log in with OpenStreetMap to apply quick fixes and publish a changeset."
+#~ msgid "Log in with OpenStreetMap to apply quick fixes and publish a changeset."
+#~ msgstr "Log in with OpenStreetMap to apply quick fixes and publish a changeset."
 
 #: src/lib/components/diagnostics-panel.svelte
 msgid "All scanned tags look good."
@@ -1240,9 +1234,8 @@ msgstr "Ascent style"
 msgid "Delete {0} item{1}?"
 msgstr "Delete {0} item{1}?"
 
-#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
-msgid "This removes the selected items from the tree and marks them for deletion in your pending OpenStreetMap changeset."
-msgstr "This removes the selected items from the tree and marks them for deletion in your pending OpenStreetMap changeset."
+#~ msgid "This removes the selected items from the tree and marks them for deletion in your pending OpenStreetMap changeset."
+#~ msgstr "This removes the selected items from the tree and marks them for deletion in your pending OpenStreetMap changeset."
 
 #. 0: targetSlug
 #. 0: targetSlug
@@ -1270,22 +1263,17 @@ msgstr "Profile & settings"
 msgid "{0} | Bloknote"
 msgstr "{0} | Bloknote"
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "Stores the shared climbing directory—routes, sectors, crags, gyms, grades, and tags. Sign in to add, edit, reorganize, or fix climbing data and publish your changesets."
-msgstr "Stores the shared climbing directory—routes, sectors, crags, gyms, grades, and tags. Sign in to add, edit, reorganize, or fix climbing data and publish your changesets."
+#~ msgid "Stores the shared climbing directory—routes, sectors, crags, gyms, grades, and tags. Sign in to add, edit, reorganize, or fix climbing data and publish your changesets."
+#~ msgstr "Stores the shared climbing directory—routes, sectors, crags, gyms, grades, and tags. Sign in to add, edit, reorganize, or fix climbing data and publish your changesets."
 
-#: src/routes/settings/accounts-tab.svelte
-#: src/routes/settings/logbook/+page.svelte
-msgid "Atmosphere"
-msgstr "Atmosphere"
+#~ msgid "Atmosphere"
+#~ msgstr "Atmosphere"
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "Disconnect Atmosphere"
-msgstr "Disconnect Atmosphere"
+#~ msgid "Disconnect Atmosphere"
+#~ msgstr "Disconnect Atmosphere"
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "Hosts freely licensed topo photos and crag images linked from OpenStreetMap climbing features. Sign in to upload new photos and attach them as topos."
-msgstr "Hosts freely licensed topo photos and crag images linked from OpenStreetMap climbing features. Sign in to upload new photos and attach them as topos."
+#~ msgid "Hosts freely licensed topo photos and crag images linked from OpenStreetMap climbing features. Sign in to upload new photos and attach them as topos."
+#~ msgstr "Hosts freely licensed topo photos and crag images linked from OpenStreetMap climbing features. Sign in to upload new photos and attach them as topos."
 
 #: src/routes/settings/accounts-tab.svelte
 msgid "Log out of Wikimedia"
@@ -1448,14 +1436,11 @@ msgstr "New climbing data is available"
 msgid "Your offline data is from {0}"
 msgstr "Your offline data is from {0}"
 
-#: src/lib/components/pulse-panel.svelte
-#: src/lib/components/pulse-panel.svelte
-msgid "This item has no OSM edit timestamp yet (it has not been uploaded to OpenStreetMap)."
-msgstr "This item has no OSM edit timestamp yet (it has not been uploaded to OpenStreetMap)."
+#~ msgid "This item has no OSM edit timestamp yet (it has not been uploaded to OpenStreetMap)."
+#~ msgstr "This item has no OSM edit timestamp yet (it has not been uploaded to OpenStreetMap)."
 
-#: src/lib/components/pulse-panel.svelte
-msgid "No OSM edit timestamps available."
-msgstr "No OSM edit timestamps available."
+#~ msgid "No OSM edit timestamps available."
+#~ msgstr "No OSM edit timestamps available."
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Edit statistics"
@@ -1663,13 +1648,11 @@ msgstr "Edit this page"
 msgid "<0/> Edit"
 msgstr "<0/> Edit"
 
-#: src/lib/components/login-prompt-dialog.svelte
-msgid "Edits are saved to OpenStreetMap, a free shared database that works across tons of apps and websites. Improve the climbing data once and every climber benefits."
-msgstr "Edits are saved to OpenStreetMap, a free shared database that works across tons of apps and websites. Improve the climbing data once and every climber benefits."
+#~ msgid "Edits are saved to OpenStreetMap, a free shared database that works across tons of apps and websites. Improve the climbing data once and every climber benefits."
+#~ msgstr "Edits are saved to OpenStreetMap, a free shared database that works across tons of apps and websites. Improve the climbing data once and every climber benefits."
 
-#: src/lib/components/shell/osm-changes.svelte
-msgid "Review pending edits and save them to OpenStreetMap"
-msgstr "Review pending edits and save them to OpenStreetMap"
+#~ msgid "Review pending edits and save them to OpenStreetMap"
+#~ msgstr "Review pending edits and save them to OpenStreetMap"
 
 #: src/lib/components/shell/osm-changes.svelte
 #: src/lib/components/tick-osm-dialog.svelte
@@ -1700,9 +1683,8 @@ msgstr "Not a multipitch"
 msgid "Everything here is editable"
 msgstr "Everything here is editable"
 
-#: src/lib/components/shell/edit-nudge.svelte
-msgid "Bloknote is built on OpenStreetMap: fix a name, add a grade, or map a missing route — every climber benefits."
-msgstr "Bloknote is built on OpenStreetMap: fix a name, add a grade, or map a missing route — every climber benefits."
+#~ msgid "Bloknote is built on OpenStreetMap: fix a name, add a grade, or map a missing route — every climber benefits."
+#~ msgstr "Bloknote is built on OpenStreetMap: fix a name, add a grade, or map a missing route — every climber benefits."
 
 #: src/lib/components/login-prompt-dialog.svelte
 #: src/lib/components/shell/edit-nudge.svelte
@@ -1812,12 +1794,8 @@ msgstr "Import failed."
 msgid "(truncated to {0})"
 msgstr "(truncated to {0})"
 
-#. 0: row.tick.routeName
-#. 0: labelFor(tick)
-#: src/routes/settings/logbook/tick-import.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Matching OSM route for {0}"
-msgstr "Matching OSM route for {0}"
+#~ msgid "Matching OSM route for {0}"
+#~ msgstr "Matching OSM route for {0}"
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Pick a route..."
@@ -1862,13 +1840,11 @@ msgstr "Unnamed route"
 msgid "Pending sync"
 msgstr "Pending sync"
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Found in the OSM data:"
-msgstr "Found in the OSM data:"
+#~ msgid "Found in the OSM data:"
+#~ msgstr "Found in the OSM data:"
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "<0/> Add to OSM"
-msgstr "<0/> Add to OSM"
+#~ msgid "<0/> Add to OSM"
+#~ msgstr "<0/> Add to OSM"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Recent"
@@ -1897,10 +1873,8 @@ msgstr "Comment"
 msgid "Comment on {0}"
 msgstr "Comment on {0}"
 
-#. 0: tick.locationHint?.length ? ` · ${tick.locationHint.join(" > ")}` \\: ""
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Not on OpenStreetMap{0}"
-msgstr "Not on OpenStreetMap{0}"
+#~ msgid "Not on OpenStreetMap{0}"
+#~ msgstr "Not on OpenStreetMap{0}"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Places"
@@ -1924,10 +1898,8 @@ msgstr "The offline map data is not available: open the map once to download it,
 msgid "No location is known for \"{0}\". Open the place that should hold it and use \"Add route\" on the map instead."
 msgstr "No location is known for \"{0}\". Open the place that should hold it and use \"Add route\" on the map instead."
 
-#. 0: tick.name
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "<0/> Add \"{0}\" to OpenStreetMap"
-msgstr "<0/> Add \"{0}\" to OpenStreetMap"
+#~ msgid "<0/> Add \"{0}\" to OpenStreetMap"
+#~ msgstr "<0/> Add \"{0}\" to OpenStreetMap"
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "<0/> Matching the location in the map data..."
@@ -1946,10 +1918,8 @@ msgstr "parent"
 msgid "Could not create the route."
 msgstr "Could not create the route."
 
-#. 0: baseName
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and push to OpenStreetMap."
-msgstr "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and push to OpenStreetMap."
+#~ msgid "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and push to OpenStreetMap."
+#~ msgstr "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and push to OpenStreetMap."
 
 #: src/lib/components/tick-osm-dialog.svelte
 msgid "1 · Parent"
@@ -2137,13 +2107,11 @@ msgstr "Last edited <0/>"
 msgid "Version history"
 msgstr "Version history"
 
-#: src/lib/components/pulse-panel.svelte
-msgid "<0/> Loading the history from OpenStreetMap…"
-msgstr "<0/> Loading the history from OpenStreetMap…"
+#~ msgid "<0/> Loading the history from OpenStreetMap…"
+#~ msgstr "<0/> Loading the history from OpenStreetMap…"
 
-#: src/lib/components/pulse-panel.svelte
-msgid "Could not load the edit history from OpenStreetMap."
-msgstr "Could not load the edit history from OpenStreetMap."
+#~ msgid "Could not load the edit history from OpenStreetMap."
+#~ msgstr "Could not load the edit history from OpenStreetMap."
 
 #. 0: entry.user
 #: src/lib/components/pulse-panel.svelte
@@ -2536,18 +2504,16 @@ msgstr "Download a region once, then browse it without any connection."
 msgid "Improve it in place"
 msgstr "Improve it in place"
 
-#: src/routes/+page.svelte
-msgid "Everything comes from OpenStreetMap: fix errors, mistagging and missing routes directly on the page."
-msgstr "Everything comes from OpenStreetMap: fix errors, mistagging and missing routes directly on the page."
+#~ msgid "Everything comes from OpenStreetMap: fix errors, mistagging and missing routes directly on the page."
+#~ msgstr "Everything comes from OpenStreetMap: fix errors, mistagging and missing routes directly on the page."
 
 #: src/routes/+page.svelte
 #: src/routes/+page.svelte
 msgid "Open data, shared"
 msgstr "Open data, shared"
 
-#: src/routes/+page.svelte
-msgid "The data is linked back to OSM and Wikimedia Commons, so other apps can reuse everything."
-msgstr "The data is linked back to OSM and Wikimedia Commons, so other apps can reuse everything."
+#~ msgid "The data is linked back to OSM and Wikimedia Commons, so other apps can reuse everything."
+#~ msgstr "The data is linked back to OSM and Wikimedia Commons, so other apps can reuse everything."
 
 #: src/routes/+page.svelte
 msgid "Graphs for insights"
@@ -2602,9 +2568,8 @@ msgstr "Explore climbing routes and areas by region. Open data, offline, no trac
 msgid "The open climbing directory"
 msgstr "The open climbing directory"
 
-#: src/routes/+page.svelte
-msgid "Every crag, sector and route in the world, mapped collaboratively on OpenStreetMap. Explore it, improve it, and keep your logbook on your own identity."
-msgstr "Every crag, sector and route in the world, mapped collaboratively on OpenStreetMap. Explore it, improve it, and keep your logbook on your own identity."
+#~ msgid "Every crag, sector and route in the world, mapped collaboratively on OpenStreetMap. Explore it, improve it, and keep your logbook on your own identity."
+#~ msgstr "Every crag, sector and route in the world, mapped collaboratively on OpenStreetMap. Explore it, improve it, and keep your logbook on your own identity."
 
 #: src/routes/+page.svelte
 msgid "Start exploring <0/>"
@@ -2761,9 +2726,8 @@ msgstr "Comments"
 #~ msgid "Wadi Gnai · Egypt"
 #~ msgstr "Wadi Gnai · Egypt"
 
-#: src/routes/+page.svelte
-msgid "The data is linked back to OSM and Wikimedia Commons, so <0>other</0> <1>apps</1> can reuse everything."
-msgstr "The data is linked back to OSM and Wikimedia Commons, so <0>other</0> <1>apps</1> can reuse everything."
+#~ msgid "The data is linked back to OSM and Wikimedia Commons, so <0>other</0> <1>apps</1> can reuse everything."
+#~ msgstr "The data is linked back to OSM and Wikimedia Commons, so <0>other</0> <1>apps</1> can reuse everything."
 
 #: src/routes/+page.svelte
 msgid "GitHub"
@@ -2880,9 +2844,8 @@ msgstr "Has errors"
 msgid "Has warnings"
 msgstr "Has warnings"
 
-#: src/lib/components/pending-sync-badge.svelte
-msgid "Saved on this device — not yet synced to your Atmosphere account"
-msgstr "Saved on this device — not yet synced to your Atmosphere account"
+#~ msgid "Saved on this device — not yet synced to your Atmosphere account"
+#~ msgstr "Saved on this device — not yet synced to your Atmosphere account"
 
 #: src/lib/components/pending-sync-badge.svelte
 msgid "<0/> Pending sync"
@@ -3092,9 +3055,8 @@ msgstr "Area type: {0}"
 msgid "Area type"
 msgstr "Area type"
 
-#: src/routes/world/[...slug]/area-kind-picker.svelte
-msgid "Log in with OpenStreetMap to change this area type."
-msgstr "Log in with OpenStreetMap to change this area type."
+#~ msgid "Log in with OpenStreetMap to change this area type."
+#~ msgstr "Log in with OpenStreetMap to change this area type."
 
 #. 0: route ? 'Route' \\: 'Area'
 #: src/routes/world/[...slug]/overview-card.svelte
@@ -3214,10 +3176,9 @@ msgstr "<0/> Show results"
 msgid "Your changes are ready. Choose Show results to run the search."
 msgstr "Your changes are ready. Choose Show results to run the search."
 
-#: src/routes/world/[...slug]/+page.svelte
-msgctxt "Tab label: OpenStreetMap tags and edit history"
-msgid "OSM Data"
-msgstr "OSM Data"
+#~ msgctxt "Tab label: OpenStreetMap tags and edit history"
+#~ msgid "OSM Data"
+#~ msgstr "OSM Data"
 
 #: src/lib/components/pulse-panel.svelte
 msgid "Features by edit age"
@@ -3441,10 +3402,8 @@ msgstr "Include {0} in the next changeset"
 msgid "With more than {0} changes, mappers reviewing the changeset need a short explanation of what you did and why."
 msgstr "With more than {0} changes, mappers reviewing the changeset need a short explanation of what you did and why."
 
-#. 0: selected.size
-#: src/lib/components/shell/osm-changes.svelte
-msgid "Save {0} to OpenStreetMap"
-msgstr "Save {0} to OpenStreetMap"
+#~ msgid "Save {0} to OpenStreetMap"
+#~ msgstr "Save {0} to OpenStreetMap"
 
 #. 0: selected.size > AUTO_COMMENT_LIMIT ? '(required — explain your changes)' \\: '(optional)'
 #: src/lib/components/shell/osm-changes.svelte
@@ -3467,22 +3426,18 @@ msgstr "Done"
 msgid "<0/> m"
 msgstr "<0/> m"
 
-#. 0: tick.name
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "Log in with your OpenStreetMap account to create the route for \"{0}\" as a pending change you can undo and push."
-msgstr "Log in with your OpenStreetMap account to create the route for \"{0}\" as a pending change you can undo and push."
+#~ msgid "Log in with your OpenStreetMap account to create the route for \"{0}\" as a pending change you can undo and push."
+#~ msgstr "Log in with your OpenStreetMap account to create the route for \"{0}\" as a pending change you can undo and push."
 
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "Adding a route to OpenStreetMap requires an OSM account: the change is pushed as a regular OSM edit, credited to your account."
-msgstr "Adding a route to OpenStreetMap requires an OSM account: the change is pushed as a regular OSM edit, credited to your account."
+#~ msgid "Adding a route to OpenStreetMap requires an OSM account: the change is pushed as a regular OSM edit, credited to your account."
+#~ msgstr "Adding a route to OpenStreetMap requires an OSM account: the change is pushed as a regular OSM edit, credited to your account."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not check for updates: you appear to be offline."
 msgstr "Could not check for updates: you appear to be offline."
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Your data is already the latest published one. Routes added to OpenStreetMap after it was built appear with the next data update."
-msgstr "Your data is already the latest published one. Routes added to OpenStreetMap after it was built appear with the next data update."
+#~ msgid "Your data is already the latest published one. Routes added to OpenStreetMap after it was built appear with the next data update."
+#~ msgstr "Your data is already the latest published one. Routes added to OpenStreetMap after it was built appear with the next data update."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not update the data."
@@ -3508,10 +3463,8 @@ msgstr "Recording..."
 msgid "Contribute"
 msgstr "Contribute"
 
-#. 0: contributionList.length; 1: contributionList.length === 1 ? "log has" \\: "logs have"; 2: contributionList.length === 1 ? "its" \\: "their"; 3: contributionList.length === 1 ? "it" \\: "them"
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "{0} merged {1} a grade that {2} OpenStreetMap route is missing. Contribute {3} as pending changes you can review and push?"
-msgstr "{0} merged {1} a grade that {2} OpenStreetMap route is missing. Contribute {3} as pending changes you can review and push?"
+#~ msgid "{0} merged {1} a grade that {2} OpenStreetMap route is missing. Contribute {3} as pending changes you can review and push?"
+#~ msgstr "{0} merged {1} a grade that {2} OpenStreetMap route is missing. Contribute {3} as pending changes you can review and push?"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
@@ -3553,9 +3506,8 @@ msgstr "Edit your logs"
 msgid "Log this climb"
 msgstr "Log this climb"
 
-#: src/lib/components/tick-button.svelte
-msgid "Connect Atmosphere to log climbs"
-msgstr "Connect Atmosphere to log climbs"
+#~ msgid "Connect Atmosphere to log climbs"
+#~ msgstr "Connect Atmosphere to log climbs"
 
 #. 0: routeTicks.length
 #: src/lib/components/tick-button.svelte
@@ -3608,10 +3560,8 @@ msgstr "Import logs from other platforms"
 #~ msgid "Connect your Atmosphere account in the <0>Account</0> tab to import logs."
 #~ msgstr "Connect your Atmosphere account in the <0>Account</0> tab to import logs."
 
-#. 0: result.imported; 1: result.imported === 1 ? "" \\: "s"; 2: result.alreadyLogged; 3: result.unmatched
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "Imported {0} log{1} ({2} already logged, {3} without an OSM route)."
-msgstr "Imported {0} log{1} ({2} already logged, {3} without an OSM route)."
+#~ msgid "Imported {0} log{1} ({2} already logged, {3} without an OSM route)."
+#~ msgstr "Imported {0} log{1} ({2} already logged, {3} without an OSM route)."
 
 #. 0: progress; 1: counts.matched + counts.unmatched
 #: src/routes/settings/logbook/tick-import.svelte
@@ -3628,14 +3578,11 @@ msgstr "{0} log{1} from {2} <0/>: {3} matched, {4} already logged."
 msgid "<0/> Import {0} log{1}"
 msgstr "<0/> Import {0} log{1}"
 
-#. 0: counts.unmatched; 1: counts.unmatched === 1 ? "" \\: "s"
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "<0/> and {0} route{1} not found on OSM. You can add them still, and link them with OSM later from your logs list."
-msgstr "<0/> and {0} route{1} not found on OSM. You can add them still, and link them with OSM later from your logs list."
+#~ msgid "<0/> and {0} route{1} not found on OSM. You can add them still, and link them with OSM later from your logs list."
+#~ msgstr "<0/> and {0} route{1} not found on OSM. You can add them still, and link them with OSM later from your logs list."
 
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on OpenStreetMap yet are imported anyway and can be added to OSM later from your logs list."
-msgstr "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on OpenStreetMap yet are imported anyway and can be added to OSM later from your logs list."
+#~ msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on OpenStreetMap yet are imported anyway and can be added to OSM later from your logs list."
+#~ msgstr "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on OpenStreetMap yet are imported anyway and can be added to OSM later from your logs list."
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "<0/> Import logs"
@@ -3754,13 +3701,11 @@ msgstr "Missing from local data"
 msgid "Added to your logbook, but referencing map data that is not in your downloaded dataset yet. The data is fully refreshed every few days — come back then to see it placed in the hierarchy."
 msgstr "Added to your logbook, but referencing map data that is not in your downloaded dataset yet. The data is fully refreshed every few days — come back then to see it placed in the hierarchy."
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Not in OSM yet"
-msgstr "Not in OSM yet"
+#~ msgid "Not in OSM yet"
+#~ msgstr "Not in OSM yet"
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "These routes are not on OpenStreetMap yet. You can add them with the \"Add to OSM\" button on each log."
-msgstr "These routes are not on OpenStreetMap yet. You can add them with the \"Add to OSM\" button on each log."
+#~ msgid "These routes are not on OpenStreetMap yet. You can add them with the \"Add to OSM\" button on each log."
+#~ msgstr "These routes are not on OpenStreetMap yet. You can add them with the \"Add to OSM\" button on each log."
 
 #. 0: label
 #: src/routes/settings/logbook/user-stats-panel.svelte
@@ -3815,10 +3760,8 @@ msgstr "No account yet? <0>Create one on Wikimedia Commons</0>."
 msgid "<0/> Comments"
 msgstr "<0/> Comments"
 
-#: src/lib/components/bookmark-button.svelte
-#: src/lib/components/bookmark-button.svelte
-msgid "Connect Atmosphere to add climbs to your to-do list"
-msgstr "Connect Atmosphere to add climbs to your to-do list"
+#~ msgid "Connect Atmosphere to add climbs to your to-do list"
+#~ msgstr "Connect Atmosphere to add climbs to your to-do list"
 
 #: src/lib/components/shell/app-shell.svelte
 msgid "Open the search settings"
@@ -3829,7 +3772,6 @@ msgid "Still affected"
 msgstr "Still affected"
 
 #: src/routes/diagnostics/+page.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
 msgid "Deleted from OSM"
 msgstr "Deleted from OSM"
 
@@ -4006,9 +3948,8 @@ msgstr "{0} fixed since the build"
 msgid "All {0} issues from the build were already fixed in OSM. 🎉"
 msgstr "All {0} issues from the build were already fixed in OSM. 🎉"
 
-#: src/lib/components/osm-data.svelte
-msgid "Could not load the OSM data."
-msgstr "Could not load the OSM data."
+#~ msgid "Could not load the OSM data."
+#~ msgstr "Could not load the OSM data."
 
 #: src/lib/components/osm-data.svelte
 msgid "Show the members of this relation"
@@ -4022,9 +3963,8 @@ msgstr "Way nodes"
 msgid "Relation members"
 msgstr "Relation members"
 
-#: src/lib/components/osm-data.svelte
-msgid "Loading from OpenStreetMap..."
-msgstr "Loading from OpenStreetMap..."
+#~ msgid "Loading from OpenStreetMap..."
+#~ msgstr "Loading from OpenStreetMap..."
 
 #: src/lib/components/osm-data.svelte
 msgid "No members."
@@ -4285,13 +4225,11 @@ msgstr "{0} logs · {1}%"
 msgid "Not part of a list yet."
 msgstr "Not part of a list yet."
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "The route was deleted from OpenStreetMap. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby."
-msgstr "The route was deleted from OpenStreetMap. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby."
+#~ msgid "The route was deleted from OpenStreetMap. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby."
+#~ msgstr "The route was deleted from OpenStreetMap. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby."
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Deleted from OpenStreetMap — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."
-msgstr "Deleted from OpenStreetMap — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."
+#~ msgid "Deleted from OpenStreetMap — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."
+#~ msgstr "Deleted from OpenStreetMap — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."
 
 #. 0: rematchFound.length; 1: rematchFound.length === 1 ? "log" \\: "logs"
 #: src/routes/settings/logbook/ticks-list.svelte
@@ -4417,9 +4355,8 @@ msgstr "Remove opinion"
 msgid "Show more ({0} remaining)"
 msgstr "Show more ({0} remaining)"
 
-#: src/lib/components/login-prompt-dialog.svelte
-msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
-msgstr "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
+#~ msgid "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
+#~ msgstr "Your climbs, ratings and bookmarks live on your own Atmosphere identity: the data moves with you across apps."
 
 #~ msgid "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
 #~ msgstr "No account yet? <0>Create one on Bluesky</0> or use any other Atmosphere provider."
@@ -4428,29 +4365,24 @@ msgstr "Your climbs, ratings and bookmarks live on your own Atmosphere identity:
 msgid "You will be redirected to your Atmosphere provider to log in and authorize Bloknote."
 msgstr "You will be redirected to your Atmosphere provider to log in and authorize Bloknote."
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "Save the subscription to your Atmosphere repository, or get the feed directly."
-msgstr "Save the subscription to your Atmosphere repository, or get the feed directly."
+#~ msgid "Save the subscription to your Atmosphere repository, or get the feed directly."
+#~ msgstr "Save the subscription to your Atmosphere repository, or get the feed directly."
 
-#: src/lib/components/rss-feed-button.svelte
-msgid "Subscribe on Atmosphere"
-msgstr "Subscribe on Atmosphere"
+#~ msgid "Subscribe on Atmosphere"
+#~ msgstr "Subscribe on Atmosphere"
 
-#: src/routes/+page.svelte
-msgid "Log your climbs on your Atmosphere identity: the data moves with you across apps."
-msgstr "Log your climbs on your Atmosphere identity: the data moves with you across apps."
+#~ msgid "Log your climbs on your Atmosphere identity: the data moves with you across apps."
+#~ msgstr "Log your climbs on your Atmosphere identity: the data moves with you across apps."
 
 #: src/routes/+layout.svelte
 msgid "No Atmosphere handle"
 msgstr "No Atmosphere handle"
 
-#: src/routes/+layout.svelte
-msgid "Reconnect your Atmosphere account"
-msgstr "Reconnect your Atmosphere account"
+#~ msgid "Reconnect your Atmosphere account"
+#~ msgstr "Reconnect your Atmosphere account"
 
-#: src/routes/+layout.svelte
-msgid "Your Atmosphere session has expired"
-msgstr "Your Atmosphere session has expired"
+#~ msgid "Your Atmosphere session has expired"
+#~ msgstr "Your Atmosphere session has expired"
 
 #: src/routes/world/[...slug]/+page.svelte
 msgctxt "Tab label: community activity on a route (ascents, bookmarks, comments)"
@@ -4472,10 +4404,8 @@ msgstr "No search is active. Set a search or filters to explore the climbing dat
 msgid "<0/> Explore data"
 msgstr "<0/> Explore data"
 
-#: src/routes/settings/accounts-tab.svelte
-#: src/routes/settings/logbook/+page.svelte
-msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
-msgstr "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
+#~ msgid "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
+#~ msgstr "Stores your personal climbing activity on Atmosphere—logbook entries and ascents, comments, star ratings, and bookmarked climbs—in your own data repository, separate from OpenStreetMap."
 
 #: src/lib/components/map-add-dialog.svelte
 msgid "Could not resolve the location."
@@ -4646,9 +4576,8 @@ msgstr "Drag the point on the map to move the route."
 msgid "Add area"
 msgstr "Add area"
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
-msgstr "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
+#~ msgid "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
+#~ msgstr "Connected as <0/> · records are stored in your Atmosphere repository (PDS) · <1>browse your data on pds.ls</1>"
 
 #: src/routes/settings/logbook/logbook-chart-card.svelte
 msgid "Drag to resize the map, double-click to reset"
@@ -4856,9 +4785,8 @@ msgstr "Ratings ({0})"
 msgid "Navigation starts at the nearest parking."
 msgstr "Navigation starts at the nearest parking."
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Reconnect your Atmosphere account in the account settings to grant the new permissions."
-msgstr "Reconnect your Atmosphere account in the account settings to grant the new permissions."
+#~ msgid "Reconnect your Atmosphere account in the account settings to grant the new permissions."
+#~ msgstr "Reconnect your Atmosphere account in the account settings to grant the new permissions."
 
 #: src/routes/settings/logbook/logbook-privacy.svelte
 msgid "Privacy"
@@ -4928,11 +4856,9 @@ msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
 msgid "Rate {0} star{1}"
 msgstr "Rate {0} star{1}"
 
-#: src/lib/components/route-rating.svelte
-#: src/lib/components/route-rating.svelte
-msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
-msgid "Connect Atmosphere to rate"
-msgstr "Connect Atmosphere to rate"
+#~ msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+#~ msgid "Connect Atmosphere to rate"
+#~ msgstr "Connect Atmosphere to rate"
 
 #. 0: stats.count; 1: stats.count === 1 ? '' \\: 's'
 #: src/lib/components/route-rating.svelte
@@ -5065,9 +4991,8 @@ msgstr "Could not load \"{0}\" to create the routes in it."
 msgid "Units"
 msgstr "Units"
 
-#: src/routes/settings/+page.svelte
-msgid "Units used to display temperatures and heights. The heights you enter in feet are still written in metres to OpenStreetMap."
-msgstr "Units used to display temperatures and heights. The heights you enter in feet are still written in metres to OpenStreetMap."
+#~ msgid "Units used to display temperatures and heights. The heights you enter in feet are still written in metres to OpenStreetMap."
+#~ msgstr "Units used to display temperatures and heights. The heights you enter in feet are still written in metres to OpenStreetMap."
 
 #: src/routes/settings/+page.svelte
 msgid "Metric (m, °C)"
@@ -5152,9 +5077,8 @@ msgstr "<0/> Logbook"
 msgid "<0/> Settings"
 msgstr "<0/> Settings"
 
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "Connect your Atmosphere account in the <0>Accounts</0> section of the settings to import logs."
-msgstr "Connect your Atmosphere account in the <0>Accounts</0> section of the settings to import logs."
+#~ msgid "Connect your Atmosphere account in the <0>Accounts</0> section of the settings to import logs."
+#~ msgstr "Connect your Atmosphere account in the <0>Accounts</0> section of the settings to import logs."
 
 #: src/routes/settings/+page.svelte
 msgid "When enabled, Bloknote does not automatically download the full climbing dataset. Areas load as you visit them, so search may only include areas you have already opened. You can still download all data from the About page when you need complete search coverage."
@@ -5323,9 +5247,8 @@ msgstr "Search a logbook by handle"
 msgid "Your logbook"
 msgstr "Your logbook"
 
-#: src/routes/settings/logbook/logbook-user-search.svelte
-msgid "Find someone else's public logbook — search their Atmosphere handle:"
-msgstr "Find someone else's public logbook — search their Atmosphere handle:"
+#~ msgid "Find someone else's public logbook — search their Atmosphere handle:"
+#~ msgstr "Find someone else's public logbook — search their Atmosphere handle:"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Filter the list by the streak's days"
@@ -5335,18 +5258,15 @@ msgstr "Filter the list by the streak's days"
 msgid "Countries climbed"
 msgstr "Countries climbed"
 
-#. 0: unmatchedCount
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "{0} climbs not matched to OSM"
-msgstr "{0} climbs not matched to OSM"
+#~ msgid "{0} climbs not matched to OSM"
+#~ msgstr "{0} climbs not matched to OSM"
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "From the mapped climbs"
 msgstr "From the mapped climbs"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Filter the list for climbs without an OSM match"
-msgstr "Filter the list for climbs without an OSM match"
+#~ msgid "Filter the list for climbs without an OSM match"
+#~ msgstr "Filter the list for climbs without an OSM match"
 
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Monday"
@@ -5431,9 +5351,8 @@ msgstr "Climbing style"
 msgid "<0/> Only climbs without a star rating"
 msgstr "<0/> Only climbs without a star rating"
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-msgid "<0/> Only logs not matched to OSM"
-msgstr "<0/> Only logs not matched to OSM"
+#~ msgid "<0/> Only logs not matched to OSM"
+#~ msgstr "<0/> Only logs not matched to OSM"
 
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0/> Clear the filter"
@@ -5457,9 +5376,8 @@ msgstr "<0/> Back to your logbook"
 msgid "Could not change the list visibility"
 msgstr "Could not change the list visibility"
 
-#: src/routes/settings/lists/+page.svelte
-msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
+#~ msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
+#~ msgstr "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
 
 #: src/routes/settings/lists/+page.svelte
 msgid "Make private"
@@ -5540,9 +5458,8 @@ msgstr "Stars"
 msgid "Filter the list for climbs with a star rating"
 msgstr "Filter the list for climbs with a star rating"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "<0>Connect Atmosphere</0> to search among your logs, bookmarks, ratings and comments."
-msgstr "<0>Connect Atmosphere</0> to search among your logs, bookmarks, ratings and comments."
+#~ msgid "<0>Connect Atmosphere</0> to search among your logs, bookmarks, ratings and comments."
+#~ msgstr "<0>Connect Atmosphere</0> to search among your logs, bookmarks, ratings and comments."
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 msgid "Length comparison"
@@ -5708,19 +5625,14 @@ msgstr "Pick a grade"
 msgid "<0/> used"
 msgstr "<0/> used"
 
-#. 0: missingLanguageNames.join(", ")
-#: src/routes/settings/accounts-tab.svelte
-msgid "Your Atmosphere profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
-msgstr "Your Atmosphere profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
+#~ msgid "Your Atmosphere profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
+#~ msgstr "Your Atmosphere profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
 
-#. 0: followsOnBloknote.length
-#: src/routes/settings/accounts-tab.svelte
-msgid "{0} of your Atmosphere follows already use Bloknote:"
-msgstr "{0} of your Atmosphere follows already use Bloknote:"
+#~ msgid "{0} of your Atmosphere follows already use Bloknote:"
+#~ msgstr "{0} of your Atmosphere follows already use Bloknote:"
 
-#: src/routes/settings/accounts-tab.svelte
-msgid "None of your Atmosphere follows use Bloknote yet."
-msgstr "None of your Atmosphere follows use Bloknote yet."
+#~ msgid "None of your Atmosphere follows use Bloknote yet."
+#~ msgstr "None of your Atmosphere follows use Bloknote yet."
 
 #: src/lib/components/shell/keyboard-shortcuts-dialog.svelte
 msgid "Show or hide this overview"
@@ -5837,9 +5749,8 @@ msgstr "Worldwide diagnostics stats…"
 #~ msgid "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
 #~ msgstr "Tap to add route points, drag a point to move it, drag a midpoint to insert one"
 
-#: src/routes/about/+page.svelte
-msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
-msgstr "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
+#~ msgid "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
+#~ msgstr "A free and open-source climbing directory built on OpenStreetMap. Your data stays yours, and improvements you make here are live across multiple other apps."
 
 #~ msgid "Drag a point to move it, drag a midpoint to insert one, tap a plus to extend the path"
 #~ msgstr "Drag a point to move it, drag a midpoint to insert one, tap a plus to extend the path"
@@ -5918,3 +5829,301 @@ msgstr "Mostly ice climbs"
 #: src/lib/components/mini-sector-stats.svelte
 msgid "Mostly via ferratas"
 msgstr "Mostly via ferratas"
+
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Review pending edits and share them"
+msgstr "Review pending edits and share them"
+
+#. 0: selected.size
+#: src/lib/components/shell/osm-changes.svelte
+msgid "Save {0} edits"
+msgstr "Save {0} edits"
+
+#: src/lib/components/osm-data.svelte
+msgid "Could not load the data."
+msgstr "Could not load the data."
+
+#: src/lib/components/osm-data.svelte
+msgid "Loading the data..."
+msgstr "Loading the data..."
+
+#: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
+msgid "This removes the selected items from the tree and marks them for deletion in your pending changeset."
+msgstr "This removes the selected items from the tree and marks them for deletion in your pending changeset."
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "Save the subscription to your profile, or get the feed directly."
+msgstr "Save the subscription to your profile, or get the feed directly."
+
+#: src/lib/components/rss-feed-button.svelte
+msgid "Subscribe on your profile"
+msgstr "Subscribe on your profile"
+
+#: src/lib/components/topo/add-image-dialog.svelte
+msgid "Log in to attach images to this feature."
+msgstr "Log in to attach images to this feature."
+
+#: src/lib/components/diagnostics-panel.svelte
+msgid "Log in to apply quick fixes and share them."
+msgstr "Log in to apply quick fixes and share them."
+
+#: src/routes/world/[...slug]/area-kind-picker.svelte
+msgid "Log in to change this area type."
+msgstr "Log in to change this area type."
+
+#: src/lib/components/editable/editable-tags.svelte
+#: src/routes/settings/accounts-tab.svelte
+msgid "Data"
+msgstr "Data"
+
+#: src/routes/settings/accounts-tab.svelte
+msgid "The shared climbing directory—routes, sectors, crags, gyms and grades—used by many other apps. Sign in to add, edit, reorganize, or fix climbing data and share your edits."
+msgstr "The shared climbing directory—routes, sectors, crags, gyms and grades—used by many other apps. Sign in to add, edit, reorganize, or fix climbing data and share your edits."
+
+#: src/routes/settings/accounts-tab.svelte
+msgid "Connected as <0/> · <1>browse your data</1>"
+msgstr "Connected as <0/> · <1>browse your data</1>"
+
+#. 0: missingLanguageNames.join(", ")
+#: src/routes/settings/accounts-tab.svelte
+msgid "Your profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
+msgstr "Your profile prefers {0}, which Bloknote does not offer yet. <0>Request this translation</0>"
+
+#. 0: followsOnBloknote.length
+#: src/routes/settings/accounts-tab.svelte
+msgid "{0} of the people you follow already use Bloknote:"
+msgstr "{0} of the people you follow already use Bloknote:"
+
+#: src/routes/settings/accounts-tab.svelte
+msgid "None of the people you follow use Bloknote yet."
+msgstr "None of the people you follow use Bloknote yet."
+
+#: src/routes/settings/accounts-tab.svelte
+#: src/routes/settings/logbook/+page.svelte
+msgid "Profile"
+msgstr "Profile"
+
+#: src/routes/settings/accounts-tab.svelte
+#: src/routes/settings/logbook/+page.svelte
+msgid "Stores your personal climbing activity—logbook entries and ascents, comments, star ratings, and bookmarked climbs—on your own profile, which moves with you across apps."
+msgstr "Stores your personal climbing activity—logbook entries and ascents, comments, star ratings, and bookmarked climbs—on your own profile, which moves with you across apps."
+
+#: src/routes/settings/accounts-tab.svelte
+msgid "Hosts freely licensed topo photos and crag images, shared with other apps. Sign in to upload new photos and attach them as topos."
+msgstr "Hosts freely licensed topo photos and crag images, shared with other apps. Sign in to upload new photos and attach them as topos."
+
+#: src/lib/components/login-prompt-dialog.svelte
+msgid "Your climbs, ratings and bookmarks live on your own profile: they move with you across apps."
+msgstr "Your climbs, ratings and bookmarks live on your own profile: they move with you across apps."
+
+#: src/lib/components/login-prompt-dialog.svelte
+msgid "Edits are shared with tons of other apps and websites. Improve the climbing data once and every climber benefits."
+msgstr "Edits are shared with tons of other apps and websites. Improve the climbing data once and every climber benefits."
+
+#: src/lib/components/shell/edit-nudge.svelte
+msgid "Fix a name, add a grade, or map a missing route: your edits are shared with other apps, and every climber benefits."
+msgstr "Fix a name, add a grade, or map a missing route: your edits are shared with other apps, and every climber benefits."
+
+#: src/routes/world/[...slug]/+page.svelte
+msgctxt "Tab label: OpenStreetMap tags and edit history"
+msgid "Data"
+msgstr "Data"
+
+#: src/lib/components/editable/editable-tags.svelte
+msgid "No data."
+msgstr "No data."
+
+#: src/lib/components/route-rating.svelte
+#: src/lib/components/route-rating.svelte
+msgctxt "Star rating of a climb (1 to 5 stars), not the climbing grade"
+msgid "Log in to rate"
+msgstr "Log in to rate"
+
+#: src/lib/components/bookmark-button.svelte
+#: src/lib/components/bookmark-button.svelte
+msgid "Log in to add climbs to your to-do list"
+msgstr "Log in to add climbs to your to-do list"
+
+#: src/lib/components/tick-button.svelte
+msgid "Log in to log climbs"
+msgstr "Log in to log climbs"
+
+#: src/lib/components/shell/sidebar/search-dialog.svelte
+msgid "<0>Log in</0> to search among your logs, bookmarks, ratings and comments."
+msgstr "<0>Log in</0> to search among your logs, bookmarks, ratings and comments."
+
+#: src/lib/components/pending-sync-badge.svelte
+msgid "Saved on this device — not yet synced to your profile"
+msgstr "Saved on this device — not yet synced to your profile"
+
+#: src/routes/+layout.svelte
+msgid "Reconnect your profile"
+msgstr "Reconnect your profile"
+
+#: src/routes/+layout.svelte
+msgid "Your profile session has expired"
+msgstr "Your profile session has expired"
+
+#: src/lib/components/editable/editable-length.svelte
+msgid "Rewrite the length in meters"
+msgstr "Rewrite the length in meters"
+
+#: src/lib/components/editable/editable-length.svelte
+msgid "Log in to edit"
+msgstr "Log in to edit"
+
+#: src/routes/settings/+page.svelte
+msgid "Units used to display temperatures and heights. The heights you enter in feet are still saved in metres."
+msgstr "Units used to display temperatures and heights. The heights you enter in feet are still saved in metres."
+
+#: src/routes/+page.svelte
+msgid "Fix errors and add missing routes directly on the page: every edit is shared with the other climbing apps."
+msgstr "Fix errors and add missing routes directly on the page: every edit is shared with the other climbing apps."
+
+#: src/routes/+page.svelte
+msgid "The data and the photos are open, so other apps can reuse everything."
+msgstr "The data and the photos are open, so other apps can reuse everything."
+
+#: src/routes/+page.svelte
+msgid "Log your climbs on your own profile: your logbook moves with you across apps."
+msgstr "Log your climbs on your own profile: your logbook moves with you across apps."
+
+#: src/routes/+page.svelte
+msgid "Every crag, sector and route in the world, mapped collaboratively and shared with other apps. Explore it, improve it, and keep your logbook on your own profile."
+msgstr "Every crag, sector and route in the world, mapped collaboratively and shared with other apps. Explore it, improve it, and keep your logbook on your own profile."
+
+#: src/routes/+page.svelte
+msgid "The data and the photos are open, so <0>other</0> <1>apps</1> can reuse everything."
+msgstr "The data and the photos are open, so <0>other</0> <1>apps</1> can reuse everything."
+
+#: src/lib/components/pulse-panel.svelte
+msgid "<0/> Loading the history…"
+msgstr "<0/> Loading the history…"
+
+#: src/lib/components/pulse-panel.svelte
+msgid "Could not load the edit history."
+msgstr "Could not load the edit history."
+
+#: src/lib/components/pulse-panel.svelte
+#: src/lib/components/pulse-panel.svelte
+msgid "This item has no edit timestamp yet (it has not been shared yet)."
+msgstr "This item has no edit timestamp yet (it has not been shared yet)."
+
+#: src/lib/components/pulse-panel.svelte
+msgid "No edit timestamps available."
+msgstr "No edit timestamps available."
+
+#. 0: tick.name
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "Log in to create the route for \"{0}\" as a pending change you can undo and push."
+msgstr "Log in to create the route for \"{0}\" as a pending change you can undo and push."
+
+#. 0: baseName
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and share."
+msgstr "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and share."
+
+#. 0: tick.name
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "<0/> Add \"{0}\" to the map"
+msgstr "<0/> Add \"{0}\" to the map"
+
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "Adding a route requires an account: the route is shared with the other climbing apps, credited to your account."
+msgstr "Adding a route requires an account: the route is shared with the other climbing apps, credited to your account."
+
+#: src/routes/about/+page.svelte
+msgid "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
+msgstr "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Groups of climbs saved on your profile. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
+msgstr "Groups of climbs saved on your profile. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "<0/> Only logs not on the map"
+msgstr "<0/> Only logs not on the map"
+
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Reconnect your profile in the account settings to grant the new permissions."
+msgstr "Reconnect your profile in the account settings to grant the new permissions."
+
+#: src/routes/settings/logbook/logbook-user-search.svelte
+msgid "Find someone else's public logbook — search their handle:"
+msgstr "Find someone else's public logbook — search their handle:"
+
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Log in to your profile in the <0>Accounts</0> section of the settings to import logs."
+msgstr "Log in to your profile in the <0>Accounts</0> section of the settings to import logs."
+
+#. 0: result.imported; 1: result.imported === 1 ? "" \\: "s"; 2: result.alreadyLogged; 3: result.unmatched
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Imported {0} log{1} ({2} already logged, {3} not on the map)."
+msgstr "Imported {0} log{1} ({2} already logged, {3} not on the map)."
+
+#. 0: row.tick.routeName
+#. 0: labelFor(tick)
+#: src/routes/settings/logbook/tick-import.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Matching route for {0}"
+msgstr "Matching route for {0}"
+
+#. 0: counts.unmatched; 1: counts.unmatched === 1 ? "" \\: "s"
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "<0/> and {0} route{1} not found on the map. You can add them still, and link them later from your logs list."
+msgstr "<0/> and {0} route{1} not found on the map. You can add them still, and link them later from your logs list."
+
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on the map yet are imported anyway and can be added later from your logs list."
+msgstr "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on the map yet are imported anyway and can be added later from your logs list."
+
+#. 0: unmatchedCount
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "{0} climbs not on the map"
+msgstr "{0} climbs not on the map"
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs not on the map"
+msgstr "Filter the list for climbs not on the map"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Deleted from the map"
+msgstr "Deleted from the map"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "The route was deleted from the map. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby."
+msgstr "The route was deleted from the map. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby."
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Not on the map yet"
+msgstr "Not on the map yet"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "These routes are not on the map yet. You can add them with the \"Add to the map\" button on each log."
+msgstr "These routes are not on the map yet. You can add them with the \"Add to the map\" button on each log."
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Your data is already the latest published one. Routes added to the map after it was built appear with the next data update."
+msgstr "Your data is already the latest published one. Routes added to the map after it was built appear with the next data update."
+
+#. 0: contributionList.length; 1: contributionList.length === 1 ? "log has" \\: "logs have"; 2: contributionList.length === 1 ? "its" \\: "their"; 3: contributionList.length === 1 ? "it" \\: "them"
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "{0} merged {1} a grade that {2} route is missing. Contribute {3} as pending changes you can review and push?"
+msgstr "{0} merged {1} a grade that {2} route is missing. Contribute {3} as pending changes you can review and push?"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Found on the map:"
+msgstr "Found on the map:"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "<0/> Add to the map"
+msgstr "<0/> Add to the map"
+
+#. 0: tick.locationHint?.length ? ` · ${tick.locationHint.join(" > ")}` \\: ""
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Not on the map{0}"
+msgstr "Not on the map{0}"
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Deleted from the map — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."
+msgstr "Deleted from the map — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."

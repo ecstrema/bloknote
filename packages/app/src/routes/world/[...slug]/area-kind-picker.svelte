@@ -48,7 +48,7 @@
       </div>
     {:else}
       <p class="px-1 py-0.5 text-xs text-muted-foreground">
-        Log in with OpenStreetMap to change this area type.
+        Log in to change this area type.
       </p>
     {/if}
   </Popover.Content>

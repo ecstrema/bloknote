@@ -512,8 +512,8 @@
         const info = resolved[`${tick.subject.type}-${tick.subject.id}`];
         if (info?.deleted) {
           bucket(
-            "Deleted from OSM",
-            "The route was deleted from OpenStreetMap. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby.",
+            "Deleted from the map",
+            "The route was deleted from the map. The log keeps its last known name and grade, and is re-linked automatically when the route is recreated nearby.",
             false,
           ).ticks.push(tick);
         } else {
@@ -527,8 +527,8 @@
         }
       } else {
         bucket(
-          "Not in OSM yet",
-          "These routes are not on OpenStreetMap yet. You can add them with the \"Add to OSM\" button on each log.",
+          "Not on the map yet",
+          "These routes are not on the map yet. You can add them with the \"Add to the map\" button on each log.",
           false,
         ).ticks.push(tick);
       }
@@ -756,7 +756,7 @@
       }
       if (update.version === localDb.dataVersion) {
         dataNote =
-          "Your data is already the latest published one. Routes added to OpenStreetMap after it was built appear with the next data update.";
+          "Your data is already the latest published one. Routes added to the map after it was built appear with the next data update.";
         return;
       }
       await localDb.refresh(update.version, update.bytes);
@@ -815,7 +815,7 @@
     >
       <span>
         {contributionList.length} merged {contributionList.length === 1 ? "log has" : "logs have"} a grade that
-        {contributionList.length === 1 ? "its" : "their"} OpenStreetMap route is missing. Contribute
+        {contributionList.length === 1 ? "its" : "their"} route is missing. Contribute
         {contributionList.length === 1 ? "it" : "them"} as pending changes you can review and push?
       </span>
       <div class="flex items-center gap-2">
@@ -835,9 +835,9 @@
       <!-- Shown twice (no subject, or the subject missing from the map data): a snippet keeps the
            classes in one place -->
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="text-muted-foreground">Found in the OSM data:</span>
+        <span class="text-muted-foreground">Found on the map:</span>
         <Select
-          aria-label="Matching OSM route for {labelFor(tick)}"
+          aria-label="Matching route for {labelFor(tick)}"
           class="w-auto max-w-56"
           value={linked[0]!.slug}
           onchange={(e) => onLink(tick, (e.target as HTMLSelectElement).value)}
@@ -960,11 +960,11 @@
 
       {#if !tick.subject}
         <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span>Not on OpenStreetMap{tick.locationHint?.length ? ` · ${tick.locationHint.join(" > ")}` : ""}</span>
+          <span>Not on the map{tick.locationHint?.length ? ` · ${tick.locationHint.join(" > ")}` : ""}</span>
           {#if linked.length === 0}
             <Button size="xs" variant="outline" onclick={() => (addOsmTick = tick)}>
               <span class="icon-[lucide--map-pin-plus] shrink-0 size-4"></span>
-              Add to OSM
+              Add to the map
             </Button>
           {/if}
         </div>
@@ -974,7 +974,7 @@
       {:else if !info?.slug}
         {#if info?.deleted}
           <p class="text-xs text-muted-foreground">
-            Deleted from OpenStreetMap — the log keeps its last known name and grade, and its reference so it
+            Deleted from the map — the log keeps its last known name and grade, and its reference so it
             can be re-linked if the route is recreated.
           </p>
         {:else}

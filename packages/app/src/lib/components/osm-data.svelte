@@ -55,7 +55,7 @@
         });
       })
       .catch((e) => {
-        if (!cancelled) error = errorMessage(e, "Could not load the OSM data.");
+        if (!cancelled) error = errorMessage(e, "Could not load the data.");
       });
     return () => {
       cancelled = true;
@@ -80,7 +80,7 @@
     {#if error}
       <p class="text-xs text-destructive">{error}</p>
     {:else if entries === undefined}
-      <p class="text-xs text-muted-foreground">Loading from OpenStreetMap...</p>
+      <p class="text-xs text-muted-foreground">Loading the data...</p>
     {:else if entries.length === 0}
       <p class="text-xs text-muted-foreground">No members.</p>
     {:else}

@@ -437,11 +437,11 @@
       {@render metric(
         "Countries climbed",
         String(countryCount),
-        unmatchedCount > 0 ? `${unmatchedCount} climbs not matched to OSM` : "From the mapped climbs",
+        unmatchedCount > 0 ? `${unmatchedCount} climbs not on the map` : "From the mapped climbs",
         undefined,
         undefined,
         unmatchedCount > 0 ? () => pick({ kind: "unmatched", value: "1" }) : undefined,
-        "Filter the list for climbs without an OSM match",
+        "Filter the list for climbs not on the map",
       )}
     </div>
 

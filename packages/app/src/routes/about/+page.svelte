@@ -336,7 +336,7 @@
   <section class="border-t py-6">
     <h2 class="font-medium">About Bloknote</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      A free and open-source climbing directory built on OpenStreetMap. Your
+      A free and open-source climbing directory, with data shared with other apps. Your
       data stays yours, and improvements you make here are live across
       multiple other apps.
     </p>

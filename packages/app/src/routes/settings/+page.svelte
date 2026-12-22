@@ -250,7 +250,7 @@
     <h3 class="font-medium">Units</h3>
     <p class="mt-1 text-sm text-muted-foreground">
       Units used to display temperatures and heights. The heights you enter in
-      feet are still written in metres to OpenStreetMap.
+      feet are still saved in metres.
     </p>
   </div>
   <Select

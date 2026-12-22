@@ -233,14 +233,14 @@
     <Dialog.Header class={step === 2 ? "shrink-0" : ""}>
       <Dialog.Title class="flex items-center gap-2">
         <span aria-hidden="true" class="icon-[lucide--map-pin-plus] size-4 shrink-0"></span>
-        Add "{tick.name}" to OpenStreetMap
+        Add "{tick.name}" to the map
       </Dialog.Title>
       <Dialog.Description>
         {step === 0
-          ? `Log in with your OpenStreetMap account to create the route for "${tick.name}" as a pending change you can undo and push.`
+          ? `Log in to create the route for "${tick.name}" as a pending change you can undo and push.`
           : step === 1
             ? "The location from the logbook is matched against the map data, level by level. Click an existing level to pick it as the parent, or click missing levels to create them — the lowest down selection becomes the parent of the route."
-            : `Pick the location of the route on the map of ${baseName}, then save. The route is created as a pending change you can undo and push to OpenStreetMap.`}
+            : `Pick the location of the route on the map of ${baseName}, then save. The route is created as a pending change you can undo and share.`}
       </Dialog.Description>
       {#if step > 0}
         <ol class="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -254,8 +254,8 @@
     {#if step === 0}
       <div class="flex flex-col items-start gap-3 py-2 text-sm">
         <p class="text-muted-foreground">
-          Adding a route to OpenStreetMap requires an OSM account: the change is pushed as a regular OSM edit, credited
-          to your account.
+          Adding a route requires an account: the route is shared with the other climbing apps, credited to your
+          account.
         </p>
         <Button onclick={() => appState.osmUser.login()}>
           <span aria-hidden="true" class="icon-[lucide--log-in] size-4"></span>

@@ -89,7 +89,7 @@
   <div>
     <h2 class="font-medium">Lists</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Groups of climbs saved on your Atmosphere account. New lists are private — make one public
+      Groups of climbs saved on your profile. New lists are private — make one public
       with the globe button. Add climbs to a list with the list button next to the bookmark of a
       climb.
     </p>

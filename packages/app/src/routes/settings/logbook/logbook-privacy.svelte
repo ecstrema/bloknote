@@ -25,7 +25,7 @@
     </p>
     {#if error && atproto.needsNewPermissions}
       <p class="mt-2 text-sm text-destructive">
-        Reconnect your Atmosphere account in the account settings to grant the new permissions.
+        Reconnect your profile in the account settings to grant the new permissions.
       </p>
     {:else if error}
       <p class="mt-2 text-sm text-destructive">{error}</p>

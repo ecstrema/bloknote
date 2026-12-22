@@ -161,7 +161,7 @@
           checked={filter?.kind === "unmatched"}
           onchange={() => onapply(filter?.kind === "unmatched" ? undefined : { kind: "unmatched", value: "1" })}
         />
-        Only logs not matched to OSM
+        Only logs not on the map
       </label>
     </div>
 

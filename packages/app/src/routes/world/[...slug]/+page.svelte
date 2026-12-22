@@ -603,7 +603,7 @@
       <Tabs.Trigger value="osm">
         <span class="icon-[lucide--database] shrink-0 size-4"></span>
         <!-- @wc-context: Tab label: OpenStreetMap tags and edit history -->
-        OSM Data
+        Data
       </Tabs.Trigger>
       <Tabs.Trigger value="diagnostics">
         <span

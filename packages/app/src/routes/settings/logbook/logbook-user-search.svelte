@@ -48,7 +48,7 @@
 <section class="border-t py-6" aria-label="Whose logbook">
   <h2 class="font-medium">Your logbook</h2>
   <p class="mt-1 text-sm text-muted-foreground">
-    Find someone else's public logbook — search their Atmosphere handle:
+    Find someone else's public logbook — search their handle:
   </p>
   <div class="mt-2 flex max-w-md flex-col gap-1.5">
     <Input

@@ -185,10 +185,10 @@
       class:cursor-pointer={atproto.configured}
       title={atproto.configured
         ? `Rate ${star} star${star === 1 ? "" : "s"}`
-        : "Connect Atmosphere to rate"}
+        : "Log in to rate"}
       aria-label={atproto.configured
         ? `Rate ${star} star${star === 1 ? "" : "s"}`
-        : "Connect Atmosphere to rate"}
+        : "Log in to rate"}
       disabled={busy}
       onmouseenter={() => (hover = star)}
       onfocus={() => (hover = star)}

@@ -169,11 +169,11 @@
   class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start"
 >
   <div>
-    <h2 class="font-medium">OpenStreetMap</h2>
+    <h2 class="font-medium">Data</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Stores the shared climbing directory—routes, sectors, crags, gyms, grades,
-      and tags. Sign in to add, edit, reorganize, or fix climbing data and
-      publish your changesets.
+      The shared climbing directory—routes, sectors, crags, gyms and grades—used
+      by many other apps. Sign in to add, edit, reorganize, or fix climbing data
+      and share your edits.
     </p>
     {#if osmUserUrl}
       <p class="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
@@ -219,7 +219,7 @@
     {#if osmLoggedIn === undefined}
       Checking login status...
     {:else if osmLoggedIn}
-      Log out of OpenStreetMap
+      Log out
     {:else}
       Log in with OpenStreetMap
     {/if}
@@ -230,11 +230,11 @@
   class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start"
 >
   <div>
-    <h2 class="font-medium">Atmosphere</h2>
+    <h2 class="font-medium">Profile</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Stores your personal climbing activity on Atmosphere—logbook entries and
-      ascents, comments, star ratings, and bookmarked climbs—in your own data
-      repository, separate from OpenStreetMap.
+      Stores your personal climbing activity—logbook entries and ascents,
+      comments, star ratings, and bookmarked climbs—on your own profile, which
+      moves with you across apps.
     </p>
     {#if atproto.session}
       {@const avatar = atproto.avatar ?? osmAvatar}
@@ -251,20 +251,20 @@
           Connected as <span class="font-medium text-foreground">
             {atproto.session.handle ?? atproto.session.did}
           </span>
-          · records are stored in your Atmosphere repository (PDS) ·
+          ·
           <a
             class="text-primary hover:underline"
             href={`https://pds.ls/at://${atproto.session.did}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            browse your data on pds.ls
+            browse your data
           </a>
         </span>
       </p>
       {#if missingLanguageNames.length > 0}
         <p class="mt-2 text-xs text-muted-foreground">
-          Your Atmosphere profile prefers {missingLanguageNames.join(", ")}, which
+          Your profile prefers {missingLanguageNames.join(", ")}, which
           Bloknote does not offer yet.
           <a
             class="text-primary hover:underline"
@@ -281,7 +281,7 @@
           {#if followsOnBloknote.length > 0}
             <p class="text-muted-foreground">
               {followsOnBloknote.length}
-              of your Atmosphere follows already use Bloknote:
+              of the people you follow already use Bloknote:
             </p>
             <ul class="mt-1 flex flex-wrap gap-x-2 gap-y-0.5">
               {#each followsOnBloknote as did (did)}
@@ -298,7 +298,7 @@
               {/each}
             </ul>
           {:else}
-            <p class="text-muted-foreground">None of your Atmosphere follows use Bloknote yet.</p>
+            <p class="text-muted-foreground">None of the people you follow use Bloknote yet.</p>
           {/if}
         </div>
       {/if}
@@ -309,7 +309,7 @@
   </div>
   {#if atproto.session}
     <Button variant="outline" onclick={disconnectAtProto}>
-      Disconnect Atmosphere
+      Log out
     </Button>
   {:else}
     <AtprotoLogin />
@@ -322,8 +322,8 @@
   <div>
     <h2 class="font-medium">Wikimedia Commons</h2>
     <p class="mt-1 text-sm text-muted-foreground">
-      Hosts freely licensed topo photos and crag images linked from
-      OpenStreetMap climbing features. Sign in to upload new photos and attach
+      Hosts freely licensed topo photos and crag images, shared with other
+      apps. Sign in to upload new photos and attach
       them as topos.
     </p>
     {#if commonsLoggedIn && commonsUsername}
