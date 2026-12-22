@@ -460,21 +460,18 @@
                 <span class="icon-[lucide--image-plus] shrink-0 size-4"></span>
               </Button>
             {/if}
-            {#if images.length > 0}
-              <!-- Make the images of this place available offline (issue #579): opens the
-                   downloads section of the About page with this place preselected -->
+            {#if appState.osmUser.loggedIn && canRemoveOwnImage}
+              <!-- Removing lives in the top bar, replacing the "make available offline" shortcut
+                   (issue #768): an image is downloaded and cached as soon as it is seen -->
               <Button
                 size="icon-sm"
                 variant="outline"
-                title="Make images available offline"
-                aria-label="Make images available offline"
-                onclick={() =>
-                  void goto(
-                    `${resolve("/about")}?images=${encodeURIComponent(featureSlug)}`,
-                  )}
+                title="Remove image"
+                aria-label="Remove image"
+                class="text-destructive hover:text-destructive"
+                onclick={removeOwnImage}
               >
-                <span class="icon-[lucide--hard-drive-download] shrink-0 size-4"
-                ></span>
+                <span class="icon-[lucide--trash-2] shrink-0 size-4"></span>
               </Button>
             {/if}
           </div>
@@ -655,19 +652,6 @@
             </div>
           {/if}
 
-          {#if appState.osmUser.loggedIn && canRemoveOwnImage}
-            <div>
-              <Button
-                size="sm"
-                variant="ghost"
-                class="text-destructive hover:text-destructive"
-                onclick={removeOwnImage}
-              >
-                <span class="icon-[lucide--trash-2] shrink-0 size-4"></span> Remove
-                image
-              </Button>
-            </div>
-          {/if}
           {#if editError}
             <p class="text-sm text-destructive">{editError}</p>
           {/if}

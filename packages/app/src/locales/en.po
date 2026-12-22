@@ -909,9 +909,8 @@ msgstr "Expanded image"
 #~ msgid "Dotted"
 #~ msgstr "Dotted"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "<0/> Remove image"
-msgstr "<0/> Remove image"
+#~ msgid "<0/> Remove image"
+#~ msgstr "<0/> Remove image"
 
 #~ msgid "Drawing: {0}. Tap on the image to add points, drag points to adjust."
 #~ msgstr "Drawing: {0}. Tap on the image to add points, drag points to adjust."
@@ -4570,10 +4569,8 @@ msgstr "Move to new sector..."
 #~ msgid "Downloads"
 #~ msgstr "Downloads"
 
-#: src/lib/components/topo/topo-viewer.svelte
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Make images available offline"
-msgstr "Make images available offline"
+#~ msgid "Make images available offline"
+#~ msgstr "Make images available offline"
 
 #: src/routes/about/+page.svelte
 msgid "Bloknote app"
@@ -6265,3 +6262,8 @@ msgstr "Advanced search"
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Drag points to move them, drag a midpoint or a + to add one. Shift+drag on the image to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"
 msgstr "Drag points to move them, drag a midpoint or a + to add one. Shift+drag on the image to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"
+
+#: src/lib/components/topo/topo-viewer.svelte
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Remove image"
+msgstr "Remove image"
