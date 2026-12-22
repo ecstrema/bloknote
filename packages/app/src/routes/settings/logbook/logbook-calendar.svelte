@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, Layer, Rect } from "layerchart/svg";
+  import { Chart, Layer } from "layerchart/svg";
   import { scaleBand, scaleLinear } from "d3-scale";
   import type { LogbookTickDatum } from "./logbook-stats.js";
   import { calendarDays, calendarMonthMarks, calendarYears } from "./logbook-stats.js";
@@ -286,11 +286,21 @@
           {@const dragged =
             dragStart !== undefined && dragEnd !== undefined && day.key >= dragStart && day.key <= dragEnd}
           {@const inSelection = dragged || active || covers(day.key)}
-          <g
+          <!-- A plain rect per day: no wrapping group, one node per day (issue #753) -->
+          <rect
             role="button"
             tabindex={day.count > 0 ? 0 : -1}
             aria-label="{dayTitle(day.key)}: {day.count} logs"
             aria-pressed={inSelection}
+            x={context.xScale(day.week) ?? 0}
+            y={context.yScale(day.weekday) ?? 0}
+            width={CELL}
+            height={CELL}
+            rx={2}
+            fill={inSelection ? LOGO_GREEN : color(day.count)}
+            stroke={inSelection ? "var(--foreground)" : undefined}
+            stroke-width={1}
+            class={day.count > 0 ? "cursor-pointer outline-none" : "outline-none"}
             onpointerdown={(event) => pointerDown(day, event)}
             onpointerenter={(event) => pointerEnter(day, event)}
             onpointermove={(event) => showDayTooltip(day, event)}
@@ -309,19 +319,7 @@
                 pickSingleDay(day.key);
               }
             }}
-            class={day.count > 0 ? "cursor-pointer outline-none" : "outline-none"}
-          >
-            <Rect
-              x={context.xScale(day.week) ?? 0}
-              y={context.yScale(day.weekday) ?? 0}
-              width={CELL}
-              height={CELL}
-              rx={2}
-              fill={inSelection ? LOGO_GREEN : color(day.count)}
-              stroke={inSelection ? "var(--foreground)" : undefined}
-              stroke-width={1}
-            />
-          </g>
+          />
         {/each}
       </Layer>
     {/snippet}
