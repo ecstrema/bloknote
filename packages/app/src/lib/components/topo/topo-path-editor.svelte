@@ -48,6 +48,8 @@
   let height = $state(0);
   let draft = $state.raw<Record<string, RoutePoint[]>>({});
   let gesture = $state.raw<Gesture>();
+  /** Start of a plain pointerdown on empty space, to unselect on a tap (issue #766) */
+  let unselectFrom: { x: number; y: number } | undefined;
 
   const key = (slug: string, index: number) => `${slug}#${index}`;
   const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -96,6 +98,16 @@
   const keysOf = (slug: string) => pointsOf(slug).map((_, i) => key(slug, i));
   const union = (keys: string[]) => [...new Set([...selection, ...keys])];
 
+  /** Ctrl/Cmd+A selects every node of every shown path (issue #767), except while typing in a
+   * field of the dialog (the name inputs, the tag filters) where the browser default applies */
+  function selectAll(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.key !== "a") return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable]")) return;
+    event.preventDefault();
+    selection = shown.flatMap((path) => keysOf(path.slug));
+  }
+
   /** Moves the whole selection; a tap without a move on a selected point selects it alone */
   function startMove(from: LassoPoint, moved: boolean, tapped?: string) {
     const slugs = new Set(selection.map((k) => k.slice(0, k.lastIndexOf("#"))));
@@ -132,7 +144,12 @@
       // The lasso is Shift+drag at any zoom (issue #763): a plain drag must not select, it pans
       // when zoomed and does nothing otherwise
       gesture = { kind: "lasso", points: [at], clientX: event.clientX, clientY: event.clientY, add: event.shiftKey };
-    } else return;
+    } else {
+      // A plain tap on empty space unselects the nodes (issue #766), but only as a tap: the
+      // gesture is not captured, so a drag pans when zoomed and must not clear the selection
+      unselectFrom = { x: event.clientX, y: event.clientY };
+      return;
+    }
     // Handled here: the viewer does not pan
     event.stopPropagation();
     event.preventDefault();
@@ -158,6 +175,11 @@
   function onpointerup(event: PointerEvent) {
     const done = gesture;
     gesture = undefined;
+    if (unselectFrom) {
+      // A tap without a drag on empty space clears the selection (issue #766)
+      if (Math.hypot(event.clientX - unselectFrom.x, event.clientY - unselectFrom.y) < 5) selection = [];
+      unselectFrom = undefined;
+    }
     if (done?.kind === "move" && done.moved) onsave(draft);
     else if (done?.kind === "move" && done.tapped) selection = [done.tapped];
     else if (done?.kind === "lasso") {
@@ -181,6 +203,9 @@
     ["transparent", 14],
   ] as const;
 </script>
+
+<!-- The editor is only mounted on the open editable image, so the window listener is scoped to it -->
+<svelte:window onkeydown={selectAll} />
 
 <div
   bind:this={element}

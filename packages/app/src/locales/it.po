@@ -6127,9 +6127,8 @@ msgstr ""
 #~ msgid "Show sector images"
 #~ msgstr "Mostra le immagini del settore"
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"
-msgstr "Trascina i punti per spostarli, trascina un punto medio o un + per aggiungerne uno. Trascina sull’immagine (Maiusc+trascina con lo zoom) per selezionare più punti, Canc li rimuove. Tocca un tracciato sull’immagine per modificarlo, tocca una via per aprire la sua pagina:"
+#~ msgid "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"
+#~ msgstr "Trascina i punti per spostarli, trascina un punto medio o un + per aggiungerne uno. Trascina sull’immagine (Maiusc+trascina con lo zoom) per selezionare più punti, Canc li rimuove. Tocca un tracciato sull’immagine per modificarlo, tocca una via per aprire la sua pagina:"
 
 #: src/routes/about/+page.svelte
 msgid "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
@@ -6273,4 +6272,8 @@ msgstr ""
 #: src/routes/settings/logbook/logbook-search.svelte
 #: src/routes/settings/logbook/logbook-search.svelte
 msgid "Advanced search"
+msgstr ""
+
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Drag points to move them, drag a midpoint or a + to add one. Shift+drag on the image to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"
 msgstr ""

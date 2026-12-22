@@ -680,18 +680,20 @@
           <div
             class="flex w-full shrink-0 flex-col gap-1.5 border-t pt-2 sm:relative sm:w-64 sm:border-t-0 sm:border-s sm:pt-0"
           >
-            <div class="flex flex-col gap-1.5 sm:absolute sm:inset-0 sm:ps-3">
+            <div class="flex flex-col gap-1.5 sm:absolute sm:inset-0 sm:ps-1.5">
               <p class="text-xs text-muted-foreground">
                 {placingRoute
                   ? `Tap on the image to place the start of ${placingRoute.name}.`
-                  : "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"}
+                  : "Drag points to move them, drag a midpoint or a + to add one. Shift+drag on the image to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"}
               </p>
               <!-- On mobile the pills take their full height and the dialog scrolls: a capped box
                    let them spill under the carousel (issue #719). On desktop they scroll within the
-                   image height. -->
+                   image height. The inner padding keeps the hover ring of the edge pills from being
+                   clipped by the scroll box, with the wrapper padding reduced so they do not add up
+                   (issue #765) -->
               <div
                 bind:this={routeList}
-                class="flex flex-wrap content-start gap-1.5 sm:min-h-0 sm:flex-1 sm:overflow-y-auto"
+                class="flex flex-wrap content-start gap-1.5 p-1.5 sm:min-h-0 sm:flex-1 sm:overflow-y-auto"
                 aria-label="Routes of this image"
               >
                 {#each treeRoutes as route (route.slug)}
