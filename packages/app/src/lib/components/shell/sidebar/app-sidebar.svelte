@@ -716,15 +716,16 @@
           </button>
         {/if}
       </div>
-      <!-- Opens the search dialog with all the options (issue #166). Highlighted while a search is active. -->
+      <!-- Opens the search dialog with all the options (issue #166). Highlighted while a search is
+           active. Same style as the logbook's advanced search button (issue #776) -->
       <Button
-        variant={searchState.hasFilters ? "default" : "outline"}
-        size="icon"
+        variant={searchState.hasFilters ? "default" : "ghost"}
+        size="icon-sm"
         aria-label="Search options"
         title="Search options"
         onclick={() => (searchState.optionsOpen = true)}
       >
-        <span class="icon-[lucide--list-filter] shrink-0 size-4"></span>
+        <span class="icon-[lucide--sliders-horizontal] shrink-0 size-4"></span>
       </Button>
       {#if sidebar.isMobile}
         <!-- Larger touch target and icon: the close button was hard to hit on phones (issue #81) -->
