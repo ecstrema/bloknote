@@ -49,7 +49,7 @@
 
   function styleLabel(outcome: string | null | undefined, send?: string | null, attempt?: string | null): string {
     if (outcome === "attempt")
-      // @wc-context: Ascent style group: an attempt that may not have reached the top
+      // @wc-context: Ascent style: an attempt that may not have reached the top
       // The legacy "hangdog" attempt style reads as the generic "attempt" (issue #772)
       return attemptStyleOf(attempt);
     if (outcome === "send")

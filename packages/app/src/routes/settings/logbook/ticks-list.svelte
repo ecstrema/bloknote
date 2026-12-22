@@ -17,9 +17,9 @@
   import { getParentSlug } from "#lib/helpers/slug.js";
   import type { Grade } from "#lib/types.js";
   import { ascentFromStyle, attemptStyleOf, type TickStyle } from "@bloknote/common";
+  import AscentStyleOptions from "#components/ascent-style-options.svelte";
   import { getFeature, getFeatureHistory, type Key, type OsmFeature, type Tags } from "osm-api";
   import { online } from "svelte/reactivity/window";
-  import * as Popover from "#components/ui/popover/index.js";
   import TickOsmDialog from "#lib/components/tick-osm-dialog.svelte";
   import TickRouteEdit from "./tick-route-edit.svelte";
   import { matchesLogbookFilter, type LogbookFilter, type LogbookSortMode } from "./logbook-filter.js";
@@ -56,37 +56,6 @@
     "to top": "bg-amber-500/15 text-amber-700 dark:text-amber-300",
     bailed: "bg-red-700/15 text-red-800 dark:text-red-300",
   };
-
-  /** The ascent styles of the chip dropdown (issue #787): the same groups as the ascent-style selects */
-  const ASCENT_STYLE_GROUPS: { group: string; styles: { value: TickStyle; label: string }[] }[] = [
-    {
-      // @wc-context: Ascent style group: a successful climb (a send)
-      group: "Send",
-      styles: [
-        // @wc-context: Ascent style group: a successful climb (a send)
-        { value: "redpoint", label: "Redpoint" },
-        // @wc-context: Ascent style group: a successful climb (a send)
-        { value: "onsight", label: "Onsight" },
-        // @wc-context: Ascent style group: a successful climb (a send)
-        { value: "flash", label: "Flash" },
-        // @wc-context: Ascent style group: a successful climb (a send)
-        { value: "pinkpoint", label: "Pinkpoint" },
-      ],
-    },
-    {
-      // @wc-context: Ascent style group: an attempt that may not have reached the top
-      group: "Attempt",
-      styles: [
-        // @wc-context: Ascent style group: an attempt that may not have reached the top
-        { value: "attempt", label: "Attempt" },
-        // @wc-context: Ascent style group: an attempt that may not have reached the top
-        { value: "bailed", label: "Bailed" },
-      ],
-    },
-  ];
-
-  /** Label of the dropdown's no-style entry, kept out of the markup so it extracts on its own */
-  const NO_STYLE_LABEL = "No style";
 
   /** The style currently set on a tick, for the badge class and the select value; the legacy
    * "hangdog" attempt style reads as the generic "attempt" (issue #772) */
@@ -950,56 +919,15 @@
           {:else if !tick.uri}
             <span class="rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground">Pending sync</span>
           {/if}
-          <!-- Clickable style chip with a custom dropdown, like the other style pickers (issue #787):
-               the chip carries the style badge tint, the dropdown lists the styles with a check mark -->
-          <Popover.Root>
-            <!-- @wc-context: Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick -->
-            <Popover.Trigger
-              class={`cursor-pointer rounded-sm px-1.5 py-0.5 text-[11px] font-medium capitalize ${styleOf(tick) ? STYLE_BADGE_CLASSES[styleOf(tick)!] : "bg-muted hover:bg-accent"}`}
-              aria-label="Ascent style of {labelFor(tick)}"
-            >
-              {styleOf(tick) ?? "Style"}
-            </Popover.Trigger>
-            <Popover.Content class="w-auto p-2" align="start">
-              <div
-                class="flex max-h-60 min-w-28 flex-col gap-0.5 overflow-y-auto"
-                role="listbox"
-                aria-label="Ascent styles"
-              >
-                <Button
-                  variant={!styleOf(tick) ? "secondary" : "ghost"}
-                  size="sm"
-                  class="w-full justify-between px-2 font-normal"
-                  role="option"
-                  aria-selected={!styleOf(tick)}
-                  onclick={() => setStyle(tick, "")}
-                >
-                  {NO_STYLE_LABEL}
-                  {#if !styleOf(tick)}
-                    <span class="icon-[lucide--check] shrink-0 size-3.5 text-muted-foreground"></span>
-                  {/if}
-                </Button>
-                {#each ASCENT_STYLE_GROUPS as group (group.group)}
-                  <p class="mt-1 px-2 text-[11px] font-semibold uppercase text-muted-foreground">{group.group}</p>
-                  {#each group.styles as ascentStyle (ascentStyle.value)}
-                    <Button
-                      variant={styleOf(tick) === ascentStyle.value ? "secondary" : "ghost"}
-                      size="sm"
-                      class="w-full justify-between px-2 font-normal"
-                      role="option"
-                      aria-selected={styleOf(tick) === ascentStyle.value}
-                      onclick={() => setStyle(tick, ascentStyle.value)}
-                    >
-                      {ascentStyle.label}
-                      {#if styleOf(tick) === ascentStyle.value}
-                        <span class="icon-[lucide--check] shrink-0 size-3.5 text-muted-foreground"></span>
-                      {/if}
-                    </Button>
-                  {/each}
-                {/each}
-              </div>
-            </Popover.Content>
-          </Popover.Root>
+          <Select
+            aria-label="Ascent style of {labelFor(tick)}"
+            class={`w-auto rounded px-1.5 py-0.5 text-[11px] font-medium capitalize ${styleOf(tick) ? STYLE_BADGE_CLASSES[styleOf(tick)!] : ""}`}
+            value={styleOf(tick)}
+            onchange={(e) => setStyle(tick, (e.target as HTMLSelectElement).value as TickStyle | "")}
+          >
+            <option value="">No style</option>
+            <AscentStyleOptions />
+          </Select>
           <span class="relative inline-flex items-center">
             <Input
               type="date"

@@ -2,12 +2,10 @@
   import { getAppState } from "#lib/data/app-state.js";
   import { atproto } from "#lib/data/network/atproto.svelte.js";
   import { ensureNodeInTree } from "#lib/data/tree.js";
-  import { Select } from "#components/ui/select/index.js";
   import HolyGrade from "#components/grade/holy-grade.svelte";
   import EditableGradeValue from "#components/editable/editable-grade-value.svelte";
+  import ClimbingStyles from "#components/climbing-styles.svelte";
   import {
-    CLIMBING_STYLE_OPTIONS,
-    getClimbingStyles,
     getGrade,
     getLength,
     ROUTE_STYLE_LABELS,
@@ -56,16 +54,26 @@
 
   const shownGrade = $derived(liveGrade ?? grade);
   const shownLength = $derived(liveLength ?? length);
-  const shownStyle = $derived((feature ? getClimbingStyles(tags)[0]?.key : undefined) ?? style ?? "sport");
-
-  /** Styles set with a single `climbing:<style>=yes` tag; via ferrata needs its dedicated tags */
-  const STYLE_EDIT_OPTIONS = CLIMBING_STYLE_OPTIONS.filter(([key]) => key !== "viaferrata");
 
   let integrated: Promise<unknown> | undefined;
 
   function integrate(): Promise<unknown> {
     return (integrated ??= ensureNodeInTree(slug, appState));
   }
+
+  /** Tag stand-in for the style picker until the first edit integrates the route (issue #787) */
+  const styleStandIn: OsmFeature = {
+    type: "node",
+    id: 0,
+    lat: 0,
+    lon: 0,
+    tags: {},
+    changeset: 0,
+    timestamp: "",
+    user: "",
+    version: 1,
+    uid: 0,
+  };
 
   /** Grade edits from the shared picker (issue #513): the route enters the tree on first edit */
   function patchTags(patch: { set?: Partial<Record<Key, string>>; remove?: Key[] }) {
@@ -97,17 +105,6 @@
     if (!grade || grade.scale === "unknown") return undefined;
     return { v: grade, source: scaleIdToTag(grade.scale) ?? ("climbing:grade" as const) };
   });
-
-  function setStyle(key: string) {
-    void integrate().then(() => {
-      appState.applyTagPatch(slug, {
-        set: { [`climbing:${key}` as Key]: "yes" },
-        remove: STYLE_EDIT_OPTIONS.flatMap(([other]) =>
-          other !== key && tags[`climbing:${other}` as Key] !== undefined ? [`climbing:${other}` as Key] : [],
-        ),
-      });
-    });
-  }
 </script>
 
 {#if appState.osmUser.loggedIn && !pickerGrade}
@@ -124,16 +121,10 @@
   <span class="text-xs text-muted-foreground">{gradeHint}</span>
 {/if}
 {#if appState.osmUser.loggedIn}
-  <Select
-    aria-label="Route style of {name}"
-    class="w-auto text-[11px]"
-    value={shownStyle}
-    onchange={(e) => setStyle((e.target as HTMLSelectElement).value)}
-  >
-    {#each STYLE_EDIT_OPTIONS as [key, label] (key)}
-      <option value={key}>{label}</option>
-    {/each}
-  </Select>
+  <!-- The same route style picker as the world pages (issue #787): the chip opens the styles
+       dropdown (with the multipitch actions). The route enters the tree on first edit through
+       patchTags; until then the picker works on an empty tag stand-in, like the grade picker -->
+  <ClimbingStyles feature={feature ?? styleStandIn} featureSlug={slug} editable onpatch={patchTags} />
 {:else if style}
   <span class="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
     {ROUTE_STYLE_LABELS[style] ?? style}
