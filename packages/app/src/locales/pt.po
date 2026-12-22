@@ -5398,9 +5398,8 @@ msgstr ""
 msgid "Could not load the route way to apply this fix."
 msgstr ""
 
-#: src/routes/settings/logbook/+page.svelte
-msgid "Loading your logbook"
-msgstr ""
+#~ msgid "Loading your logbook"
+#~ msgstr ""
 
 #: src/routes/settings/+page.svelte
 msgid "Report translation issue"
