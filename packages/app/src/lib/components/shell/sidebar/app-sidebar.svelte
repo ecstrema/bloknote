@@ -423,6 +423,24 @@
   /** Path of the shallowest visible tree row, shown above the list while it is unindented (issue #436) */
   let pathSegments = $state<{ slug: string; name: string }[]>();
   let unindentRaf: number | undefined;
+  /** The sticky path is clipped by an animated height, so appearing and rewrapping never shift the
+   * tree (issue #742): the real height is measured and applied a frame later, so the change
+   * transitions instead of popping */
+  let pathInner = $state<HTMLElement | null>(null);
+  let pathHeight = $state(0);
+  /** How far the sticky section headers are pushed down by the path (issue #742) */
+  const pathOffsetPx = $derived(pathSegments ? pathHeight : 0);
+
+  $effect(() => {
+    const el = pathInner;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      const height = el.offsetHeight;
+      requestAnimationFrame(() => (pathHeight = height));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
 
   function computeUnindent() {
     unindentRaf = undefined;
@@ -448,7 +466,7 @@
     const scrolled = containerRect.top - listTop;
     const base = unindentDepth;
     lastStuck = sections.findLast((index) => {
-      const slot = scrolled + (rows[index]!.depth - base) * ROW_HEIGHT;
+      const slot = pathOffsetPx + scrolled + (rows[index]!.depth - base) * ROW_HEIGHT;
       return rows[index]!.depth >= base && spans.end[index]! > index + 1 && index * ROW_HEIGHT < slot && spans.end[index]! * ROW_HEIGHT > slot;
     });
     // While the tree is unindented, the static path above the list shows where in the tree we
@@ -509,7 +527,7 @@
     if (!contentRef) return;
     const clamped = Math.max(0, Math.min(index, rows.length - 1));
     // The row must clear the sticky headers of its ancestors (issue #715)
-    const top = (clamped - Math.max(0, rows[clamped]!.depth - unindentDepth)) * ROW_HEIGHT;
+    const top = pathOffsetPx + (clamped - Math.max(0, rows[clamped]!.depth - unindentDepth)) * ROW_HEIGHT;
     const bottom = top + ROW_HEIGHT;
     if (top < scrollTop) contentRef.scrollTop = top;
     else if (bottom > scrollTop + viewportHeight) contentRef.scrollTop = bottom - viewportHeight;
@@ -678,24 +696,6 @@
       {/if}
     </div>
   </Sidebar.Header>
-  {#if unindentPx > 0 && pathSegments}
-    <!-- Static path of the topmost visible tree row: it never scrolls away (issues #436, #466) -->
-    <div class="flex flex-wrap items-center gap-x-1 border-b px-3 py-1.5 text-xs leading-4 text-muted-foreground">
-      {#each pathSegments as segment, index (segment.slug)}
-        {#if index > 0}<span aria-hidden="true">›</span>{/if}
-        <a
-          class="hover:text-foreground hover:underline"
-          href={resolve("/world/[...slug]", { slug: segment.slug })}
-        >
-          {segment.name}
-        </a>
-      {/each}
-      <!-- Floating with the breadcrumbs keeps the edit button accessible while scrolled (issue #471) -->
-      {#if sidebar.isMobile && online.current}
-        {@render editModeButton()}
-      {/if}
-    </div>
-  {/if}
   <Sidebar.Content bind:ref={contentRef} onscroll={handleScroll} class="overflow-x-hidden">
     {#if searchState.active}
       <div class="flex flex-col gap-2 border-b px-3 py-2">
@@ -759,7 +759,7 @@
             <span class="icon-[lucide--chevrons-down-up] size-3.5"></span>
           </Button>
         </Sidebar.GroupLabel>
-        <Sidebar.GroupContent>
+        <Sidebar.GroupContent class="relative">
           <ContextMenu.Root>
             <ContextMenu.Trigger>
               {#snippet child({ props })}
@@ -837,7 +837,7 @@
                       >
                         <div
                           class="pointer-events-auto sticky bg-sidebar transition-[top] duration-350 ease-in-out data-stuck:shadow-[0_1px_0_var(--color-sidebar-border)]"
-                          style:top="{(rows[index]!.depth - unindentDepth) * ROW_HEIGHT}px"
+                          style:top="{pathOffsetPx + (rows[index]!.depth - unindentDepth) * ROW_HEIGHT}px"
                           data-row-index={index}
                           data-stuck={lastStuck === index || undefined}
                         >
@@ -906,6 +906,36 @@
               <ContextMenu.Item onclick={() => selection.clear()}>Clear selection</ContextMenu.Item>
             </ContextMenu.Content>
           </ContextMenu.Root>
+          <!-- The compacted path of the rows hidden by the unindent, sticky above the section
+               headers (issues #436, #466). It lives inside the scroller like the headers, so
+               appearing or rewrapping never shifts the tree (issue #742): only its height
+               animates, clipping the contents meanwhile. The header slots below are offset by
+               its measured height (pathOffsetPx). -->
+          <div class="pointer-events-none absolute inset-0">
+            <div
+              class="sticky top-0 overflow-hidden transition-[height] duration-350 ease-in-out"
+              style:height="{pathSegments ? pathHeight : 0}px"
+            >
+              <div
+                bind:this={pathInner}
+                class="pointer-events-auto flex flex-wrap items-center gap-x-1 border-b bg-sidebar px-3 py-1.5 text-xs leading-4 text-muted-foreground"
+              >
+                {#each pathSegments ?? [] as segment, index (segment.slug)}
+                  {#if index > 0}<span aria-hidden="true">›</span>{/if}
+                  <a
+                    class="hover:text-foreground hover:underline"
+                    href={resolve("/world/[...slug]", { slug: segment.slug })}
+                  >
+                    {segment.name}
+                  </a>
+                {/each}
+                <!-- Floating with the breadcrumbs keeps the edit button accessible while scrolled (issue #471) -->
+                {#if sidebar.isMobile && online.current}
+                  {@render editModeButton()}
+                {/if}
+              </div>
+            </div>
+          </div>
         </Sidebar.GroupContent>
       </Sidebar.Group>
     {/if}
