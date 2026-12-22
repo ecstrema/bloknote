@@ -3,8 +3,8 @@
   "client_name": "Bloknote",
   "client_uri": "https://bloknote.org/",
   "redirect_uris": [
-    "https://bloknote.org/settings/account",
-    "https://bloknote.org/settings?tab=account"
+    "https://bloknote.org/settings?tab=account",
+    "https://bloknote.org/settings/account"
   ],
   "scope": "atproto repo:org.bloknote.logbook.tick?action=create&action=update&action=delete repo:org.bloknote.osm.bookmark?action=create&action=delete repo:org.bloknote.osm.list?action=create&action=update&action=delete repo:org.bloknote.osm.comment?action=create&action=delete repo:org.bloknote.osm.rating?action=create&action=delete repo:org.bloknote.osm.opinion?action=create&action=delete repo:org.bloknote.actor.settings?action=create&action=update repo:community.lexicon.rss.subscription?action=create&action=delete repo:site.standard.graph.subscription?action=create&action=delete space:org.bloknote.private.logbook?collection=org.bloknote.logbook.tick&collection=org.bloknote.osm.rating&manage=create space:org.bloknote.private.lists?collection=org.bloknote.osm.list&manage=create blob:* repo:app.bsky.actor.profile?action=create&action=update rpc:app.bsky.actor.getPreferences?l=*",
   "grant_types": [

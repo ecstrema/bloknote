@@ -345,13 +345,17 @@ function normalizeTick(entry: LocalTickEntry): LocalTickEntry {
   return typeof migrated.locationHint === "string" ? { ...migrated, locationHint: [migrated.locationHint] } : migrated;
 }
 
+/**
+ * The OAuth server redirects back to this exact URI: it must stay registered in
+ * static/client-metadata.json. The callback params arrive in the URL fragment
+ * (response_mode=fragment) and are read by the client init() when the settings page boots
+ * (issue #632): a redirect route would drop the fragment before the app starts. resolve()
+ * follows the runtime base, so this stays correct on the domain root (issue #487).
+ */
+const oauthRedirectUri = () => `${location.origin}${resolve("/settings")}?tab=account`;
+
 function createOAuthClient(): Promise<BrowserOAuthClient> {
-  // The OAuth server redirects back to this exact URI: it must stay registered in
-  // static/client-metadata.json. The callback params arrive in the URL fragment
-  // (response_mode=fragment) and are read by the client init() when the settings page boots
-  // (issue #632): a redirect route would drop the fragment before the app starts. resolve()
-  // follows the runtime base, so this stays correct on the domain root (issue #487).
-  const redirectUri = `${location.origin}${resolve("/settings")}?tab=account`;
+  const redirectUri = oauthRedirectUri();
   // Loopback clients (localhost dev) use the special hardcoded client_id, while
   // the deployed app points to its hosted client-metadata.json
   const clientId = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
@@ -870,7 +874,12 @@ class AtProtoClient {
     sessionStorage.setItem(RETURN_STORAGE_KEY, target);
     // Never resolves on success: the browser navigates away, and the session is
     // activated by #start() once the OAuth server redirects back to the registered account route
-    await this.#client.signIn(cleaned);
+    // The redirect URI is explicit (issue #734): by default the first registered one is used,
+    // /settings/account, whose redirect to /settings drops the fragment holding the callback.
+    // Picked from the registered ones, which the loopback client of the dev server rewrites.
+    const settingsPath = new URL(oauthRedirectUri()).pathname;
+    const redirect_uri = this.#client.clientMetadata.redirect_uris.find((uri) => new URL(uri).pathname === settingsPath);
+    await this.#client.signIn(cleaned, { redirect_uri });
   }
 
   async disconnect(): Promise<void> {
