@@ -5908,3 +5908,13 @@ msgstr "{0} p"
 
 #~ msgid "MP"
 #~ msgstr "MP"
+
+#: src/lib/components/mini-sector-stats.svelte
+#: src/lib/components/mini-sector-stats.svelte
+msgid "Mostly ice climbs"
+msgstr "Mostly ice climbs"
+
+#: src/lib/components/mini-sector-stats.svelte
+#: src/lib/components/mini-sector-stats.svelte
+msgid "Mostly via ferratas"
+msgstr "Mostly via ferratas"

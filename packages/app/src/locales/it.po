@@ -5920,3 +5920,13 @@ msgstr ""
 
 #~ msgid "MP"
 #~ msgstr ""
+
+#: src/lib/components/mini-sector-stats.svelte
+#: src/lib/components/mini-sector-stats.svelte
+msgid "Mostly ice climbs"
+msgstr ""
+
+#: src/lib/components/mini-sector-stats.svelte
+#: src/lib/components/mini-sector-stats.svelte
+msgid "Mostly via ferratas"
+msgstr ""

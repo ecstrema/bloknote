@@ -14,9 +14,11 @@ export interface CachedStatBars {
   total: number;
   /** Climb counts per shared reference-rank band, the segments of the stacked bar */
   bands: number[];
-  /** Ice-family climbs (ice, mixed, dry tooling) per band, colored apart from the difficulty
-   * colors (issue #700); undefined in bars persisted before it existed */
+  /** Ice-family climbs (ice, mixed, dry tooling) per band: their ranks are on the ice scales, not
+   * the route ones (issues #700, #730); undefined in bars persisted before it existed */
   iceBands?: number[];
+  /** Via ferratas per band, ranked on the via ferrata scales (issue #730) */
+  viaFerrataBands?: number[];
   /** Full subtree stats, persisted by the page charts: they render from it after a reload
    * instead of recomputing the walk */
   stats?: SectorStats;
@@ -28,24 +30,26 @@ export interface CachedStatBars {
 export const BAND_SIZE = 5;
 export const BAND_COUNT = 24;
 
-/** Bands and total from full stats; the ice-family climbs are counted apart, so the bar can
- * color them with the ice color instead of the route difficulty colors (issue #700) */
+/** Bands and total from full stats; the ice-family climbs and the via ferratas are counted apart,
+ * so the bar colors them on the difficulty range of their own scales (issues #700, #730) */
 export function barsFromStats(s: SectorStats): CachedStatBars {
   const bands = new Array<number>(BAND_COUNT).fill(0);
   const iceBands = new Array<number>(BAND_COUNT).fill(0);
+  const viaFerrataBands = new Array<number>(BAND_COUNT).fill(0);
   for (const discipline of s.disciplines) {
     for (const style of discipline.styles) {
       const ice = style.style === "ice" || style.style === "mixed" || style.style === "dry";
+      const family = ice ? iceBands : style.style === "viaferrata" ? viaFerrataBands : undefined;
       for (const [rank, count] of Object.entries(style.grades)) {
         const band = Math.floor(Number(rank) / BAND_SIZE);
         if (band >= 0 && band < BAND_COUNT) {
           bands[band] = (bands[band] ?? 0) + count;
-          if (ice) iceBands[band] = (iceBands[band] ?? 0) + count;
+          if (family) family[band] = (family[band] ?? 0) + count;
         }
       }
     }
   }
-  return { total: s.total, bands, iceBands };
+  return { total: s.total, bands, iceBands, viaFerrataBands };
 }
 
 /** The persisted full stats of a slug for the given dataset version, when the page charts stored

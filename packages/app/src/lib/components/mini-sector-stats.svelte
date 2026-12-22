@@ -3,7 +3,8 @@
   import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
   import { getColorFromReference } from "#lib/data/network/grade.js";
   import type { SectorStats } from "@bloknote/osm-climbing";
-  import { STAT_STYLE_COLORS } from "@bloknote/osm-climbing";
+  import type { ScaleId } from "@bloknote/holy-grade";
+  import { gradingScales } from "#lib/data/grading-scales.svelte.js";
   import { registerStatTotal, statTotalMax } from "./mini-sector-stats-shared.svelte.js";
   import { BAND_SIZE, barsFromStats, statBarsCache, storeStatBars } from "#lib/data/stat-bars-cache.js";
 
@@ -87,25 +88,35 @@
   // Single stacked bar colored by difficulty (issue #591): a vertical histogram is unreadable at
   // this size, and the easy→hard colors make the grade distribution readable at a glance. The
   // region's route scale maps the shared reference ranks to the difficulty colors (route and
-  // boulder ranges overlap enough for a preview).
-  const scale = $derived(getDefaultGradingScales(slug).route);
+  // boulder ranges overlap enough for a preview). Ice climbs and via ferratas are ranked on their
+  // own scales: they are colored on the difficulty range of those (issues #700, #730).
+  const families = $derived<{ scale: ScaleId; bands: number[] }[]>([
+    { scale: "WI", bands: bars?.iceBands ?? [] },
+    { scale: gradingScales.effective("viaFerrata") as ScaleId, bands: bars?.viaFerrataBands ?? [] },
+  ]);
 
   const segments = $derived.by(() => {
     const total = bars?.total ?? 0;
     if (total === 0) return [];
-    return (bars?.bands ?? [])
-      .map((count, band) => {
-        const ice = bars?.iceBands?.[band] ?? 0;
-        return {
-          count,
-          ice,
-          normalShare: ((count - ice) / total) * 100,
-          iceShare: (ice / total) * 100,
-          reference: band * BAND_SIZE + BAND_SIZE / 2,
-        };
-      })
-      .filter((segment) => segment.count > 0);
+    const route = getDefaultGradingScales(slug).route;
+    return (bars?.bands ?? []).flatMap((count, band) => {
+      const reference = band * BAND_SIZE + BAND_SIZE / 2;
+      const parts = families.map(({ scale, bands }) => ({ scale, count: bands[band] ?? 0 }));
+      parts.unshift({ scale: route, count: count - parts.reduce((sum, part) => sum + part.count, 0) });
+      return parts
+        .filter((part) => part.count > 0)
+        .map((part) => ({
+          key: `${band}-${part.scale}`,
+          share: (part.count / total) * 100,
+          color: getColorFromReference(reference, part.scale),
+        }));
+    });
   });
+
+  /** The family most of the climbs belong to, shown as a symbol next to the count (issue #730) */
+  const sum = (bands: number[] | undefined) => (bands ?? []).reduce((a, b) => a + b, 0);
+  const mostlyIce = $derived(sum(bars?.iceBands) * 2 > (bars?.total ?? 0));
+  const mostlyViaFerrata = $derived(sum(bars?.viaFerrataBands) * 2 > (bars?.total ?? 0));
 </script>
 
 {#if providedStats || stats || cachedBars}
@@ -118,19 +129,17 @@
              one computed on the page (issue #635), on a logarithmic scale (issue #682): a 10x
              bigger sector would otherwise dwarf every other bar -->
         <div class="flex h-full overflow-hidden rounded-xs" style:width="{logWidthShare}%">
-          {#each segments as segment (segment.reference)}
-            <!-- The ice-family climbs wear the ice color instead of the difficulty colors, so an
-                 ice area is not rendered as an easy route area (issue #700) -->
-            {#if segment.normalShare > 0}
-              <div style:width="{segment.normalShare}%" style:background-color={getColorFromReference(segment.reference, scale)}></div>
-            {/if}
-            {#if segment.iceShare > 0}
-              <div style:width="{segment.iceShare}%" style:background-color={STAT_STYLE_COLORS.ice}></div>
-            {/if}
+          {#each segments as segment (segment.key)}
+            <div style:width="{segment.share}%" style:background-color={segment.color}></div>
           {/each}
         </div>
       </div>
       <span class="text-xs tabular-nums text-muted-foreground">{bars?.total ?? 0}</span>
+      {#if mostlyIce}
+        <span class="icon-[lucide--snowflake] shrink-0 size-3.5 text-cyan-500" title="Mostly ice climbs" aria-label="Mostly ice climbs"></span>
+      {:else if mostlyViaFerrata}
+        <span class="icon-[lucide--cable] shrink-0 size-3.5 text-muted-foreground" title="Mostly via ferratas" aria-label="Mostly via ferratas"></span>
+      {/if}
     </div>
   {/if}
 {:else}
