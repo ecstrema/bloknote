@@ -1,3 +1,4 @@
+import { dev } from "$app/env";
 import { apiUrl } from "./api-url.js";
 
 export interface DataUpdate {
@@ -6,6 +7,21 @@ export interface DataUpdate {
   bytes?: number;
   /** Size of the streamed NDJSON dataset, the one actually downloaded when published (issue #705) */
   ndjsonBytes?: number;
+}
+
+/**
+ * The dataset version to record in the local database marker, derived from data-version.json. The
+ * published version is only the generation date: in dev the dataset is regenerated several times
+ * a day, so the version is qualified with the generation time, otherwise same-day rebuilds would
+ * go unnoticed and the dev app would keep its stale dataset until the next day.
+ */
+export function datasetVersion(data: { version: number; date?: string }): string {
+  const version = String(data.version);
+  if (dev && data.date) {
+    const time = /T(\d{2}:\d{2}:\d{2})/.exec(data.date);
+    if (time) return `${version}-${time[1]!.replaceAll(":", "")}`;
+  }
+  return version;
 }
 
 /**
@@ -24,7 +40,9 @@ export async function fetchLatestDataUpdate(): Promise<DataUpdate | undefined> {
       bytes?: number;
       ndjson_bytes?: number;
     };
-    return version ? { version: String(version), date, bytes, ndjsonBytes: ndjson_bytes } : undefined;
+    return version
+      ? { version: datasetVersion({ version, date }), date, bytes, ndjsonBytes: ndjson_bytes }
+      : undefined;
   } catch {
     return undefined;
   }

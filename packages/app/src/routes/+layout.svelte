@@ -83,9 +83,9 @@
   }
 
   async function checkForDataUpdate(): Promise<void> {
-    // The local app serves the dataset generated on this machine: announcing the deployed version
-    // would offer to redownload it from GitHub or regenerate it locally (issue #414).
-    if (import.meta.env.DEV) return;
+    // The version is read from the static API the app itself can download: on the deployed site it
+    // is the published dataset, while the dev server serves the one generated on this machine
+    // (issue #414). Announcing it is safe in both cases: "Update" re-downloads from the same origin.
     if (localDb.status === "unknown" && localDb.hasMarker) await localDb.init();
     if (!localDb.ready || !localDb.persistent) return;
 

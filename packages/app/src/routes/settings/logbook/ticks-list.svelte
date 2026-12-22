@@ -739,7 +739,7 @@
     });
   });
   /** A newer dataset is actually published: otherwise updating would redownload the same data */
-  const canUpdateData = $derived(!dev && publishedVersion !== undefined && publishedVersion !== localDb.dataVersion);
+  const canUpdateData = $derived(publishedVersion !== undefined && publishedVersion !== localDb.dataVersion);
 
   /**
    * Re-downloads the dataset from the unlinked bucket: the refreshed data places the ticks that
@@ -1015,9 +1015,10 @@
             {#if node.unlinked}
               {#if dev}
                 <span>
-                  Dev mode: update the local data instead (<code>bun run build:climbing-data</code>).
+                  Dev mode: regenerate the local data with <code>bun run build:climbing-data</code>, then update here.
                 </span>
-              {:else if canUpdateData}
+              {/if}
+              {#if canUpdateData}
                 <div class="flex flex-wrap items-center gap-2">
                   <Button size="xs" variant="outline" disabled={updatingData} onclick={updateLocalData}>
                     <span

@@ -1,5 +1,6 @@
 import { browser, version } from "$app/env";
 import { apiUrl } from "../network/api-url";
+import { datasetVersion } from "../network/data-update.js";
 import { settings } from "../settings.svelte";
 import type { DataJSON } from "@bloknote/common";
 import type { OsmFeature } from "osm-api";
@@ -142,10 +143,11 @@ class LocalDb {
     return browser ? (localStorage.getItem(MARKER_KEY) ?? undefined) : undefined;
   }
 
-  /** Days since the downloaded dataset version, when the version marker encodes a date (YYYYMMDD) */
+  /** Days since the downloaded dataset version, when the version marker starts with a date (YYYYMMDD;
+   * in dev a generation time is appended to make same-day rebuilds detectable) */
   get dataAgeDays(): number | undefined {
     const version = this.dataVersion;
-    if (!version || !/^\d{8}$/.test(version)) return undefined;
+    if (!version || !/^\d{8}/.test(version)) return undefined;
     const date = new Date(
       Date.UTC(Number(version.slice(0, 4)), Number(version.slice(4, 6)) - 1, Number(version.slice(6, 8))),
     );
@@ -227,14 +229,14 @@ class LocalDb {
         // arrives, instead of materializing the whole ~44 MB JSON document in memory
         if (typeof data.ndjson_bytes === "number" && data.ndjson_bytes > 0) {
           return {
-            version: String(data.version),
+            version: datasetVersion(data),
             url: apiUrl("", "download.ndjson"),
             bytes: data.ndjson_bytes,
             fallbackUrl: apiUrl("", "download.json"),
             changes,
           };
         }
-        return { version: String(data.version), url: apiUrl("", "download.json"), bytes: data.bytes, changes };
+        return { version: datasetVersion(data), url: apiUrl("", "download.json"), bytes: data.bytes, changes };
       }
     } catch {
       // Fall through to the legacy dataset when the published version cannot be fetched
