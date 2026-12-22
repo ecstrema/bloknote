@@ -505,6 +505,13 @@ class AtProtoClient {
       if (result) {
         await this.#activate(result.session);
         this.#redirectAfterOAuth();
+      } else {
+        // No session to restore: a stale localStorage mirror of a previous session would keep the
+        // app looking logged in while everything gated on `configured` reports otherwise — the
+        // dialogs showed a login prompt next to visible logs (issue #777 followup). Drop the
+        // mirror so the login forms show consistently; the cached logs stay visible either way
+        // (issues #548 and #379), and a new sign-in re-hydrates them from the PDS.
+        this.#clearSession();
       }
     })();
     // The restore involves network requests that can hang instead of failing (e.g. right after an
