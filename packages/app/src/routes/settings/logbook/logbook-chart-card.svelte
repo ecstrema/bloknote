@@ -26,7 +26,11 @@
   const MIN_HEIGHT = 120;
   const MAX_HEIGHT = 640;
 
-  /** Expand button (issue #755): the chart grows to span the 2 grid columns at twice its height */
+  /** Expand button (issue #755): the chart grows to span the 2 grid columns at twice its height.
+   * The body height is only imposed for the resizable map, which fills it exactly: the other
+   * charts add their own chrome around the plot (legends, captions, year selects), so forcing
+   * the box height made the content overflow it (issue #769) — they size themselves from the
+   * `chartHeight` they receive and the card grows to the rendered content. */
   let expanded = $state(false);
   function toggleExpand() {
     expanded = !expanded;
@@ -84,7 +88,7 @@
       </button>
     </div>
   </div>
-  <div bind:this={body} style:height={height ? `${height}px` : undefined}>
+  <div bind:this={body} style:height={resizable && height ? `${height}px` : undefined}>
     {@render children(height)}
   </div>
   <!-- Resizable down and up, map only (issue #565) -->
