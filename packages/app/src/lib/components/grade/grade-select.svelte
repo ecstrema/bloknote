@@ -17,6 +17,7 @@
     scales,
     placeholder,
     onpick,
+    convert = true,
   }: {
     value?: string;
     scale: Scale;
@@ -25,6 +26,9 @@
     placeholder: string;
     /** When set, picking reports the entry's scale instead of toggling the value */
     onpick?: (scale: Scale, name: string) => void;
+    /** Whether the grades are translated to the preferred scale (issue #749): grade translator
+     * pickers must show every scale in its own notation, so they pass false */
+    convert?: boolean;
   } = $props();
 
   let open = $state(false);
@@ -61,7 +65,7 @@
     {#snippet child({ props })}
       <Button {...props} variant={value ? "secondary" : "outline"} size="sm" class="justify-between">
         {#if value}
-          <HolyGrade grade={{ v: value, scale: scale.id }} convert={true} />
+          <HolyGrade grade={{ v: value, scale: scale.id }} {convert} />
         {:else}
           <span class="text-muted-foreground">{placeholder}</span>
         {/if}
@@ -82,7 +86,7 @@
           aria-selected={selected}
           onclick={() => pick(entry)}
         >
-          <HolyGrade grade={{ v: entry.name, scale: entry.scale.id }} convert={true} />
+          <HolyGrade grade={{ v: entry.name, scale: entry.scale.id }} {convert} />
           {#if filtering && scales}
             <span class="text-[11px] text-muted-foreground">{entry.scale.id}</span>
           {:else if selected}

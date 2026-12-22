@@ -143,7 +143,7 @@
 </script>
 
 <div class="flex min-w-0 flex-col gap-5">
-  <div class="max-h-[70vh] min-w-0 overflow-auto rounded-md border" aria-label="Grade comparison chart">
+  <div class="max-h-[70vh] min-w-0 overflow-auto rounded-md border" aria-label="Grade translator chart">
     <div bind:clientWidth={width} style:min-width={`${scales.length * 112}px`}>
       {#if width > 0}
         <Chart
@@ -161,7 +161,7 @@
           {#snippet children({ context })}
             <Layer
               role="img"
-              aria-label="Grade comparison point cloud"
+              aria-label="Grade translator point cloud"
               onpointermove={(event) => {
                 // The highlight follows the height of the pointer, not the tiny dots (issue #699)
                 if (selectedReference !== undefined) return;
@@ -275,6 +275,7 @@
           <GradeSelect
             value={equivalentGrades.get(scale.id) ?? ""}
             {scale}
+            convert={false}
             onpick={chooseEquivalent}
             placeholder="Pick a grade"
           />
