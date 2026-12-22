@@ -477,20 +477,6 @@
                 ></span>
               </Button>
             {/if}
-            {#if showSectorSlug}
-              <!-- On a climb, all the images of the sector show on its page (issue #746):
-                   the button navigates there, keeping the viewer open -->
-              <Button
-                size="icon-sm"
-                variant="outline"
-                title="Show sector images"
-                aria-label="Show sector images"
-                onclick={() =>
-                  void goto(resolve("/world/[...slug]", { slug: showSectorSlug }))}
-              >
-                <span class="icon-[lucide--images] shrink-0 size-4"></span>
-              </Button>
-            {/if}
           </div>
         {/if}
         <Dialog.Title>
@@ -809,6 +795,22 @@
               ></span>
             </button>
           {/if}
+        </div>
+      {/if}
+
+      {#if showSectorSlug}
+        <!-- On a climb, all the images of the sector show on its page (issue #746): the button
+             navigates there, keeping the viewer open. A text button at the bottom of the dialog,
+             where the carousel of the sector's images normally sits (issue #764) -->
+        <div>
+          <Button
+            size="sm"
+            variant="outline"
+            onclick={() => void goto(resolve("/world/[...slug]", { slug: showSectorSlug }))}
+          >
+            <span class="icon-[lucide--images] size-4" aria-hidden="true"></span>
+            Show sector images
+          </Button>
         </div>
       {/if}
     {:else}

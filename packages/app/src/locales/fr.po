@@ -6130,10 +6130,8 @@ msgstr ""
 msgid "<0/> Manage logs"
 msgstr ""
 
-#: src/lib/components/topo/topo-viewer.svelte
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Show sector images"
-msgstr "Voir les images du secteur"
+#~ msgid "Show sector images"
+#~ msgstr "Voir les images du secteur"
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"
@@ -6244,4 +6242,8 @@ msgstr ""
 
 #: src/routes/settings/logbook/user-stats-panel.svelte
 msgid "Climbing stats"
+msgstr ""
+
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "<0/> Show sector images"
 msgstr ""

@@ -6,9 +6,9 @@
   /**
    * Editing of all the paths of an image at once (issue #725). Only points are selected, from any
    * path: drag a point to move the selection, shift-click a point to toggle it, click a path to
-   * select its points, drag on empty space to select points with a lasso (Shift+drag when zoomed:
-   * a plain drag pans), drag a midpoint or a "+" past an end to insert a point. Each gesture ends
-   * with `onsave`, which receives the new points of every changed path.
+   * select its points, Shift+drag on empty space to select points with a lasso at any zoom
+   * (issue #763: a plain drag never lassos), drag a midpoint or a "+" past an end to insert a
+   * point. Each gesture ends with `onsave`, which receives the new points of every changed path.
    */
   let {
     paths,
@@ -128,7 +128,9 @@
     } else if (handle === "line") {
       selection = event.shiftKey ? union(keysOf(slug)) : keysOf(slug);
       if (!event.shiftKey) onpathclick?.(slug);
-    } else if (zoom === 1 || event.shiftKey || placing) {
+    } else if (event.shiftKey || placing) {
+      // The lasso is Shift+drag at any zoom (issue #763): a plain drag must not select, it pans
+      // when zoomed and does nothing otherwise
       gesture = { kind: "lasso", points: [at], clientX: event.clientX, clientY: event.clientY, add: event.shiftKey };
     } else return;
     // Handled here: the viewer does not pan
