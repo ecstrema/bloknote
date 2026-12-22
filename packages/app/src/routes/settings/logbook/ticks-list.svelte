@@ -11,7 +11,7 @@
   import { fetchLatestDataUpdate } from "#lib/data/network/data-update.js";
   import { missingTickGradeTags } from "#lib/data/parse/tick-grade.js";
   import { getAppState } from "#lib/data/app-state.js";
-  import { extractRouteStyle, getGrade, getGradeReference, getLength, styleFromGradeScale } from "@bloknote/osm-climbing";
+  import { extractRouteStyle, getGrade, getGradeReference, getLength } from "@bloknote/osm-climbing";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
   import { getParentSlug } from "#lib/helpers/slug.js";
   import type { Grade } from "#lib/types.js";
@@ -22,7 +22,7 @@
   import TickOsmDialog from "#lib/components/tick-osm-dialog.svelte";
   import TickRouteEdit from "./tick-route-edit.svelte";
   import { matchesLogbookFilter, type LogbookFilter, type LogbookSortMode } from "./logbook-filter.js";
-  import { displayLogbookGrade } from "./logbook-grade.js";
+  import { displayLogbookGrade, inferredLogStyle } from "./logbook-grade.js";
 
   let {
     filter,
@@ -403,8 +403,9 @@
         {
           grade: parsed ? displayLogbookGrade(parsed) : undefined,
           // Same style inference as the difficulty charts: ticks of unmatched routes are filtered
-          // by the style their parsed grade implies (issue #413)
-          style: info?.style ?? (parsed ? styleFromGradeScale(parsed.scale) : undefined),
+          // by the style their parsed grade implies (issue #413), assuming sport for route-family
+          // grades (issue #779)
+          style: info?.style ?? (parsed ? inferredLogStyle(parsed.scale) : undefined),
           gradeRef: info?.gradeRef ?? (parsed ? getGradeReference({ "climbing:grade": tick.grade } as Tags) : undefined),
           rated: tick.subject
             ? atproto.ratings.some((rating) => sameElementRef(rating.subject, tick.subject!))

@@ -12,7 +12,6 @@
     getGradeReference,
     getLength,
     disciplineForStyle,
-    styleFromGradeScale,
     STAT_STYLE_COLORS,
     STAT_STYLE_LABELS,
     type GradeBin,
@@ -50,7 +49,7 @@
     matchesLogbookFilter,
     type LogbookFilter,
   } from "./logbook-filter.js";
-  import { displayLogbookGrade } from "./logbook-grade.js";
+  import { displayLogbookGrade, inferredLogStyle } from "./logbook-grade.js";
   import type {
     LocalTickEntry,
     LocalStarEntry,
@@ -171,8 +170,9 @@
         grade,
         gradeRef: resolved?.gradeRef ?? (grade ? getGradeReference({ "climbing:grade": tick.grade } as Tags) : undefined),
         // Ticks whose route is not resolved (or has no style tags) still land in the difficulty
-        // graph their parsed grade implies, like the area charts do (issue #413)
-        routeStyle: resolved?.style ?? (parsedGrade ? styleFromGradeScale(parsedGrade.scale) : undefined),
+        // graph their parsed grade implies, like the area charts do (issue #413); route-family
+        // grades of unmatched routes assume sport (issue #779)
+        routeStyle: resolved?.style ?? (parsedGrade ? inferredLogStyle(parsedGrade.scale) : undefined),
         name: resolved?.name ?? tick.name,
         length: resolved?.length,
         coordinates: resolved?.coordinates,
