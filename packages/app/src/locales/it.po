@@ -4668,9 +4668,8 @@ msgstr "Immagini disponibili offline"
 msgid "What Bloknote keeps on this device: the app itself with the cached map tiles, the downloaded climbing dataset, and the images made available offline. The free space is the browser's own estimate of what it will still let this site store."
 msgstr "Ciò che Bloknote conserva su questo dispositivo: l'app stessa con i riquadri della mappa in cache, il dataset di arrampicata scaricato, e le immagini rese disponibili offline. Lo spazio libero è la stima del browser su quanto lascerà ancora archiviare a questo sito."
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Dev mode: update the local data instead (<0/>)."
-msgstr "Modalità sviluppatore: aggiorna invece i dati locali (<0/>)."
+#~ msgid "Dev mode: update the local data instead (<0/>)."
+#~ msgstr "Modalità sviluppatore: aggiorna invece i dati locali (<0/>)."
 
 #: src/lib/components/shell/offline-indicator.svelte
 msgid "You are offline: the app works from the stored data."
@@ -6008,94 +6007,12 @@ msgstr ""
 msgid "The data and the photos are open, so <0>other</0> <1>apps</1> can reuse everything."
 msgstr ""
 
-#: src/lib/components/pulse-panel.svelte
-msgid "<0/> Loading the history…"
-msgstr ""
-
-#: src/lib/components/pulse-panel.svelte
-msgid "Could not load the edit history."
-msgstr ""
-
-#: src/lib/components/pulse-panel.svelte
-#: src/lib/components/pulse-panel.svelte
-msgid "This item has no edit timestamp yet (it has not been shared yet)."
-msgstr ""
-
-#: src/lib/components/pulse-panel.svelte
-msgid "No edit timestamps available."
-msgstr ""
-
-#. 0: tick.name
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "Log in to create the route for \"{0}\" as a pending change you can undo and push."
-msgstr ""
-
-#. 0: baseName
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and share."
-msgstr ""
-
-#. 0: tick.name
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "<0/> Add \"{0}\" to the map"
-msgstr ""
-
-#: src/lib/components/tick-osm-dialog.svelte
-msgid "Adding a route requires an account: the route is shared with the other climbing apps, credited to your account."
-msgstr ""
-
-#: src/routes/about/+page.svelte
-msgid "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
-msgstr ""
-
-#: src/routes/settings/lists/+page.svelte
-msgid "Groups of climbs saved on your profile. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr ""
-
-#: src/routes/settings/logbook/logbook-filters.svelte
-msgid "<0/> Only logs not on the map"
-msgstr ""
-
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Reconnect your profile in the account settings to grant the new permissions."
-msgstr ""
-
 #: src/routes/settings/logbook/logbook-user-search.svelte
 msgid "Find someone else's public logbook — search their handle:"
 msgstr ""
 
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "Log in to your profile in the <0>Accounts</0> section of the settings to import logs."
-msgstr ""
-
-#. 0: result.imported; 1: result.imported === 1 ? "" \\: "s"; 2: result.alreadyLogged; 3: result.unmatched
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "Imported {0} log{1} ({2} already logged, {3} not on the map)."
-msgstr ""
-
-#. 0: row.tick.routeName
-#. 0: labelFor(tick)
-#: src/routes/settings/logbook/tick-import.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Matching route for {0}"
-msgstr ""
-
-#. 0: counts.unmatched; 1: counts.unmatched === 1 ? "" \\: "s"
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "<0/> and {0} route{1} not found on the map. You can add them still, and link them later from your logs list."
-msgstr ""
-
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on the map yet are imported anyway and can be added later from your logs list."
-msgstr ""
-
-#. 0: unmatchedCount
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "{0} climbs not on the map"
-msgstr ""
-
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Filter the list for climbs not on the map"
+#: src/routes/settings/logbook/logbook-privacy.svelte
+msgid "Reconnect your profile in the account settings to grant the new permissions."
 msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
@@ -6123,6 +6040,13 @@ msgstr ""
 msgid "{0} merged {1} a grade that {2} route is missing. Contribute {3} as pending changes you can review and push?"
 msgstr ""
 
+#. 0: row.tick.routeName
+#. 0: labelFor(tick)
+#: src/routes/settings/logbook/tick-import.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Matching route for {0}"
+msgstr ""
+
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Found on the map:"
 msgstr ""
@@ -6138,4 +6062,83 @@ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Deleted from the map — the log keeps its last known name and grade, and its reference so it can be re-linked if the route is recreated."
+msgstr ""
+
+#. 0: unmatchedCount
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "{0} climbs not on the map"
+msgstr ""
+
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "Filter the list for climbs not on the map"
+msgstr ""
+
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Log in to your profile in the <0>Accounts</0> section of the settings to import logs."
+msgstr ""
+
+#. 0: result.imported; 1: result.imported === 1 ? "" \\: "s"; 2: result.alreadyLogged; 3: result.unmatched
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Imported {0} log{1} ({2} already logged, {3} not on the map)."
+msgstr ""
+
+#. 0: counts.unmatched; 1: counts.unmatched === 1 ? "" \\: "s"
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "<0/> and {0} route{1} not found on the map. You can add them still, and link them later from your logs list."
+msgstr ""
+
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on the map yet are imported anyway and can be added later from your logs list."
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "<0/> Only logs not on the map"
+msgstr ""
+
+#. 0: tick.name
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "Log in to create the route for \"{0}\" as a pending change you can undo and push."
+msgstr ""
+
+#. 0: baseName
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "Pick the location of the route on the map of {0}, then save. The route is created as a pending change you can undo and share."
+msgstr ""
+
+#. 0: tick.name
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "<0/> Add \"{0}\" to the map"
+msgstr ""
+
+#: src/lib/components/tick-osm-dialog.svelte
+msgid "Adding a route requires an account: the route is shared with the other climbing apps, credited to your account."
+msgstr ""
+
+#: src/lib/components/pulse-panel.svelte
+msgid "<0/> Loading the history…"
+msgstr ""
+
+#: src/lib/components/pulse-panel.svelte
+msgid "Could not load the edit history."
+msgstr ""
+
+#: src/lib/components/pulse-panel.svelte
+#: src/lib/components/pulse-panel.svelte
+msgid "This item has no edit timestamp yet (it has not been shared yet)."
+msgstr ""
+
+#: src/lib/components/pulse-panel.svelte
+msgid "No edit timestamps available."
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Dev mode: regenerate the local data with <0/>, then update here."
+msgstr ""
+
+#: src/routes/about/+page.svelte
+msgid "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
+msgstr ""
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Groups of climbs saved on your profile. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
 msgstr ""
