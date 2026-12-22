@@ -2,9 +2,9 @@
   import { atproto } from "#lib/data/network/atproto.svelte.js";
   import { Select } from "#components/ui/select/index.js";
 
-  // The visibility picker is a dropdown with public and private (issue #744): it replaces the
-  // "Make them public/private" buttons of the former Privacy section, now shown inside the
-  // "Manage logs" section.
+  // The visibility picker is a dropdown with public and private (issue #744), shown as a
+  // settings-style row inside the "Manage logs" section (issue #747): the header on the left,
+  // the picker on the right.
   let error = $state<string>();
   /** Optimistic picker value while a move runs; undefined tracks the actual logbook state */
   let picked = $state<string>();
@@ -27,12 +27,22 @@
   }
 </script>
 
-<div class="flex flex-col gap-1.5">
-  <p class="text-sm text-muted-foreground">
-    Your ticks and star ratings are public by default: anyone can read them in your Atmosphere
-    repository, and other climbing apps can build on them. You can move them to a private space of
-    your own instead, where only you and the apps you authorize can read them.
-  </p>
+<div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start">
+  <div>
+    <h3 class="text-sm font-medium">Visibility</h3>
+    <p class="mt-1 text-xs text-muted-foreground">
+      Your ticks and star ratings are public by default: anyone can read them in your Atmosphere
+      repository, and other climbing apps can build on them. You can move them to a private space of
+      your own instead, where only you and the apps you authorize can read them.
+    </p>
+    {#if error && atproto.needsNewPermissions}
+      <p class="mt-1 text-xs text-destructive">
+        Reconnect your profile in the account settings to grant the new permissions.
+      </p>
+    {:else if error}
+      <p class="mt-1 text-xs text-destructive">{error}</p>
+    {/if}
+  </div>
   <div class="flex flex-wrap items-center gap-2">
     <Select
       aria-label="Visibility of your ticks"
@@ -45,14 +55,7 @@
       <option value="private">Private</option>
     </Select>
     {#if atproto.logbookPrivacyBusy}
-      <p class="text-sm text-muted-foreground">Moving your logbook records...</p>
+      <p class="text-xs text-muted-foreground">Moving your logbook records...</p>
     {/if}
   </div>
-  {#if error && atproto.needsNewPermissions}
-    <p class="text-sm text-destructive">
-      Reconnect your profile in the account settings to grant the new permissions.
-    </p>
-  {:else if error}
-    <p class="text-sm text-destructive">{error}</p>
-  {/if}
 </div>

@@ -10,6 +10,7 @@ type LogbookFilterKind =
   | "outcome"
   | "style"
   | "day"
+  | "days"
   | "range"
   | "area"
   | "rated"
@@ -21,7 +22,8 @@ type LogbookFilterKind =
 export type LogbookSortMode = "places" | "recent" | "name" | "grade" | "length";
 export interface LogbookFilter {
   kind: LogbookFilterKind;
-  /** "1" or "0" for the boolean kinds ("rated" is always "1"; "unrated" and "unmatched" too) */
+  /** "1" or "0" for the boolean kinds ("rated" is always "1"; "unrated" and "unmatched" too);
+   * comma-separated ISO days for "days" (issue #747) */
   value: string;
   style?: string;
   /** Pretty label of the selection (e.g. the grade bin "5 · 5c+/6a"), shown in the filter chip (issue #413) */
@@ -48,6 +50,7 @@ const kinds = new Set<LogbookFilterKind>([
   "outcome",
   "style",
   "day",
+  "days",
   "range",
   "area",
   "rated",
@@ -116,6 +119,10 @@ export function writeLogbookFilterToParams(filter: LogbookFilter | undefined, ur
     if (filter.style) url.searchParams.set("style", filter.style);
   };
   switch (filter.kind) {
+    case "days":
+      // One or more selected days, comma-separated (issue #747)
+      url.searchParams.set("day", filter.value);
+      break;
     case "day":
       url.searchParams.set("day", filter.value);
       break;
@@ -181,7 +188,7 @@ export function readLogbookFilterFromParams(params: Pick<URLSearchParams, "get">
   const period = params.get("period");
   if (period) return { kind: "period", value: period, ...(style && { style }) };
   const day = params.get("day");
-  if (day) return { kind: "day", value: day };
+  if (day) return { kind: day.includes(",") ? "days" : "day", value: day };
   const since = params.get("since");
   const until = params.get("until");
   if (since && until) return { kind: "range", value: `${since}/${until}` };
@@ -254,6 +261,10 @@ export function matchesLogbookFilter(
       return (meta.style ?? "unknown") === filter.value;
     case "day":
       return date === filter.value;
+    case "days": {
+      // One or more selected days, comma-separated (issue #747)
+      return date !== undefined && filter.value.split(",").includes(date);
+    }
     case "range": {
       const [start = "", end = ""] = filter.value.split("/");
       return date !== undefined && date >= start && date <= end;
@@ -280,6 +291,10 @@ export function logbookFilterLabel(filter: LogbookFilter): string {
     return filter.label ? `${filter.style ? `${filter.style}: ` : ""}${filter.label}` : filter.value;
   }
   if (filter.kind === "period") return filter.style ? `${filter.value} · ${filter.style}` : filter.value;
+  if (filter.kind === "days") {
+    const days = filter.value.split(",");
+    return days.length === 1 ? days[0]! : `${days.length} days`;
+  }
   if (filter.kind === "range") return filter.value.replace("/", " → ");
   if (filter.kind === "area") return "Map selection";
   if (filter.kind === "outcome") return filter.value === "attempt" ? "Attempts" : "Sends";

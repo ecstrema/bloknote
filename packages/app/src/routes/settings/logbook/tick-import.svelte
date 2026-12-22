@@ -251,50 +251,61 @@
     Manage logs
   </Collapsible.Trigger>
 
-  <Collapsible.Content class="flex flex-col gap-3">
+  <Collapsible.Content class="flex flex-col gap-4">
+    <!-- Settings-style row (issue #747): the header and explanation on the left, the file input on the right -->
+    <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start">
+      <div>
+        <h3 class="text-sm font-medium">Import ticks</h3>
+        <p class="mt-1 text-xs text-muted-foreground">
+          Export your logbook from
+          <a
+            class="underline underline-offset-2"
+            href="https://www.mountainproject.com/user/your-ticks"
+            target="_blank"
+            rel="noreferrer">MountainProject</a
+          >
+          (profile, "see all ticks", export as CSV),
+          <a
+            class="underline underline-offset-2"
+            href="https://www.thecrag.com/climber/logbook-csv"
+            target="_blank"
+            rel="noreferrer">TheCrag</a
+          >
+          (dashboard, actions, logbook CSV),
+          <a class="underline underline-offset-2" href="https://www.8a.nu" target="_blank" rel="noreferrer">8a.nu</a>
+          (profile, edit, download CSV at the bottom),
+          <a class="underline underline-offset-2" href="https://sendage.com" target="_blank" rel="noreferrer">Sendage</a>,
+          <a
+            class="underline underline-offset-2"
+            href="https://www.ukclimbing.com/logbook/"
+            target="_blank"
+            rel="noreferrer">UKClimbing</a
+          >
+          (logbook, export) or
+          <a class="underline underline-offset-2" href="https://openclimbing.org" target="_blank" rel="noreferrer"
+            >OpenClimbing</a
+          >, then import it here. Routes are searched inside the crag given by the export; routes that are not on
+          the map yet are imported anyway and can be added later from your logs list.
+        </p>
+        {#if !atproto.configured}
+          <p class="mt-1 text-xs text-muted-foreground">
+            Log in to your profile in the
+            <a href={resolve("/settings")} class="text-primary underline underline-offset-2">Accounts</a>
+            section of the settings to import logs.
+          </p>
+        {/if}
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <Input type="file" accept=".csv,.json,text/csv,application/json" class="max-w-xs" onchange={onFile} disabled={!atproto.configured} />
+        {#if fileName}
+          <span class="text-xs text-muted-foreground">{fileName}</span>
+        {/if}
+      </div>
+    </div>
+
     {#if atproto.configured}
       <!-- The visibility of the ticks lives here too (issue #744): a public/private dropdown -->
       <LogbookVisibility />
-    {/if}
-
-    <p class="text-xs text-muted-foreground">
-      Export your logbook from
-      <a
-        class="underline underline-offset-2"
-        href="https://www.mountainproject.com/user/your-ticks"
-        target="_blank"
-        rel="noreferrer">MountainProject</a
-      >
-      (profile, "see all ticks", export as CSV),
-      <a
-        class="underline underline-offset-2"
-        href="https://www.thecrag.com/climber/logbook-csv"
-        target="_blank"
-        rel="noreferrer">TheCrag</a
-      >
-      (dashboard, actions, logbook CSV),
-      <a class="underline underline-offset-2" href="https://www.8a.nu" target="_blank" rel="noreferrer">8a.nu</a>
-      (profile, edit, download CSV at the bottom),
-      <a class="underline underline-offset-2" href="https://sendage.com" target="_blank" rel="noreferrer">Sendage</a>,
-      <a
-        class="underline underline-offset-2"
-        href="https://www.ukclimbing.com/logbook/"
-        target="_blank"
-        rel="noreferrer">UKClimbing</a
-      >
-      (logbook, export) or
-      <a class="underline underline-offset-2" href="https://openclimbing.org" target="_blank" rel="noreferrer"
-        >OpenClimbing</a
-      >, then import it here. Routes are searched inside the crag given by the export; routes that are not on
-      the map yet are imported anyway and can be added later from your logs list.
-    </p>
-
-    {#if !atproto.configured}
-      <p class="text-xs text-muted-foreground">
-        Log in to your profile in the
-        <a href={resolve("/settings")} class="text-primary underline underline-offset-2">Accounts</a>
-        section of the settings to import logs.
-      </p>
     {/if}
 
     {#if parseError}
@@ -308,13 +319,6 @@
         {result.unmatched} not on the map).
       </p>
     {/if}
-
-    <div class="flex flex-wrap items-center gap-2">
-      <Input type="file" accept=".csv,.json,text/csv,application/json" class="max-w-xs" onchange={onFile} disabled={!atproto.configured} />
-      {#if fileName}
-        <span class="text-xs text-muted-foreground">{fileName}</span>
-      {/if}
-    </div>
 
     {#if phase === "matching"}
       <p class="flex items-center gap-2 text-xs text-muted-foreground">

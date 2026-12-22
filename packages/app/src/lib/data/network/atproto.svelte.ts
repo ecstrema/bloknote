@@ -22,6 +22,7 @@ import {
   type OAuthSession,
 } from "@atproto/oauth-client-browser";
 import type { OsmFeature } from "osm-api";
+import { getGrade } from "@bloknote/osm-climbing";
 import { hasScaleFields } from "../grading-scale-record.js";
 import { atprotoReturnPath } from "./atproto-return.js";
 
@@ -377,6 +378,16 @@ async function xrpcErrorMessage(res: Response): Promise<string> {
   } catch {
     return "";
   }
+}
+
+/**
+ * Grade snapshot stored on a tick (issue #747): the route's grade as tagged when it was climbed,
+ * so the log still shows in the difficulty charts when its route is missing from the local dataset
+ * or gone from OSM. Only the raw value is stored: the scale is detected from the value on read.
+ */
+function gradeSnapshot(feature: OsmFeature): { grade?: string } {
+  const grade = getGrade(feature.tags ?? {})?.v.v;
+  return grade ? { grade } : {};
 }
 
 class AtProtoClient {
@@ -1404,6 +1415,8 @@ class AtProtoClient {
       ...(ascent ?? {}),
       climbedAt: climbed,
       label: feature.tags?.name,
+      // The grade at tick time, so the log still charts when the route leaves the dataset (issue #747)
+      ...gradeSnapshot(feature),
       ...(comment?.trim() ? { comment: comment.trim() } : {}),
     };
     return this.#saveNewTick(record, feature);
@@ -1421,6 +1434,8 @@ class AtProtoClient {
       subject: { type: feature.type, id: feature.id },
       label: feature.tags?.name,
       ...(ascent ?? {}),
+      // The grade at tick time, so the log still charts when the route leaves the dataset (issue #747)
+      ...gradeSnapshot(feature),
     };
     return this.#saveNewTick(record, feature);
   }

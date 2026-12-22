@@ -55,9 +55,19 @@
   const fullSpan = $derived(fullDomain[1].getTime() - fullDomain[0].getTime());
 
   // The y axis adapts to the zoom (issue #510): the domain spans the visible sends only, with
-  // evenly spaced numeric ticks labeled with their grade.
+  // evenly spaced numeric ticks labeled with their grade. The domain starts one level below the
+  // lowest visible send instead of zero (issue #747): grades start at the easiest climbed grade,
+  // so a zero baseline left a band of dead whitespace at the bottom of every chart.
   const visibleMaximum = $derived(Math.max(1, ...visible.map((point) => point.reference)));
-  const yDomain = $derived([0, (visible.length > 0 ? visibleMaximum : maximum) * 1.05] as [number, number]);
+  const visibleMinimum = $derived(
+    visible.length > 0 ? Math.min(...visible.map((point) => point.reference)) : 0,
+  );
+  const yDomain = $derived(
+    [
+      visible.length > 0 ? visibleMinimum - 1 : 0,
+      (visible.length > 0 ? visibleMaximum : maximum) * 1.05,
+    ] as [number, number],
+  );
 
   /** Grade label of the nearest known reference, for the evenly spaced y ticks (issue #510) */
   function gradeLabelFor(value: number): string {

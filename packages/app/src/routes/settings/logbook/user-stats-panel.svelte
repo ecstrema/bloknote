@@ -27,7 +27,6 @@
   import { gradingScales } from "#lib/data/grading-scales.svelte.js";
   import { getCountrySlug } from "#lib/helpers/slug.js";
   import { goto } from "$app/navigation";
-  import { Button } from "#components/ui/button/index.js";
   import { showToast } from "#components/toasts.svelte.js";
   import LogbookChartCard from "./logbook-chart-card.svelte";
   import LogbookBarChart from "./logbook-bar-chart.svelte";
@@ -48,7 +47,6 @@
     type SendPoint,
   } from "./logbook-stats.js";
   import {
-    logbookFilterLabel,
     matchesLogbookFilter,
     type LogbookFilter,
   } from "./logbook-filter.js";
@@ -316,10 +314,26 @@
   function pick(next: LogbookFilter) {
     onfilter(next);
   }
+
+  /** Clears the active filter: the calendar selection can be emptied (issue #747) */
+  function pickOrClear(next: LogbookFilter | undefined) {
+    if (next) pick(next);
+    else if (filter) onfilter(filter);
+  }
+
+  /** Short UTC date of an ISO day, for the streak's range (issue #747) */
+  function shortDate(day: string): string {
+    return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  }
 </script>
 
 {#if atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0}
-  <section class="flex flex-col gap-4 border-t py-6">
+  <section class="flex flex-col gap-4 py-6">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
         <h2 class="font-medium">Your climbing stats</h2>
@@ -351,12 +365,6 @@
           > · {atproto.comments.length} comments · {atproto.ratings.length} ratings
         </p>
       </div>
-      {#if filter}
-        <Button size="xs" variant="outline" onclick={() => onfilter(filter)}>
-          {logbookFilterLabel(filter)}
-          <span class="icon-[lucide--x] size-3" aria-hidden="true"></span>
-        </Button>
-      {/if}
     </div>
 
     {#snippet metric(label: string, value: string, detail: string, onclick?: () => void, title?: string, detailOnclick?: () => void, detailTitle?: string)}
@@ -426,7 +434,12 @@
       {@render metric(
         "Longest streak",
         `${streak.days} days`,
-        "Consecutive climbing days",
+        // The date range instead of a generic caption (issue #747)
+        streak.start && streak.end
+          ? streak.start === streak.end
+            ? shortDate(streak.start)
+            : `${shortDate(streak.start)} → ${shortDate(streak.end)}`
+          : "No consecutive climbing days",
         // Clicking filters by the streak's days (issue #620): the whole range, and the activity
         // chart highlights the selected range
         streak.days > 1 && streak.start && streak.end
@@ -471,7 +484,7 @@
       {#each sendGroups as [style, points] (style)}
         <LogbookChartCard title="{styleLabel(style)} sends over time">
           {#snippet children(h)}
-            <LogbookSendScatter {points} chartHeight={h} onclick={(point) => pick({ kind: "day", value: point.date })} />
+            <LogbookSendScatter {points} chartHeight={h} onclick={(point) => pick({ kind: "days", value: point.date })} />
           {/snippet}
         </LogbookChartCard>
       {/each}
@@ -503,13 +516,7 @@
       <div class="lg:col-span-2" id="logbook-activity">
         <LogbookChartCard title="Activity">
           {#snippet children(h)}
-            <LogbookCalendar
-              data={filteredData}
-              selected={filter?.kind === "day" ? filter.value : undefined}
-              selectedRange={filter?.kind === "range" ? filter.value : undefined}
-              onclick={(day) => pick({ kind: "day", value: day })}
-              onrange={(start, end) => pick({ kind: "range", value: `${start}/${end}` })}
-            />
+            <LogbookCalendar data={filteredData} {filter} onpick={pickOrClear} />
           {/snippet}
         </LogbookChartCard>
       </div>

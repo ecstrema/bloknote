@@ -23,6 +23,14 @@ describe("matchesLogbookFilter", () => {
     expect(matchesLogbookFilter(tick, { ...meta, style: "trad" }, filter)).toBe(false);
   });
 
+  it("matches selected days (issue #747)", () => {
+    const filter: LogbookFilter = { kind: "days", value: "2026-06-15,2026-06-20" };
+    expect(matchesLogbookFilter(tick, meta, filter)).toBe(true);
+    expect(matchesLogbookFilter({ ...tick, climbedAt: "2026-06-16T10:00:00Z" } as TickRecord, meta, filter)).toBe(
+      false,
+    );
+  });
+
   it("matches a date range", () => {
     const filter: LogbookFilter = { kind: "range", value: "2026-06-01/2026-06-30" };
     expect(matchesLogbookFilter(tick, meta, filter)).toBe(true);
@@ -63,6 +71,10 @@ describe("logbook filter URL params (issue #407)", () => {
 
   it("round-trips every filter kind as individual params", () => {
     expect(roundtrip({ kind: "day", value: "2026-06-15" })).toEqual({ kind: "day", value: "2026-06-15" });
+    expect(roundtrip({ kind: "days", value: "2026-06-15,2026-06-20" })).toEqual({
+      kind: "days",
+      value: "2026-06-15,2026-06-20",
+    });
     expect(roundtrip({ kind: "range", value: "2026-06-01/2026-06-30" })).toEqual({
       kind: "range",
       value: "2026-06-01/2026-06-30",

@@ -6,26 +6,25 @@
    */
   import type { Snippet } from "svelte";
   import type { WithChildren } from "bits-ui";
-  import { onMount } from "svelte";
   import { page } from "$app/state";
-  import { afterNavigate, goto } from "$app/navigation";
+  import { browser } from "$app/env";
+  import { afterNavigate } from "$app/navigation";
   import { resolve } from "$app/paths";
 
   import AppSidebar from "#components/shell/sidebar/app-sidebar.svelte";
   import AppSectionsSidebar from "#components/shell/sidebar/app-sections-sidebar.svelte";
   import AppTopNavigation from "#lib/components/shell/app-top-navigation.svelte";
-  import { Separator } from "#components/ui/separator/index.js";
-  import { Button } from "#components/ui/button/index.js";
   import * as Sidebar from "#components/ui/sidebar/index.js";
   import ProfileButton from "#components/shell/app-settings-menu.svelte";
   import Head from "#components/shell/head.svelte";
-  import BloknoteLogo from "#components/bloknote-logo.svelte";
   import UndoControls from "#components/shell/undo-controls.svelte";
   import OfflineIndicator from "#components/shell/offline-indicator.svelte";
   import { searchState } from "#components/shell/sidebar/search-state.svelte.js";
   import KeyboardShortcuts from "#components/shell/keyboard-shortcuts.svelte";
   import { pageTitle } from "#lib/page-title.js";
-import { BLOG_POSTS } from "#lib/data/blog.js";
+  import LogbookFilters from "../../../routes/settings/logbook/logbook-filters.svelte";
+  import { readLogbookFilterFromParams } from "../../../routes/settings/logbook/logbook-filter.js";
+  import { BLOG_POSTS } from "#lib/data/blog.js";
 
   const { children }: WithChildren = $props();
 
@@ -50,29 +49,28 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
     }
     if (id === "/changelog") return "About · Changelog";
     if (id.startsWith("/diagnostics")) return "Diagnostics";
-    if (id.startsWith("/grade-comparison")) return "Grade comparison";
+    if (id.startsWith("/grade-comparison")) return "Grade translator";
     if (id === "/explore") return "Explore";
     return "Bloknote";
   });
 
-  // The back arrow returns to wherever the user was before entering the settings (issue #500):
-  // the last page visited outside of the settings is remembered, so the back button always goes
-  // there instead of walking back through the settings history. It sits in the top bar (issue
-  // #501), where it cannot be mistaken for the button closing the sidebar.
-  import { getSettingsReturnPath, storeSettingsReturnPath } from "#lib/data/settings-return.js";
-  let hasPreviousPage = $state(false);
-  onMount(() => {
-    hasPreviousPage = window.history.length > 1;
-  });
+  // The return path is stored when leaving the map pages, so the sidebar's "Back to the map"
+  // entry always goes to the last visited world page (issue #675)
+  import { storeSettingsReturnPath } from "#lib/data/settings-return.js";
   afterNavigate((navigation) => {
     const from = navigation.from?.url;
     if (from && !from.pathname.startsWith(resolve("/settings"))) {
       storeSettingsReturnPath(from.pathname + from.search);
     }
   });
-  function goBack() {
-    void goto(getSettingsReturnPath() ?? resolve("world"));
-  }
+
+  // The active logbook filter shows as a pill in the top sticky bar, like the world search
+  // indicator (issue #747). The URL stays the single source of truth; the params cannot be read
+  // while prerendering.
+  const logbookPage = $derived(browser && page.route?.id === "/settings/logbook");
+  const logbookFilter = $derived(
+    logbookPage ? readLogbookFilterFromParams((page.shallow?.url ?? page.url).searchParams) : undefined,
+  );
 </script>
 
 <svelte:head>
@@ -96,10 +94,6 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
       class="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 max-w-screen overflow-auto no-scrollbar"
     >
       <Sidebar.Trigger class="-ms-1" />
-      <a href={resolve("/")} aria-label="Go back to the home page" title="Go back to the home page" class="shrink-0">
-        <BloknoteLogo class="size-5" />
-      </a>
-      <Separator orientation="vertical" class="me-1 data-[orientation=vertical]:h-4" />
 
       {#if world}
         <AppTopNavigation />
@@ -135,21 +129,13 @@ import { BLOG_POSTS } from "#lib/data/blog.js";
             <span class="icon-[lucide--x] shrink-0 size-3.5"></span>
           </button>
         </div>
+      {:else if logbookPage}
+        <!-- The logbook filter pill (issue #747): the same indicator style as the world search,
+             in the top sticky bar, with the same dialog behind it -->
+        <LogbookFilters filter={logbookFilter} />
       {/if}
       <UndoControls />
       <OfflineIndicator />
-      {#if !world && hasPreviousPage}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          class="-me-1"
-          aria-label="Go back"
-          title="Go back"
-          onclick={goBack}
-        >
-          <span class="icon-[lucide--arrow-left] shrink-0 size-4"></span>
-        </Button>
-      {/if}
       {#if world}
         <ProfileButton />
       {/if}
