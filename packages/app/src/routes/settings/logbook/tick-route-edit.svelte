@@ -113,9 +113,10 @@
 {#if appState.osmUser.loggedIn && !pickerGrade}
   <!-- The route has no grade: the picker edits the map info (issues #408, #513) -->
   <EditableGradeValue feature={feature ?? {}} grade={undefined} featureSlug={slug} onpatch={patchTags} />
-{:else if atproto.configured && subject}
+{:else if appState.osmUser.loggedIn && atproto.configured && subject}
   <!-- Grade suggestion (issue #512): clicking the grade opens the opinion picker, the selection
-       is recorded on the Atmosphere account instead of editing OSM -->
+       is recorded on the Atmosphere account instead of editing OSM. Only shown when logged in
+       with OSM: without it the grade is plain text and never modifiable (issue #785) -->
   <EditableGradeValue feature={feature ?? {}} grade={pickerGrade} featureSlug={slug} suggest onpatch={patchOpinion} />
 {:else if shownGrade}
   <HolyGrade class="text-xs font-semibold" grade={shownGrade} />
