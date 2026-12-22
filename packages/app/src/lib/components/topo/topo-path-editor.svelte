@@ -20,6 +20,7 @@
     onpathleave,
     onsave,
     onemptytap,
+    onpathclick,
   }: {
     paths: RouteOverlayPath[];
     /** The zoom of the viewer, so the handles keep their size on screen */
@@ -33,6 +34,9 @@
     onpathleave?: () => void;
     onsave: (changes: Record<string, RoutePoint[]>) => void;
     onemptytap?: (at: { x: number; y: number }) => void;
+    /** A tapped path opens the page of its route (issue #746): only on a plain tap, a Shift+tap
+     * adds the path to the selection instead */
+    onpathclick?: (slug: string) => void;
   } = $props();
 
   type Gesture =
@@ -123,6 +127,7 @@
       startMove(at, true);
     } else if (handle === "line") {
       selection = event.shiftKey ? union(keysOf(slug)) : keysOf(slug);
+      if (!event.shiftKey) onpathclick?.(slug);
     } else if (zoom === 1 || event.shiftKey || placing) {
       gesture = { kind: "lasso", points: [at], clientX: event.clientX, clientY: event.clientY, add: event.shiftKey };
     } else return;

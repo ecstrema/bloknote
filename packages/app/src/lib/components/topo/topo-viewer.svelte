@@ -21,9 +21,9 @@
   } from "./topo-helpers.js";
   import TopoOverlay from "./topo-overlay.svelte";
   import TopoPathEditor from "./topo-path-editor.svelte";
+  import { expandedTopo } from "./expanded-topo.svelte.js";
 
   let {
-    image = $bindable<CommonsImage | undefined>(undefined),
     imageData,
     ratio = $bindable<number | undefined>(undefined),
     featureSlug,
@@ -34,8 +34,8 @@
     onaddimage,
     thumbSrc,
     pathsFor,
+    showSectorSlug,
   }: {
-    image: CommonsImage | undefined;
     imageData: ResolvedImage | undefined;
     ratio?: number;
     featureSlug: string;
@@ -51,14 +51,16 @@
     /** Resolves the traces (route paths) of any image: drawn on the expanded image and on the
      * carousel thumbnails alike, so the two always agree (issue #685) */
     pathsFor?: (image: CommonsImage) => RouteOverlayPath[];
+    /** The sector of the current route, when it has one: a button offers its images (issue #746) */
+    showSectorSlug?: string;
   } = $props();
 
   const appState = getAppState();
 
-  /** Selected points of any path of the image, as `slug#index` (issue #725) */
-  let selection = $state<string[]>([]);
-  /** A route without a path on this image: the next tap on the image places its start */
-  let placingSlug = $state<string>();
+  /** The expanded image lives in the shared store, so the viewer survives navigating between the
+   * pages of the sector and of its routes (issue #746) */
+  const image = $derived(expandedTopo.image);
+
   let editError = $state("");
   let hoveredRouteSlug = $state<string>();
   let showAddPlaceholder = $state(false);
@@ -78,11 +80,11 @@
   }>();
 
   const isOpen = $derived(Boolean(image));
-  const placingRoute = $derived(treeRoutes.find((r) => r.slug === placingSlug));
+  const placingRoute = $derived(treeRoutes.find((r) => r.slug === expandedTopo.placingSlug));
 
   function resetEditing() {
-    selection = [];
-    placingSlug = undefined;
+    expandedTopo.selection = [];
+    expandedTopo.placingSlug = undefined;
     editError = "";
     hoveredRouteSlug = undefined;
   }
@@ -169,14 +171,14 @@
     }
     if (next < 0 || images[next]!.normalizedTitle === image.normalizedTitle)
       return;
-    image = images[next]!;
+    expandedTopo.image = images[next]!;
     resetEditing();
   }
 
   /** Selects an image from the carousel (issue #446) */
   function selectImage(candidate: CommonsImage) {
     if (!image || candidate.normalizedTitle === image.normalizedTitle) return;
-    image = candidate;
+    expandedTopo.image = candidate;
     showAddPlaceholder = false;
     resetEditing();
   }
@@ -204,7 +206,7 @@
     ) {
       return;
     }
-    if ((event.key === "Delete" || event.key === "Backspace") && selection.length > 0) {
+    if ((event.key === "Delete" || event.key === "Backspace") && expandedTopo.selection.length > 0) {
       event.preventDefault();
       removeSelectedPoints();
     } else if (event.key === "ArrowLeft") {
@@ -286,39 +288,47 @@
   });
 
   function removeSelectedPoints() {
-    const slugs = new Set(selection.map((k) => k.slice(0, k.lastIndexOf("#"))));
+    const slugs = new Set(expandedTopo.selection.map((k) => k.slice(0, k.lastIndexOf("#"))));
     savePaths(
       Object.fromEntries(
         [...slugs].map((slug) => [
           slug,
-          pointsOf(slug).filter((_, i) => !selection.includes(`${slug}#${i}`)),
+          pointsOf(slug).filter((_, i) => !expandedTopo.selection.includes(`${slug}#${i}`)),
         ]),
       ),
     );
-    selection = [];
+    expandedTopo.selection = [];
   }
 
   /** A route pill selects all the points of its path, or arms the placing of its start */
   function selectRoute(slug: string) {
     if (!canDraw()) return;
     const points = pointsOf(slug);
-    placingSlug =
-      points.length > 0 || placingSlug === slug ? undefined : slug;
-    selection = points.map((_, i) => `${slug}#${i}`);
+    expandedTopo.placingSlug =
+      points.length > 0 || expandedTopo.placingSlug === slug ? undefined : slug;
+    expandedTopo.selection = points.map((_, i) => `${slug}#${i}`);
+  }
+
+  /** Clicking a route pill navigates to its page (issue #746): only its images show there, and
+   * its path stays selected, so it is editable. The pill of the current route does not navigate:
+   * it keeps the editing affordance (select its path or arm the placing of its start). */
+  function pillClick(slug: string) {
+    openRoutePage(slug);
+    if (image?.drawable) selectRoute(slug);
   }
 
   function appendPoint(slug: string, at: { x: number; y: number }) {
     const points = pointsOf(slug);
     savePaths({ [slug]: [...points, newPoint(at)] });
-    selection = [`${slug}#${points.length}`];
-    placingSlug = undefined;
+    expandedTopo.selection = [`${slug}#${points.length}`];
+    expandedTopo.placingSlug = undefined;
   }
 
   function removeOwnImage() {
     if (!image || !canRemoveOwnImage) return;
     appState.deleteTag(featureSlug, image.key as Key);
     appState.deleteTag(featureSlug, image.pathKey as Key);
-    image = undefined;
+    expandedTopo.image = undefined;
     resetEditing();
   }
 
@@ -339,7 +349,7 @@
   /** The traces of the displayed image, resolved with the same `pathsFor` as the thumbnails */
   const imagePaths = $derived(image ? (pathsFor?.(image) ?? []) : []);
   const selectedSlugs = $derived(
-    new Set(selection.map((k) => k.slice(0, k.lastIndexOf("#")))),
+    new Set(expandedTopo.selection.map((k) => k.slice(0, k.lastIndexOf("#")))),
   );
 
   const imageIndex = $derived(
@@ -357,7 +367,7 @@
   open={isOpen}
   onOpenChange={(next) => {
     if (!next) {
-      image = undefined;
+      expandedTopo.image = undefined;
       resetEditing();
       showAddPlaceholder = false;
     }
@@ -366,7 +376,7 @@
   <!-- Esc first leaves the editing (the paths are already saved), then closes (issue #725) -->
   <Dialog.Content
     onEscapeKeydown={(event) => {
-      if (selection.length === 0 && !placingSlug) return;
+      if (expandedTopo.selection.length === 0 && !expandedTopo.placingSlug) return;
       event.preventDefault();
       resetEditing();
     }}
@@ -374,7 +384,7 @@
   >
     <Dialog.Header>
       <div class="flex items-center gap-2 pe-8">
-        {#if images.length > 0 || onaddimage}
+        {#if images.length > 0 || onaddimage || showSectorSlug}
           <div class="flex items-center gap-1">
             <Button
               size="icon-sm"
@@ -422,6 +432,20 @@
                 ></span>
               </Button>
             {/if}
+            {#if showSectorSlug}
+              <!-- On a climb, all the images of the sector show on its page (issue #746):
+                   the button navigates there, keeping the viewer open -->
+              <Button
+                size="icon-sm"
+                variant="outline"
+                title="Show sector images"
+                aria-label="Show sector images"
+                onclick={() =>
+                  void goto(resolve("/world/[...slug]", { slug: showSectorSlug }))}
+              >
+                <span class="icon-[lucide--images] shrink-0 size-4"></span>
+              </Button>
+            {/if}
           </div>
         {/if}
         <Dialog.Title>
@@ -431,7 +455,7 @@
           <!-- The path editing controls live in the top bar: no toolbar appears and shifts the
                layout when a point is selected (issue #725) -->
           <div class="ms-auto flex items-center gap-1">
-            {#if selection.length > 0}
+            {#if expandedTopo.selection.length > 0}
               <Button
                 size="icon-sm"
                 variant="ghost"
@@ -544,17 +568,22 @@
                   />
                 {/key}
                 {#if ratio && editable}
-                  <!-- Logged in, every path of the image is editable at once (issue #725) -->
+                  <!-- Logged in, every path of the image is editable at once (issue #725). A clicked
+                       path opens the page of its route (issue #746): its images show there, and the
+                       selected path stays editable in the open viewer -->
                   <TopoPathEditor
                     paths={imagePaths}
                     {zoom}
-                    bind:selection
-                    placing={Boolean(placingSlug)}
+                    bind:selection={expandedTopo.selection}
+                    placing={Boolean(expandedTopo.placingSlug)}
                     highlightedSlug={hoveredRouteSlug}
                     onpathenter={(slug) => (hoveredRouteSlug = slug)}
                     onpathleave={() => (hoveredRouteSlug = undefined)}
                     onsave={savePaths}
-                    onemptytap={(at) => placingSlug && appendPoint(placingSlug, at)}
+                    onemptytap={(at) => {
+                      if (expandedTopo.placingSlug) appendPoint(expandedTopo.placingSlug, at);
+                    }}
+                    onpathclick={openRoutePage}
                   />
                 {:else if ratio}
                   <TopoOverlay
@@ -607,7 +636,7 @@
               <p class="text-xs text-muted-foreground">
                 {placingRoute
                   ? `Tap on the image to place the start of ${placingRoute.name}.`
-                  : "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a route to select its path or place its start:"}
+                  : "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"}
               </p>
               <!-- On mobile the pills take their full height and the dialog scrolls: a capped box
                    let them spill under the carousel (issue #719). On desktop they scroll within the
@@ -618,7 +647,7 @@
               >
                 {#each treeRoutes as route (route.slug)}
                   {@const isEditing =
-                    placingSlug === route.slug || selectedSlugs.has(route.slug)}
+                    expandedTopo.placingSlug === route.slug || selectedSlugs.has(route.slug)}
                   {@const hasPath = imagePaths.some(
                     (p) => p.slug === route.slug && p.points.length > 0,
                   )}
@@ -636,7 +665,7 @@
                     ondragstart={(e) => {
                       e.dataTransfer?.setData("text/plain", route.slug);
                     }}
-                    onclick={() => selectRoute(route.slug)}
+                    onclick={() => pillClick(route.slug)}
                     onmouseenter={() => (hoveredRouteSlug = route.slug)}
                     onmouseleave={() => (hoveredRouteSlug = undefined)}
                     style={`border-color: ${pathColor}`}

@@ -1,7 +1,10 @@
 <script lang="ts">
   import { getAppState } from "#lib/data/app-state.js";
   import type { OsmFeature } from "osm-api";
+  import { featureToType } from "#lib/data/parse/data.js";
+  import { getParentSlug } from "#lib/helpers/slug.js";
   import AddImageDialog from "./topo/add-image-dialog.svelte";
+  import { expandedTopo } from "./topo/expanded-topo.svelte.js";
   import {
     commonsImageKey,
     directCommonsImage,
@@ -37,14 +40,15 @@
   const appState = getAppState();
   const tags = $derived(feature.tags ?? {});
 
+  // Only the sector shows the images of all its routes (issue #746): on a climb, the carousel
+  // shows the images of the climb itself.
+  const isRoute = $derived(featureToType(feature) === "route");
   const ownImages = $derived(getImagesFromTags(tags));
   const treeRoutes = $derived(getRelatedTreeRoutes(appState.tree, featureSlug));
   const reusableImages = $derived(getReusableTreeImages(appState.tree, featureSlug, ownImages));
 
   const routeImages = $derived(
-    treeRoutes.some((r) => r.slug !== featureSlug)
-      ? treeRoutes.flatMap((route) => getImagesFromTags(route.feature.tags))
-      : [],
+    isRoute ? [] : treeRoutes.flatMap((route) => getImagesFromTags(route.feature.tags)),
   );
 
   /** The files of the Commons categories (issue #722), by normalized category title */
@@ -98,8 +102,15 @@
   let ratios = $state<Record<string, number | undefined>>({});
   let failedImages = $state<Record<string, boolean>>({});
 
-  let expandedImage = $state<CommonsImage>();
   let addOpen = $state(false);
+
+  /** The sector of the current route, when it has one: the viewer offers its images (issue #746) */
+  const sectorSlug = $derived.by(() => {
+    if (!isRoute) return undefined;
+    const parent = appState.tree.getParentReactiveNode(featureSlug);
+    if (!parent || parent.feature.type === "geographic") return undefined;
+    return getParentSlug(featureSlug);
+  });
 
   function overlayPathsFor(image: CommonsImage): RouteOverlayPath[] {
     const paths: RouteOverlayPath[] = [];
@@ -143,6 +154,11 @@
     const tagKey = findNextImageTagKey(tags);
     appState.setTag(featureSlug, tagKey, title);
   }
+
+  /** Opens the expanded image in the shared store (issue #746) */
+  function expandImage(image: CommonsImage) {
+    expandedTopo.image = image;
+  }
 </script>
 
 {#snippet letterboxedImage(image: CommonsImage, imageData: ResolvedImage | undefined, hoverZoom: boolean)}
@@ -181,7 +197,7 @@
     class="group relative flex h-40 shrink-0 snap-start items-center justify-center overflow-hidden text-left transition sm:h-44"
     style:aspect-ratio={ratios[image.normalizedTitle] ?? 4 / 3}
     aria-label="Expand image"
-    onclick={() => (expandedImage = image)}
+    onclick={() => expandImage(image)}
   >
     {@render letterboxedImage(image, imageData, false)}
   </button>
@@ -195,7 +211,7 @@
       type="button"
       class="group relative flex aspect-square w-full items-center justify-center overflow-hidden bg-muted text-left"
       aria-label={plural(carouselImages.length, ["Show image", "Show # images"], i18n.locale)}
-      onclick={() => (expandedImage = image)}
+      onclick={() => expandImage(image)}
     >
       {@render letterboxedImage(image, imageData, true)}
       <span
@@ -238,23 +254,25 @@
 {/if}
 
 <TopoViewer
-  bind:image={expandedImage}
-  imageData={expandedImage ? directCommonsImage(expandedImage, categoryFiles) : undefined}
+  imageData={expandedTopo.image ? directCommonsImage(expandedTopo.image, categoryFiles) : undefined}
   bind:ratio={
-    () => (expandedImage ? ratios[expandedImage.normalizedTitle] : undefined),
+    () => (expandedTopo.image ? ratios[expandedTopo.image.normalizedTitle] : undefined),
     (v) => {
-      if (expandedImage && v) ratios[expandedImage.normalizedTitle] = v;
+      if (expandedTopo.image && v) ratios[expandedTopo.image.normalizedTitle] = v;
     }
   }
   {featureSlug}
   featureName={feature.tags?.name ?? ""}
-  canRemoveOwnImage={expandedImage ? ownImages.some((img) => img.key === expandedImage?.key) : false}
+  canRemoveOwnImage={expandedTopo.image
+    ? ownImages.some((img) => img.key === expandedTopo.image?.key)
+    : false}
   {treeRoutes}
   images={carouselImages}
   thumbSrc={(image) => directCommonsImage(image, categoryFiles)?.src}
   pathsFor={overlayPathsFor}
+  showSectorSlug={sectorSlug}
   onaddimage={() => {
-    expandedImage = undefined;
+    expandedTopo.image = undefined;
     addOpen = true;
   }}
 />

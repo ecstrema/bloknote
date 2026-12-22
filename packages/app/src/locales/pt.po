@@ -5792,9 +5792,8 @@ msgstr "Remover os pontos selecionados"
 msgid "Tap on the image to place the start of {0}."
 msgstr "Toque na imagem para colocar o início de {0}."
 
-#: src/lib/components/topo/topo-viewer.svelte
-msgid "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a route to select its path or place its start:"
-msgstr "Arraste os pontos para movê-los, arraste um ponto médio ou um + para adicionar um. Arraste na imagem (Shift+arrastar com zoom) para selecionar vários pontos, Delete remove-os. Toque numa via para selecionar o seu traçado ou colocar o seu início:"
+#~ msgid "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a route to select its path or place its start:"
+#~ msgstr "Arraste os pontos para movê-los, arraste um ponto médio ou um + para adicionar um. Arraste na imagem (Shift+arrastar com zoom) para selecionar vários pontos, Delete remove-os. Toque numa via para selecionar o seu traçado ou colocar o seu início:"
 
 #: src/lib/components/topo/topo-path-editor.svelte
 msgid "Route paths: drag points to move them, drag on the image to select points"
@@ -6007,7 +6006,7 @@ msgstr ""
 
 #: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Reconnect your profile in the account settings to grant the new permissions."
-msgstr "Reconecte o seu perfil nas configurações da conta para conceder as novas permissões."
+msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Deleted from the map"
@@ -6131,23 +6130,32 @@ msgstr ""
 
 #: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Visibility of your ticks"
-msgstr "Visibilidade dos seus registos"
+msgstr ""
 
 #: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Public"
-msgstr "Público"
+msgstr ""
 
 #: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Private"
-msgstr "Privado"
+msgstr ""
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "Manage logs"
-msgstr "Gerir registos"
+msgstr ""
 
 #: src/routes/settings/logbook/tick-import.svelte
 msgid "<0/> Manage logs"
-msgstr "<0/> Gerir registos"
+msgstr ""
+
+#: src/lib/components/topo/topo-viewer.svelte
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Show sector images"
+msgstr "Ver as imagens do setor"
+
+#: src/lib/components/topo/topo-viewer.svelte
+msgid "Drag points to move them, drag a midpoint or a + to add one. Drag on the image (Shift+drag when zoomed) to select several points, Delete removes them. Tap a path on the image to edit it, tap a route to open its page:"
+msgstr "Arraste os pontos para movê-los, arraste um ponto médio ou um + para adicionar um. Arraste na imagem (Shift+arrastar com zoom) para selecionar vários pontos, Delete remove-os. Toque num traçado na imagem para o editar, toque numa via para abrir a sua página:"
 
 #: src/routes/about/+page.svelte
 msgid "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
