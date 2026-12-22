@@ -359,6 +359,34 @@
         )
       : -1,
   );
+
+  /** The hovered route is named next to the start of its path (issue #751): the label flips to the
+   * left of the point near the right edge, so it stays inside the image */
+  const hoveredPath = $derived(
+    hoveredRouteSlug
+      ? imagePaths.find((path) => path.slug === hoveredRouteSlug)
+      : undefined,
+  );
+  const hoveredLabel = $derived.by(() => {
+    if (!hoveredPath || hoveredPath.points.length === 0) return undefined;
+    const at = hoveredPath.points[0]!;
+    return {
+      label: hoveredPath.label,
+      color: hoveredPath.color ?? topoPathColor(hoveredPath.slug),
+      x: Math.min(0.98, Math.max(0.02, at.x)),
+      y: at.y,
+      flip: at.x > 0.7,
+    };
+  });
+
+  let routeList = $state<HTMLElement>();
+  /** Hovering a path scrolls the pill of its route into view (issue #751) */
+  $effect(() => {
+    if (!hoveredRouteSlug) return;
+    routeList
+      ?.querySelector(`[data-route-slug="${CSS.escape(hoveredRouteSlug)}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
 </script>
 
 <svelte:window onkeydown={onViewerKeydown} />
@@ -595,6 +623,23 @@
                     highlightedSlug={hoveredRouteSlug}
                   />
                 {/if}
+                {#if hoveredLabel && !invalidImage}
+                  <!-- The name of the hovered route, next to the start of its path (issue #751) -->
+                  <div
+                    class="pointer-events-none absolute z-10 -translate-y-1/2 {hoveredLabel.flip
+                      ? '-translate-x-full'
+                      : ''}"
+                    style:left={`${hoveredLabel.x * 100}%`}
+                    style:top={`${hoveredLabel.y * 100}%`}
+                  >
+                    <span
+                      class={`block max-w-48 truncate rounded-md border bg-background/90 px-1.5 py-0.5 text-xs font-medium shadow ${hoveredLabel.flip ? "me-1.5" : "ms-1.5"}`}
+                      style:border-color={hoveredLabel.color}
+                    >
+                      {hoveredLabel.label}
+                    </span>
+                  </div>
+                {/if}
               {/if}
             </div>
           </div>
@@ -642,6 +687,7 @@
                    let them spill under the carousel (issue #719). On desktop they scroll within the
                    image height. -->
               <div
+                bind:this={routeList}
                 class="flex flex-wrap content-start gap-1.5 sm:min-h-0 sm:flex-1 sm:overflow-y-auto"
                 aria-label="Routes of this image"
               >
@@ -665,6 +711,7 @@
                     ondragstart={(e) => {
                       e.dataTransfer?.setData("text/plain", route.slug);
                     }}
+                    data-route-slug={route.slug}
                     onclick={() => pillClick(route.slug)}
                     onmouseenter={() => (hoveredRouteSlug = route.slug)}
                     onmouseleave={() => (hoveredRouteSlug = undefined)}
