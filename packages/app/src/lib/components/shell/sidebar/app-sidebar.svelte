@@ -423,6 +423,16 @@
   /** Path of the shallowest visible tree row, shown above the list while it is unindented (issue #436) */
   let pathSegments = $state<{ slug: string; name: string }[]>();
   let unindentRaf: number | undefined;
+  /** The unindent offset last applied to the horizontal scroll: it is only re-applied when the
+   * offset itself changes, so manual left-right panning is kept meanwhile (issue #742 test) */
+  let appliedOffset = -1;
+  /** While a vertical fling is running, the offset application is deferred to it (issue #742
+   * test): a programmatic scroll would stop the momentum */
+  let lastScrollAt = 0;
+  let applyTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Height of the path overlay wrapper: from the scroller top to the tree bottom, so the path
+   * can stay pinned at the top over the whole scroll range (issue #742 test) */
+  let pathWrapperHeight = $state(0);
   /** The sticky path is clipped by an animated height, so appearing and rewrapping never shift the
    * tree (issue #742): the real height is measured and applied a frame later, so the change
    * transitions instead of popping */
@@ -434,10 +444,9 @@
   $effect(() => {
     const el = pathInner;
     if (!el) return;
-    const observer = new ResizeObserver(() => {
-      const height = el.offsetHeight;
-      requestAnimationFrame(() => (pathHeight = height));
-    });
+    // Applied directly: the path, its cover and the header slots must move in the same frame as
+    // the scrolling rows, or text shows through the not-yet-covered strip while scrolling
+    const observer = new ResizeObserver(() => (pathHeight = el.offsetHeight));
     observer.observe(el);
     return () => observer.disconnect();
   });
@@ -449,8 +458,9 @@
     if (containerRect.height <= 0) return;
 
     // The visible rows come from the row list and the list position (issue #714): no per-row
-    // layout reads on scroll. The list is only translated, so its top stays put.
+    // layout reads on scroll. The list is not transformed, so its top stays put.
     const listTop = treeListRef?.getBoundingClientRect().top ?? containerRect.top;
+    pathWrapperHeight = contentRef.scrollTop + (listTop - containerRect.top) + rows.length * ROW_HEIGHT;
     const first = Math.max(0, Math.floor((containerRect.top - listTop) / ROW_HEIGHT));
     const last = Math.min(rows.length, Math.ceil((containerRect.bottom - listTop) / ROW_HEIGHT));
     let minDepth = Infinity;
@@ -462,6 +472,21 @@
       }
     }
     unindentPx = Number.isFinite(minDepth) && minDepth > 0 ? minDepth * INDENT_STEP_PX : 0;
+    // The deindent is a real horizontal scroll (issue #742 test): the scroller is scrolled by
+    // the same offset the transform used to shift the tree, easing like it did (issue #732),
+    // and the hidden rows can be panned back in by hand. While a vertical fling is running the
+    // application is deferred: a programmatic scroll would stop the momentum, so the offset is
+    // applied once the scrolling settles (the events stop when the glide ends)
+    if (appliedOffset !== unindentPx) {
+      clearTimeout(applyTimer);
+      const el = contentRef;
+      const apply = () => {
+        appliedOffset = unindentPx;
+        el.scroll({ left: unindentPx, behavior: "smooth" });
+      };
+      if (performance.now() - lastScrollAt < 100) applyTimer = setTimeout(apply, 120);
+      else apply();
+    }
     // A header is stuck while its row is above its slot and its section still reaches the slot
     const scrolled = containerRect.top - listTop;
     const base = unindentDepth;
@@ -499,6 +524,7 @@
     // without any added delay (issue #458). Non-scroll changes (opening nodes, resizing) also
     // recompute via scheduleUnindent. The scroll position drives the row window (issue #529).
     if (contentRef) scrollTop = contentRef.scrollTop;
+    lastScrollAt = performance.now();
     scheduleUnindent();
   }
 
@@ -515,6 +541,7 @@
     ro.observe(el);
     return () => {
       ro.disconnect();
+      clearTimeout(applyTimer);
       if (unindentRaf !== undefined) {
         cancelAnimationFrame(unindentRaf);
         unindentRaf = undefined;
@@ -696,7 +723,7 @@
       {/if}
     </div>
   </Sidebar.Header>
-  <Sidebar.Content bind:ref={contentRef} onscroll={handleScroll} class="overflow-x-hidden">
+  <Sidebar.Content bind:ref={contentRef} onscroll={handleScroll} class="relative overflow-x-auto">
     {#if searchState.active}
       <div class="flex flex-col gap-2 border-b px-3 py-2">
         <div class="flex flex-wrap gap-1">
@@ -759,14 +786,16 @@
             <span class="icon-[lucide--chevrons-down-up] size-3.5"></span>
           </Button>
         </Sidebar.GroupLabel>
-        <Sidebar.GroupContent class="relative">
+        <Sidebar.GroupContent>
           <ContextMenu.Root>
             <ContextMenu.Trigger>
               {#snippet child({ props })}
-                <!-- The unindent is a transform (issue #714): it never relayouts the tree. It eases
-                     in and out over 350 ms, the sticky headers with it, so it can be followed (issue #732). The names
-                     are not truncated, so translating reveals more of them; the layer is wider by
-                     the deepest indentation so the rows still reach the sidebar edge. -->
+                <!-- The unindent is a horizontal scroll of the scroller (issue #742 test): the rows
+                     keep their full indentation and the scroller is scrolled left by the offset,
+                     so the hidden rows can be panned back by hand. The scroll eases like the old
+                     transform (issue #732). The names are not truncated, so scrolling reveals
+                     more of them; the layer is wider by the deepest indentation plus the group
+                     padding, so fully scrolled the rows still reach the sidebar edge. -->
                 <div
                   {...props}
                   role="tree"
@@ -784,10 +813,9 @@
                        spacer of the full list height, only the viewport ± overscan is mounted -->
                   <div
                     bind:this={treeListRef}
-                    class="relative transition-transform duration-350 ease-in-out"
+                    class="relative isolate"
                     style:height="{rows.length * ROW_HEIGHT}px"
-                    style:width="calc(100% + {maxUnindentPx}px)"
-                    style:transform="translateX(-{unindentPx}px)"
+                    style:width="calc(100% + {maxUnindentPx + 6}px)"
                   >
                     {#each windowRows as { row, index } (`${row.kind}:${row.slug}`)}
                       <div class="absolute inset-x-0" style:top="{index * ROW_HEIGHT}px" data-row-index={index}>
@@ -836,7 +864,7 @@
                         style:z-index={100 - rows[index]!.depth}
                       >
                         <div
-                          class="pointer-events-auto sticky bg-sidebar transition-[top] duration-350 ease-in-out data-stuck:shadow-[0_1px_0_var(--color-sidebar-border)]"
+                          class="pointer-events-auto sticky bg-sidebar data-stuck:shadow-[0_1px_0_var(--color-sidebar-border)]"
                           style:top="{pathOffsetPx + (rows[index]!.depth - unindentDepth) * ROW_HEIGHT}px"
                           data-row-index={index}
                           data-stuck={lastStuck === index || undefined}
@@ -906,38 +934,6 @@
               <ContextMenu.Item onclick={() => selection.clear()}>Clear selection</ContextMenu.Item>
             </ContextMenu.Content>
           </ContextMenu.Root>
-          <!-- The compacted path of the rows hidden by the unindent, sticky above the section
-               headers (issues #436, #466). It lives inside the scroller like the headers, so
-               appearing or rewrapping never shifts the tree (issue #742): only its height
-               animates, clipping the contents meanwhile. The header slots below are offset by
-               its measured height (pathOffsetPx). It cancels the group padding to span the full
-               scroller width: the unindented tree is wider than the group and must not show
-               beside the path. -->
-          <div class="pointer-events-none absolute inset-y-0 -inset-x-1.5">
-            <div
-              class="sticky top-0 overflow-hidden transition-[height] duration-350 ease-in-out"
-              style:height="{pathSegments ? pathHeight : 0}px"
-            >
-              <div
-                bind:this={pathInner}
-                class="pointer-events-auto flex flex-wrap items-center gap-x-1 border-b bg-sidebar px-3 py-1.5 text-xs leading-4 text-muted-foreground"
-              >
-                {#each pathSegments ?? [] as segment, index (segment.slug)}
-                  {#if index > 0}<span aria-hidden="true">›</span>{/if}
-                  <a
-                    class="hover:text-foreground hover:underline"
-                    href={resolve("/world/[...slug]", { slug: segment.slug })}
-                  >
-                    {segment.name}
-                  </a>
-                {/each}
-                <!-- Floating with the breadcrumbs keeps the edit button accessible while scrolled (issue #471) -->
-                {#if sidebar.isMobile && online.current}
-                  {@render editModeButton()}
-                {/if}
-              </div>
-            </div>
-          </div>
         </Sidebar.GroupContent>
       </Sidebar.Group>
     {/if}
@@ -947,6 +943,44 @@
         <Button size="xs" variant="outline" onclick={() => searchState.loadMore?.()}>Load more results</Button>
       </div>
     {/if}
+    <!-- The compacted path of the rows hidden by the unindent, sticky above the section headers
+         (issues #436, #466). It is an overlay of the whole scroller (the wrapper spans from the
+         top to the tree bottom), so it stays pinned at the top from the moment it appears and
+         appearing or rewrapping never shifts the tree (issue #742): only its height animates,
+         clipping the contents meanwhile. The header slots below are offset by its measured
+         height (pathOffsetPx). It cancels the group padding and spans the full scroll width, so
+         with the tree scrolled left it stays pinned (sticky left) over the whole horizontal
+         range and nothing shows beside it. -->
+    <div
+      class="pointer-events-none absolute top-0 -left-1.5"
+      style:height="{pathWrapperHeight}px"
+      style:width="calc(100% + {maxUnindentPx + 6}px)"
+    >
+      <div
+        class="sticky left-0 top-0 overflow-hidden"
+        style:width="calc(100% - {maxUnindentPx + 6}px)"
+        style:height="{pathSegments ? pathHeight : 0}px"
+      >
+        <div
+          bind:this={pathInner}
+          class="pointer-events-auto flex flex-wrap items-center gap-x-1 border-b bg-sidebar px-3 py-1.5 text-xs leading-4 text-muted-foreground"
+        >
+          {#each pathSegments ?? [] as segment, index (segment.slug)}
+            {#if index > 0}<span aria-hidden="true">›</span>{/if}
+            <a
+              class="hover:text-foreground hover:underline"
+              href={resolve("/world/[...slug]", { slug: segment.slug })}
+            >
+              {segment.name}
+            </a>
+          {/each}
+          <!-- Floating with the breadcrumbs keeps the edit button accessible while scrolled (issue #471) -->
+          {#if sidebar.isMobile && online.current}
+            {@render editModeButton()}
+          {/if}
+        </div>
+      </div>
+    </div>
   </Sidebar.Content>
   {#if selectedCliff}
     <div class="border-t bg-sidebar p-2">
