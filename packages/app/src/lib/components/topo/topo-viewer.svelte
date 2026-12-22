@@ -107,8 +107,25 @@
     const delta =
       event.deltaY *
       (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
-    zoom = Math.min(6, Math.max(1, zoom * Math.exp(-delta * 0.0015)));
-    if (zoom === 1) pan = { x: 0, y: 0 };
+    // Zoom anchored at the cursor (issue #750): the image point under the pointer stays under it,
+    // like the map and the usual image viewers. The element is centered in its container, so the
+    // pointer offset from the container center is the offset from the transform origin.
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const px = event.clientX - rect.left - rect.width / 2;
+    const py = event.clientY - rect.top - rect.height / 2;
+    const ux = (px - pan.x) / zoom;
+    const uy = (py - pan.y) / zoom;
+    zoom = Math.min(6, Math.max(1, zoom * Math.exp(-delta * 0.004)));
+    if (zoom === 1) {
+      pan = { x: 0, y: 0 };
+      return;
+    }
+    const limitX = (rect.width * (zoom - 1)) / 2;
+    const limitY = (rect.height * (zoom - 1)) / 2;
+    pan = {
+      x: Math.max(-limitX, Math.min(limitX, px - ux * zoom)),
+      y: Math.max(-limitY, Math.min(limitY, py - uy * zoom)),
+    };
   }
 
   function startPan(event: PointerEvent) {
