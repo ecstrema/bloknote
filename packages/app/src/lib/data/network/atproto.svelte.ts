@@ -427,6 +427,8 @@ class AtProtoClient {
   bskyLanguages = $state<string[]>([]);
 
   #client?: BrowserOAuthClient;
+  /** Why the last client initialization failed, reported by the next sign-in (issue #738) */
+  #initError?: unknown;
   #oauthSession?: OAuthSession;
   #ready?: Promise<void>;
   /** The private logbook space of the account (at:space uri) or undefined when there is none, resolved once per session (issue #313) */
@@ -503,6 +505,10 @@ class AtProtoClient {
       await this.#ready;
     } catch (error) {
       console.error("ATProto session initialization failed", error);
+      // Tried again by the next call (issue #738): an installed app can start before the
+      // network is up, and the client could otherwise never be created for the whole session
+      this.#ready = undefined;
+      this.#initError = error;
       this.#oauthSession = undefined;
       this.session = undefined;
       sessionStorage.removeItem(RETURN_STORAGE_KEY);
@@ -868,7 +874,11 @@ class AtProtoClient {
     await this.#start();
     const cleaned = handle.trim().replace(/^@/, "");
     if (!cleaned) throw new Error("Enter your ATProto handle or DID");
-    if (!this.#client) throw new Error("ATProto is only available in the browser");
+    if (!browser) throw new Error("ATProto is only available in the browser");
+    if (!this.#client) {
+      const reason = this.#initError instanceof Error ? `: ${this.#initError.message}` : "";
+      throw new Error(`Could not reach the login service${reason}. Check your connection and try again.`);
+    }
     const target = atprotoReturnPath(returnTo ?? location.href, location.origin);
     if (!target) throw new Error("Cannot return to an external page after login");
     sessionStorage.setItem(RETURN_STORAGE_KEY, target);
