@@ -60,22 +60,33 @@
   /** The ascent styles of the chip dropdown (issue #787): the same groups as the ascent-style selects */
   const ASCENT_STYLE_GROUPS: { group: string; styles: { value: TickStyle; label: string }[] }[] = [
     {
+      // @wc-context: Ascent style group: a successful climb (a send)
       group: "Send",
       styles: [
+        // @wc-context: Ascent style group: a successful climb (a send)
         { value: "redpoint", label: "Redpoint" },
+        // @wc-context: Ascent style group: a successful climb (a send)
         { value: "onsight", label: "Onsight" },
+        // @wc-context: Ascent style group: a successful climb (a send)
         { value: "flash", label: "Flash" },
+        // @wc-context: Ascent style group: a successful climb (a send)
         { value: "pinkpoint", label: "Pinkpoint" },
       ],
     },
     {
+      // @wc-context: Ascent style group: an attempt that may not have reached the top
       group: "Attempt",
       styles: [
+        // @wc-context: Ascent style group: an attempt that may not have reached the top
         { value: "attempt", label: "Attempt" },
+        // @wc-context: Ascent style group: an attempt that may not have reached the top
         { value: "bailed", label: "Bailed" },
       ],
     },
   ];
+
+  /** Label of the dropdown's no-style entry, kept out of the markup so it extracts on its own */
+  const NO_STYLE_LABEL = "No style";
 
   /** The style currently set on a tick, for the badge class and the select value; the legacy
    * "hangdog" attempt style reads as the generic "attempt" (issue #772) */
@@ -942,6 +953,7 @@
           <!-- Clickable style chip with a custom dropdown, like the other style pickers (issue #787):
                the chip carries the style badge tint, the dropdown lists the styles with a check mark -->
           <Popover.Root>
+            <!-- @wc-context: Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick -->
             <Popover.Trigger
               class={`cursor-pointer rounded-sm px-1.5 py-0.5 text-[11px] font-medium capitalize ${styleOf(tick) ? STYLE_BADGE_CLASSES[styleOf(tick)!] : "bg-muted hover:bg-accent"}`}
               aria-label="Ascent style of {labelFor(tick)}"
@@ -962,7 +974,7 @@
                   aria-selected={!styleOf(tick)}
                   onclick={() => setStyle(tick, "")}
                 >
-                  No style
+                  {NO_STYLE_LABEL}
                   {#if !styleOf(tick)}
                     <span class="icon-[lucide--check] shrink-0 size-3.5 text-muted-foreground"></span>
                   {/if}

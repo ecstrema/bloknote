@@ -1860,10 +1860,8 @@ msgstr "Récent"
 msgid "Saving…"
 msgstr "Enregistrement…"
 
-#. 0: labelFor(tick)
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Ascent style of {0}"
-msgstr "Style d'ascension de {0}"
+#~ msgid "Ascent style of {0}"
+#~ msgstr "Style d'ascension de {0}"
 
 #. 0: labelFor(tick)
 #: src/routes/settings/logbook/ticks-list.svelte
@@ -2408,8 +2406,9 @@ msgstr "Licence"
 msgid "Open this page in the production instance"
 msgstr "Ouvrir cette page sur l'instance de production"
 
-#~ msgid "No style"
-#~ msgstr "Aucun style"
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "No style"
+msgstr "Aucun style"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
@@ -4805,10 +4804,9 @@ msgstr "Déplacement de vos entrées de carnet..."
 #~ msgid "Make them private"
 #~ msgstr "Les rendre privés"
 
-#: src/routes/world/[...slug]/route-activity.svelte
-msgctxt "Ascent style: an attempt that may not have reached the top"
-msgid "Attempt"
-msgstr "Tentative"
+#~ msgctxt "Ascent style: an attempt that may not have reached the top"
+#~ msgid "Attempt"
+#~ msgstr "Tentative"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgctxt "Ascent style: a successful climb (a send)"
@@ -4826,6 +4824,7 @@ msgid "Climbing style"
 msgstr "Style d'escalade"
 
 #: src/lib/components/climbing-styles.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick"
 msgid "Style"
 msgstr "Style"
@@ -4874,32 +4873,39 @@ msgid "{0} logged ascent{1}"
 msgstr "{0} ascension{1} enregistrée{1}"
 
 #: src/lib/components/ascent-style-options.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Send"
 msgstr "Réussite"
 
 #: src/lib/components/ascent-style-options.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Redpoint"
 msgstr "Redpoint"
 
 #: src/lib/components/ascent-style-options.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Onsight"
 msgstr "Onsight"
 
 #: src/lib/components/ascent-style-options.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Flash"
 msgstr "Flash"
 
 #: src/lib/components/ascent-style-options.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Ascent style group: a successful climb (a send)"
 msgid "Pinkpoint"
 msgstr "Pinkpoint"
 
 #: src/lib/components/ascent-style-options.svelte
 #: src/lib/components/ascent-style-options.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Ascent style group: an attempt that may not have reached the top"
 msgid "Attempt"
 msgstr "Tentative"
@@ -4909,6 +4915,7 @@ msgstr "Tentative"
 #~ msgstr "Hangdog"
 
 #: src/lib/components/ascent-style-options.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
 msgctxt "Ascent style group: an attempt that may not have reached the top"
 msgid "Bailed"
 msgstr "Abandon"
@@ -6320,43 +6327,39 @@ msgstr ""
 msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · {3} comments · {4} ratings"
 msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Send"
-msgstr ""
+#~ msgid "Send"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Redpoint"
-msgstr ""
+#~ msgid "Redpoint"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Onsight"
-msgstr ""
+#~ msgid "Onsight"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Flash"
-msgstr ""
+#~ msgid "Flash"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Pinkpoint"
-msgstr ""
+#~ msgid "Pinkpoint"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Attempt"
-msgstr ""
+#~ msgid "Attempt"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Bailed"
-msgstr ""
+#~ msgid "Bailed"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "Style"
-msgstr ""
+#~ msgid "Style"
+#~ msgstr ""
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Ascent styles"
 msgstr ""
 
+#~ msgid "No style <0/>"
+#~ msgstr ""
+
+#. 0: labelFor(tick)
 #: src/routes/settings/logbook/ticks-list.svelte
-msgid "No style <0/>"
+msgctxt "Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick"
+msgid "Ascent style of {0}"
 msgstr ""
