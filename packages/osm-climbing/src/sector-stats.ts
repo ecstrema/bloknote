@@ -1,5 +1,5 @@
 import type { GradeType, ScaleId } from "@bloknote/holy-grade";
-import { getReference, getScale } from "@bloknote/holy-grade";
+import { DIFFICULTY_RANGE, getReference, getScale } from "@bloknote/holy-grade";
 import type { OsmFeature } from "osm-api";
 import { featureToTypeOSM, getGrade, gradeTags } from "./osm-tags.js";
 import { extractRouteStyle, isTradRoute, ROUTE_STYLE_COLORS, ROUTE_STYLE_LABELS } from "./route-styles.js";
@@ -272,6 +272,27 @@ export function mergeSectorStats(summaries: SectorStats[]): SectorStats {
 
 export function computeSectorStats(features: OsmFeature[]): SectorStats {
   return mergeSectorStats(features.map(computeClimbStats));
+}
+
+/** Number of coarse difficulty levels: up to each of the four checkpoints (beginner,
+ * intermediate, advanced, pro) plus everything harder (issue #762 followup) */
+export const DIFFICULTY_LEVEL_COUNT = 5;
+
+/**
+ * Aggregates a reference rank into the coarse difficulty level of its grade type (issue #762
+ * followup): the checkpoints are the ones of the climb's own grading system (DIFFICULTY_RANGE),
+ * so an easy ice climb and an easy route land in the same level and get the same color. The raw
+ * reference ranks of the different families are not comparable (the ice ranking spans 0..42 while
+ * the route one starts its beginner level at 40), so the ranks must never be colored directly
+ * across families.
+ */
+export function difficultyLevel(reference: number, gradeType: GradeType): number {
+  const range = DIFFICULTY_RANGE[gradeType];
+  if (reference <= range.beginner) return 0;
+  if (reference <= range.intermediate) return 1;
+  if (reference <= range.advanced) return 2;
+  if (reference <= range.pro) return 3;
+  return 4;
 }
 
 export interface GradeBin {

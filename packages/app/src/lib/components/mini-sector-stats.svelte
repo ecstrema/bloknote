@@ -1,10 +1,9 @@
 <script lang="ts">
   import { localDb } from "#lib/data/db/local-db.svelte.js";
-  import { getDefaultGradingScales } from "#lib/data/parse/region-grading.js";
-  import { getColorFromReference } from "#lib/data/network/grade.js";
+  import { getColorFromLevel } from "#lib/data/network/grade.js";
   import type { SectorStats } from "@bloknote/osm-climbing";
   import { registerStatTotal, statTotalMax } from "./mini-sector-stats-shared.svelte.js";
-  import { BAND_SIZE, barsFromStats, statBarsCache, storeStatBars } from "#lib/data/stat-bars-cache.js";
+  import { barsFromStats, statBarsCache, storeStatBars } from "#lib/data/stat-bars-cache.js";
 
   let {
     slug,
@@ -84,29 +83,28 @@
   });
 
   // Single stacked bar colored by difficulty (issue #591): a vertical histogram is unreadable at
-  // this size, and the easy→hard colors make the grade distribution readable at a glance. One
-  // single low→high gradient runs across the whole bar (issue #762): every climb — routes,
-  // boulders, ice climbs, via ferratas — counts into the same shared reference-rank band and is
-  // colored by the region's route scale, instead of each family carrying its own color scale,
-  // which read as several mismatched bars glued together.
+  // this size, and the easy→hard colors make the grade distribution readable at a glance. Every
+  // climb — route, boulder, ice climb, via ferrata — aggregates into the coarse difficulty level
+  // of its own grading system (difficultyLevel), and each level carries one fixed color (issue
+  // #762 followup): the reference ranks of the different families are not comparable, so coloring
+  // them directly read every ice climb as easy.
   const segments = $derived.by(() => {
     const total = bars?.total ?? 0;
     if (total === 0) return [];
-    const route = getDefaultGradingScales(slug).route;
-    return (bars?.bands ?? [])
-      .map((count, band) => ({ band, count, reference: band * BAND_SIZE + BAND_SIZE / 2 }))
+    return (bars?.levels ?? [])
+      .map((count, level) => ({ level, count }))
       .filter((segment) => segment.count > 0)
       .map((segment) => ({
-        key: String(segment.band),
+        key: String(segment.level),
         share: (segment.count / total) * 100,
-        color: getColorFromReference(segment.reference, route),
+        color: getColorFromLevel(segment.level),
       }));
   });
 
   /** The family most of the climbs belong to, shown as a symbol next to the count (issue #730) */
-  const sum = (bands: number[] | undefined) => (bands ?? []).reduce((a, b) => a + b, 0);
-  const mostlyIce = $derived(sum(bars?.iceBands) * 2 > (bars?.total ?? 0));
-  const mostlyViaFerrata = $derived(sum(bars?.viaFerrataBands) * 2 > (bars?.total ?? 0));
+  const sum = (levels: number[] | undefined) => (levels ?? []).reduce((a, b) => a + b, 0);
+  const mostlyIce = $derived(sum(bars?.iceLevels) * 2 > (bars?.total ?? 0));
+  const mostlyViaFerrata = $derived(sum(bars?.viaFerrataLevels) * 2 > (bars?.total ?? 0));
 </script>
 
 {#if providedStats || stats || cachedBars}

@@ -1,55 +1,53 @@
 /**
  * Persistent cache of the subtree statistics (issue #635): the tiny stat bars of the areas table
- * (total + per-band counts) are kept in localStorage keyed by the dataset version, so reloading
+ * (total + per-level counts) are kept in localStorage keyed by the dataset version, so reloading
  * the page shows the bars right away instead of recomputing every subtree walk. The page charts
  * persist their full SectorStats the same way (issue #709): after a reload they render without
  * the walk, which only re-runs once the dataset version changed or a local edit invalidated the
  * subtree.
  */
 import { getParentSlug } from "#lib/helpers/slug.js";
-import type { SectorStats } from "@bloknote/osm-climbing";
+import { DIFFICULTY_LEVEL_COUNT, difficultyLevel, type SectorStats } from "@bloknote/osm-climbing";
 
 export interface CachedStatBars {
   /** Number of climbs in the subtree */
   total: number;
-  /** Climb counts per shared reference-rank band, the segments of the stacked bar */
-  bands: number[];
-  /** Ice-family climbs (ice, mixed, dry tooling) per band: their ranks are on the ice scales, not
-   * the route ones (issues #700, #730); undefined in bars persisted before it existed */
-  iceBands?: number[];
-  /** Via ferratas per band, ranked on the via ferrata scales (issue #730) */
-  viaFerrataBands?: number[];
+  /** Climb counts per coarse difficulty level (issue #762 followup): every family aggregates on
+   * the checkpoints of its own grading system (difficultyLevel), so an easy ice climb and an easy
+   * route land in the same level and get the same color */
+  levels: number[];
+  /** Ice-family climbs (ice, mixed, dry tooling) per level: the snowflake badge (issue #730) */
+  iceLevels: number[];
+  /** Via ferratas per level: the cable badge (issue #730) */
+  viaFerrataLevels: number[];
   /** Full subtree stats, persisted by the page charts: they render from it after a reload
    * instead of recomputing the walk */
   stats?: SectorStats;
 }
 
-/** Fixed shared axis (issue #502): grades are aggregated into the same reference-rank bands for
- * every chart, so all bars have the same width and position from row to row. The axis spans
- * 0..120, covering every route and boulder scale (DIFFICULTY_RANGE max, with headroom). */
-export const BAND_SIZE = 5;
-export const BAND_COUNT = 24;
-
-/** Bands and total from full stats; the ice-family climbs and the via ferratas are counted apart,
- * so the bar colors them on the difficulty range of their own scales (issues #700, #730) */
+/** Levels and total from full stats; each climb aggregates on the difficulty checkpoints of its
+ * own grading system (issue #762 followup), and the ice-family climbs and the via ferratas are
+ * counted apart too, so the bar badges them (issues #700, #730) */
 export function barsFromStats(s: SectorStats): CachedStatBars {
-  const bands = new Array<number>(BAND_COUNT).fill(0);
-  const iceBands = new Array<number>(BAND_COUNT).fill(0);
-  const viaFerrataBands = new Array<number>(BAND_COUNT).fill(0);
+  const levels = new Array<number>(DIFFICULTY_LEVEL_COUNT).fill(0);
+  const iceLevels = new Array<number>(DIFFICULTY_LEVEL_COUNT).fill(0);
+  const viaFerrataLevels = new Array<number>(DIFFICULTY_LEVEL_COUNT).fill(0);
   for (const discipline of s.disciplines) {
     for (const style of discipline.styles) {
-      const ice = style.style === "ice" || style.style === "mixed" || style.style === "dry";
-      const family = ice ? iceBands : style.style === "viaferrata" ? viaFerrataBands : undefined;
+      const family =
+        style.style === "ice" || style.style === "mixed" || style.style === "dry"
+          ? iceLevels
+          : style.style === "viaferrata"
+            ? viaFerrataLevels
+            : undefined;
       for (const [rank, count] of Object.entries(style.grades)) {
-        const band = Math.floor(Number(rank) / BAND_SIZE);
-        if (band >= 0 && band < BAND_COUNT) {
-          bands[band] = (bands[band] ?? 0) + count;
-          if (family) family[band] = (family[band] ?? 0) + count;
-        }
+        const level = difficultyLevel(Number(rank), discipline.type);
+        levels[level] = (levels[level] ?? 0) + count;
+        if (family) family[level] = (family[level] ?? 0) + count;
       }
     }
   }
-  return { total: s.total, bands, iceBands, viaFerrataBands };
+  return { total: s.total, levels, iceLevels, viaFerrataLevels };
 }
 
 /** The persisted full stats of a slug for the given dataset version, when the page charts stored
@@ -69,9 +67,12 @@ function load(): Record<string, Record<string, CachedStatBars>> {
   }
 }
 
-/** The persisted bars of a slug for the given dataset version */
+/** The persisted bars of a slug for the given dataset version. Bars persisted before the
+ * difficulty-level aggregation (issue #762 followup) hold rank bands instead of levels: they are
+ * dropped so the walk recomputes them in the new shape. */
 export function statBarsCache(version: string, slug: string): CachedStatBars | undefined {
-  return load()[version]?.[slug];
+  const entry = load()[version]?.[slug];
+  return entry?.levels ? entry : undefined;
 }
 
 export function storeStatBars(version: string, slug: string, bars: CachedStatBars) {

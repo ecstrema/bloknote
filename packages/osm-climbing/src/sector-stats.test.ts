@@ -4,6 +4,7 @@ import { allScales } from "@bloknote/holy-grade";
 import {
   computeSectorStats,
   countInGradeBin,
+  difficultyLevel,
   disciplineForStyle,
   getGradeBins,
   mergeSectorStats,
@@ -260,5 +261,24 @@ describe("computeSectorStats", () => {
       expect(bins.at(-1)?.max).toBe(Infinity);
       expect(bins.every((bin, index) => index === 0 || bin.min === bins[index - 1]?.max)).toBe(true);
     }
+  });
+});
+
+describe("difficulty levels (issue #762 followup)", () => {
+  it("aggregates the grades of every system on its own checkpoints", () => {
+    // WI4 and WI5 are hard ice climbs, M7 a hard mixed one: their raw ranks (14, 17, 23) sit far
+    // below the route scale's beginner checkpoint (40), so they must not be compared to it
+    expect(difficultyLevel(14, "ice")).toBe(2);
+    expect(difficultyLevel(17, "ice")).toBe(2);
+    expect(difficultyLevel(23, "ice")).toBe(3);
+    // The route checkpoints land on 40/60/80/100: 6a (rank 61) is advanced, 8a (87) pro territory
+    expect(difficultyLevel(40, "route")).toBe(0);
+    expect(difficultyLevel(60, "route")).toBe(1);
+    expect(difficultyLevel(80, "route")).toBe(2);
+    expect(difficultyLevel(100, "route")).toBe(3);
+    expect(difficultyLevel(101, "route")).toBe(4);
+    // Boulder grades aggregate on the boulder checkpoints (6A, rank 61, is intermediate)
+    expect(difficultyLevel(37, "boulder")).toBe(0);
+    expect(difficultyLevel(38, "boulder")).toBe(1);
   });
 });
