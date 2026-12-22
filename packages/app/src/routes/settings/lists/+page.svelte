@@ -10,6 +10,7 @@
   import PendingSyncBadge from "#components/pending-sync-badge.svelte";
   import { Button } from "#components/ui/button/index.js";
   import { Input } from "#components/ui/input/index.js";
+  import { Select } from "#components/ui/select/index.js";
   import { showToast } from "#components/toasts.svelte.js";
 
   const appState = getAppState();
@@ -74,10 +75,13 @@
     if (name && name !== list.name) void atproto.updateList(list, { name });
   }
 
-  /** Moves a list between the private space and the public repository (issue #644) */
-  async function toggleVisibility(list: LocalListEntry) {
+  /** Moves a list between the private space and the public repository (issue #644), from the
+   * visibility picker (issue #784) */
+  async function setListVisibility(list: LocalListEntry, visibility: string) {
+    const isPublic = visibility === "public";
+    if (atproto.isListPublic(list) === isPublic) return;
     try {
-      await atproto.setListPublic(list, !atproto.isListPublic(list));
+      await atproto.setListPublic(list, isPublic);
     } catch (error) {
       console.error("Could not change the list visibility", error);
       showToast("Could not change the list visibility", { detail: `${error}` });
@@ -90,7 +94,7 @@
     <h2 class="font-medium">Lists</h2>
     <p class="mt-1 text-sm text-muted-foreground">
       Groups of climbs saved on your profile. New lists are private — make one public
-      with the globe button. Add climbs to a list with the list button next to the bookmark of a
+      with the visibility picker. Add climbs to a list with the list button next to the bookmark of a
       climb.
     </p>
   </div>
@@ -133,18 +137,16 @@
               </div>
             {/if}
             <span class="flex items-center">
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                title={atproto.isListPublic(list) ? "Make private" : "Make public"}
-                aria-label={atproto.isListPublic(list) ? "Make list private" : "Make list public"}
-                onclick={() => toggleVisibility(list)}
+              <!-- Visibility picker, like the ticks' one (issue #784) -->
+              <Select
+                aria-label="Visibility of {list.name}"
+                class="w-auto text-xs"
+                value={atproto.isListPublic(list) ? "public" : "private"}
+                onchange={(e) => setListVisibility(list, (e.target as HTMLSelectElement).value)}
               >
-                <span
-                  class={`size-3.5 ${atproto.isListPublic(list) ? "icon-[lucide--globe]" : "icon-[lucide--lock]"}`}
-                  aria-hidden="true"
-                ></span>
-              </Button>
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+              </Select>
               <Button
                 size="icon-xs"
                 variant="ghost"
