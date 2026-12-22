@@ -1,8 +1,6 @@
 <script lang="ts">
   import { atproto } from "#lib/data/network/atproto.svelte.js";
-  import { worldRefHref } from "#lib/helpers/url.js";
   import { computeUserStats, type ClimbingGradeRef, type OsmElementRef } from "@bloknote/common";
-  import PendingSyncBadge from "#lib/components/pending-sync-badge.svelte";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import {
     extractRouteStyle,
@@ -149,10 +147,6 @@
   }
 
   const stats = $derived(computeUserStats(view.ticks, gradeLookup));
-
-  function refHref(subject: OsmElementRef): string {
-    return worldRefHref(resolvedRefs[refKey(subject)], refKey(subject));
-  }
 
   const sessionCount = $derived(
     new Set(
@@ -411,7 +405,7 @@
   }
 </script>
 
-{#if data ? view.ticks.length > 0 : (atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0)}
+{#if data ? view.ticks.length > 0 : (atproto.configured || atproto.ticks.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0)}
   <section class="flex flex-col gap-4 py-6">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
@@ -433,14 +427,6 @@
             onclick={() => scrollTo("logbook-activity")}
           >
             {sessionCount} sessions</button
-          > ·
-          <button
-            type="button"
-            class="underline-offset-2 hover:text-foreground hover:underline"
-            title="Show the bookmarked climbs"
-            onclick={() => scrollTo("logbook-bookmarked")}
-          >
-            {view.stars.length} bookmarked</button
           > · {view.comments.length} comments · {view.ratings.length} ratings
         </p>
       </div>
@@ -648,27 +634,6 @@
       {/if}
     </div>
 
-    {#if view.stars.length > 0}
-      <div id="logbook-bookmarked">
-        <h3 class="text-xs font-semibold uppercase text-muted-foreground">Bookmarked climbs</h3>
-        <ul class="mt-1.5 flex flex-wrap gap-2 text-sm">
-          {#each view.stars as star (star)}
-            <li>
-              <a
-                href={refHref(star.subject)}
-                class="inline-flex rounded border px-2 py-0.5 text-xs hover:bg-muted"
-              >
-                {resolvedRefs[`${star.subject.type}-${star.subject.id}`]?.name ??
-                  star.label ??
-                  `${star.subject.type}/${star.subject.id}`}
-              </a>
-              {#if !star.uri}
-                <PendingSyncBadge />
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      </div>
-    {/if}
+    <!-- Bookmarked climbs only show up in the Lists page (issue #782): the logbook shows the logs -->
   </section>
 {/if}

@@ -70,7 +70,7 @@
       <AtprotoLogin />
     </section>
   {/if}
-  {#if atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0}
+  {#if atproto.configured || atproto.ticks.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0}
     <LogbookUserSearch />
     <UserStatsPanel {filter} onfilter={toggleFilter} onlength={() => (sort = "length")} />
     <TicksList {filter} bind:sort onclear={() => setFilter(undefined)} />
