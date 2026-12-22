@@ -85,6 +85,16 @@
     });
   });
 
+  /** The images offered by the viewer (issue #746): the carousel of the feature, plus the open
+   * image when it comes from another page — navigating from the sector to a route keeps the sector
+   * topo open, and the carousel still offers it next to the images of the route */
+  const viewerImages = $derived.by(() => {
+    const open = expandedTopo.image;
+    if (!open || carouselImages.some((img) => img.normalizedTitle === open.normalizedTitle))
+      return carouselImages;
+    return [open, ...carouselImages];
+  });
+
   /** The embedded card shows the image with the most traces: it is likely the most informative one (issue #686) */
   const embeddedImage = $derived.by(() => {
     let best: CommonsImage | undefined;
@@ -267,7 +277,7 @@
     ? ownImages.some((img) => img.key === expandedTopo.image?.key)
     : false}
   {treeRoutes}
-  images={carouselImages}
+  images={viewerImages}
   thumbSrc={(image) => directCommonsImage(image, categoryFiles)?.src}
   pathsFor={overlayPathsFor}
   showSectorSlug={sectorSlug}

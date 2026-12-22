@@ -191,7 +191,9 @@
       {#if reusableImages.length > 0}
         <div class="flex flex-col gap-2">
           <p class="text-xs font-medium text-muted-foreground">Use an existing image from this area</p>
-          <div class="flex gap-2 overflow-x-auto pb-1">
+          <!-- min-w-0: a grid child may not shrink below its content, the row would widen the dialog
+               instead of scrolling (issue #746) -->
+          <div class="flex min-w-0 gap-2 overflow-x-auto pb-1">
             {#each reusableImages as img (img.normalizedTitle)}
               {@const resolved = directCommonsImage(img, categoryFiles)}
               {#if resolved}
