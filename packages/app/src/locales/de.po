@@ -1613,9 +1613,8 @@ msgstr "Lesezeichen"
 msgid "Works offline"
 msgstr "Funktioniert offline"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Bookmarked climbs"
-msgstr "Mit Lesezeichen versehene Touren"
+#~ msgid "Bookmarked climbs"
+#~ msgstr "Mit Lesezeichen versehene Touren"
 
 #: src/lib/components/climbing-provider-links.svelte
 msgid "<0/> View in..."
@@ -2406,9 +2405,8 @@ msgstr "Lizenz"
 msgid "Open this page in the production instance"
 msgstr "Diese Seite in der Produktionsinstanz öffnen"
 
-#: src/routes/settings/logbook/ticks-list.svelte
-msgid "No style"
-msgstr "Kein Stil"
+#~ msgid "No style"
+#~ msgstr "Kein Stil"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
@@ -4277,14 +4275,11 @@ msgstr "Liste nach Versuchen filtern"
 msgid "Show the activity chart"
 msgstr "Aktivitätsdiagramm zeigen"
 
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "Show the bookmarked climbs"
-msgstr "Mit Lesezeichen versehene Touren zeigen"
+#~ msgid "Show the bookmarked climbs"
+#~ msgstr "Mit Lesezeichen versehene Touren zeigen"
 
-#. 0: stats.totalTicks; 1: stats.totalSends; 0.0: stats.totalAttempts; 2: routeCount; 1.0: sessionCount; 2.0: view.stars.length; 3: view.comments.length; 4: view.ratings.length
-#: src/routes/settings/logbook/user-stats-panel.svelte
-msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
-msgstr "{0} Logs ({1} Begehungen, <0>{0} Versuche</0>) · {2} Routen · <1>{0} Sitzungen</1> · <2>{0} mit Lesezeichen</2> · {3} Kommentare · {4} Bewertungen"
+#~ msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · <2>{0} bookmarked</2> · {3} comments · {4} ratings"
+#~ msgstr "{0} Logs ({1} Begehungen, <0>{0} Versuche</0>) · {2} Routen · <1>{0} Sitzungen</1> · <2>{0} mit Lesezeichen</2> · {3} Kommentare · {4} Bewertungen"
 
 #~ msgid "Rated climbs"
 #~ msgstr "Bewertete Touren"
@@ -4799,9 +4794,10 @@ msgstr "Deine Logbucheinträge werden verschoben..."
 #~ msgid "Make them private"
 #~ msgstr "Privat machen"
 
-#~ msgctxt "Ascent style: an attempt that may not have reached the top"
-#~ msgid "Attempt"
-#~ msgstr "Versuch"
+#: src/routes/world/[...slug]/route-activity.svelte
+msgctxt "Ascent style: an attempt that may not have reached the top"
+msgid "Attempt"
+msgstr "Versuch"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgctxt "Ascent style: a successful climb (a send)"
@@ -5356,21 +5352,17 @@ msgstr ""
 #~ msgid "Groups of climbs saved on your Atmosphere account. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
 #~ msgstr ""
 
-#: src/routes/settings/lists/+page.svelte
-msgid "Make private"
-msgstr ""
+#~ msgid "Make private"
+#~ msgstr ""
 
-#: src/routes/settings/lists/+page.svelte
-msgid "Make public"
-msgstr ""
+#~ msgid "Make public"
+#~ msgstr ""
 
-#: src/routes/settings/lists/+page.svelte
-msgid "Make list private"
-msgstr ""
+#~ msgid "Make list private"
+#~ msgstr ""
 
-#: src/routes/settings/lists/+page.svelte
-msgid "Make list public"
-msgstr ""
+#~ msgid "Make list public"
+#~ msgstr ""
 
 #: src/routes/about/+page.svelte
 msgid "Install the app"
@@ -6108,10 +6100,12 @@ msgstr ""
 msgid "Visibility of your ticks"
 msgstr ""
 
+#: src/routes/settings/lists/+page.svelte
 #: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Public"
 msgstr ""
 
+#: src/routes/settings/lists/+page.svelte
 #: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Private"
 msgstr ""
@@ -6134,9 +6128,8 @@ msgstr ""
 msgid "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
 msgstr ""
 
-#: src/routes/settings/lists/+page.svelte
-msgid "Groups of climbs saved on your profile. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
-msgstr ""
+#~ msgid "Groups of climbs saved on your profile. New lists are private — make one public with the globe button. Add climbs to a list with the list button next to the bookmark of a climb."
+#~ msgstr ""
 
 #: src/lib/components/shell/sidebar/app-sections-sidebar.svelte
 #: src/routes/+page.svelte
@@ -6299,4 +6292,59 @@ msgstr ""
 
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Choose Apply filters to filter your logs."
+msgstr ""
+
+#: src/routes/settings/lists/+page.svelte
+msgid "Groups of climbs saved on your profile. New lists are private — make one public with the visibility picker. Add climbs to a list with the list button next to the bookmark of a climb."
+msgstr ""
+
+#. 0: list.name
+#: src/routes/settings/lists/+page.svelte
+msgid "Visibility of {0}"
+msgstr ""
+
+#. 0: stats.totalTicks; 1: stats.totalSends; 0.0: stats.totalAttempts; 2: routeCount; 1.0: sessionCount; 3: view.comments.length; 4: view.ratings.length
+#: src/routes/settings/logbook/user-stats-panel.svelte
+msgid "{0} logs ({1} sends, <0>{0} attempts</0>) · {2} routes · <1>{0} sessions</1> · {3} comments · {4} ratings"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Send"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Redpoint"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Onsight"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Flash"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Pinkpoint"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Attempt"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Bailed"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Style"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "Ascent styles"
+msgstr ""
+
+#: src/routes/settings/logbook/ticks-list.svelte
+msgid "No style <0/>"
 msgstr ""
