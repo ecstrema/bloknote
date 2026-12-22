@@ -1,4 +1,4 @@
-import type { TickRecord } from "@bloknote/common";
+import type { TickRecord, TickStyle } from "@bloknote/common";
 import type { Grade } from "#lib/types.js";
 import { tickStyle } from "./logbook-filter.js";
 
@@ -79,17 +79,21 @@ export interface SendPoint {
   name?: string;
 }
 
-/** Color of an ascent style dot, matching the ascent bar chart (issue #454). The quality order of
- * the styles drives the hues (issue #771): first-try sends are green, the worked redpoint is red,
- * the pre-aided pinkpoint blue, the generic attempt amber, and the abandon red again. */
+/** One distinct color per ascent style (issue #775): a heat gradient following the quality order
+ * (issue #771), from the cleanest first-try yellow through the worked redpoint red to the dark-red
+ * abandon. Shared by the charts and the log-row badges (ticks-list). */
+export const ASCENT_STYLE_COLORS: Record<TickStyle, string> = {
+  onsight: "var(--color-yellow-500)",
+  flash: "var(--color-orange-500)",
+  redpoint: "var(--color-red-500)",
+  pinkpoint: "var(--color-pink-500)",
+  attempt: "var(--color-amber-500)",
+  "to top": "var(--color-amber-500)",
+  bailed: "var(--color-red-700)",
+};
+
 export function ascentColor(kind: string): string {
-  return kind === "onsight" || kind === "flash"
-    ? "var(--color-emerald-500)"
-    : kind === "redpoint" || kind === "bailed"
-      ? "var(--color-red-500)"
-      : kind === "attempt"
-        ? "var(--color-amber-500)"
-        : "var(--color-blue-500)";
+  return ASCENT_STYLE_COLORS[kind as TickStyle] ?? "var(--color-amber-500)";
 }
 
 /** Scatter data (issue #454): every send placed at its own date, colored by ascent style, not

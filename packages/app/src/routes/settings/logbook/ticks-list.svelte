@@ -44,15 +44,16 @@
     { value: "length", label: "Length" },
   ];
 
-  /** Distinct color per ascent style */
+  /** Distinct color per ascent style (issue #775): the badge tint of the same heat gradient as the
+   * charts (ASCENT_STYLE_COLORS in logbook-stats.ts) */
   const STYLE_BADGE_CLASSES: Record<TickStyle, string> = {
-    redpoint: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
-    onsight: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-    flash: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
-    pinkpoint: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+    onsight: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-300",
+    flash: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
+    redpoint: "bg-red-500/15 text-red-700 dark:text-red-300",
+    pinkpoint: "bg-pink-500/15 text-pink-700 dark:text-pink-300",
     attempt: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
     "to top": "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-    bailed: "bg-red-500/15 text-red-700 dark:text-red-300",
+    bailed: "bg-red-700/15 text-red-800 dark:text-red-300",
   };
 
   /** The style currently set on a tick, for the badge class and the select value; the legacy
