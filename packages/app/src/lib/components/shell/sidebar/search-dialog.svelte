@@ -13,6 +13,7 @@
     searchState,
     type PremadeFilterKind,
   } from "./search-state.svelte.js";
+  import { PREMADE_FILTERS } from "./search-premades.js";
   import WithinPlaceInput from "./within-place-input.svelte";
   import { atproto } from "#lib/data/network/atproto.svelte.js";
   import { loginPrompt } from "#lib/data/login-prompt.svelte.js";
@@ -46,28 +47,6 @@
   const currentPlaceSlug = $derived(page.params.slug ?? "");
   /** The route scale of the browsed place, used by the grade pickers (issue #684) */
   const gradeScale = $derived(getScale(getDefaultGradingScales(currentPlaceSlug).route)!);
-
-  /** The premade "from your logbook" filters the user can toggle (issue #166) */
-  const PREMADE_FILTERS = [
-    // @wc-context: Filter: climbs you logged
-    { kind: "ticked", label: "Logged", icon: "icon-[lucide--check-circle-2]" },
-    {
-      kind: "bookmarked",
-      label: "Bookmarked",
-      icon: "icon-[lucide--bookmark]",
-    },
-    // @wc-context: Filter: climbs you rated
-    { kind: "rated", label: "Rated", icon: "icon-[lucide--gauge]" },
-    {
-      kind: "commented",
-      label: "Commented",
-      icon: "icon-[lucide--message-circle]",
-    },
-  ] as const satisfies readonly {
-    kind: PremadeFilterKind;
-    label: string;
-    icon: string;
-  }[];
 
   let textInput = $state<HTMLInputElement | null>(null);
   const emptyFilters = (): SearchFilters => ({

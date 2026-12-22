@@ -11,6 +11,7 @@
   import { fetchLatestDataUpdate } from "#lib/data/network/data-update.js";
   import { missingTickGradeTags } from "#lib/data/parse/tick-grade.js";
   import { getAppState } from "#lib/data/app-state.js";
+  import { featureToType } from "#lib/data/parse/data.js";
   import { extractRouteStyle, getGrade, getGradeReference, getLength } from "@bloknote/osm-climbing";
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
   import { getParentSlug } from "#lib/helpers/slug.js";
@@ -73,6 +74,9 @@
     gradeRef?: number;
     style?: string;
     length?: number;
+    /** Resolved feature type and tags, for the shared world-search criteria (issue #777) */
+    type?: string;
+    tags?: Record<string, string>;
     /** Checked against a ready local database and absent from it: no need to re-check for a slug */
     notInDataset?: boolean;
     /** The dataset version the absence was checked against: a newer dataset may contain the element */
@@ -124,6 +128,8 @@
           gradeRef: getGradeReference(tags),
           style: extractRouteStyle(tags),
           length: getLength(tags),
+          type: last || feature ? featureToType({ type: (last?.type ?? feature.type) as "node", tags } as OsmFeature) : undefined,
+          tags,
           deleted: true,
           // Only nodes carry a position in the history: the rematch by distance only runs for them
           latitude: last?.type === "node" ? last.lat : undefined,
@@ -137,6 +143,8 @@
         gradeRef: getGradeReference(tags),
         style: extractRouteStyle(tags),
         length: getLength(tags),
+        type: feature ? featureToType(feature) : undefined,
+        tags,
         // Deleted elements come back with visible=false: they are gone from OSM, not missing
         // from a stale dataset
         exists: feature !== undefined && feature.visible !== false,
@@ -185,6 +193,8 @@
               gradeRef: getGradeReference(tags),
               style: extractRouteStyle(tags),
               length: getLength(tags),
+              type: entry ? featureToType(entry.data) : undefined,
+              tags,
             };
           } else if (!cancelled) {
             // Locally created elements (not yet pushed to OSM) are resolved from memory: the
@@ -200,6 +210,8 @@
                 gradeRef: getGradeReference(tags),
                 style: extractRouteStyle(tags),
                 length: getLength(tags),
+                type: featureToType(local.feature),
+                tags,
               };
             } else {
               // Offline there is no live OSM fallback: the absence is settled against the dataset
@@ -411,6 +423,16 @@
             ? atproto.ratings.some((rating) => sameElementRef(rating.subject, tick.subject!))
             : false,
           name: info?.name ?? tick.name,
+          // The shared world-search criteria (issue #777)
+          type: info?.type,
+          slug: info?.slug,
+          tags: info?.tags,
+          bookmarked: tick.subject
+            ? atproto.stars.some((star) => sameElementRef(star.subject, tick.subject!))
+            : false,
+          commented: tick.subject
+            ? atproto.comments.some((comment) => sameElementRef(comment.subject, tick.subject!))
+            : false,
         },
         filter,
       );

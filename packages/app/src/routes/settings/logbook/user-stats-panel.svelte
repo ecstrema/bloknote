@@ -25,6 +25,7 @@
   import type { MapElementFeature } from "#lib/data/db/types.js";
   import { gradingScales } from "#lib/data/grading-scales.svelte.js";
   import { getCountrySlug } from "#lib/helpers/slug.js";
+  import { featureToType } from "#lib/data/parse/data.js";
   import { goto } from "$app/navigation";
   import { showToast } from "#components/toasts.svelte.js";
   import LogbookChartCard from "./logbook-chart-card.svelte";
@@ -95,6 +96,9 @@
     style?: string;
     length?: number;
     coordinates?: { lat: number; lon: number };
+    /** Resolved feature type and tags, for the shared world-search criteria (issue #777) */
+    type?: string;
+    tags?: Record<string, string>;
   };
 
   /** Ticks and stars resolved against the local database: the route's slug, name, and grade */
@@ -124,6 +128,8 @@
               style: extractRouteStyle(tags),
               length: getLength(tags),
               coordinates: getCoordinates(entry.data as OsmFeature),
+              type: featureToType(entry.data),
+              tags,
             },
           ];
         }),
@@ -159,6 +165,9 @@
   const routeCount = $derived(new Set(osmTicks.map((t) => refKey(t.subject!))).size);
   /** Subjects carrying a star rating (issue #514) */
   const ratedSubjects = $derived(new Set(view.ratings.map((rating) => refKey(rating.subject))));
+  /** Subjects bookmarked or commented in the viewed logbook, for the shared premades (issue #777) */
+  const starredSubjects = $derived(new Set(view.stars.map((star) => refKey(star.subject))));
+  const commentedSubjects = $derived(new Set(view.comments.map((comment) => refKey(comment.subject))));
   const tickData = $derived(
     view.ticks.map((tick) => {
       const resolved = tick.subject ? resolvedRefs[refKey(tick.subject)] : undefined;
@@ -177,6 +186,11 @@
         length: resolved?.length,
         coordinates: resolved?.coordinates,
         rated: tick.subject ? ratedSubjects.has(refKey(tick.subject)) : false,
+        type: resolved?.type,
+        slug: resolved?.slug,
+        tags: resolved?.tags,
+        bookmarked: tick.subject ? starredSubjects.has(refKey(tick.subject)) : false,
+        commented: tick.subject ? commentedSubjects.has(refKey(tick.subject)) : false,
       } satisfies LogbookTickDatum;
     }),
   );
@@ -196,6 +210,11 @@
               rated: datum.rated,
               length: datum.length,
               name: datum.name,
+              type: datum.type,
+              slug: datum.slug,
+              tags: datum.tags,
+              bookmarked: datum.bookmarked,
+              commented: datum.commented,
             },
             filter,
           ),

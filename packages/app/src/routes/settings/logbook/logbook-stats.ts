@@ -14,6 +14,12 @@ export interface LogbookTickDatum {
   coordinates?: { lat: number; lon: number };
   /** Whether the tick's route carries a star rating; subject-less ticks cannot (issue #514) */
   rated?: boolean;
+  /** Resolved route metadata for the shared world-search criteria (issue #777) */
+  type?: string;
+  slug?: string;
+  tags?: Record<string, string>;
+  bookmarked?: boolean;
+  commented?: boolean;
 }
 
 export interface CountDatum {

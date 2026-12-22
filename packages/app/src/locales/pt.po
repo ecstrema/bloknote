@@ -365,6 +365,7 @@ msgstr "Tag"
 #: src/lib/components/editable/editable-tags.svelte
 #: src/lib/components/editable/editable-tags.svelte
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Value"
 msgstr "Valor"
 
@@ -468,6 +469,7 @@ msgstr "Sem elementos filhos"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
+#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Areas"
 msgstr "Áreas"
@@ -548,6 +550,7 @@ msgstr "Carregar mais resultados"
 #: src/lib/components/map-legend.svelte
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
+#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/world/[...slug]/children-table.svelte
 msgid "Routes"
 msgstr "Vias"
@@ -556,6 +559,7 @@ msgstr "Vias"
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
 #: src/lib/components/shell/sidebar/search-state.svelte.ts
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Gyms"
 msgstr "Academias"
 
@@ -586,10 +590,12 @@ msgid "Any style"
 msgstr "Qualquer estilo"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Min grade"
 msgstr "Grau mín."
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Max grade"
 msgstr "Grau máx."
 
@@ -1598,9 +1604,8 @@ msgstr "{0}. Arraste o marcador dele no mapa ou na imagem do topo para uma local
 msgid "Could not update bookmark"
 msgstr "Não foi possível atualizar o guardado"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Bookmarked"
-msgstr "Guardado"
+#~ msgid "Bookmarked"
+#~ msgstr "Guardado"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
@@ -1966,9 +1971,8 @@ msgstr "Abrir {0} no OSM"
 msgid "<0/> <1/> The route will be added to {0}. <2/>"
 msgstr "<0/> <1/> A via será adicionada a {0}. <2/>"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgid "Commented"
-msgstr "Comentado"
+#~ msgid "Commented"
+#~ msgstr "Comentado"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/routes/about/+page.svelte
@@ -1988,6 +1992,7 @@ msgid "Search by name"
 msgstr "Pesquisar por nome"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "From your logbook"
 msgstr "Do seu diário"
 
@@ -1995,6 +2000,7 @@ msgstr "Do seu diário"
 #~ msgstr "Comprimento mínimo em metros"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0/> Has image"
 msgstr "<0/> Com imagem"
 
@@ -2005,6 +2011,7 @@ msgstr "<0/> Com imagem"
 #~ msgstr "Atributos"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Search results overview"
 msgstr "Resumo dos resultados da pesquisa"
 
@@ -2026,6 +2033,7 @@ msgid "{0} matches"
 msgstr "{0} correspondências"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Results"
 msgstr "Resultados"
 
@@ -2406,27 +2414,34 @@ msgid "No style"
 msgstr "Sem estilo"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Tag filters"
 msgstr "Filtros de tags"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Tag, e.g. climbing:length"
 msgstr "Tag, p. ex. climbing:length"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Tag name"
 msgstr "Nome da tag"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Comparison"
 msgstr "Comparação"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Tag value"
 msgstr "Valor da tag"
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Remove this filter"
 msgstr "Remover este filtro"
 
@@ -5028,15 +5043,13 @@ msgstr "Comentado por si"
 msgid "Rated by you"
 msgstr "Avaliado por si"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgctxt "Filter: climbs you logged"
-msgid "Logged"
-msgstr "Registrado"
+#~ msgctxt "Filter: climbs you logged"
+#~ msgid "Logged"
+#~ msgstr "Registrado"
 
-#: src/lib/components/shell/sidebar/search-dialog.svelte
-msgctxt "Filter: climbs you rated"
-msgid "Rated"
-msgstr "Avaliado"
+#~ msgctxt "Filter: climbs you rated"
+#~ msgid "Rated"
+#~ msgstr "Avaliado"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgid "Could not delete the rating."
@@ -5321,9 +5334,8 @@ msgstr ""
 msgid "Sends and attempts"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-msgid "Climbing style"
-msgstr "Estilo de escalada"
+#~ msgid "Climbing style"
+#~ msgstr "Estilo de escalada"
 
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0/> Only climbs without a star rating"
@@ -5438,16 +5450,21 @@ msgstr ""
 #~ msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Length comparison"
 msgstr ""
 
 #. 0: settings.imperial ? 'feet' \\: 'meters'
+#. 0: settings.imperial ? 'feet' \\: 'meters'
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Length in {0}"
 msgstr ""
 
 #. 0: settings.imperial ? "ft" \\: "m"
+#. 0: settings.imperial ? "ft" \\: "m"
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Length <0/> <1/> {0}"
 msgstr ""
 
@@ -5924,6 +5941,7 @@ msgid "Log in to log climbs"
 msgstr ""
 
 #: src/lib/components/shell/sidebar/search-dialog.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0>Log in</0> to search among your logs, bookmarks, ratings and comments."
 msgstr ""
 
@@ -6284,3 +6302,14 @@ msgstr ""
 
 #~ msgid "height={0} {1} padding={2} >"
 #~ msgstr ""
+
+#~ msgid "/*SPLIT*/"
+#~ msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Every entry of the logbook is a log"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Choose Apply filters to filter your logs."
+msgstr ""

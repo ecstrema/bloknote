@@ -1,4 +1,7 @@
 import { attemptStyleOf, type TickRecord } from "@bloknote/common";
+import { gradeTextToReference } from "#lib/data/db/grade-text.js";
+import { parseTagFilter } from "#lib/data/db/tag-filter.js";
+import { settings } from "#lib/data/settings.svelte.js";
 import type { Grade } from "#lib/types.js";
 
 type LogbookFilterKind =
@@ -18,7 +21,16 @@ type LogbookFilterKind =
   | "length"
   | "unmatched"
   | "text"
-  | "search";
+  | "search"
+  /** The shared search criteria of the world filter dialog, applied to the logs (issue #777) */
+  | "types"
+  | "bookmarked"
+  | "commented"
+  | "grademin"
+  | "grademax"
+  | "len"
+  | "within"
+  | "tag";
 
 /** Order of the ticks list; "length" is opened by clicking the climbed-distance stat (issue #398) */
 export type LogbookSortMode = "places" | "recent" | "name" | "grade" | "length";
@@ -43,6 +55,13 @@ export interface TickChartMeta {
   length?: number;
   /** Resolved route name (or the manual name of a subject-less tick), for the text search (issue #752) */
   name?: string;
+  /** Resolved route metadata for the shared world-search criteria (issue #777) */
+  type?: string;
+  slug?: string;
+  tags?: Record<string, string>;
+  /** Whether the route is bookmarked or commented in the viewed logbook (issue #777) */
+  bookmarked?: boolean;
+  commented?: boolean;
 }
 
 const kinds = new Set<LogbookFilterKind>([
@@ -63,6 +82,14 @@ const kinds = new Set<LogbookFilterKind>([
   "unmatched",
   "text",
   "search",
+  "types",
+  "bookmarked",
+  "commented",
+  "grademin",
+  "grademax",
+  "len",
+  "within",
+  "tag",
 ]);
 
 function gradeKey(grade: Grade): string {
@@ -120,11 +147,26 @@ const FILTER_PARAM_KEYS = [
   "length",
   "unmatched",
   "label",
+  // The shared search criteria of the world filter dialog (issue #777), with the same param
+  // scheme as the sidebar search (issue #166)
+  "types",
+  "mine",
+  "gmin",
+  "gmax",
+  "len",
+  "within",
+  "tags",
 ];
 
+/** Clears every filter param, then writes one filter */
 export function writeLogbookFilterToParams(filter: LogbookFilter | undefined, url: URL): void {
   for (const key of FILTER_PARAM_KEYS) url.searchParams.delete(key);
-  if (!filter) return;
+  if (filter) writeLogbookFilterPart(filter, url);
+}
+
+/** Writes one filter's params without clearing the others: composites are written part by part,
+ * and a clearing write would drop the parts written before (issue #777) */
+export function writeLogbookFilterPart(filter: LogbookFilter, url: URL): void {
   const setStyle = () => {
     if (filter.style) url.searchParams.set("style", filter.style);
   };
@@ -194,6 +236,28 @@ export function writeLogbookFilterToParams(filter: LogbookFilter | undefined, ur
     case "unmatched":
       url.searchParams.set("unmatched", "1");
       break;
+    case "types":
+      url.searchParams.set("types", filter.value);
+      break;
+    case "bookmarked":
+    case "commented":
+      url.searchParams.set("mine", filter.kind);
+      break;
+    case "grademin":
+      url.searchParams.set("gmin", filter.value);
+      break;
+    case "grademax":
+      url.searchParams.set("gmax", filter.value);
+      break;
+    case "len":
+      url.searchParams.set("len", filter.value);
+      break;
+    case "within":
+      url.searchParams.set("within", filter.value);
+      break;
+    case "tag":
+      url.searchParams.set("tags", encodeURIComponent(filter.value));
+      break;
   }
 }
 
@@ -233,6 +297,26 @@ export function readLogbookFiltersFromParams(params: Pick<URLSearchParams, "get"
   const length = params.get("length");
   if (length) push({ kind: "length", value: length });
   if (params.get("unmatched")) push({ kind: "unmatched", value: "1" });
+  // The shared search criteria of the world filter dialog (issue #777), with the sidebar search's
+  // param scheme (issue #166). The "ticked" premade is implied on the logbook: every entry is a log.
+  const types = params.get("types");
+  if (types) push({ kind: "types", value: types });
+  for (const premade of params.get("mine")?.split(",").filter(Boolean) ?? []) {
+    if (premade === "bookmarked") push({ kind: "bookmarked", value: "1" });
+    else if (premade === "commented") push({ kind: "commented", value: "1" });
+    else if (premade === "rated") push({ kind: "rated", value: "1" });
+  }
+  const gmin = params.get("gmin");
+  if (gmin) push({ kind: "grademin", value: gmin });
+  const gmax = params.get("gmax");
+  if (gmax) push({ kind: "grademax", value: gmax });
+  const len = params.get("len");
+  if (len) push({ kind: "len", value: len });
+  const within = params.get("within");
+  if (within) push({ kind: "within", value: within });
+  for (const tag of params.get("tags")?.split(",").filter(Boolean) ?? []) {
+    push({ kind: "tag", value: decodeURIComponent(tag) });
+  }
   const text = params.get("q");
   if (text) push({ kind: "text", value: text });
   return filters;
@@ -267,11 +351,11 @@ export function writeLogbookFilterWithoutText(filter: LogbookFilter | undefined,
   writeLogbookFilterToParams(undefined, url);
   if (!filter || filter.kind === "text") return;
   if (filter.kind !== "search") {
-    writeLogbookFilterToParams(filter, url);
+    writeLogbookFilterPart(filter, url);
     return;
   }
   for (const part of readLogbookFiltersFromParams(new URLSearchParams(filter.value))) {
-    if (part.kind !== "text") writeLogbookFilterToParams(part, url);
+    if (part.kind !== "text") writeLogbookFilterPart(part, url);
   }
 }
 
@@ -351,6 +435,60 @@ function matchesSingleFilter(
     case "search":
       // Handled by the caller, which evaluates every sub-criterion through this
       return true;
+    case "types":
+      // The shared world-search criteria applied to the logs (issue #777): the log's resolved
+      // feature type. Unmatched logs have no type, so a type selection hides them.
+      return !!meta.type && filter.value.split(",").includes(meta.type);
+    case "bookmarked":
+      return meta.bookmarked === true;
+    case "commented":
+      return meta.commented === true;
+    case "grademin":
+    case "grademax": {
+      // Grade range typed in any scale, like the world search (issue #777): the typed text is
+      // kept in the filter and converted to the reference ranking at match time
+      if (meta.gradeRef === undefined) return false;
+      const reference = gradeTextToReference(filter.value);
+      if (reference === undefined) return true;
+      return filter.kind === "grademin" ? meta.gradeRef >= reference : meta.gradeRef <= reference;
+    }
+    case "len": {
+      // Length with a comparison operator (issue #684): the value is typed in the user's units
+      // and converted to meters at match time
+      if (meta.length === undefined) return false;
+      const match = /^(>=|<=|=)?(.*)$/.exec(filter.value);
+      const raw = (match?.[2] ?? "").trim().replace(",", ".");
+      if (!raw) return true;
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value <= 0) return true;
+      const meters = settings.imperial ? value * 0.3048 : value;
+      const op = (match?.[1] as ">=" | "<=" | "=" | undefined) ?? ">=";
+      return op === ">=" ? meta.length >= meters : op === "<=" ? meta.length <= meters : meta.length === meters;
+    }
+    case "within":
+      // Only the logs of routes inside the place subtree, like the world search (issue #777)
+      return !!meta.slug && meta.slug.startsWith(`${filter.value}/`);
+    case "tag": {
+      // One tag expression against the resolved route's tags, with the database query semantics
+      const parsed = parseTagFilter(filter.value);
+      if (!parsed) return true;
+      const actual = meta.tags?.[parsed.key];
+      if (!parsed.value) return actual !== undefined && actual !== "";
+      switch (parsed.op ?? "=") {
+        case "=":
+          return actual === parsed.value;
+        case "!=":
+          return actual !== undefined && actual !== parsed.value;
+        case "~":
+          return !!actual && actual.includes(parsed.value);
+        default: {
+          const number = Number(actual);
+          const bound = Number(parsed.value);
+          if (!Number.isFinite(number) || !Number.isFinite(bound)) return false;
+          return parsed.op === ">" ? number > bound : parsed.op === "<" ? number < bound : parsed.op === "<=" ? number <= bound : number >= bound;
+        }
+      }
+    }
   }
 }
 
@@ -405,5 +543,23 @@ export function logbookFilterLabel(filter: LogbookFilter): string {
       Number(filter.value)
     ]!;
   }
+  // The shared world-search criteria (issue #777), labeled like the world search chips
+  if (filter.kind === "types") {
+    return filter.value
+      .split(",")
+      .map((type) => (type === "route" ? "Routes" : type === "area" ? "Areas" : "Gyms"))
+      .join(", ");
+  }
+  if (filter.kind === "bookmarked") return "Bookmarked";
+  if (filter.kind === "commented") return "Commented";
+  if (filter.kind === "grademin") return `≥ ${filter.value}`;
+  if (filter.kind === "grademax") return `≤ ${filter.value}`;
+  if (filter.kind === "len") {
+    const match = /^(>=|<=|=)?(.*)$/.exec(filter.value);
+    const symbol = match?.[1] === "<=" ? "≤" : match?.[1] === "=" ? "=" : "≥";
+    return `Length ${symbol} ${(match?.[2] ?? "").trim()} ${settings.imperial ? "ft" : "m"}`;
+  }
+  if (filter.kind === "within") return `Within ${filter.value.split("/").at(-1)?.replaceAll("-", " ") ?? "place"}`;
+  if (filter.kind === "tag") return filter.value;
   return filter.value.replaceAll("_", " ");
 }
