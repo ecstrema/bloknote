@@ -341,7 +341,7 @@ msgstr "Esta tag já existe"
 #: src/routes/settings/lists/+page.svelte
 #: src/routes/settings/logbook/logbook-bar-chart.svelte
 #: src/routes/settings/logbook/logbook-calendar.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 #: src/routes/settings/logbook/logbook-user-search.svelte
@@ -1017,6 +1017,7 @@ msgid "Add {0} to defaults"
 msgstr "Adicionar {0} aos padrões"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0/> Clear"
 msgstr "<0/> Limpar"
 
@@ -1224,7 +1225,6 @@ msgstr "<0/> Substituir tags existentes do tipo de escalada"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Ascent style"
 msgstr "Estilo de ascensão"
@@ -5302,11 +5302,9 @@ msgstr ""
 msgid "Climbed between"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-msgid "Apply dates"
-msgstr ""
+#~ msgid "Apply dates"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Weekday"
 msgstr ""
@@ -5320,7 +5318,6 @@ msgid "Any ascent"
 msgstr ""
 
 #: src/routes/settings/logbook/logbook-filters.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Outcome"
 msgstr ""
 
@@ -5328,7 +5325,6 @@ msgstr ""
 msgid "Sends and attempts"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Climbing style"
 msgstr "Estilo de escalada"
@@ -5340,11 +5336,9 @@ msgstr ""
 #~ msgid "<0/> Only logs not matched to OSM"
 #~ msgstr ""
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-msgid "<0/> Clear the filter"
-msgstr ""
+#~ msgid "<0/> Clear the filter"
+#~ msgstr ""
 
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Filter your logs"
 msgstr ""
@@ -6211,8 +6205,8 @@ msgstr ""
 msgid "{0}: {1} logs"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
 msgid "Clear the active filter"
 msgstr ""
 
@@ -6246,4 +6240,37 @@ msgstr ""
 
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "<0/> Show sector images"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Search and filter your logbook entries."
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Name or comment..."
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Search by name or comment"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "<0/> Apply filters"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Search your logs..."
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Search your logs"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Open the filter dialog"
+msgstr ""
+
+#: src/routes/settings/logbook/logbook-search.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Advanced search"
 msgstr ""

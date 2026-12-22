@@ -189,7 +189,14 @@
       ? tickData.filter((datum) =>
           matchesLogbookFilter(
             datum.tick,
-            { grade: datum.grade, style: datum.routeStyle, coordinates: datum.coordinates, rated: datum.rated, length: datum.length },
+            {
+              grade: datum.grade,
+              style: datum.routeStyle,
+              coordinates: datum.coordinates,
+              rated: datum.rated,
+              length: datum.length,
+              name: datum.name,
+            },
             filter,
           ),
         )

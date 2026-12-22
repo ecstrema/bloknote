@@ -341,7 +341,7 @@ msgstr "This tag already exists"
 #: src/routes/settings/lists/+page.svelte
 #: src/routes/settings/logbook/logbook-bar-chart.svelte
 #: src/routes/settings/logbook/logbook-calendar.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
 #: src/routes/settings/logbook/logbook-send-scatter.svelte
 #: src/routes/settings/logbook/logbook-style-bar.svelte
 #: src/routes/settings/logbook/logbook-user-search.svelte
@@ -1017,6 +1017,7 @@ msgid "Add {0} to defaults"
 msgstr "Add {0} to defaults"
 
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
+#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "<0/> Clear"
 msgstr "<0/> Clear"
 
@@ -1224,7 +1225,6 @@ msgstr "<0/> Replace existing climbing type tags"
 
 #: src/lib/components/shell/sidebar/sidebar-bulk-dialogs.svelte
 #: src/lib/components/tick-button.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Ascent style"
 msgstr "Ascent style"
@@ -5290,11 +5290,9 @@ msgstr "Until"
 msgid "Climbed between"
 msgstr "Climbed between"
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-msgid "Apply dates"
-msgstr "Apply dates"
+#~ msgid "Apply dates"
+#~ msgstr "Apply dates"
 
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Weekday"
 msgstr "Weekday"
@@ -5308,7 +5306,6 @@ msgid "Any ascent"
 msgstr "Any ascent"
 
 #: src/routes/settings/logbook/logbook-filters.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Outcome"
 msgstr "Outcome"
 
@@ -5316,7 +5313,6 @@ msgstr "Outcome"
 msgid "Sends and attempts"
 msgstr "Sends and attempts"
 
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Climbing style"
 msgstr "Climbing style"
@@ -5328,11 +5324,9 @@ msgstr "<0/> Only climbs without a star rating"
 #~ msgid "<0/> Only logs not matched to OSM"
 #~ msgstr "<0/> Only logs not matched to OSM"
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-msgid "<0/> Clear the filter"
-msgstr "<0/> Clear the filter"
+#~ msgid "<0/> Clear the filter"
+#~ msgstr "<0/> Clear the filter"
 
-#: src/routes/settings/logbook/logbook-filters.svelte
 #: src/routes/settings/logbook/logbook-filters.svelte
 msgid "Filter your logs"
 msgstr "Filter your logs"
@@ -6199,8 +6193,8 @@ msgstr "Click to select a day, ctrl+click to add days, shift+click or drag to se
 msgid "{0}: {1} logs"
 msgstr "{0}: {1} logs"
 
-#: src/routes/settings/logbook/logbook-filters.svelte
-#: src/routes/settings/logbook/logbook-filters.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
 msgid "Clear the active filter"
 msgstr "Clear the active filter"
 
@@ -6235,3 +6229,36 @@ msgstr "Climbing stats"
 #: src/lib/components/topo/topo-viewer.svelte
 msgid "<0/> Show sector images"
 msgstr "<0/> Show sector images"
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Search and filter your logbook entries."
+msgstr "Search and filter your logbook entries."
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Name or comment..."
+msgstr "Name or comment..."
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "Search by name or comment"
+msgstr "Search by name or comment"
+
+#: src/routes/settings/logbook/logbook-filters.svelte
+msgid "<0/> Apply filters"
+msgstr "<0/> Apply filters"
+
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Search your logs..."
+msgstr "Search your logs..."
+
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Search your logs"
+msgstr "Search your logs"
+
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Open the filter dialog"
+msgstr "Open the filter dialog"
+
+#: src/routes/settings/logbook/logbook-search.svelte
+#: src/routes/settings/logbook/logbook-search.svelte
+msgid "Advanced search"
+msgstr "Advanced search"

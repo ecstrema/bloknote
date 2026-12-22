@@ -22,7 +22,7 @@
   import { searchState } from "#components/shell/sidebar/search-state.svelte.js";
   import KeyboardShortcuts from "#components/shell/keyboard-shortcuts.svelte";
   import { pageTitle } from "#lib/page-title.js";
-  import LogbookFilters from "../../../routes/settings/logbook/logbook-filters.svelte";
+  import LogbookSearch from "../../../routes/settings/logbook/logbook-search.svelte";
   import { readLogbookFilterFromParams } from "../../../routes/settings/logbook/logbook-filter.js";
   import { BLOG_POSTS } from "#lib/data/blog.js";
 
@@ -130,9 +130,10 @@
           </button>
         </div>
       {:else if logbookPage}
-        <!-- The logbook filter pill (issue #747): the same indicator style as the world search,
-             in the top sticky bar, with the same dialog behind it -->
-        <LogbookFilters filter={logbookFilter} />
+        <!-- The logbook search in the top sticky bar (issue #752): a quick text search over the
+             logs, and the active filter pill / advanced search button opening the shared filter
+             dialog (issue #757) -->
+        <LogbookSearch filter={logbookFilter} />
       {/if}
       <UndoControls />
       <OfflineIndicator />

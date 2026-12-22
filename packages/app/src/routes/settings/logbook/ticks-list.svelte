@@ -405,6 +405,7 @@
           rated: tick.subject
             ? atproto.ratings.some((rating) => sameElementRef(rating.subject, tick.subject!))
             : false,
+          name: info?.name ?? tick.name,
         },
         filter,
       );

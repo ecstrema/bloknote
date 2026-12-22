@@ -60,6 +60,30 @@ describe("matchesLogbookFilter", () => {
     expect(matchesLogbookFilter(tick, meta, withoutLength)).toBe(true);
     expect(matchesLogbookFilter(tick, { ...meta, length: 20 }, withoutLength)).toBe(false);
   });
+
+  it("matches the quick text search over names and comments (issue #752)", () => {
+    const filter: LogbookFilter = { kind: "text", value: "cave" };
+    expect(matchesLogbookFilter(tick, { ...meta, name: "The Cave Route" }, filter)).toBe(true);
+    expect(matchesLogbookFilter({ ...tick, name: "Caveillou" } as TickRecord, meta, filter)).toBe(true);
+    expect(matchesLogbookFilter({ ...tick, comment: "Watch the cave traverse" } as TickRecord, meta, filter)).toBe(
+      true,
+    );
+    expect(matchesLogbookFilter(tick, { ...meta, name: "The Wall" }, filter)).toBe(false);
+  });
+
+  it("matches a composite search filter only when every criterion matches (issue #757)", () => {
+    const filter: LogbookFilter = {
+      kind: "search",
+      value: new URLSearchParams({ q: "cave", styles: "sport", weekday: "0" }).toString(),
+    };
+    // 2026-06-15 was a Monday, the tick is a sport climb named The Cave Route
+    expect(matchesLogbookFilter(tick, { ...meta, name: "The Cave Route" }, filter)).toBe(true);
+    expect(matchesLogbookFilter(tick, { ...meta, name: "The Wall" }, filter)).toBe(false);
+    expect(matchesLogbookFilter(tick, { ...meta, name: "The Cave Route", style: "trad" }, filter)).toBe(false);
+    expect(
+      matchesLogbookFilter({ ...tick, climbedAt: "2026-06-16T10:00:00Z" } as TickRecord, { ...meta, name: "The Cave Route" }, filter),
+    ).toBe(false);
+  });
 });
 
 describe("logbook filter URL params (issue #407)", () => {
@@ -111,5 +135,11 @@ describe("logbook filter URL params (issue #407)", () => {
       kind: "day",
       value: "2026-06-15",
     });
+  });
+
+  it("composes several params into one search filter and round-trips it (issue #757)", () => {
+    const composed = readLogbookFilterFromParams(new URLSearchParams({ q: "cave", styles: "sport", weekday: "0" }));
+    expect(composed?.kind).toBe("search");
+    expect(roundtrip(composed!)).toEqual(composed);
   });
 });
