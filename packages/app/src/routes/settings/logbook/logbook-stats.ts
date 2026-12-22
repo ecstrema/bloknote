@@ -24,7 +24,7 @@ export interface CountDatum {
 
 /** Quality order of the ascent styles in the log types chart, from the cleanest send to the
  * abandon (issue #771) */
-const ASCENT_ORDER = ["onsight", "flash", "redpoint", "pinkpoint", "hangdog", "bailed"];
+const ASCENT_ORDER = ["onsight", "flash", "redpoint", "pinkpoint", "attempt", "bailed"];
 
 const ascentRank = (kind: string) => {
   const index = ASCENT_ORDER.indexOf(kind);
@@ -81,13 +81,13 @@ export interface SendPoint {
 
 /** Color of an ascent style dot, matching the ascent bar chart (issue #454). The quality order of
  * the styles drives the hues (issue #771): first-try sends are green, the worked redpoint is red,
- * the pre-aided pinkpoint blue, the hangdog amber, and the abandon red again. */
+ * the pre-aided pinkpoint blue, the generic attempt amber, and the abandon red again. */
 export function ascentColor(kind: string): string {
   return kind === "onsight" || kind === "flash"
     ? "var(--color-emerald-500)"
     : kind === "redpoint" || kind === "bailed"
       ? "var(--color-red-500)"
-      : kind === "hangdog"
+      : kind === "attempt"
         ? "var(--color-amber-500)"
         : "var(--color-blue-500)";
 }

@@ -2,7 +2,7 @@
   import RouteLogbook from "#lib/components/route-logbook.svelte";
   import PendingSyncBadge from "#lib/components/pending-sync-badge.svelte";
   import { atproto, sameElementRef } from "#lib/data/network/atproto.svelte.js";
-  import { normalizedRatingToStars } from "@bloknote/common";
+  import { attemptStyleOf, normalizedRatingToStars } from "@bloknote/common";
   import {
     fetchOsmBookmarks,
     fetchOsmRatings,
@@ -50,7 +50,8 @@
   function styleLabel(outcome: string | null | undefined, send?: string | null, attempt?: string | null): string {
     if (outcome === "attempt")
       // @wc-context: Ascent style: an attempt that may not have reached the top
-      return attempt ?? "Attempt";
+      // The legacy "hangdog" attempt style reads as the generic "attempt" (issue #772)
+      return attemptStyleOf(attempt);
     if (outcome === "send")
       // @wc-context: Ascent style: a successful climb (a send)
       return send ?? "Send";

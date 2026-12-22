@@ -9,6 +9,6 @@
 </optgroup>
 <!-- @wc-context: Ascent style group: an attempt that may not have reached the top -->
 <optgroup label="Attempt">
-  <option value="hangdog">Hangdog</option>
+  <option value="attempt">Attempt</option>
   <option value="bailed">Bailed</option>
 </optgroup>

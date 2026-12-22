@@ -30,12 +30,12 @@ type Main = { $type: "org.bloknote.logbook.tick";
   "sendStyle"?:SendStyle;
 
   /**
-   * Attempt style: hangdog (a generic attempt — whether the top was reached is unknown) by default; `to top` says the climber topped out on hangs, `bailed` that they gave up before the top. Only valid when outcome is attempt.
+   * Attempt style: a generic attempt (`attempt` — whether the top was reached is unknown) by default; `to top` says the climber topped out on hangs, `bailed` that they gave up before the top. Only valid when outcome is attempt.
    */
   "attemptStyle"?:AttemptStyle;
 
   /**
-   * Number of hangs, when the attempt style is hangdog
+   * Number of hangs, when the attempt style is `attempt` or `to top`
    */
   "hangs"?:number;
 
@@ -128,13 +128,13 @@ const sendStyle = /*#__PURE__*/ l.string<{"knownValues":["redpoint","onsight","f
 
 export { sendStyle };
 
-/** Attempt style detail: an attempt is a hangdog (working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
-type AttemptStyle = "hangdog" | "to top" | "bailed" | l.UnknownString;
+/** Attempt style detail: an attempt is generic (`attempt`, working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
+type AttemptStyle = "attempt" | "to top" | "bailed" | l.UnknownString;
 
 export type { AttemptStyle };
 
-/** Attempt style detail: an attempt is a hangdog (working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
-const attemptStyle = /*#__PURE__*/ l.string<{"knownValues":["hangdog","to top","bailed"]}>();
+/** Attempt style detail: an attempt is generic (`attempt`, working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top. */
+const attemptStyle = /*#__PURE__*/ l.string<{"knownValues":["attempt","to top","bailed"]}>();
 
 export { attemptStyle };
 

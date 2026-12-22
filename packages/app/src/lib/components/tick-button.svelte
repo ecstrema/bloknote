@@ -2,7 +2,7 @@
   import { resolve } from "$app/paths";
   import { errorMessage } from "#lib/helpers/errors.js";
   import { onMount } from "svelte";
-  import { ascentFromStyle, type TickStyle } from "@bloknote/common";
+  import { ascentFromStyle, attemptStyleOf, type TickStyle } from "@bloknote/common";
 import AscentStyleOptions from "#components/ascent-style-options.svelte";
   import type { OsmFeature } from "osm-api";
   import { Button } from "#components/ui/button/index.js";
@@ -77,7 +77,7 @@ import AscentStyleOptions from "#components/ascent-style-options.svelte";
     comment = entry.comment ?? "";
     // Empty value shows the "No style / not known" placeholder instead of an empty dropdown (issue #293)
     style =
-      entry.sendStyle ?? (entry.attemptStyle as TickStyle | undefined) ?? "";
+      entry.sendStyle ?? (entry.attemptStyle ? (attemptStyleOf(entry.attemptStyle) as TickStyle) : "");
   });
 
   function expand(entry: LocalTickEntry) {
@@ -85,7 +85,7 @@ import AscentStyleOptions from "#components/ascent-style-options.svelte";
     error = undefined;
     comment = entry.comment ?? "";
     style =
-      entry.sendStyle ?? (entry.attemptStyle as TickStyle | undefined) ?? "";
+      entry.sendStyle ?? (entry.attemptStyle ? (attemptStyleOf(entry.attemptStyle) as TickStyle) : "");
   }
 
   async function onTriggerClick() {
@@ -280,7 +280,7 @@ import AscentStyleOptions from "#components/ascent-style-options.svelte";
                   class="rounded bg-muted px-1.5 py-0.5 font-medium capitalize"
                 >
                   {entry.sendStyle ??
-                    entry.attemptStyle ??
+                    (entry.attemptStyle && attemptStyleOf(entry.attemptStyle)) ??
                     entry.outcome ??
                     "log"}
                 </span>

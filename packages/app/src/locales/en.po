@@ -4784,10 +4784,9 @@ msgstr "Moving your logbook records..."
 #~ msgid "Make them private"
 #~ msgstr "Make them private"
 
-#: src/routes/world/[...slug]/route-activity.svelte
-msgctxt "Ascent style: an attempt that may not have reached the top"
-msgid "Attempt"
-msgstr "Attempt"
+#~ msgctxt "Ascent style: an attempt that may not have reached the top"
+#~ msgid "Attempt"
+#~ msgstr "Attempt"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgctxt "Ascent style: a successful climb (a send)"
@@ -4878,14 +4877,14 @@ msgid "Pinkpoint"
 msgstr "Pinkpoint"
 
 #: src/lib/components/ascent-style-options.svelte
+#: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: an attempt that may not have reached the top"
 msgid "Attempt"
 msgstr "Attempt"
 
-#: src/lib/components/ascent-style-options.svelte
-msgctxt "Ascent style group: an attempt that may not have reached the top"
-msgid "Hangdog"
-msgstr "Hangdog"
+#~ msgctxt "Ascent style group: an attempt that may not have reached the top"
+#~ msgid "Hangdog"
+#~ msgstr "Hangdog"
 
 #: src/lib/components/ascent-style-options.svelte
 msgctxt "Ascent style group: an attempt that may not have reached the top"

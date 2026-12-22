@@ -27,12 +27,12 @@
           "attemptStyle": {
             "type": "ref",
             "ref": "#attemptStyle",
-            "description": "Attempt style: hangdog (a generic attempt — whether the top was reached is unknown) by default; `to top` says the climber topped out on hangs, `bailed` that they gave up before the top. Only valid when outcome is attempt."
+            "description": "Attempt style: a generic attempt (`attempt` — whether the top was reached is unknown) by default; `to top` says the climber topped out on hangs, `bailed` that they gave up before the top. Only valid when outcome is attempt."
           },
           "hangs": {
             "type": "integer",
             "minimum": 1,
-            "description": "Number of hangs, when the attempt style is hangdog"
+            "description": "Number of hangs, when the attempt style is `attempt` or `to top`"
           },
           "ascentInfo": {
             "type": "array",
@@ -101,8 +101,8 @@
     },
     "attemptStyle": {
       "type": "string",
-      "description": "Attempt style detail: an attempt is a hangdog (working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top.",
-      "knownValues": ["hangdog", "to top", "bailed"]
+      "description": "Attempt style detail: an attempt is generic (`attempt`, working the route, possibly with hangs) by default, and whether the top was reached is then unknown. `to top` records an attempt that topped out on hangs, `bailed` one abandoned before reaching the top.",
+      "knownValues": ["attempt", "to top", "bailed"]
     },
     "ascentInfo": {
       "type": "string",

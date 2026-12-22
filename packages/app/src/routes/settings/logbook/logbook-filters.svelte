@@ -46,7 +46,7 @@
   let carried = $state<LogbookFilter[]>([]);
 
   const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-  const ASCENTS = ["redpoint", "onsight", "flash", "pinkpoint", "hangdog", "bailed"];
+  const ASCENTS = ["redpoint", "onsight", "flash", "pinkpoint", "attempt", "bailed"];
   const OUTCOMES = [
     { value: "send", label: "Sends" },
     { value: "attempt", label: "Attempts" },

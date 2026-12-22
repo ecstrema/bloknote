@@ -76,13 +76,21 @@ export interface TickAscent {
   outcome: AscentOutcome;
   /** Send style (default redpoint). Only valid when outcome is "send" */
   sendStyle?: SendStyle;
-  /** Attempt style (default hangdog). Only valid when outcome is "attempt" */
+  /** Attempt style (default: the generic "attempt"). Only valid when outcome is "attempt" */
   attemptStyle?: AttemptStyle;
-  /** Number of hangs, when the attempt style is hangdog */
+  /** Number of hangs, when the attempt style is "attempt" or "to top" */
   hangs?: number;
 }
 
-const ATTEMPT_STYLES: ReadonlySet<TickStyle> = new Set(["hangdog", "bailed"]);
+const ATTEMPT_STYLES: ReadonlySet<TickStyle> = new Set(["attempt", "to top", "bailed", "hangdog"]);
+
+/**
+ * The attempt style of a tick: a missing style and the legacy jargon "hangdog" (issue #772, kept
+ * by records written before the rename) both read as the generic "attempt".
+ */
+export function attemptStyleOf(style?: string | null): string {
+  return style && style !== "hangdog" ? style : "attempt";
+}
 
 /** Builds the tick ascent fields from a single style picked in a UI, plus an optional hang count */
 export function ascentFromStyle(style: TickStyle, hangs?: number): TickAscent {

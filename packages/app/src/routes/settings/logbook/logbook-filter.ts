@@ -1,4 +1,4 @@
-import type { TickRecord } from "@bloknote/common";
+import { attemptStyleOf, type TickRecord } from "@bloknote/common";
 import type { Grade } from "#lib/types.js";
 
 type LogbookFilterKind =
@@ -71,7 +71,7 @@ function gradeKey(grade: Grade): string {
 
 export function tickStyle(tick: TickRecord): string {
   return tick.outcome === "attempt"
-    ? (tick.attemptStyle ?? "hangdog")
+    ? attemptStyleOf(tick.attemptStyle)
     : (tick.sendStyle ?? "redpoint");
 }
 

@@ -121,7 +121,7 @@ function theCragStyle(ascentType: string | undefined): TickStyle | undefined {
   if (type === "onsight") return "onsight";
   if (type === "flash") return "flash";
   if (type === "pinkpoint") return "pinkpoint";
-  if (type === "hangdog") return "hangdog";
+  if (type === "hangdog") return "attempt";
   if (type === "bailed") return "bailed";
   if (type === "send" || type === "redpoint" || type === "top rope" || type === "repeat") return "redpoint";
   return undefined;

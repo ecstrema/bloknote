@@ -1,4 +1,4 @@
-import type { AscentInfo, AttemptStyle, ClimbingGradeRef, OsmElementRef, SendStyle, TickRecord } from "./types.ts";
+import { attemptStyleOf, type AscentInfo, type AttemptStyle, type ClimbingGradeRef, type OsmElementRef, type SendStyle, type TickRecord } from "./types.ts";
 
 export interface GradePyramidEntry {
   scale: string;
@@ -49,8 +49,8 @@ export function computeUserStats(
       stats.totalAttempts += 1;
     }
 
-    // Send style (default redpoint) or attempt style (default hangdog)
-    const style = isSend ? (tick.sendStyle ?? "redpoint") : (tick.attemptStyle ?? "hangdog");
+    // Send style (default redpoint) or attempt style (default: the generic "attempt")
+    const style = isSend ? (tick.sendStyle ?? "redpoint") : attemptStyleOf(tick.attemptStyle);
     stats.byStyle[style] = (stats.byStyle[style] ?? 0) + 1;
 
     // Additional climbing qualifiers / tags (clean, toprope, lead, solo, pinkpoint, etc.)

@@ -15,7 +15,7 @@
   import { getLocalizedName } from "#lib/data/parse/localized-name.js";
   import { getParentSlug } from "#lib/helpers/slug.js";
   import type { Grade } from "#lib/types.js";
-  import { ascentFromStyle, type TickStyle } from "@bloknote/common";
+  import { ascentFromStyle, attemptStyleOf, type TickStyle } from "@bloknote/common";
   import AscentStyleOptions from "#components/ascent-style-options.svelte";
   import { getFeature, getFeatureHistory, type Key, type OsmFeature, type Tags } from "osm-api";
   import { online } from "svelte/reactivity/window";
@@ -50,13 +50,16 @@
     onsight: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
     flash: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
     pinkpoint: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-    hangdog: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+    attempt: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
     "to top": "bg-amber-500/15 text-amber-700 dark:text-amber-300",
     bailed: "bg-red-500/15 text-red-700 dark:text-red-300",
   };
 
-  /** The style currently set on a tick, for the badge class and the select value */
-  const styleOf = (tick: LocalTickEntry): TickStyle | undefined => tick.sendStyle ?? tick.attemptStyle;
+  /** The style currently set on a tick, for the badge class and the select value; the legacy
+   * "hangdog" attempt style reads as the generic "attempt" (issue #772) */
+  const styleOf = (tick: LocalTickEntry): TickStyle | undefined =>
+    tick.sendStyle ??
+    (tick.attemptStyle ? (attemptStyleOf(tick.attemptStyle) as TickStyle) : undefined);
 
   /** Ticks pointing at an OSM element: subject-less ticks (routes not on OSM yet) are excluded */
   const osmTicks = $derived(atproto.ticks.filter((t) => t.subject));

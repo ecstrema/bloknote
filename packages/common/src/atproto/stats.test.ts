@@ -32,7 +32,8 @@ describe("computeUserStats", () => {
       {
         subject: { type: "node", id: 301 },
         outcome: "attempt",
-        attemptStyle: "hangdog",
+        // The legacy jargon value written before issue #772 renamed it to "attempt"
+        attemptStyle: "hangdog" as TickRecord["attemptStyle"],
         hangs: 3,
         comment: "Crux move still feels impossible",
         climbedAt: "2026-07-01T15:00:00Z",
@@ -53,12 +54,14 @@ describe("computeUserStats", () => {
 
     expect(stats.totalTicks).toBe(4);
     expect(stats.totalSends).toBe(3); // redpoint, onsight, flash
-    expect(stats.totalAttempts).toBe(1); // hangdog
+    expect(stats.totalAttempts).toBe(1); // legacy "hangdog" attempt
 
     expect(stats.byStyle.redpoint).toBe(1);
     expect(stats.byStyle.onsight).toBe(1);
     expect(stats.byStyle.flash).toBe(1);
-    expect(stats.byStyle.hangdog).toBe(1);
+    // The legacy "hangdog" attempt style reads as the generic "attempt" (issue #772)
+    expect(stats.byStyle.attempt).toBe(1);
+    expect(stats.byStyle.hangdog).toBeUndefined();
 
     expect(stats.byAscentInfo.toprope).toBe(1);
     expect(stats.byAscentInfo.solo).toBe(1);
