@@ -910,8 +910,10 @@
                headers (issues #436, #466). It lives inside the scroller like the headers, so
                appearing or rewrapping never shifts the tree (issue #742): only its height
                animates, clipping the contents meanwhile. The header slots below are offset by
-               its measured height (pathOffsetPx). -->
-          <div class="pointer-events-none absolute inset-0">
+               its measured height (pathOffsetPx). It cancels the group padding to span the full
+               scroller width: the unindented tree is wider than the group and must not show
+               beside the path. -->
+          <div class="pointer-events-none absolute inset-y-0 -inset-x-1.5">
             <div
               class="sticky top-0 overflow-hidden transition-[height] duration-350 ease-in-out"
               style:height="{pathSegments ? pathHeight : 0}px"
