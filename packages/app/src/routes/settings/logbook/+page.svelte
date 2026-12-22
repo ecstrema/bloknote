@@ -54,14 +54,14 @@
   {#if atproto.initializing && atproto.session}
     <!-- The session is restoring: a locally cached session may still connect, so showing the login
          form here would flash "not logged in" for logged-in users while the ticks hydrate (issue #668) -->
-    <section class="flex justify-center border-t py-10" aria-label="Loading your logbook">
+    <section class="flex justify-center py-10" aria-label="Loading your logbook">
       <Loader class="h-24" />
     </section>
   {:else if !atproto.configured}
     <!-- Not connected (issue #263): the same Atmosphere login form as the account page. The
          locally cached logs still show below: the session restore can hang or fail after an app
          update (issue #548), and the logs must not disappear behind the login form. -->
-    <section class="grid gap-4 border-t py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start">
+    <section class="grid gap-4 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-start">
       <div>
         <h2 class="font-medium">Profile</h2>
         <p class="mt-1 text-sm text-muted-foreground">

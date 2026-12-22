@@ -160,7 +160,7 @@
   });
 </script>
 
-<section class="flex flex-col gap-4 border-t py-6" aria-label="Remote logbook">
+<section class="flex flex-col gap-4 py-6" aria-label="Remote logbook">
   <div>
     <a
       href={resolve("/settings/logbook")}
