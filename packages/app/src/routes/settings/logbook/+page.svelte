@@ -1,7 +1,6 @@
 <script lang="ts">
   import { atproto } from "#lib/data/network/atproto.svelte.js";
   import AtprotoLogin from "#lib/components/atproto-login.svelte";
-  import LogbookPrivacy from "./logbook-privacy.svelte";
   import UserStatsPanel from "./user-stats-panel.svelte";
   import TickImport from "./tick-import.svelte";
   import TicksList from "./ticks-list.svelte";
@@ -72,9 +71,6 @@
     </section>
   {:else}
     <TickImport />
-  {/if}
-  {#if atproto.configured}
-    <LogbookPrivacy />
   {/if}
   {#if atproto.configured || atproto.ticks.length > 0 || atproto.stars.length > 0 || atproto.comments.length > 0 || atproto.ratings.length > 0}
     <LogbookUserSearch />

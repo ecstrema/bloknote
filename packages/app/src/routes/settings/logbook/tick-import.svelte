@@ -6,6 +6,7 @@
   import * as Collapsible from "#components/ui/collapsible/index.js";
   import { ascentFromStyle } from "@bloknote/common";
   import { atproto, sameElementRef } from "#lib/data/network/atproto.svelte.js";
+  import LogbookVisibility from "./logbook-visibility.svelte";
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import { getGrade } from "@bloknote/osm-climbing";
   import { extractRouteStyle, ROUTE_STYLE_LABELS } from "@bloknote/osm-climbing";
@@ -237,7 +238,7 @@
   }
 </script>
 
-<Collapsible.Root class="flex flex-col gap-3 rounded-md border p-3.5" aria-label="Import logs from other platforms">
+<Collapsible.Root class="flex flex-col gap-3 rounded-md border p-3.5" aria-label="Manage logs">
   <Collapsible.Trigger
     class="flex w-fit items-center gap-1.5 rounded text-sm font-semibold hover:text-foreground"
     aria-expanded={open}
@@ -247,10 +248,15 @@
       class="icon-[lucide--chevron-right] size-4 shrink-0 transition-transform"
       class:rotate-90={open}
     ></span>
-    Import logs
+    Manage logs
   </Collapsible.Trigger>
 
   <Collapsible.Content class="flex flex-col gap-3">
+    {#if atproto.configured}
+      <!-- The visibility of the ticks lives here too (issue #744): a public/private dropdown -->
+      <LogbookVisibility />
+    {/if}
+
     <p class="text-xs text-muted-foreground">
       Export your logbook from
       <a

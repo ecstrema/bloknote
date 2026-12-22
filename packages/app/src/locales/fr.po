@@ -3560,9 +3560,8 @@ msgstr "Vous avez enregistré des voies dans cette zone"
 msgid "Filter {0}: {1} logs"
 msgstr "Filtre {0} : {1} logs"
 
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "Import logs from other platforms"
-msgstr "Importer des logs d'autres plateformes"
+#~ msgid "Import logs from other platforms"
+#~ msgstr "Importer des logs d'autres plateformes"
 
 #~ msgid "Connect your Atmosphere account in the <0>Account</0> tab to import logs."
 #~ msgstr "Connectez votre compte Atmosphere dans l'onglet <0>Compte</0> pour importer des logs."
@@ -3591,9 +3590,8 @@ msgstr "<0/> Importer {0} log{1}"
 #~ msgid "Export your logbook from <0>MountainProject</0> (profile, \"see all ticks\", export as CSV), <1>TheCrag</1> (dashboard, actions, logbook CSV), <2>8a.nu</2> (profile, edit, download CSV at the bottom), <3>Sendage</3>, <4>UKClimbing</4> (logbook, export) or <5>OpenClimbing</5>, then import it here. Routes are searched inside the crag given by the export; routes that are not on OpenStreetMap yet are imported anyway and can be added to OSM later from your logs list."
 #~ msgstr "Exportez votre carnet depuis <0>MountainProject</0> (profil, « voir tous les logs », exporter en CSV), <1>TheCrag</1> (tableau de bord, actions, CSV du carnet), <2>8a.nu</2> (profil, modifier, télécharger le CSV en bas), <3>Sendage</3>, <4>UKClimbing</4> (carnet, export) ou <5>OpenClimbing</5>, puis importez-le ici. Les voies sont cherchées dans le crag indiqué par l'export ; les voies qui ne sont pas encore sur OpenStreetMap sont importées quand même et peuvent être ajoutées à OSM plus tard depuis votre liste de logs."
 
-#: src/routes/settings/logbook/tick-import.svelte
-msgid "<0/> Import logs"
-msgstr "<0/> Importer des logs"
+#~ msgid "<0/> Import logs"
+#~ msgstr "<0/> Importer des logs"
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Could not save the log."
@@ -4798,29 +4796,25 @@ msgstr "La navigation démarre au parking le plus proche."
 #~ msgid "Reconnect your Atmosphere account in the account settings to grant the new permissions."
 #~ msgstr "Reconnectez votre compte Atmosphere dans les paramètres du compte pour accorder les nouvelles autorisations."
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Privacy"
-msgstr "Confidentialité"
+#~ msgid "Privacy"
+#~ msgstr "Confidentialité"
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
+#: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Your ticks and star ratings are public by default: anyone can read them in your Atmosphere repository, and other climbing apps can build on them. You can move them to a private space of your own instead, where only you and the apps you authorize can read them."
 msgstr "Vos ascensions et vos notes en étoile sont publiques par défaut : tout le monde peut les lire dans votre dépôt Atmosphere, et d'autres applications d'escalade peuvent les réutiliser. Vous pouvez les déplacer vers un espace privé qui vous est propre, où seuls vous et les applications que vous autorisez pouvez les lire."
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
+#: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Moving your logbook records..."
 msgstr "Déplacement de vos entrées de carnet..."
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Your ticks and ratings are private."
-msgstr "Vos ascensions et vos notes sont privées."
+#~ msgid "Your ticks and ratings are private."
+#~ msgstr "Vos ascensions et vos notes sont privées."
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Make them public"
-msgstr "Les rendre publics"
+#~ msgid "Make them public"
+#~ msgstr "Les rendre publics"
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
-msgid "Make them private"
-msgstr "Les rendre privés"
+#~ msgid "Make them private"
+#~ msgstr "Les rendre privés"
 
 #: src/routes/world/[...slug]/route-activity.svelte
 msgctxt "Ascent style: an attempt that may not have reached the top"
@@ -6011,9 +6005,9 @@ msgstr ""
 msgid "Find someone else's public logbook — search their handle:"
 msgstr ""
 
-#: src/routes/settings/logbook/logbook-privacy.svelte
+#: src/routes/settings/logbook/logbook-visibility.svelte
 msgid "Reconnect your profile in the account settings to grant the new permissions."
-msgstr ""
+msgstr "Reconnectez votre profil dans les paramètres du compte pour accorder les nouvelles autorisations."
 
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Deleted from the map"
@@ -6134,6 +6128,26 @@ msgstr ""
 #: src/routes/settings/logbook/ticks-list.svelte
 msgid "Dev mode: regenerate the local data with <0/>, then update here."
 msgstr ""
+
+#: src/routes/settings/logbook/logbook-visibility.svelte
+msgid "Visibility of your ticks"
+msgstr "Visibilité de vos logs"
+
+#: src/routes/settings/logbook/logbook-visibility.svelte
+msgid "Public"
+msgstr "Public"
+
+#: src/routes/settings/logbook/logbook-visibility.svelte
+msgid "Private"
+msgstr "Privé"
+
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "Manage logs"
+msgstr "Gérer les logs"
+
+#: src/routes/settings/logbook/tick-import.svelte
+msgid "<0/> Manage logs"
+msgstr "<0/> Gérer les logs"
 
 #: src/routes/about/+page.svelte
 msgid "A free and open-source climbing directory, with data shared with other apps. Your data stays yours, and improvements you make here are live across multiple other apps."
