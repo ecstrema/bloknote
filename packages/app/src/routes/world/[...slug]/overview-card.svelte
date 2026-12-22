@@ -10,7 +10,7 @@
   import { resolve } from "$app/paths";
   import EditableTag from "#components/editable/editable-tag.svelte";
   import { classifyClimbStyle } from "@bloknote/osm-climbing";
-  import { bleauLink, wikipediaLink } from "#lib/data/parse/tag-links.js";
+  import { bleauLink, websiteLinks, wikipediaLink } from "#lib/data/parse/tag-links.js";
   import { i18n } from "#lib/i18n.svelte.js";
 
   let {
@@ -31,6 +31,7 @@
   const boulder = $derived(classifyClimbStyle(tags) === "boulder");
   const wikipedia = $derived(wikipediaLink(tags, i18n.locale));
   const bleau = $derived(bleauLink(tags));
+  const websites = $derived(websiteLinks(tags));
   let weatherExpanded = $state(false);
   let previousSlug = $state<string>();
 
@@ -112,6 +113,13 @@
           Wikipedia
         </Button>
       {/if}
+      {#each websites as website (website)}
+        <!-- website, contact:website, url and website:* (issue #731) -->
+        <Button href={website} target="_blank" rel="noopener noreferrer" variant="outline" size="sm" class="max-w-full">
+          <span class="icon-[lucide--globe] shrink-0 size-4" aria-hidden="true"></span>
+          <span class="truncate">{new URL(website).hostname.replace(/^www\./, "")}</span>
+        </Button>
+      {/each}
       {#if bleau}
         <Button href={bleau} target="_blank" rel="noopener noreferrer" variant="outline" size="sm">
           <span class="icon-[lucide--mountain] shrink-0 size-4" aria-hidden="true"></span>

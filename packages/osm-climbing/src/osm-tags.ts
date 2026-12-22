@@ -521,6 +521,8 @@ const tagPrefixRules: [prefix: string, rule: TagRule][] = [
   ["alt_name:", allowAll],
   ["addr:", allowAll],
   ["climbing:url:", urlTag],
+  // website:menu, website:booking, … (issue #731)
+  ["website:", urlTag],
   ["climbing:hazard:", yesNoTag],
   ["climbing:inclination:", yesNoOrNumericTag],
 ];

@@ -324,6 +324,8 @@ describe("deprecated tags in processedTags / getTagRule", () => {
     expect(typeof getTagRule("area", "climbing:hazard:loose_rock")).toBe("function");
     expect(callRule(getTagRule("area", "climbing:hazard:loose_rock"), "no")).toBe(true);
     expect(typeof getTagRule("route", "climbing:inclination:slab")).toBe("function");
+    expect(callRule(getTagRule("area", "website:x"), "https://x.com/crag")).toBe(true);
+    expect(callRule(getTagRule("area", "website:x"), "not a url")).toBe(false);
   });
 
   it("recognizes every climbing value used to type features", () => {

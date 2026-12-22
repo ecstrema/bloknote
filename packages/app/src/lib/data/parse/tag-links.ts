@@ -35,8 +35,17 @@ export function tagLink(key: string, value: string | undefined, tags: Tags = {})
     return /^\+?[\d\s().-]{4,}$/.test(text) ? `tel:${text.replace(/[^\d+]/g, "")}` : undefined;
   }
   // Websites may omit the scheme; any other tag only links when its value is a full address
-  if (/^(?:contact:)?website$|^url$/.test(key)) return getWebsite({ website: text });
+  if (isWebsiteKey(key)) return getWebsite({ website: text });
   return /^https?:\/\/\S+$/i.test(text) && URL.canParse(text) ? text : undefined;
+}
+
+/** website, contact:website, url and the website:* family (website:x, website:menu, issue #731) */
+const isWebsiteKey = (key: string) => /^(?:contact:)?website(?::.+)?$|^url$/.test(key);
+
+/** The distinct web addresses of a feature's website tags */
+export function websiteLinks(tags: Tags): string[] {
+  const links = Object.entries(tags).map(([key, value]) => (isWebsiteKey(key) ? tagLink(key, value) : undefined));
+  return [...new Set(links.filter((link) => link !== undefined))];
 }
 
 /** The Wikipedia article of a feature, in the given language when it is tagged (issue #723) */

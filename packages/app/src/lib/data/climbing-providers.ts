@@ -1,5 +1,6 @@
 import { getName } from "#lib/data/parse/data.js";
 import type { OsmFeature } from "osm-api";
+import { websiteLinks } from "#lib/data/parse/tag-links.js";
 
 export interface ClimbingProviderLink {
   id: "openclimbing" | "thecrag" | "mountainproject";
@@ -7,8 +8,6 @@ export interface ClimbingProviderLink {
   /** True when the link points at the exact item instead of a search */
   direct: boolean;
 }
-
-const WEBSITE_KEYS = ["website", "contact:website", "url"] as const;
 
 const PROVIDER_HOSTS = [
   {
@@ -24,15 +23,8 @@ const PROVIDER_HOSTS = [
 ] as const;
 
 /** First website tag of the feature that links to the given provider, normalized to https */
-function directProviderUrl(feature: OsmFeature, host: RegExp): string | undefined {
-  for (const key of WEBSITE_KEYS) {
-    const value = feature.tags?.[key]?.trim();
-    if (!value) continue;
-    const match = value.match(host);
-    if (match) return value.startsWith("http") ? match[0] : `https://${match[0]}`;
-  }
-  return undefined;
-}
+const directProviderUrl = (feature: OsmFeature, host: RegExp) =>
+  websiteLinks(feature.tags ?? {}).find((link) => host.test(link));
 
 /**
  * External climbing data provider links for an OSM feature.

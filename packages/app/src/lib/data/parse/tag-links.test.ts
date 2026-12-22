@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bleauLink, tagLink, wikipediaLink } from "./tag-links.js";
+import { bleauLink, tagLink, websiteLinks, wikipediaLink } from "./tag-links.js";
 
 describe("tag links (issue #723)", () => {
   it("links the wiki tags", () => {
@@ -18,6 +18,10 @@ describe("tag links (issue #723)", () => {
     expect(tagLink("image", "https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
     expect(tagLink("description", "https://example.com and more")).toBeUndefined();
     expect(tagLink("website", "javascript:alert(1)")).toBeUndefined();
+    expect(tagLink("website:x", "x.com/crag")).toBe("https://x.com/crag");
+    expect(
+      websiteLinks({ website: "https://a.com", "contact:website": "a.com", "website:x": "https://x.com/a", name: "https://b.com" }),
+    ).toEqual(["https://a.com", "https://x.com/a"]);
     expect(tagLink("contact:email", "info@example.com")).toBe("mailto:info@example.com");
     expect(tagLink("phone", "+33 1 23 45 67 89")).toBe("tel:+33123456789");
     expect(tagLink("phone", "+33 1;+33 2")).toBeUndefined();
