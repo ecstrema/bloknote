@@ -60,6 +60,18 @@
   /** The month separators: the week and weekday holding each month's first day, with its name on top */
   const monthMarks = $derived(calendarMonthMarks(days, year));
 
+  /** Column span of every month, to center its name above its days (issue #753) */
+  const monthSpans = $derived.by(() => {
+    const spans = new Map<number, { first: number; last: number }>();
+    for (const day of days) {
+      const month = Number(day.key.slice(5, 7));
+      const span = spans.get(month);
+      if (span) span.last = day.week;
+      else spans.set(month, { first: day.week, last: day.week });
+    }
+    return spans;
+  });
+
   /** Route names shown in the hover tooltip, capped to keep the tooltip readable (issue #569) */
   const TOOLTIP_NAMES = 8;
 
@@ -193,9 +205,9 @@
   /**
    * The month separators drawn at once (issue #747, reshaped in #753): each month's first column
    * except January gets a staircase around the month start — the vertical line is in two parts,
-   * running along the previous month's stub days on their right down to a double horizontal step
-   * spanning the column, then along the month's first days on their left to the grid bottom. When
-   * the month starts on a Monday, it reduces to a single full-height vertical line.
+   * running along the previous month's stub days on their right down to a horizontal step spanning
+   * the column, then along the month's first days on their left to the grid bottom. When the month
+   * starts on a Monday, it reduces to a single full-height vertical line.
    */
   function monthSeparatorPath(context: { xScale: (week: number) => number | undefined; yScale: (weekday: number) => number | undefined }): string {
     const top = context.yScale(0) ?? 0;
@@ -209,12 +221,12 @@
         d += `M${left},${top}V${bottom}`;
         continue;
       }
-      const stepTop = (context.yScale(mark.weekday - 1) ?? 0) + CELL;
-      const stepBottom = context.yScale(mark.weekday) ?? stepTop;
-      d += `M${right},${top}V${stepTop}`;
-      d += `M${left},${stepTop}H${right}`;
-      d += `M${left},${stepBottom}H${right}`;
-      d += `M${left},${stepBottom}V${bottom}`;
+      // The month starts mid-column: the vertical jogs around its first day, along a single
+      // horizontal step centered in the week gap (issue #753)
+      const step = (context.yScale(mark.weekday) ?? 0) - GAP / 2;
+      d += `M${right},${top}V${step}`;
+      d += `M${left},${step}H${right}`;
+      d += `M${left},${step}V${bottom}`;
     }
     return d;
   }
@@ -251,10 +263,14 @@
     {#snippet children({ context })}
       <Layer role="img" aria-label="Climbing activity in {year}">
         {#each monthMarks as mark (mark.month)}
+          {@const span = monthSpans.get(mark.month)}
           <Text
-            x={(context.xScale(mark.week) ?? 0) + 1}
+            x={span
+              ? ((context.xScale(span.first) ?? 0) + (context.xScale(span.last) ?? 0) + CELL) / 2
+              : (context.xScale(mark.week) ?? 0) + 1}
             y={LABEL_SPACE - 8}
             font-size={9}
+            textAnchor="middle"
             fill="var(--color-muted-foreground)"
           >
             {mark.label}
