@@ -21,7 +21,7 @@
 
   import Input from "#components/ui/input/input.svelte";
   import type { DataTree } from "#lib/types.js";
-  import { restoreSidebarOrders, setSearchFilter, getBrowserUrl, addRouteFromSidebar, getItemUrl, getSidebarChildren, type SearchFilter } from "./utils";
+  import { restoreSidebarOrders, setSearchFilter, getBrowserUrl, addRouteFromSidebar, getItemUrl, getCliffWayUrl, getSidebarChildren, type SearchFilter } from "./utils";
   import AppSidebarNode from "./app-sidebar-node.svelte";
   import TreeRowMenu from "./tree-row-menu.svelte";
   import SearchDialog from "./search-dialog.svelte";
@@ -46,6 +46,7 @@
   import { online } from "svelte/reactivity/window";
   import { cliffSelection, setSelectedCliff } from "#lib/components/selected-cliff.svelte.js";
   import { cliffWayEntry, createdCliffWays, editedCliffWays } from "#lib/data/cliff-ways.svelte.js";
+  import type { OsmWay } from "osm-api";
 
   /** Above this many matches, the tree isn't opened automatically to reveal them */
   const EXPAND_LIMIT = 1000;
@@ -223,15 +224,29 @@
   // -------------------------------------------------------------------------------------------
   const OVERSCAN_ROWS = 10;
   /** Rows of the flattened tree, in display order: recomputed from the reactive tree, the shared
-   * open set, the search filter and the active path */
-  const rows = $derived.by(() =>
-    collectSidebarTreeRows(
+   * open set, the search filter and the active path. The virtual row of the cliff way selected on
+   * the map (issue #798) is spliced in right under the sector holding it. */
+  const rows = $derived.by(() => {
+    const base = collectSidebarTreeRows(
       appState.tree.root,
       searchFilter,
       appState.breadcrumbs.slugs,
       !!appState.osmUser.loggedIn,
-    ),
-  );
+    );
+    const virtual = virtualCliffRow;
+    if (!virtual || searchState.active) return base;
+    const index = base.findIndex((row) => row.kind === "node" && row.slug === virtual.holderSlug);
+    // The holder sector must be in the tree: its ancestors are expanded
+    if (index === -1) return base;
+    const row: SidebarTreeRow = {
+      kind: "cliff",
+      slug: virtual.key,
+      depth: base[index]!.depth + 1,
+      item: { feature: virtual.way } as DataTree,
+      holderSlug: virtual.holderSlug,
+    };
+    return [...base.slice(0, index + 1), row, ...base.slice(index + 1)];
+  });
   let scrollTop = $state(0);
   let viewportHeight = $state(0);
   const windowStart = $derived(Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN_ROWS));
@@ -346,37 +361,46 @@
     return { key: wayKey, name: cliffWayEntry(wayKey)?.way.tags?.name ?? "Unnamed cliff" };
   });
 
-  /** The currently open place: the cliff is attached to one of its sector relations */
-  const placeSlug = $derived(appState.breadcrumbs.slugs.at(-1));
-  const placeNode = $derived(placeSlug !== undefined ? appState.tree.getReactiveNode(placeSlug) : undefined);
-
-  /** The sector relations the cliff can be attached to: the place itself and its area children */
+  /** The sector relations the cliff can be attached to: every loaded area of the open place, at
+   * any depth — the attach dialog offers the same set (issue #797) */
   const sectorOptions = $derived.by(() => {
     const sectors: { slug: string; name: string }[] = [];
-    if (placeNode?.feature.type === "relation" && featureToType(placeNode.feature) === "area" && placeSlug) {
-      sectors.push({ slug: placeSlug, name: getLocalizedName(placeNode.feature) ?? "Unnamed" });
-    }
-    for (const [slug, child] of Object.entries(placeNode?.children ?? {})) {
-      if (child.feature.type === "relation" && featureToType(child.feature) === "area") {
-        sectors.push({ slug, name: getLocalizedName(child.feature) ?? "Unnamed" });
+    for (const { node, slug } of appState.relationsInPlace()) {
+      if (featureToType(node.feature) === "area") {
+        sectors.push({ slug, name: getLocalizedName(node.feature) ?? "Unnamed" });
       }
     }
     return sectors;
   });
 
+  /** The loaded relations of the open place currently holding the cliff way, shallowest first */
+  const cliffHolderSlugs = $derived.by(() => {
+    const way = selectedCliff;
+    if (!way) return [];
+    const wayId = Number(way.key.slice(way.key.indexOf("/w") + 2));
+    return appState.cliffWayHolderSlugs(wayId);
+  });
+
   /** The loaded sector relation currently holding the cliff way, if any */
   const attachedSectorName = $derived.by(() => {
+    const slug = cliffHolderSlugs[0];
+    return slug ? (getLocalizedName(appState.tree.getReactiveNode(slug)?.feature) ?? "the sector") : undefined;
+  });
+
+  /**
+   * The virtual row of the cliff way selected on the map (issue #798): shown under the deepest
+   * loaded relation of the open place holding it, so the cliff can be opened like a tree item and
+   * its OSM tags edited on its page.
+   */
+  const virtualCliffRow = $derived.by(() => {
     const way = selectedCliff;
-    if (!way) return undefined;
-    const wayId = Number(way.key.slice(way.key.indexOf("/w") + 2));
-    const holds = (node: DataTree | undefined): string | undefined =>
-      node?.feature.type === "relation" && node.feature.members.some((m) => m.type === "way" && m.ref === wayId)
-        ? (getLocalizedName(node.feature) ?? "the sector")
-        : undefined;
-    return (
-      holds(placeNode) ??
-      [...Object.values(placeNode?.children ?? {})].map(holds).find((name) => name !== undefined)
+    if (!way || cliffHolderSlugs.length === 0) return undefined;
+    const holderSlug = cliffHolderSlugs.reduce((deepest, slug) =>
+      slug.split("/").length > deepest.split("/").length ? slug : deepest,
     );
+    const entry = cliffWayEntry(way.key);
+    if (!entry) return undefined;
+    return { key: way.key, way: entry.way, holderSlug };
   });
 
   function moveToSector(slug: string) {
@@ -862,6 +886,19 @@
                               </button>
                             {/if}
                           </div>
+                        {:else if row.kind === "cliff"}
+                          <!-- Virtual row of the cliff way selected on the map (issue #798): opens
+                               its page, where the OSM tags are editable -->
+                          {@const cliffWay = row.item.feature as OsmWay}
+                          <a
+                            href={getCliffWayUrl(row.holderSlug!, row.slug)}
+                            class="flex h-6.5 items-center gap-1.5 px-1.5 text-sm hover:bg-accent"
+                            class:bg-accent={page.url.searchParams.get("id") === row.slug}
+                            style:padding-left="{row.depth * INDENT_STEP_PX + 6}px"
+                          >
+                            <span aria-hidden="true" class="icon-[lucide--mountain] size-3.5 shrink-0 text-muted-foreground"></span>
+                            <span class="truncate">{cliffWay.tags?.name ?? "Unnamed cliff"}</span>
+                          </a>
                         {:else}
                           <span class="py-2 text-sm text-muted-foreground" style:padding-left="{row.depth * INDENT_STEP_PX + 6}px">
                             No children

@@ -54,13 +54,18 @@
   import {
     changeCliffWayKind,
     cliffWayEntry,
+    cliffWayId,
+    cliffWayKey,
     ensureCliffWayVersioned,
+    fetchCliffWayGeometry,
     insertCliffWayPoint,
+    isCliffWaySlug,
     moveCliffWayNode,
     splitCliffWayAtNode,
   } from "#lib/data/cliff-ways.svelte.js";
   import { setSelectedCliff } from "#lib/components/selected-cliff.svelte.js";
   import CliffParentPicker from "#lib/components/cliff-parent-picker.svelte";
+  import CliffPage from "./cliff-page.svelte";
   import { moveWayNode } from "#lib/data/route-ways.svelte.js";
   import type { OsmNode } from "osm-api";
   import AreaKindPicker from "./area-kind-picker.svelte";
@@ -89,13 +94,37 @@
     const id = getBrowserUrl().searchParams.get("id");
     // The tree walk must not subscribe this effect to every node
     const found = untrack(() => {
-      if (!id) return undefined;
+      if (!id || isCliffWaySlug(id)) return undefined;
       const feature = appState.currentNode.current.feature;
       if (feature.type !== "geographic" && `${feature.type}-${feature.id}` === id) return undefined;
       return appState.findOsmItemById(id);
     });
-    if (found) queriedItem = found;
-    else if (id !== lastQueryId) queriedItem = undefined;
+    if (found) {
+      queriedItem = found;
+    } else if (id && isCliffWaySlug(id)) {
+      // A cliff way page (issue #798): the way lives outside of the data tree, so it resolves from
+      // the working copies, fetching it from the OSM API for deep links. Registering a copy
+      // re-runs this effect and resolves the page.
+      const entry = cliffWayEntry(id);
+      if (entry) {
+        queriedItem = { item: { feature: entry.way } as DataTree<OsmFeature>, slug: id };
+        setSelectedCliff(id);
+      } else {
+        queriedItem = undefined;
+        const wayId = cliffWayId(id);
+        if (wayId !== undefined && wayId > 0) {
+          void fetchCliffWayGeometry(wayId).then((fetched) => {
+            if (!fetched || getBrowserUrl().searchParams.get("id") !== id) return;
+            // The registered copy follows the kind of the fetched way (cliff vs boulder)
+            const key = cliffWayKey(fetched.way);
+            setSelectedCliff(key);
+            queriedItem = { item: { feature: fetched.way } as DataTree<OsmFeature>, slug: key };
+          });
+        }
+      }
+    } else if (id !== lastQueryId) {
+      queriedItem = undefined;
+    }
     lastQueryId = id;
   });
   let item = $derived(queriedItem?.item ?? appState.currentNode.current);
@@ -139,7 +168,14 @@
       const tabForUrl = activeTab;
       let changed = false;
 
-      if (targetFeature.type !== "geographic") {
+      // A cliff way page keeps its `?id=cliff/…` working-copy key: the way is not in the OSM
+      // index, and rewriting it to `way-123` could collide with a dataset route way (issue #798)
+      if (isCliffWaySlug(itemSlug)) {
+        if (url.searchParams.get("id") !== itemSlug) {
+          url.searchParams.set("id", itemSlug);
+          changed = true;
+        }
+      } else if (targetFeature.type !== "geographic") {
         const id = `${targetFeature.type}-${targetFeature.id}`;
         if (url.searchParams.get("id") !== id) {
           url.searchParams.set("id", id);
@@ -207,6 +243,10 @@
   const fallbackCoordinates = $derived(coordinates ? undefined : getFallbackCoordinates(itemSlug));
   const isAreaLike = $derived(item.feature.type === "geographic" || itemType === "area");
 
+  /** A cliff or boulder way opened from its virtual sidebar row: it lives outside of the data
+   * tree, so the page only offers the OSM data panel (issue #798) */
+  const cliffPage = $derived(isCliffWaySlug(itemSlug) && item.feature.type === "way" ? item : undefined);
+
   // A multipitch route can be mapped with a bottom and a top point (issue #135)
   const isNodeRoutePart = $derived(
     isRoute &&
@@ -251,17 +291,14 @@
     return Object.fromEntries(routeCompanionsBySlug(findRoutePartPairs(children)));
   });
 
-  /** Way ids that are members of the open place or of one of its children (issue #572): the cliff
-   * ways outside of these are not attached to a climbing area, and the map draws them dashed */
+  /** Way ids that are members of a relation of the open place or of one of its loaded descendants
+   * (issue #572): the cliff ways outside of these are not attached to a climbing area, and the map
+   * draws them dashed. Deeper sectors count too, like in the attach dialog (issue #797) */
   const attachedWayIds = $derived.by(() => {
     const ids = new Set<number>();
-    const collect = (feature: (typeof item)["feature"] | undefined) => {
-      if (feature?.type === "relation") {
-        for (const member of feature.members) if (member.type === "way") ids.add(member.ref);
-      }
-    };
-    collect(item.feature);
-    for (const child of Object.values(childrenFeatures)) collect(child as (typeof item)["feature"]);
+    for (const { node } of appState.relationsInPlace(itemSlug)) {
+      for (const member of node.feature.members) if (member.type === "way") ids.add(member.ref);
+    }
     return ids;
   });
 
@@ -428,7 +465,15 @@
   }
 
   function onCliffWayPicked(slug: string) {
-    if (pickParentKey) appState.moveCliffWayToSector(pickParentKey, slug);
+    if (!pickParentKey) return;
+    const sectorName = getLocalizedName(appState.tree.getReactiveNode(slug)?.feature) ?? "the sector";
+    // The failure cases (cliff or sector unknown) are reported instead of silently closing the
+    // dialog without any change (issue #797)
+    if (appState.moveCliffWayToSector(pickParentKey, slug)) {
+      showToast(`The cliff was attached to ${sectorName}.`);
+    } else {
+      showToast(`The cliff could not be attached to ${sectorName}.`, { detail: "The sector is not loaded as a relation." });
+    }
   }
 
   /** Creates a new sector under the open place, holding only the cliff way (issue #788) */
@@ -533,6 +578,10 @@
   <OsmMissingFeature feature={item.feature} />
 {/if}
 
+{#if cliffPage}
+  <!-- A cliff way has no overview, activity or diagnostics: only its OSM data panel (issue #798) -->
+  <CliffPage item={cliffPage} slug={itemSlug} />
+{:else}
 <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
   <!-- Dev-only link to the same page on the production instance (issue #270) -->
   <ProdLinkButton />
@@ -829,3 +878,4 @@
   </Tabs.Content>
 
 </Tabs.Root>
+{/if}

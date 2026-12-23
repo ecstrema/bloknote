@@ -515,6 +515,42 @@ describe("cliff way sector attachment", () => {
     expect(sectorB.members).toEqual([{ type: "way", ref: 55, role: "" }]);
     expect(state.osmUser.changes.size).toBe(0);
   });
+
+  it("finds the loaded relations holding the way at any depth of the place (issue #797)", () => {
+    const { state, sectorBSlug } = makeCliffState();
+    // A nested sub-sector holding the way: the flat place+children walk would miss it
+    const subSector = makeRelation(204, "Sub-sector", [{ type: "way", ref: 55, role: "" }]);
+    const sectorNode = state.tree.getReactiveNode(sectorBSlug)!;
+    sectorNode.children ??= {};
+    sectorNode.children[`${sectorBSlug}/sub`] = { feature: subSector };
+
+    expect(state.cliffWayHolderSlugs(55)).toEqual([sectorBSlug, `${sectorBSlug}/sub`]);
+    expect(state.cliffWayHolderSlugs(56)).toEqual([]);
+  });
+
+  it("reports a failed attach instead of silently doing nothing (issue #797)", () => {
+    const { state } = makeCliffState();
+    expect(state.moveCliffWayToSector("cliff/w55", "europe/france/fontainebleau/unknown")).toBe(false);
+    expect(state.osmUser.changes.size).toBe(0);
+    expect(state.moveCliffWayToSector("cliff/n55", "europe/france/fontainebleau/crag-a/sector-a")).toBe(false);
+  });
+
+  it("edits the tags of a cliff way through the working copy (issue #798)", async () => {
+    const { state, cliffWay } = makeCliffState();
+
+    await state.setCliffWayTag("cliff/w55", "name", "Renamed Cliff");
+    expect(cliffWay.tags?.name).toBe("Renamed Cliff");
+    // A created way has no baseline: the pending change is a creation (issue #798)
+    expect(state.osmUser.changes.get("cliff/w55")?.initial).toBeUndefined();
+
+    state.undoStack.undo();
+    expect(cliffWay.tags?.name).toBe("Big Cliff");
+    // The way creation itself stays pending: undoing the tag only restores the tag (issue #798)
+    expect(state.osmUser.changes.get("cliff/w55")?.initial).toBeUndefined();
+
+    state.undoStack.redo();
+    expect(cliffWay.tags?.name).toBe("Renamed Cliff");
+  });
 });
 
 describe("AppState.revertPendingChange (issue #791)", () => {

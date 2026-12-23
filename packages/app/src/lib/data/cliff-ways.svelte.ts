@@ -72,6 +72,11 @@ export function cliffWayEntry(key: string): CliffWayGeometry | undefined {
   return createdCliffWays.get(key) ?? editedCliffWays.get(key);
 }
 
+/** Slug of a cliff or boulder way (`cliff/w123`, `rock/w-4`), unlike tree slugs (`place/...`) */
+export function isCliffWaySlug(slug: string): boolean {
+  return /^(cliff|rock)\/w-?\d+$/.test(slug);
+}
+
 /** The OSM id of a cliff or boulder way (`cliff/w123`, `rock/w-4`), even before its geometry is fetched */
 export function cliffWayId(key: string): number | undefined {
   const entry = cliffWayEntry(key);
@@ -510,6 +515,51 @@ export class UndoableCliffWayRevert implements Undoable {
     // markAsDirty re-mirrors the restored entries into the local database and the pending storage
     for (const [slug, change] of this.#changes) this.#osmUser.markAsDirty(change.initial, slug, change.final);
     cliffWayEdits.revision++;
+  }
+}
+
+/**
+ * One undoable tag change of a cliff or boulder way (issue #798): the ways live outside of the
+ * data tree, so their tags flow through the working copy like the geometry edits do. The way must
+ * have been versioned first ({@link ensureCliffWayVersioned}), so the pending change carries the
+ * complete tags of the real OSM way.
+ */
+export class UndoableCliffWayTagChange implements Undoable {
+  #osmUser: OsmUser;
+  #key: string;
+  #tagKey: string;
+  #previous: string | undefined;
+  #next: string | undefined;
+
+  constructor(osmUser: OsmUser, key: string, tagKey: string, next: string | undefined) {
+    this.#osmUser = osmUser;
+    this.#key = key;
+    this.#tagKey = tagKey;
+    this.#previous = cliffWayEntry(key)?.way.tags?.[tagKey];
+    this.#next = next;
+  }
+
+  #apply(value: string | undefined) {
+    const entry = cliffWayEntry(this.#key);
+    if (!entry) return;
+    const before = snapshot(entry.way);
+    if (value === undefined) delete entry.way.tags?.[this.#tagKey];
+    else {
+      entry.way.tags ??= {};
+      entry.way.tags[this.#tagKey] = value;
+    }
+    cliffWayEdits.revision++;
+    // A created way keeps no baseline: its pending change stays a creation, while an existing way
+    // diffs against its full pre-edit state, so undoing the last edit drops the change again
+    this.#osmUser.markAsDirty(createdCliffWays.has(this.#key) ? undefined : before, this.#key, entry.way);
+  }
+
+  do() {
+    this.#apply(this.#next);
+  }
+
+  undo() {
+    this.#apply(this.#previous);
   }
 }
 

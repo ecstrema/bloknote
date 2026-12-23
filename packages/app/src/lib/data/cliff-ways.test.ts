@@ -23,6 +23,7 @@ import {
   UndoableCliffWayPointDelete,
   UndoableCliffWayPointInsert,
   UndoableCliffWayRevert,
+  UndoableCliffWayTagChange,
   unregisterCreatedCliffWay,
 } from "./cliff-ways.svelte.js";
 import { UndoableCliffWayCreate } from "./undo/actions.js";
@@ -468,5 +469,44 @@ describe("splitting and re-kindling cliff ways (issue #536)", () => {
     const restored = cliffWayEntry(restoredKey!)!;
     expect(restored.way.tags).toEqual({ natural: "cliff" });
     expect(restored.way.nodes[0]).not.toBe(restored.way.nodes.at(-1));
+  });
+});
+
+describe("cliff way tag changes (issue #798)", () => {
+  it("edits the tags of a static way, keeping the tile baseline as the revert state", async () => {
+    const key = "cliff/w90";
+    registerStaticCliffWay(key, {
+      id: "w90",
+      lon: 2.61,
+      lat: 48.41,
+      name: "Old name",
+      geometry: [
+        [2.6, 48.4],
+        [2.61, 48.41],
+      ],
+      nodes: [901, 902],
+    });
+    const entry = cliffWayEntry(key)!;
+    // The static copy only carries the tile tags: the first edit fetches the full way
+    vi.mocked(getFeatures).mockImplementation((type, ids) =>
+      Promise.resolve(
+        type === "way"
+          ? [makeWay(90, [makeNode(901, 48.4, 2.6), makeNode(902, 48.41, 2.61)], { natural: "cliff", name: "Old name", source: "survey" })]
+          : (((ids as number[]).map((id) => makeNode(id, 48.4, 2.6))) as never),
+      ),
+    );
+
+    const osmUser = new OsmUser();
+    const undoStack = new UndoManager();
+    await expect(ensureCliffWayVersioned(key)).resolves.toBe(true);
+
+    undoStack.do(new UndoableCliffWayTagChange(osmUser, key, "name", "New name"));
+    expect(cliffWayEntry(key)!.way.tags).toEqual({ natural: "cliff", name: "New name", source: "survey" });
+    // The diff baseline is the full pre-edit way fetched from the OSM API, not the sparse tile copy
+    expect(osmUser.changes.get(key)?.initial?.tags).toEqual({ natural: "cliff", name: "Old name", source: "survey" });
+
+    undoStack.undo();
+    expect(cliffWayEntry(key)!.way.tags?.name).toBe("Old name");
+    expect(osmUser.changes.has(key)).toBe(false);
   });
 });

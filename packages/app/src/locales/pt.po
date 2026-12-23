@@ -186,13 +186,13 @@ msgstr "Feature"
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
+#: src/lib/components/location-map.svelte
 msgid "Point"
 msgstr "Point"
 
 #: src/lib/components/diagnostics-panel.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/pulse-panel.svelte
-#: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/routes/explore/+page.svelte
 #: src/routes/print/+page.svelte
@@ -220,6 +220,7 @@ msgstr "Via"
 #: src/lib/components/shell/osm-changes.svelte
 #: src/routes/grade-comparison/+layout.svelte
 #: src/routes/world/[...slug]/area-kind-picker.svelte
+#: src/routes/world/[...slug]/cliff-page.svelte
 msgid "Boulder"
 msgstr "Boulder"
 
@@ -1343,10 +1344,6 @@ msgstr "Criado"
 
 #. 0: displayName
 #. 0: displayName
-#. 0: displayName
-#. 0: displayName
-#: src/lib/components/shell/osm-changes.svelte
-#: src/lib/components/shell/osm-changes.svelte
 #: src/lib/components/shell/osm-changes.svelte
 #: src/lib/components/shell/osm-changes.svelte
 msgid "Revert changes to {0}"
@@ -2368,6 +2365,7 @@ msgstr "Formato não reconhecido: esperava-se um CSV de diário de MountainProje
 #: src/lib/components/location-map.svelte
 #: src/lib/components/location-map.svelte
 #: src/lib/components/shell/osm-changes.svelte
+#: src/routes/world/[...slug]/cliff-page.svelte
 msgid "Cliff"
 msgstr "Falésia"
 
@@ -3670,6 +3668,7 @@ msgstr "Registar {0} element{1} selecionad{1}."
 
 #: src/lib/components/geo-heatmap.svelte
 #: src/lib/components/location-map.svelte
+#: src/lib/components/location-map.svelte
 msgid "Polygon"
 msgstr "Polygon"
 
@@ -4117,6 +4116,7 @@ msgstr "Pontos: {0} → {1}"
 #~ msgid "Click or drag to add a point here"
 #~ msgstr "Clique ou arraste para adicionar um ponto aqui"
 
+#: src/lib/components/shell/sidebar/app-sidebar.svelte
 #: src/lib/components/shell/sidebar/app-sidebar.svelte
 msgid "Unnamed cliff"
 msgstr "Falésia sem nome"
@@ -6371,4 +6371,32 @@ msgstr ""
 #. 0: name
 #: src/routes/world/[...slug]/+page.svelte
 msgid "The cliff was attached to the new sector {0}."
+msgstr ""
+
+#. 0: sectorName
+#: src/routes/world/[...slug]/+page.svelte
+msgid "The cliff was attached to {0}."
+msgstr ""
+
+#. 0: sectorName
+#: src/routes/world/[...slug]/+page.svelte
+msgid "The cliff could not be attached to {0}."
+msgstr ""
+
+#: src/routes/world/[...slug]/+page.svelte
+msgid "The sector is not loaded as a relation."
+msgstr ""
+
+#. 0: way.id
+#: src/routes/world/[...slug]/cliff-page.svelte
+msgid "way/{0} <0/>"
+msgstr ""
+
+#: src/routes/world/[...slug]/cliff-page.svelte
+msgid "<0/> Edit geometry on the map"
+msgstr ""
+
+#. 0: kind === "boulder" ? "boulder" \\: "cliff"
+#: src/routes/world/[...slug]/cliff-page.svelte
+msgid "This {0} is drawn on the map: open it there to reshape the way, split it or attach it to a sector. Its tags are edited below."
 msgstr ""

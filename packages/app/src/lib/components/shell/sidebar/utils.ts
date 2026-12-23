@@ -26,6 +26,19 @@ export function getItemUrl(parentSlug: string, feature: OsmFeature): string {
   return `${resolve("/world/[...slug]", { slug: pathSlug })}?id=${feature.type}-${feature.id}`;
 }
 
+/**
+ * URL of a cliff way page (issue #798): the sector path with the working-copy key (`cliff/w123`)
+ * as `?id`. The key cannot collide with the OSM index ids (`way-123`) of the dataset features, so
+ * a deep link always resolves to the cliff page, never to an unrelated route way.
+ */
+export function getCliffWayUrl(holderSlug: string, key: string): string {
+  const pathSlug = holderSlug
+    .split("/")
+    .map((segment) => segment.replace(/~relation--?\d+$/, ""))
+    .join("/");
+  return `${resolve("/world/[...slug]", { slug: pathSlug })}?id=${key}`;
+}
+
 import { getBrowserUrl } from "#lib/helpers/url.js";
 
 export { getBrowserUrl };

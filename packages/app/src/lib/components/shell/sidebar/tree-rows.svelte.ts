@@ -9,14 +9,17 @@ export const ROW_HEIGHT = 26;
 export const INDENT_STEP_PX = 15;
 
 /**
- * A row of the flattened tree: either a place, or the pseudo row that closed a parent block in
- * the recursive renderer (the add buttons of an active-path area, or its "No children" hint).
+ * A row of the flattened tree: either a place, the virtual row of the cliff way selected on the
+ * map (issue #798), or the pseudo row that closed a parent block in the recursive renderer (the
+ * add buttons of an active-path area, or its "No children" hint).
  */
 export interface SidebarTreeRow {
-  kind: "node" | "addButtons" | "noChildren";
+  kind: "node" | "addButtons" | "noChildren" | "cliff";
   slug: string;
   depth: number;
   item: DataTree;
+  /** For cliff rows: the slug of the loaded relation holding the way, for the page URL (issue #798) */
+  holderSlug?: string;
 }
 
 /**
