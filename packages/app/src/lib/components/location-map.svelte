@@ -20,7 +20,8 @@
   import { localDb } from "#lib/data/db/local-db.svelte.js";
   import type { MapElementFeature, TopLevelPoint } from "#lib/data/db/types.js";
   import type { Feature, FeatureCollection } from "geojson";
-  import { FEATURE_COLORS, computeSectorStats, getCoordinates, type SectorStats } from "@bloknote/osm-climbing";
+  import { buildSectorContour, FEATURE_COLORS, computeSectorStats, getCoordinates, type SectorStats } from "@bloknote/osm-climbing";
+  import { getParentSlug } from "#lib/helpers/slug.js";
   import type { OsmFeature, OsmNode } from "osm-api";
   import { featureToType } from "#lib/data/parse/data.js";
   import { getRouteWays, movedWayNodes, routeWayEdits, type RouteWayGeometry } from "#lib/data/route-ways.svelte.js";
@@ -1266,6 +1267,29 @@
     }
   }
 
+  /**
+   * Rebuilds the enclosing contour of the parent sector after one of its children moved or was
+   * added (issue #792): the contours are built once by the data worker from the database rows,
+   * so a dragged route left the hull stale until a reload. The children of the open place are
+   * all in the cache (fed by the page data), so the hull is recomputed from them.
+   */
+  function refreshParentContour(map: MapLibreMap, childSlug: string) {
+    const parentSlug = getParentSlug(childSlug);
+    if (!parentSlug) return;
+    const parent = featureCache.get(parentSlug);
+    if (!parent || parent.properties.elementType !== "sector") return;
+    const points: [number, number][] = [];
+    for (const [slug, feature] of featureCache) {
+      if (slug === parentSlug || getParentSlug(slug) !== parentSlug) continue;
+      const position = featurePosition(feature);
+      if (position) points.push(position);
+    }
+    if (points.length < 3) return;
+    const contour = buildSectorContour(points);
+    if (contour.length < 3) return;
+    parent.geometry = { type: "Polygon", coordinates: [contour] };
+  }
+
   function updateOrAddElement(
     map: MapLibreMap,
     slug: string,
@@ -1287,6 +1311,8 @@
     element.properties.dimmed = dimMatches !== undefined && !dimMatches.has(slug);
     featureCache.set(slug, element);
     loadedSlugs.add(slug);
+    // A moved or newly created child changes the enclosing contour of its parent (issue #792)
+    if (element.geometry.type === "Point") refreshParentContour(map, slug);
     setElementsSourceData(map);
   }
 
@@ -1296,6 +1322,8 @@
       const [curLon, curLat] = existing.geometry.coordinates;
       if (curLon !== coords.lon || curLat !== coords.lat) {
         existing.geometry.coordinates = [coords.lon, coords.lat];
+        // The moved child is enclosed by its parent sector contour (issue #792)
+        refreshParentContour(map, slug);
         setElementsSourceData(map);
       }
     }
