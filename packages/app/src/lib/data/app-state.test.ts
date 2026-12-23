@@ -516,3 +516,45 @@ describe("cliff way sector attachment", () => {
     expect(state.osmUser.changes.size).toBe(0);
   });
 });
+
+describe("AppState.revertPendingChange (issue #791)", () => {
+  const unloadedSlug = "europe/spain/crag-x/r9";
+
+  it("reverts a change whose feature is not loaded in this page's tree, with undo", () => {
+    const { state } = makeState();
+    const feature = makeRoute(301, "Route 9");
+    state.osmUser.markAsDirty(feature, unloadedSlug, { ...feature, lat: 47.5 });
+
+    state.revertPendingChange(unloadedSlug);
+    expect(state.osmUser.changes.size).toBe(0);
+
+    // Undoing the trash restores the pending edit
+    state.undoStack.undo();
+    expect(state.osmUser.changes.get(unloadedSlug)).toBeDefined();
+    state.undoStack.redo();
+    expect(state.osmUser.changes.size).toBe(0);
+  });
+
+  it("drops a created feature absent from the tree and brings it back on undo", () => {
+    const { state } = makeState();
+    const created = makeRoute(302, "Route 10");
+    created.id = -5;
+    state.osmUser.markAsDirty(undefined, unloadedSlug, created);
+
+    state.revertPendingChange(unloadedSlug);
+    expect(state.osmUser.changes.size).toBe(0);
+
+    state.undoStack.undo();
+    expect(state.osmUser.changes.get(unloadedSlug)?.final).toMatchObject({ id: -5 });
+  });
+
+  it("still reverts loaded features through resetFeature", () => {
+    const { state, tree } = makeState();
+    const routeSlug = "europe/france/fontainebleau/crag-a/r1";
+    state.setTag(routeSlug, "name", "Renamed");
+
+    state.revertPendingChange(routeSlug);
+    expect(state.osmUser.changes.size).toBe(0);
+    expect((tree.getReactiveNode(routeSlug)!.feature as OsmNode).tags?.name).toBe("Route 1");
+  });
+});

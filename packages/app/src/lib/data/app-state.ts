@@ -18,6 +18,7 @@ import {
   UndoableRouteCreate,
   UndoableTagChange,
   UndoableTagDelete,
+  UndoableChangeEntryRevert,
 } from "./undo/actions";
 import { getParentSlug } from "#lib/helpers/slug.js";
 import { convertGrade, getScale, type ScaleId } from "@bloknote/holy-grade";
@@ -38,6 +39,7 @@ import {
   UndoableCliffWayRevert,
 } from "./cliff-ways.svelte.js";
 import { UndoableCliffNodeRevert } from "./cliffs.svelte.js";
+import { UndoableWayNodeRevert } from "./route-ways.svelte.js";
 
 export interface Breadcrumbs {
   slugs: string[];
@@ -661,6 +663,30 @@ export class AppState {
     }
 
     this.undoStack.do(new UndoableFeatureSet(this.osmUser, node as DataTree<OsmFeature>, targetSlug, undefined));
+  }
+
+  /**
+   * Reverts any pending OSM edit from the review dialog (issue #791): every pending change is
+   * individually trashable there, whichever kind of feature it touches. Features loaded in this
+   * page's tree go through {@link resetFeature}, cliffs and boulders through
+   * {@link revertCliffChange}, route way nodes through their pending move (they live outside of
+   * the data tree, issues #375 and #392), and everything else — edits made on another page or
+   * region, whose feature is not loaded here — through its change entry alone.
+   */
+  revertPendingChange(slug: string) {
+    if (this.tree.getReactiveNode(slug)) {
+      this.resetFeature(slug);
+      return;
+    }
+    if (/^(cliff|rock)\//.test(slug)) {
+      this.revertCliffChange(slug);
+      return;
+    }
+    this.undoStack.do(
+      slug.startsWith("way-node/")
+        ? new UndoableWayNodeRevert(this.osmUser, slug)
+        : new UndoableChangeEntryRevert(this.osmUser, slug),
+    );
   }
 }
 

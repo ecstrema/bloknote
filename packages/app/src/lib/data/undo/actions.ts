@@ -939,3 +939,42 @@ export class UndoableCliffWayCreate extends OsmUndoable implements Undoable {
     this.osmUser.markAsDirty(this.#way, this.key, undefined);
   }
 }
+
+/**
+ * Reverts a pending change whose feature is not loaded in the current page's data tree (issue
+ * #791): an edit made on another page or region still shows in the pending-edits dialog, but the
+ * change entry alone holds both versions there. Created features (no initial state) are dropped
+ * entirely: their entry disappears and the local node registry releases the slug, like
+ * {@link UndoableNodeCreateRevert} does for loaded creations.
+ */
+export class UndoableChangeEntryRevert extends OsmUndoable implements Undoable {
+  #slug: string;
+  #change: { initial: OsmFeature | undefined; final: OsmFeature | undefined } | undefined;
+  #createdFeature: OsmFeature | undefined;
+
+  constructor(osmUser: OsmUser, slug: string) {
+    super(osmUser);
+    this.#slug = slug;
+    const change = osmUser.changes.get(slug);
+    this.#change = change ? { initial: snapshot(change.initial), final: snapshot(change.final) } : undefined;
+    this.#createdFeature = change?.initial === undefined ? change?.final : undefined;
+  }
+
+  do() {
+    const change = this.osmUser.changes.get(this.#slug);
+    if (!change) return;
+    if (change.initial) {
+      this.osmUser.markAsDirty(change.final, this.#slug, change.initial);
+    } else if (change.final) {
+      dataClient.unregisterLocalNode(this.#slug);
+      this.osmUser.markAsDirty(change.final, this.#slug, undefined);
+    }
+  }
+
+  undo() {
+    if (!this.#change) return;
+    if (this.#createdFeature) dataClient.registerLocalNode(this.#slug, { feature: this.#createdFeature } as DataTree);
+    // markAsDirty re-mirrors the restored entry into the local database and the pending storage
+    this.osmUser.markAsDirty(this.#change.initial, this.#slug, this.#change.final);
+  }
+}

@@ -211,29 +211,20 @@
                 </div>
                 <p class="truncate text-xs text-muted-foreground">{slug}</p>
               </div>
-              {#if appState.tree.getReactiveNode(slug)}
+              {#snippet revertButton()}
                 <Button
                   variant="ghost"
                   size="icon-xs"
                   title="Revert changes to {displayName}"
                   aria-label="Revert changes to {displayName}"
-                  onclick={() => appState.resetFeature(slug)}
+                  onclick={() => appState.revertPendingChange(slug)}
                 >
                   <span class="icon-[lucide--trash-2] shrink-0 size-4"></span>
                 </Button>
-              {:else if NON_REGIONAL_SLUG.test(slug) && !slug.startsWith("way-node/")}
-                <!-- Cliffs and boulders live outside of the data tree: they are reverted as a
-                     whole, points included (issue #473) -->
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  title="Revert changes to {displayName}"
-                  aria-label="Revert changes to {displayName}"
-                  onclick={() => appState.revertCliffChange(slug)}
-                >
-                  <span class="icon-[lucide--trash-2] shrink-0 size-4"></span>
-                </Button>
-              {/if}
+              {/snippet}
+              <!-- Every pending change is individually trashable: revertPendingChange picks the
+                   right revert for where the feature lives (issue #791) -->
+              {@render revertButton()}
             </div>
 
             {#if diff === "created" && changedFeature.final}

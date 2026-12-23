@@ -1,7 +1,8 @@
-import { getFeatures, type OsmNode, type OsmWay } from "osm-api";
+import { getFeatures, type OsmFeature, type OsmNode, type OsmWay } from "osm-api";
 import { SvelteMap } from "svelte/reactivity";
 import { orderedWayCoordinates } from "#components/location-map-helper.js";
 import type { OsmUser } from "./network/osm.svelte.js";
+import type { Undoable } from "./undo/types.js";
 
 /**
  * Routes mapped as OSM ways (issue #375). Their line geometry lives only on OpenStreetMap: it is
@@ -79,6 +80,11 @@ export const movedWayNodes = new SvelteMap<number, { initial: OsmNode; final: Os
 /** Bumped on every pending move: the map effects redraw the way sources from this */
 export const routeWayEdits = $state({ revision: 0 });
 
+/** The node id of a way-node change slug (`way-node/n123`) */
+function wayNodeSlugId(slug: string): number {
+  return Number(slug.slice(slug.indexOf("/n") + 2));
+}
+
 /**
  * Records a move of a route way node as a pending OSM edit (issue #375): it flows through the
  * regular changeset submission, like the cliff node moves (issue #55).
@@ -94,4 +100,58 @@ export function moveWayNode(
   movedWayNodes.set(node.id, { initial, final });
   routeWayEdits.revision++;
   osmUser.markAsDirty(initial, `way-node/n${node.id}`, final);
+}
+
+/**
+ * Reverts the pending change of a route way node: moved nodes restore their OSM position, and the
+ * change entry alone is the fallback after a reload, when the pending move map is gone (issue
+ * #791). Way-node edits live outside of the data tree and cannot go through resetFeature
+ * (issues #375, #392).
+ */
+export function revertWayNodeChange(osmUser: OsmUser, slug: string): void {
+  const pending = movedWayNodes.get(wayNodeSlugId(slug));
+  if (pending) {
+    movedWayNodes.delete(pending.final.id);
+    routeWayEdits.revision++;
+    osmUser.markAsDirty(pending.final, slug, pending.initial);
+    return;
+  }
+  const change = osmUser.changes.get(slug);
+  if (!change) return;
+  if (change.initial) osmUser.markAsDirty(change.final, slug, change.initial);
+  else if (change.final) osmUser.markAsDirty(change.final, slug, undefined);
+}
+
+/**
+ * One undoable revert of a route way node edit (issue #791): trashing it from the pending-edits
+ * dialog flows through the shared undo stack, so Ctrl+Z brings the move back. The pre-revert state
+ * is captured in the constructor, `do` reverts, undoing restores it.
+ */
+export class UndoableWayNodeRevert implements Undoable {
+  #osmUser: OsmUser;
+  #slug: string;
+  #moved: { initial: OsmNode; final: OsmNode } | undefined;
+  #change: { initial: OsmFeature | undefined; final: OsmFeature | undefined } | undefined;
+
+  constructor(osmUser: OsmUser, slug: string) {
+    this.#osmUser = osmUser;
+    this.#slug = slug;
+    this.#moved = movedWayNodes.get(wayNodeSlugId(slug));
+    this.#change = osmUser.changes.get(slug);
+  }
+
+  do() {
+    revertWayNodeChange(this.#osmUser, this.#slug);
+  }
+
+  undo() {
+    if (this.#moved) {
+      movedWayNodes.set(this.#moved.final.id, this.#moved);
+      routeWayEdits.revision++;
+      // markAsDirty re-mirrors the restored move into the local database and the pending storage
+      this.#osmUser.markAsDirty(this.#moved.initial, this.#slug, this.#moved.final);
+    } else if (this.#change) {
+      this.#osmUser.markAsDirty(this.#change.initial, this.#slug, this.#change.final);
+    }
+  }
 }
