@@ -1403,6 +1403,13 @@
         "sectors-fill",
       ];
 
+      // Routes, their labels and the crag/gym dots are matched before the cliff lines and ways
+      // drawn around them (issue #796): the cliffs cross the routes they hold, and the cliff
+      // branch would otherwise swallow every click and hover on them. The sector fill stays
+      // below the cliffs on purpose: clicking the sector body must not beat the cliffs (issues
+      // #444, #535).
+      const PRIORITY_LAYERS = ["route-labels", "routes", "selected-ring-routes", "selected-ring", "areas", "gyms"];
+
       const CLIFF_HIT_LAYERS = [
         "cliff-points",
         "cliff-ways",
@@ -1422,14 +1429,20 @@
           popup.remove();
           return;
         }
+        // Routes, crags and gyms hover above the cliffs drawn around them (issue #796), like they
+        // click above them
+        const priorityFeature = map
+          .queryRenderedFeatures(e.point, { layers: PRIORITY_LAYERS })
+          .find((f) => !f.properties?.dimmed);
         // Cliff points and ways of the selected crag (issues #55, #246) hover like the other elements
-        const cliffFeature =
-          cliffLayerEnabled && cliffHitLayers().length > 0
+        const cliffFeature = priorityFeature
+          ? undefined
+          : cliffLayerEnabled && cliffHitLayers().length > 0
             ? map.queryRenderedFeatures(e.point, { layers: cliffHitLayers() })[0]
             : undefined;
         // Dimmed features (excluded by the active search filters) are non-interactive: no popup (issue #219)
         const features = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
-        const feature = cliffFeature ?? features.find((f) => !f.properties?.dimmed);
+        const feature = priorityFeature ?? (cliffFeature ?? features.find((f) => !f.properties?.dimmed));
         if (!feature) {
           // Nodes of the open route way grab the cursor when they can be dragged (issue #375)
           const wayNode = wayNodesEditable
@@ -1440,7 +1453,7 @@
           return;
         }
         map.getCanvas().style.cursor = "pointer";
-        if (cliffFeature) {
+        if (!priorityFeature && cliffFeature) {
           popup
             .setLngLat(e.lngLat)
             .setHTML(cliffPopupHtml(cliffFeature.properties as { ref?: string; name?: string; pending?: boolean }))
@@ -1542,11 +1555,6 @@
         if (map.getLayer("clusters") && map.queryRenderedFeatures(e.point, { layers: ["clusters"] }).length > 0) {
           return;
         }
-        // Clicking a cliff point or way shows its popup, or selects it for editing (issues #55, #246, #473)
-        const cliffHit =
-          cliffLayerEnabled && cliffHitLayers().length > 0
-            ? map.queryRenderedFeatures(e.point, { layers: cliffHitLayers() })[0]
-            : undefined;
         // Clicking a cliff way node selects that node: the toolbar then offers to split the way
         // there or to delete the node (issue #536). The generic cliff branch below would reset
         // the node selection, so the node layer is handled on its own.
@@ -1557,6 +1565,51 @@
         ) {
           return;
         }
+        // Routes, crags and gyms are selected above the cliffs drawn around them (issue #796):
+        // the cliff lines cross the routes they hold, and the cliff branch below would otherwise
+        // swallow every click on them
+        const priorityFeature = map
+          .queryRenderedFeatures(e.point, { layers: PRIORITY_LAYERS })
+          .find((f) => !f.properties?.dimmed);
+        if (priorityFeature) {
+          // A single click on an element opens its overview page right away (issue #291)
+          const href = priorityFeature.properties?.href;
+          if (href) goto(href);
+          return;
+        }
+        // Clicking a parking on the base map offers to attach it to the open place, as the
+        // navigation target (issue #651): the vector tiles carry the OSM element id of every
+        // POI, and node parkings are points while way parkings are polygons. It runs before the
+        // cliff branch, so a cliff line crossing the parking does not hide it (issue #796).
+        if (currentAttachParkingPlace && currentOnAttachParking && !activePlacementMode && !activeDrawMode) {
+          const parkingHit = map
+            .queryRenderedFeatures(e.point, { layers: ["poi_r1", "poi_r7", "poi_r20"] })
+            .find((f) => f.properties?.class === "parking" || f.properties?.subclass === "parking");
+          if (parkingHit) {
+            const parkingId = Number(parkingHit.id);
+            if (Number.isInteger(parkingId) && parkingId > 0) {
+              popup.remove();
+              popup
+                .setLngLat(e.lngLat)
+                .setHTML(parkingPopupHtml(parkingHit.properties?.name as string | undefined, currentAttachParkingPlace))
+                .addTo(map);
+              popup.getElement().querySelector("[data-attach-parking]")?.addEventListener("click", () => {
+                popup.remove();
+                currentOnAttachParking?.({
+                  type: parkingHit.geometry.type === "Point" ? "node" : "way",
+                  ref: parkingId,
+                  position: { lat: e.lngLat.lat, lon: e.lngLat.lng },
+                });
+              });
+              return;
+            }
+          }
+        }
+        // Clicking a cliff point or way shows its popup, or selects it for editing (issues #55, #246, #473)
+        const cliffHit =
+          cliffLayerEnabled && cliffHitLayers().length > 0
+            ? map.queryRenderedFeatures(e.point, { layers: cliffHitLayers() })[0]
+            : undefined;
         if (cliffHit) {
           const ref = cliffHit.properties?.ref as string | undefined;
           if (cliffEditingEnabled && ref) {
@@ -1591,33 +1644,6 @@
               .addTo(map);
           }
           return;
-        }
-        // Clicking a parking on the base map offers to attach it to the open place, as the
-        // navigation target (issue #651): the vector tiles carry the OSM element id of every
-        // POI, and node parkings are points while way parkings are polygons
-        if (currentAttachParkingPlace && currentOnAttachParking && !activePlacementMode && !activeDrawMode) {
-          const parkingHit = map
-            .queryRenderedFeatures(e.point, { layers: ["poi_r1", "poi_r7", "poi_r20"] })
-            .find((f) => f.properties?.class === "parking" || f.properties?.subclass === "parking");
-          if (parkingHit) {
-            const parkingId = Number(parkingHit.id);
-            if (Number.isInteger(parkingId) && parkingId > 0) {
-              popup.remove();
-              popup
-                .setLngLat(e.lngLat)
-                .setHTML(parkingPopupHtml(parkingHit.properties?.name as string | undefined, currentAttachParkingPlace))
-                .addTo(map);
-              popup.getElement().querySelector("[data-attach-parking]")?.addEventListener("click", () => {
-                popup.remove();
-                currentOnAttachParking?.({
-                  type: parkingHit.geometry.type === "Point" ? "node" : "way",
-                  ref: parkingId,
-                  position: { lat: e.lngLat.lat, lon: e.lngLat.lng },
-                });
-              });
-              return;
-            }
-          }
         }
         // Clicking outside while editing: a selected node is unselected first, so the whole cliff
         // is selected again; another click outside exits cliff editing (issue #536)
