@@ -42,7 +42,8 @@
     const results: { scale: Scale; name: string }[] = [];
     for (const searchable of searchableScales) {
       for (const name of searchable.gradeMapping.keys()) {
-        if (name.toLowerCase().startsWith(query)) results.push({ scale: searchable, name });
+        // Matching anywhere in the name, not just the prefix (issue #789): "13" finds "5.13a"
+        if (name.toLowerCase().includes(query)) results.push({ scale: searchable, name });
         if (results.length >= 40) return results;
       }
     }

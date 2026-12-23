@@ -104,8 +104,9 @@
   }
 
   // Filtered grade picking (issue #513): typing shows the grades of every related scale that
-  // start with the query, labeled with their scale, so no scale switching is needed to enter a
-  // grade written in another system.
+  // include the query, labeled with their scale, so no scale switching is needed to enter a
+  // grade written in another system. Matching anywhere in the name, not just the prefix
+  // (issue #789): "13" finds "5.13a".
   let filter = $state("");
   const filteredGrades = $derived.by(() => {
     const query = filter.trim().toLowerCase();
@@ -113,7 +114,7 @@
     const results: { scaleId: ScaleId; name: string }[] = [];
     for (const scale of pickerScales) {
       for (const name of scale.gradeMapping.keys()) {
-        if (name.toLowerCase().startsWith(query)) results.push({ scaleId: scale.id, name });
+        if (name.toLowerCase().includes(query)) results.push({ scaleId: scale.id, name });
         if (results.length >= 40) return results;
       }
     }
