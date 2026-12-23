@@ -788,7 +788,14 @@ export class OsmUser {
     // A newer upstream version means the downloaded dataset is stale: suggest a full refresh.
     if (upstreamIsNewer(item.feature, refreshedFeature)) localDb.markUpstreamChanged();
 
-    item.feature = refreshedFeature;
+    // The OSM API response carries no `center` (a static-API addition for relations): keep the one
+    // the dataset carried, so the place keeps its position and the map still zooms to it — the
+    // refreshed feature otherwise replaced the tree feature and dropped the coordinates, leaving
+    // the map on the world view on a fresh opening of the map tab (issue #795)
+    const refreshed = refreshedFeature as OsmFeature & { center?: { lat: number; lon: number } };
+    const center = (item.feature as { center?: { lat: number; lon: number } }).center;
+    if (center && refreshed.center === undefined) refreshed.center = center;
+    item.feature = refreshed;
   }
 }
 
