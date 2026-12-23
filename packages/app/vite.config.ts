@@ -1,5 +1,6 @@
 import { execSync } from "child_process";
 import { cpSync, createReadStream, existsSync, mkdirSync, readdirSync, statSync } from "fs";
+import { Readable } from "node:stream";
 import { link as linkAsync, readdir as readdirAsync, unlink as unlinkAsync } from "fs/promises";
 import { basename, dirname, join, normalize, relative, resolve } from "path";
 import { fileURLToPath } from "url";
@@ -65,7 +66,7 @@ function climbingApi(): Plugin {
       execSync("bun run build:climbing-data", { cwd: resolve(WORLD_DIR, "../../../.."), stdio: "inherit" });
     },
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const pathname = decodeURIComponent((req.url ?? "").split("?")[0]!);
         if (pathname === HIERARCHY_INDEX_PATH) {
           if (!existsSync(HIERARCHY_INDEX_FILE)) return next();
@@ -92,7 +93,29 @@ function climbingApi(): Plugin {
         if (!pathname.startsWith(API_PREFIX) || !API_FILES.has(basename(pathname))) return next();
 
         const file = normalize(join(WORLD_DIR, pathname.slice(API_PREFIX.length)));
-        if (!file.startsWith(WORLD_DIR) || !existsSync(file) || !statSync(file).isFile()) return next();
+        if (!file.startsWith(WORLD_DIR) || !existsSync(file) || !statSync(file).isFile()) {
+          // A fresh dev checkout may have no worldwide cliff archive: generating it needs a raw
+          // cache whose bootstrap is a ~4-minute worldwide Overpass query that often fails
+          // locally (issue #794). Fall back to the deployed instance instead, which serves the
+          // same byte ranges, so only the viewports actually visited travel. The main thread
+          // resolves the archive url against the page origin, so the proxy is transparent.
+          if (basename(pathname).endsWith(".pmtiles")) {
+            const upstream = await fetch(`https://bloknote.org${pathname}`, {
+              headers: req.headers.range ? { range: req.headers.range } : undefined,
+            });
+            if (upstream.ok || upstream.status === 206) {
+              const headers: Record<string, string> = {};
+              for (const header of ["content-type", "content-length", "content-range", "accept-ranges", "etag", "last-modified", "cache-control"]) {
+                const value = upstream.headers.get(header);
+                if (value) headers[header] = value;
+              }
+              res.writeHead(upstream.status, headers);
+              if (upstream.body) Readable.fromWeb(upstream.body as import("node:stream/web").ReadableStream).pipe(res);
+              return;
+            }
+          }
+          return next();
+        }
 
         // The cliff tile archives are fetched through range requests (issue #616): slice the
         // response like the static host does, so the client-side PMTiles reader works in dev too

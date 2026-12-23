@@ -274,7 +274,9 @@
    * sources, so pending edits draw on top of the untouched tiles. */
   function updateCliffTileSource(map: MapLibreMap) {
     if (!cliffLayerEnabled || map.getZoom() < CLIFFS_MIN_ZOOM || map.getSource("cliff-tiles")) return;
-    map.addSource("cliff-tiles", { type: "vector", url: `pmtiles://${apiUrl("", "cliffs.pmtiles")}` });
+    // The archive url must be absolute: the tiles are fetched by the pmtiles protocol inside the
+    // maplibre worker, and a worker has no base url to resolve a relative one against (issue #794)
+    map.addSource("cliff-tiles", { type: "vector", url: `pmtiles://${window.location.origin}${apiUrl("", "cliffs.pmtiles")}` });
     for (const layer of TILE_CLIFF_LAYERS) {
       if (!map.getLayer(layer.id)) map.addLayer(layer);
     }

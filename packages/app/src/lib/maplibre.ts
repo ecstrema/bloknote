@@ -1,6 +1,6 @@
 import * as maplibre from "maplibre-gl";
 import { setWorkerUrl } from "maplibre-gl";
-import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import maplibreWorkerUrl from "./maplibre-worker.ts?worker&url";
 import { Protocol } from "pmtiles";
 
 setWorkerUrl(maplibreWorkerUrl);
