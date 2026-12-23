@@ -67,8 +67,8 @@
 
   /**
    * Feature stand-in for the pickers until the first edit integrates the route (issue #787): the
-   * resolved map-data tags stand in, so the pickers show the resolved style and the style patches
-   * drop the tags the route really carries.
+   * resolved map-data tags stand in, so explicitly tagged styles show before the first edit and
+   * the style patches drop the tags the route really carries.
    */
   const styleStandIn = $derived({
     type: "node",
@@ -132,8 +132,9 @@
   <!-- The same route style picker as the world pages (issue #787): the chip opens the styles
        dropdown (with the multipitch actions). The route enters the tree on first edit through
        patchTags; until then the picker works on the resolved map-data tags. Routes without an
-       explicit style tag (sport is implicit on most routes) show the resolved style. -->
-  <ClimbingStyles feature={feature ?? styleStandIn} featureSlug={slug} editable onpatch={patchTags} defaultStyle={style} />
+       explicit style tag show the unset placeholder: sport is not implicit in OSM, the tag is
+       only written when a style (or a route grade, issue #575) is picked. -->
+  <ClimbingStyles feature={feature ?? styleStandIn} featureSlug={slug} editable onpatch={patchTags} />
 {:else if style}
   <span class="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
     {ROUTE_STYLE_LABELS[style] ?? style}

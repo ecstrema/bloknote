@@ -18,14 +18,11 @@
     featureSlug,
     editable = false,
     onpatch,
-    defaultStyle,
   }: {
     feature: OsmFeature;
     featureSlug?: string;
     editable?: boolean;
     onpatch?: (patch: { set?: Partial<Record<Key, string>>; remove?: Key[] }) => void;
-    /** Style shown when the tags carry no explicit one: the route's resolved style (sport by default) */
-    defaultStyle?: string;
   } = $props();
   const appState = getAppState();
 
@@ -46,16 +43,12 @@
   });
   const canEdit = $derived(editable && !!featureSlug && !!appState.osmUser.loggedIn);
 
-  /** The style assumed when the tags carry no explicit one: shown as the chip and preselected */
-  const defaultKey = $derived(
-    defaultStyle && STYLE_OPTIONS.some(([key]) => key === defaultStyle) ? defaultStyle : undefined,
-  );
   const selected = $derived(
     viaFerrata
       ? "viaferrata"
       : mixedRock
         ? "mixedrock"
-        : (styles.find((s) => STYLE_OPTIONS.some(([key]) => key === s.key))?.key ?? defaultKey),
+        : styles.find((s) => STYLE_OPTIONS.some(([key]) => key === s.key))?.key,
   );
   const isMultipitch = $derived(isMultipitchRoute(feature.tags));
   const rawPitches = $derived(feature.tags?.["climbing:pitches"]?.trim() ?? "");
@@ -100,11 +93,11 @@
     <Popover.Trigger
       class={cn(
         "cursor-pointer rounded-sm bg-muted px-1.5 py-0.5 text-sm hover:bg-accent focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        styles.length === 0 && !defaultKey && "text-muted-foreground",
+        styles.length === 0 && "text-muted-foreground",
       )}
       aria-label="Climbing style"
     >
-      {styles.map((s) => s.label).join(", ") || STYLE_OPTIONS.find(([key]) => key === selected)?.[1] || "Style"}
+      {styles.map((s) => s.label).join(", ") || "Style"}
     </Popover.Trigger>
     <Popover.Content class="w-auto p-2">
       <div class="flex items-start gap-2">
