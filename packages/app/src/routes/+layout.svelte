@@ -48,6 +48,7 @@
   import { showToast } from "#lib/components/toasts.svelte.js";
   import AppProvider from "#components/shell/providers/app-provider.svelte";
   import AppShell from "#components/shell/app-shell.svelte";
+  import OsmChanges from "#components/shell/osm-changes.svelte";
   import SharedChartTooltip from "#components/charts/shared-chart-tooltip.svelte";
   import type { LayoutLoadType } from "./+layout";
   const { children, data }: { children: import("svelte").Snippet; data: LayoutLoadType } = $props();
@@ -265,6 +266,10 @@ const shell = $derived(
   <AppProvider slug={data.slug} currentItem={data.currentItem} additionalDataJSON={data.additionalData}>
     <AppShell>
       {@render children()}
+      <!-- The pending-edits "Save" button shows on every page with the shell (issue #787): the
+           style and grade edits of the logbook are pending OSM changes too, and pushing them
+           used to require navigating back to a world page first -->
+      <OsmChanges />
     </AppShell>
   </AppProvider>
 {:else}
