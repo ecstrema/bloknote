@@ -775,27 +775,6 @@
         data: { type: "FeatureCollection", features: [] },
       });
     }
-    if (!map.getSource("sent-checks")) {
-      // Checkmarks inside the circles of the routes that have been sent (issue #567): attempts
-      // show a dashed check. The icons are drawn on a canvas like the cluster pies (issue #396).
-      map.addSource("sent-checks", {
-        type: "geojson",
-        data: { type: "FeatureCollection", features: [] },
-      });
-      map.addImage("check", sentCheckImage(false));
-      map.addImage("check-dashed", sentCheckImage(true));
-      map.addLayer({
-        id: "sent-checks",
-        type: "symbol",
-        source: "sent-checks",
-        minzoom: 11,
-        layout: {
-          "icon-image": ["case", ["get", "attempt"], "check-dashed", "check"],
-          "icon-allow-overlap": true,
-          "icon-ignore-placement": true,
-        },
-      });
-    }
     if (!map.getSource("drawing")) {
       // In-progress cliff line or boulder polygon being drawn from clicked points (issue #473)
       map.addSource("drawing", {
@@ -835,6 +814,30 @@
       if (!map.getLayer(layer.id)) {
         map.addLayer(layer);
       }
+    }
+
+    if (!map.getSource("sent-checks")) {
+      // Checkmarks inside the circles of the routes that have been sent (issue #567): attempts
+      // show a dashed check. The icons are drawn on a canvas like the cluster pies (issue #396).
+      // The layer is added after the climbing layers, so the check draws on top of the route
+      // circle instead of hiding below it (issue #793).
+      map.addSource("sent-checks", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addImage("check", sentCheckImage(false));
+      map.addImage("check-dashed", sentCheckImage(true));
+      map.addLayer({
+        id: "sent-checks",
+        type: "symbol",
+        source: "sent-checks",
+        minzoom: 11,
+        layout: {
+          "icon-image": ["case", ["get", "attempt"], "check-dashed", "check"],
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+        },
+      });
     }
 
     applyColorMode(map, sharedColorMode);
