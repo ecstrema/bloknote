@@ -1802,7 +1802,7 @@
     oncliffwayaddpoint?: (key: string, index: number, position: { lat: number; lon: number }) => void;
     /** Records the removal of a point from a cliff way (issue #473 feedback) */
     oncliffwaydeletepoint?: (key: string, nodeId: number) => void;
-    /** Opens the parent picker for a cliff way (issue #536) */
+    /** Opens the sector attach dialog of a cliff way (issues #536, #788) */
     oncliffwaypickparent?: (key: string) => void;
     /** Toggles a cliff way between cliff and boulder (issue #536) */
     oncliffwaychangekind?: (key: string) => void;
@@ -2356,8 +2356,8 @@
         {#if selectedCliffWay}
           <div class="flex flex-wrap justify-center gap-1">
             <Button size="xs" variant="outline" onclick={() => currentOnCliffWayPickParent?.(cliffSelection.key!)}>
-              <span class="icon-[lucide--git-branch] shrink-0 size-3.5"></span>
-              Pick parent sector
+              <span class="icon-[lucide--link] shrink-0 size-3.5"></span>
+              Attach to sector...
             </Button>
             <Button size="xs" variant="outline" onclick={() => currentOnCliffWayChangeKind?.(cliffSelection.key!)}>
               Change to {selectedCliffIsBoulder ? "cliff" : "boulder"}

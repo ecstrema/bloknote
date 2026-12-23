@@ -2,7 +2,9 @@
   /**
    * Parent picker of a cliff way (issue #536): a tree view like the sidebar one, but only the
    * sectors and crags are selectable — regions only give the tree its shape. A search at the top
-   * filters the loaded sectors by name. Picking one attaches the cliff way to it.
+   * filters the loaded sectors by name. Picking one attaches the cliff way to it. When
+   * `oncreate` is set, a form at the bottom creates a new sector under the open place holding
+   * only the cliff way (issue #788).
    */
   import { Button } from "#components/ui/button/index.js";
   import * as Dialog from "#components/ui/dialog/index.js";
@@ -19,19 +21,27 @@
     cliffKey = undefined,
     initialSlug = "",
     onpicked,
+    oncreate,
   }: {
     open?: boolean;
     /** Key of the cliff way being attached (`cliff/w123`), shown in the dialog title */
     cliffKey?: string;
-    /** Slug of the place the map is currently on: its ancestors start expanded */
+    /** Slug of the place the map is currently on: its ancestors start expanded, and a new
+     * sector is created under it */
     initialSlug?: string;
     onpicked: (slug: string) => void;
+    /** When set, a form offers creating a new sector with this name under the open place */
+    oncreate?: (name: string) => void;
   } = $props();
 
   const appState = getAppState();
 
   let search = $state("");
+  let newSectorName = $state("");
   const expanded = new SvelteSet<string>();
+
+  /** Label of the open place, shown in the new-sector form */
+  const placeLabel = $derived(labelOf(initialSlug || "", appState.tree.getReactiveNode(initialSlug || "")));
 
   /** True when the feature is a sector or crag: the only pickable parents (issue #536) */
   function isArea(feature: OsmFeature): boolean {
@@ -56,6 +66,7 @@
   $effect(() => {
     if (!open) return;
     search = "";
+    newSectorName = "";
     expanded.clear();
     // The world regions and the ancestors of the current place load right away, so the tree
     // opens where the cliff sits
@@ -79,6 +90,15 @@
 
   function pick(slug: string) {
     onpicked(slug);
+    open = false;
+  }
+
+  /** Creates a new sector under the open place holding only the cliff way (issue #788) */
+  function createSector(event: SubmitEvent) {
+    event.preventDefault();
+    const name = newSectorName.trim();
+    if (!name) return;
+    oncreate?.(name);
     open = false;
   }
 
@@ -106,7 +126,7 @@
 <Dialog.Root bind:open>
   <Dialog.Content class="max-w-md">
     <Dialog.Header>
-      <Dialog.Title>Pick the parent sector</Dialog.Title>
+      <Dialog.Title>Attach to a sector</Dialog.Title>
       <Dialog.Description>
         {cliffKey ? `${cliffKey} becomes a member of` : "The cliff way becomes a member of"} the picked sector or crag.
         Regions cannot hold it directly.
@@ -139,6 +159,19 @@
           {@render row(slug, child, 0)}
         {/each}
       </ul>
+    {/if}
+
+    {#if oncreate}
+      <!-- New sector holding only the cliff way (issue #788) -->
+      <form class="flex items-center gap-2 border-t pt-3" onsubmit={createSector}>
+        <Input
+          bind:value={newSectorName}
+          placeholder="New sector under {placeLabel}"
+          aria-label="New sector name"
+          class="flex-1"
+        />
+        <Button type="submit" size="sm" disabled={!newSectorName.trim()}>Create</Button>
+      </form>
     {/if}
 
     <Dialog.Footer>

@@ -2877,6 +2877,7 @@ msgstr "Parent-Hierarchie"
 msgid "Select child"
 msgstr "Kind wählen"
 
+#: src/lib/components/cliff-parent-picker.svelte
 #: src/lib/components/map-add-dialog.svelte
 msgid "New sector name"
 msgstr "Name des neuen Sektors"
@@ -4446,9 +4447,8 @@ msgstr "Zoome, bis die Felswände der Region gezeigt werden"
 msgid "Exit cliff editing"
 msgstr "Felswand-Bearbeitung beenden"
 
-#: src/lib/components/location-map.svelte
-msgid "<0/> Pick parent sector"
-msgstr "<0/> Parent-Sektor wählen"
+#~ msgid "<0/> Pick parent sector"
+#~ msgstr "<0/> Parent-Sektor wählen"
 
 #. 0: selectedCliffIsBoulder ? "cliff" \\: "boulder"
 #: src/lib/components/location-map.svelte
@@ -4484,9 +4484,8 @@ msgstr "{0} wird Mitglied von"
 msgid "The cliff way becomes a member of"
 msgstr "Der Felswand-Way wird Mitglied von"
 
-#: src/lib/components/cliff-parent-picker.svelte
-msgid "Pick the parent sector"
-msgstr "Parent-Sektor wählen"
+#~ msgid "Pick the parent sector"
+#~ msgstr "Parent-Sektor wählen"
 
 #. 0: cliffKey ? `${cliffKey} becomes a member of` \\: "The cliff way becomes a member of"
 #: src/lib/components/cliff-parent-picker.svelte
@@ -6339,3 +6338,25 @@ msgstr ""
 #~ msgctxt "Climbing styles (sport, trad, boulder, ...) picked for a filter or a tick"
 #~ msgid "Ascent style of {0}"
 #~ msgstr ""
+
+#: src/lib/components/cliff-parent-picker.svelte
+msgid "Attach to a sector"
+msgstr ""
+
+#. 0: placeLabel
+#: src/lib/components/cliff-parent-picker.svelte
+msgid "New sector under {0}"
+msgstr ""
+
+#: src/lib/components/cliff-parent-picker.svelte
+msgid "Create"
+msgstr ""
+
+#: src/lib/components/location-map.svelte
+msgid "<0/> Attach to sector..."
+msgstr ""
+
+#. 0: name
+#: src/routes/world/[...slug]/+page.svelte
+msgid "The cliff was attached to the new sector {0}."
+msgstr ""

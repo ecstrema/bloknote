@@ -431,6 +431,15 @@
     if (pickParentKey) appState.moveCliffWayToSector(pickParentKey, slug);
   }
 
+  /** Creates a new sector under the open place, holding only the cliff way (issue #788) */
+  function onCliffWayCreateSector(name: string) {
+    const parent = appState.tree.getReactiveNode(itemSlug);
+    if (!pickParentKey || !parent || parent.feature.type !== "relation") return;
+    const sectorSlug = appState.createArea(parent, itemSlug, name);
+    appState.moveCliffWayToSector(pickParentKey, sectorSlug);
+    showToast(`The cliff was attached to the new sector ${name}.`);
+  }
+
   /** Toggles the selected cliff way between cliff and boulder (issue #536) */
   async function onCliffWayChangeKind(key: string) {
     if (!(await ensureCliffWayVersioned(key))) {
@@ -752,6 +761,7 @@
         cliffKey={pickParentKey}
         initialSlug={itemSlug}
         onpicked={onCliffWayPicked}
+        oncreate={item.feature.type === "relation" ? onCliffWayCreateSector : undefined}
       />
       <MapAddDialog
         bind:open={addDialogOpen}
