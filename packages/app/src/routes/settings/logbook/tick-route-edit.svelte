@@ -30,6 +30,7 @@
     length,
     gradeHint,
     subject,
+    routeTags,
   }: {
     slug: string;
     /** Route name, for the accessible labels */
@@ -38,6 +39,9 @@
     grade?: Grade;
     style?: string;
     length?: number;
+    /** Route tags resolved from the map data: the pickers work on them until the first edit
+     *  integrates the route, so the style patches drop the tags the route really carries */
+    routeTags?: Record<string, string>;
     /** Grade from the logbook entry, prefilled when the route does not have one yet */
     gradeHint?: string;
     /** OSM element of the tick, for the grade suggestions recorded as opinions (issue #512) */
@@ -48,7 +52,7 @@
 
   /** The live route, absent from the tree until the first edit integrates it */
   const feature = $derived(appState.tree.getReactiveNode(slug)?.feature as OsmFeature | undefined);
-  const tags = $derived(feature?.tags ?? {});
+  const tags = $derived(feature?.tags ?? routeTags ?? {});
   const liveGrade = $derived(feature ? getGrade(tags)?.v : undefined);
   const liveLength = $derived(feature ? getLength(tags) : undefined);
 
@@ -61,19 +65,23 @@
     return (integrated ??= ensureNodeInTree(slug, appState));
   }
 
-  /** Tag stand-in for the style picker until the first edit integrates the route (issue #787) */
-  const styleStandIn: OsmFeature = {
+  /**
+   * Feature stand-in for the pickers until the first edit integrates the route (issue #787): the
+   * resolved map-data tags stand in, so the pickers show the resolved style and the style patches
+   * drop the tags the route really carries.
+   */
+  const styleStandIn = $derived({
     type: "node",
     id: 0,
     lat: 0,
     lon: 0,
-    tags: {},
+    tags: routeTags ?? {},
     changeset: 0,
     timestamp: "",
     user: "",
     version: 1,
     uid: 0,
-  };
+  } as OsmFeature);
 
   /** Grade edits from the shared picker (issue #513): the route enters the tree on first edit */
   function patchTags(patch: { set?: Partial<Record<Key, string>>; remove?: Key[] }) {
@@ -123,8 +131,9 @@
 {#if appState.osmUser.loggedIn}
   <!-- The same route style picker as the world pages (issue #787): the chip opens the styles
        dropdown (with the multipitch actions). The route enters the tree on first edit through
-       patchTags; until then the picker works on an empty tag stand-in, like the grade picker -->
-  <ClimbingStyles feature={feature ?? styleStandIn} featureSlug={slug} editable onpatch={patchTags} />
+       patchTags; until then the picker works on the resolved map-data tags. Routes without an
+       explicit style tag (sport is implicit on most routes) show the resolved style. -->
+  <ClimbingStyles feature={feature ?? styleStandIn} featureSlug={slug} editable onpatch={patchTags} defaultStyle={style} />
 {:else if style}
   <span class="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
     {ROUTE_STYLE_LABELS[style] ?? style}

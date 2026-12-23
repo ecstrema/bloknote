@@ -901,6 +901,7 @@
             grade={info.grade}
             style={info.style}
             length={info.length}
+            routeTags={info.tags}
             gradeHint={tick.grade}
             subject={tick.subject as { type: "node" | "way" | "relation"; id: number } | undefined}
           />
